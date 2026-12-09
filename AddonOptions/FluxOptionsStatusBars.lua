@@ -264,30 +264,32 @@ do
     }
 end
 
--- Account gold (FluxUIGoldLedger): remove deleted alts or stale keys from tooltip SavedVariables
+-- Account gold visibility follows the character identity across provider changes.
 do
-    local ledgerPick = { keys = {}, lastIdx = 1 }
+    local ledgerPick = { rows = {}, key = nil }
 
     local function SyncGoldLedgerSelect()
-        table.wipe(ledgerPick.keys)
+        ledgerPick.rows = {}
         if not _G.FluxGoldLedger or not _G.FluxGoldLedger.GetConfigLedgerIndex then
-            ledgerPick.keys[1] = false
-            return { [1] = "(not loaded)" }
+            return { [1] = "(not loaded)" }, 1
         end
         local list = _G.FluxGoldLedger:GetConfigLedgerIndex()
         if not list or #list < 1 then
-            ledgerPick.keys[1] = false
-            return { [1] = "- none -" }
+            return { [1] = "- none -" }, 1
         end
-        if (ledgerPick.lastIdx or 1) > #list or (ledgerPick.lastIdx or 1) < 1 then
-            ledgerPick.lastIdx = 1
-        end
-        local vals = {}
+        ledgerPick.rows = list
+        local vals, selected = {}, 1
         for i, e in ipairs(list) do
             vals[i] = e.label
-            ledgerPick.keys[i] = e.k
+            if e.k == ledgerPick.key then selected = i end
         end
-        return vals
+        return vals, selected
+    end
+
+    local function SelectedGoldRow()
+        local _, index = SyncGoldLedgerSelect()
+        local row = ledgerPick.rows[index]
+        if row and (not ledgerPick.key or row.k == ledgerPick.key) then return row end
     end
 
     local a = statusBarsOptions.args
@@ -298,7 +300,7 @@ do
     }
     a.goldLedgerDesc = {
         type = "description",
-        name = "Gold per character is stored with Flux inventory awareness (or Syndicator, if that addon is loaded) and shown on this bar tooltip. If you have deleted a character, pick them here and remove the row so they never appear in the list again. For your current character, the row reappears the next time your gold amount changes.\n",
+        name = "The gold tooltip shows saved character balances from FluxUI or Syndicator, plus your current gold. Hide stale characters here or restore a previously hidden balance.\n",
         order = 12.32,
         fontSize = "small",
         width = "full",
@@ -306,61 +308,55 @@ do
     a.goldLedgerSelect = {
         type = "select",
         name = "Stored character",
-        desc = "Short lines: name / realm / gold. * = this character (re-adds to the list when you earn or spend gold). Pick a row, then delete if needed. Sorted by name, then realm.",
+        desc = "Each row shows the character, realm and gold. An asterisk marks your current character.",
         order = 12.35,
         width = "full",
         values = function()
-            return SyncGoldLedgerSelect()
+            local values = SyncGoldLedgerSelect()
+            return values
         end,
         get = function()
-            SyncGoldLedgerSelect()
-            if ledgerPick.keys[1] == false then
-                return 1
-            end
-            local m = math.floor(tonumber(ledgerPick.lastIdx) or 1)
-            m = math.max(1, math.min(m, #ledgerPick.keys))
-            ledgerPick.lastIdx = m
-            return m
+            local _, index = SyncGoldLedgerSelect()
+            return index
         end,
         set = function(_, v)
-            ledgerPick.lastIdx = v
+            local row = ledgerPick.rows[v]
+            ledgerPick.key = row and row.k
         end,
     }
     a.goldLedgerDelete = {
         type = "execute",
-        name = "Delete selected character from ledger",
-        desc = "Hides that character from the account gold tooltip. Inventory item locations for that character are kept. The only way to show gold again is to log that character so the addon can re-save their gold.",
+        name = "Hide selected character",
+        desc = "Hides this balance from the FluxUI account gold tooltip. The character returns when you log in on it or its gold changes.",
         order = 12.4,
         width = "double",
         confirm = true,
-        confirmText = "Remove this entry from the account gold saved data? The only way to get it back is to log that character again so the addon can re-save their gold.",
+        confirmText = "Hide this character from the FluxUI account gold tooltip?",
         func = function()
-            if not _G.FluxGoldLedger or not _G.FluxGoldLedger.DeleteLedgerEntryByKey then
-                return
-            end
-            SyncGoldLedgerSelect()
-            local idx = math.floor(tonumber(ledgerPick.lastIdx) or 1)
-            if ledgerPick.keys[1] == false or idx < 1 or idx > #ledgerPick.keys then
-                return
-            end
-            local key = ledgerPick.keys[idx]
-            if not key then
-                return
-            end
-            if _G.FluxGoldLedger:DeleteLedgerEntryByKey(key) then
-                ledgerPick.lastIdx = 1
+            local row = SelectedGoldRow()
+            if row and not row.hidden and _G.FluxGoldLedger:DeleteLedgerEntryByKey(row.k) then
                 NotifyFluxUIConfig()
             end
         end,
         disabled = function()
-            if not _G.FluxGoldLedger or not _G.FluxGoldLedger.GetConfigLedgerIndex then
-                return true
+            local row = SelectedGoldRow()
+            return not row or row.hidden
+        end,
+    }
+    a.goldLedgerRestore = {
+        type = "execute",
+        name = "Restore selected character",
+        order = 12.41,
+        width = "double",
+        func = function()
+            local row = SelectedGoldRow()
+            if row and row.hidden and _G.FluxGoldLedger:RestoreLedgerEntryByKey(row.k) then
+                NotifyFluxUIConfig()
             end
-            local n = 0
-            pcall(function()
-                n = #_G.FluxGoldLedger:GetConfigLedgerIndex()
-            end)
-            return n < 1
+        end,
+        disabled = function()
+            local row = SelectedGoldRow()
+            return not row or not row.hidden
         end,
     }
 end

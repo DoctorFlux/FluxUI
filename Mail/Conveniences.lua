@@ -9,12 +9,92 @@ local copyButton, forwardButton, copyFrame, copyEdit
 local moneyHooked = false
 local autoSubject
 local startMoney
+local nativeMailboxReceipt
+local disenchantButton, disenchantAnchor, disenchantOpen, disenchantSend, disenchantCollect
+local disenchantMailboxOpen = false
+local watchedDisenchantFrames = setmetatable({}, { __mode = "k" })
+
+local function Visible(frame)
+	if not frame then return false end
+	if frame.IsVisible then return frame:IsVisible() end
+	return frame.IsShown and frame:IsShown()
+end
+
+local function DisenchantDirection()
+	if not disenchantOpen or not disenchantMailboxOpen or not Visible(MailFrame) or Visible(OpenMailFrame) then return end
+	if Visible(SendMailFrame) then return "send" end
+	if disenchantCollect and Visible(InboxFrame) then return "collect" end
+end
+
+local function WatchDisenchantFrame(frame, update)
+	if not frame or not frame.HookScript or watchedDisenchantFrames[frame] then return end
+	watchedDisenchantFrames[frame] = true
+	frame:HookScript("OnShow", update)
+	frame:HookScript("OnHide", update)
+end
+
+local function UpdateDisenchantButton()
+	local anchor = MailFrameTab2
+	if disenchantOpen and disenchantMailboxOpen then
+		WatchDisenchantFrame(MailFrame, UpdateDisenchantButton)
+		WatchDisenchantFrame(anchor, UpdateDisenchantButton)
+		WatchDisenchantFrame(InboxFrame, UpdateDisenchantButton)
+		WatchDisenchantFrame(SendMailFrame, UpdateDisenchantButton)
+		WatchDisenchantFrame(OpenMailFrame, UpdateDisenchantButton)
+	end
+	local direction = DisenchantDirection()
+	if not direction or not Visible(anchor) then
+		if disenchantButton then disenchantButton:Hide() end
+		return
+	end
+	if not disenchantButton then
+		disenchantButton = CreateFrame("Button", "FluxMailDisenchantActions", MailFrame, "UIPanelButtonTemplate")
+		disenchantButton:SetSize(124, 22)
+		disenchantButton:SetScript("OnClick", function(self)
+			local current = DisenchantDirection()
+			if current and Visible(self) and disenchantAnchor == MailFrameTab2 then disenchantOpen(current, MailFrame) end
+		end)
+	end
+	if disenchantAnchor ~= anchor or disenchantButton:GetParent() ~= MailFrame then
+		disenchantAnchor = anchor
+		disenchantButton:SetParent(MailFrame)
+		disenchantButton:ClearAllPoints()
+		disenchantButton:SetPoint("LEFT", anchor, "RIGHT", 8, 0)
+	end
+	disenchantButton:SetText(direction == "send" and disenchantSend or disenchantCollect)
+	disenchantButton:Show()
+end
+
+function Mail.RegisterDisenchantActions(open, sendText, collectText)
+	if open ~= nil and (type(open) ~= "function" or type(sendText) ~= "string" or sendText == ""
+		or (collectText ~= nil and (type(collectText) ~= "string" or collectText == ""))) then return false end
+	disenchantOpen, disenchantSend, disenchantCollect = open, sendText, collectText
+	UpdateDisenchantButton()
+	return true
+end
 
 local function Notice(message)
 	if Mail.Print then Mail.Print(message); return end
 	if DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.AddMessage then
 		DEFAULT_CHAT_FRAME:AddMessage("|cff70d7ffFlux Mail:|r " .. message)
 	end
+end
+
+local coinDenominations = { { 10000, "Gold" }, { 100, "Silver" }, { 1, "Copper" } }
+
+local function FormatCollectedMoney(copper)
+	local formatter = (C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString) or GetCoinTextureString or GetMoneyString
+	if formatter then return formatter(copper) end
+
+	local parts = {}
+	for _, coin in ipairs(coinDenominations) do
+		local count = math.floor(copper / coin[1])
+		copper = copper % coin[1]
+		if count > 0 then
+			parts[#parts + 1] = count .. ("|TInterface\\MoneyFrame\\UI-%sIcon:0:0:2:0|t"):format(coin[2])
+		end
+	end
+	return table.concat(parts, " ")
 end
 
 local function MoneySubject(copper)
@@ -84,7 +164,7 @@ local function CreateCopyFrame()
 	local background = copyFrame:CreateTexture(nil, "BACKGROUND")
 	background:SetAllPoints()
 	background:SetColorTexture(0.05, 0.06, 0.08, 0.98)
-	local title = copyFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	local title = (_G.FluxThemeText or copyFrame.CreateFontString)(copyFrame, nil, "OVERLAY", "GameFontNormal")
 	title:SetPoint("TOPLEFT", 14, -14)
 	title:SetText("Copy mail text (Ctrl+C)")
 	local close = CreateFrame("Button", nil, copyFrame, "UIPanelCloseButton")
@@ -104,12 +184,7 @@ end
 local function UpdateCopyButton()
 	local copyEnabled = not Mail.IsEnabled or Mail.IsEnabled("CarbonCopy")
 	local forwardEnabled = not Mail.IsEnabled or Mail.IsEnabled("Forward")
-	local visible = false
-	if OpenMailFrame then
-		if OpenMailFrame.IsVisible then visible = OpenMailFrame:IsVisible()
-		elseif OpenMailFrame.IsShown then visible = OpenMailFrame:IsShown() end
-	end
-	if not visible or (not copyEnabled and not forwardEnabled) then
+	if not Visible(OpenMailFrame) or (not copyEnabled and not forwardEnabled) then
 		if copyButton then copyButton:Hide() end
 		if forwardButton then forwardButton:Hide() end
 		return
@@ -198,28 +273,43 @@ eventFrame:RegisterEvent("PLAYER_LEAVING_WORLD")
 eventFrame:SetScript("OnEvent", function(_, event, interactionType)
 	local interaction = Enum and Enum.PlayerInteractionType and Enum.PlayerInteractionType.MailInfo
 	if event == "MAIL_SHOW" or (interaction and event == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" and interactionType == interaction) then
-		if (not Mail.IsEnabled or Mail.IsEnabled("Rake")) and not startMoney and GetMoney then startMoney = tonumber(GetMoney()) end
+		disenchantMailboxOpen = true
+		-- The stock receipt takes its wallet snapshot on the MailInfo interaction event.
+		if event == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" and Flux.AddOn and Flux.AddOn.IsLoaded
+			and Flux.AddOn.IsLoaded("Blizzard_MoneyReceipt") then
+			nativeMailboxReceipt = true
+		end
+		if not nativeMailboxReceipt and (not Mail.IsEnabled or Mail.IsEnabled("Rake")) and not startMoney and GetMoney then
+			startMoney = tonumber(GetMoney())
+		end
 		HookMoney()
 		CreateCopyButton()
-		if not copyButton and C_Timer and C_Timer.After then
-			C_Timer.After(0, function() HookMoney(); CreateCopyButton() end)
+		UpdateDisenchantButton()
+		if (not copyButton or (disenchantOpen and not Visible(MailFrameTab2))) and C_Timer and C_Timer.After then
+			C_Timer.After(0, function()
+				HookMoney()
+				CreateCopyButton()
+				UpdateDisenchantButton()
+			end)
 		end
 		UpdateCopyButton()
 	elseif event == "MAIL_INBOX_UPDATE" then
 		if OpenMailFrame and OpenMailFrame:IsShown() then UpdateCopyButton() end
+		if disenchantMailboxOpen and disenchantOpen and MailFrameTab2 ~= disenchantAnchor then UpdateDisenchantButton() end
 	elseif event == "MAIL_SEND_SUCCESS" then
 		autoSubject = nil
 	elseif event == "MAIL_CLOSED" or event == "PLAYER_LEAVING_WORLD" or
 		(interaction and event == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" and interactionType == interaction) then
-		if event ~= "PLAYER_LEAVING_WORLD" and startMoney and GetMoney
+		disenchantMailboxOpen = false
+		if disenchantButton then disenchantButton:Hide() end
+		if event ~= "PLAYER_LEAVING_WORLD" and not nativeMailboxReceipt and startMoney and GetMoney
 			and (not Mail.IsEnabled or Mail.IsEnabled("Rake")) then
 			local gained = (tonumber(GetMoney()) or startMoney) - startMoney
 			if gained > 0 then
-				local amount = GetCoinTextureString and GetCoinTextureString(gained) or tostring(gained) .. " copper"
-				Notice("Collected " .. amount .. " this mailbox visit.")
+				Notice("Collected " .. FormatCollectedMoney(gained) .. " this mailbox visit.")
 			end
 		end
-		startMoney = nil
+		startMoney, nativeMailboxReceipt = nil, nil
 		autoSubject = nil
 		if copyFrame then copyFrame:Hide() end
 	end

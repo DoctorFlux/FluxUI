@@ -254,12 +254,12 @@ local function BuildFrame()
     content:SetFrameLevel((f:GetFrameLevel() or 0) + 25)
     f.content = content
 
-    local title = content:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local title = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontNormal")
     title:SetPoint("TOPLEFT", content, "TOPLEFT", PADDING + 44, -PADDING)
     title:SetText("Respec Spec Icon")
     f.title = title
 
-    local subtitle = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local subtitle = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontHighlightSmall")
     subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
     subtitle:SetJustifyH("LEFT")
     f.subtitle = subtitle
@@ -380,11 +380,11 @@ function Picker.Refresh(iconsOnly)
 
     local icons = Picker._iconsAll or {}
     local total = #icons
-    local rowCount = math.max(1, math.ceil(total / COLUMNS))
 
     Picker._inRefresh = true
 
     if not iconsOnly then
+        local rowCount = math.max(1, math.ceil(total / COLUMNS))
         local needBar = rowCount > ROWS
         FauxScrollFrame_Update(
             f.scroll,
@@ -411,26 +411,27 @@ function Picker.Refresh(iconsOnly)
     local offset = FauxScrollFrame_GetOffset(f.scroll) or 0
     local current = Picker._profileName and R.GetIcon(Picker._profileName) or nil
 
-    for i = 1, VISIBLE do
-        local b = f.buttons[i]
-        local rowIdx = math.floor((i - 1) / COLUMNS)
-        local colIdx = (i - 1) % COLUMNS
-        local iconIdx = (offset + rowIdx) * COLUMNS + colIdx + 1
-        local texture = icons[iconIdx]
-        if texture then
-            b.icon:SetTexture(texture)
-            b._texture = texture
-            b:Show()
-            if current == texture then
-                b.selected:Show()
+    for row = 0, ROWS - 1 do
+        local firstButton = row * COLUMNS + 1
+        local iconOffset = (offset + row) * COLUMNS
+        for column = 0, COLUMNS - 1 do
+            local b = f.buttons[firstButton + column]
+            local texture = icons[iconOffset + column + 1]
+            if texture then
+                b.icon:SetTexture(texture)
+                b._texture = texture
+                b:Show()
+                if current == texture then
+                    b.selected:Show()
+                else
+                    b.selected:Hide()
+                end
             else
+                b.icon:SetTexture(nil)
+                b._texture = nil
                 b.selected:Hide()
+                b:Hide()
             end
-        else
-            b.icon:SetTexture(nil)
-            b._texture = nil
-            b.selected:Hide()
-            b:Hide()
         end
     end
 

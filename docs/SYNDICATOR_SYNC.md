@@ -61,6 +61,15 @@ exact data comparison, separately by field and container:
   resurrect it. Native current-character money and currencies already observed
   before Ready retain authority over saved values.
 
+The 27 November gold repair resolves existing character keys before the bridge
+compares balances. On Forever, a known ruleset qualifies a new standalone
+character for export using Syndicator's name format. Unqualified legacy balances
+stay available in FluxUI until their ruleset can be observed. For canonical
+matches the existing three-way rules also apply to lower balances and zero.
+[Account gold validation](CLIENT_VALIDATION.md#account-gold-ledger)
+
+Pending mailbox and auction gold uses the same canonical identities as the balance rows. FluxUI observes native coin and seller invoices and keeps the supplemental cash fields in its own account save. The installed Syndicator provider supplies character metadata and carried balances alongside those facts. The optional FluxLogistics listing cache supplies a fallback price for an unambiguous sale when available. [Tooltip behavior](16-status-bars.md#account-gold-ledger)
+
 Container mapping comes from Syndicator's exported constants, saved with the
 ancestor. Legacy bank arrays, modern `bankTabs[].slots`, account-bank tabs and
 equipment slot offsets convert to the existing built-in shape. Exports retain

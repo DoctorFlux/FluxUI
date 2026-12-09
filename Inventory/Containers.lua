@@ -31,21 +31,23 @@ local function Append(ids, seen, bagID)
 	return true
 end
 
+local function NativeReagentBagID()
+	local id = Enum and Enum.BagIndex and Enum.BagIndex.ReagentBag
+	if type(id) == "number" and id > 0 then return id end
+	id = _G.REAGENTBAG_CONTAINER
+	if type(id) == "number" and id > 0 then return id end
+end
+
 local function HasReagentBag()
-	if not Client.isRetail then
-		return false
+	-- A shared enum alone can identify a bank bag on a client without this slot.
+	if (tonumber(_G.NUM_REAGENTBAG_SLOTS) or 0) > 0 then
+		return Client.isRetail or NativeReagentBagID() ~= nil
 	end
-	if (_G.NUM_REAGENTBAG_SLOTS or 0) > 0 then
-		return true
-	end
-	return Enum and Enum.BagIndex and Enum.BagIndex.ReagentBag ~= nil
+	return Client.isRetail and Enum and Enum.BagIndex and Enum.BagIndex.ReagentBag ~= nil
 end
 
 local function ReagentBagID()
-	if Enum and Enum.BagIndex and Enum.BagIndex.ReagentBag then
-		return Enum.BagIndex.ReagentBag
-	end
-	return 5
+	return NativeReagentBagID() or 5
 end
 
 local function NumWornBags()
@@ -178,8 +180,10 @@ function C.GetOpenBankScanNumSlots(bag)
 		return tonumber(_G.NUM_BANKGENERIC_SLOTS) or 24
 	end
 	local numBags = tonumber(_G.NUM_BAG_SLOTS) or 4
-	local maxBags = MaxBankBagSlots()
-	if bag >= numBags + 1 and bag <= numBags + maxBags then
+	local last = numBags + MaxBankBagSlots()
+	local reagent = HasReagentBag() and ReagentBagID()
+	if reagent and reagent > numBags and reagent <= last then last = last + 1 end
+	if bag > numBags and bag <= last and bag ~= reagent then
 		return 36
 	end
 	return 0
@@ -198,23 +202,25 @@ local function BankBagSlotCount()
 	return n
 end
 
---- Uncached. Syndicator formula: BANK_CONTAINER plus NUM_BAG_SLOTS+i.
---- Never Enum.BagIndex.BankBag_* (retail-shifted, skips classic bag 5).
+--- Uncached. Use the original contiguous bank IDs, skipping a native carried reagent slot.
 function C.BuildLegacyBankContainerIDs()
 	local ids, seen = {}, {}
+	local reagent = HasReagentBag() and ReagentBagID()
 	local syn = C.GetSyndicatorBankIndexes and C.GetSyndicatorBankIndexes()
 	if syn then
 		for i = 1, #syn do
-			Append(ids, seen, syn[i])
+			local bag = tonumber(syn[i])
+			if bag ~= reagent then Append(ids, seen, bag) end
 		end
 		return ids
 	end
 	local main = (Enum and Enum.BagIndex and Enum.BagIndex.Bank) or BANK_MAIN
 	Append(ids, seen, main)
-	local numBags = tonumber(_G.NUM_BAG_SLOTS) or 4
-	local n = BankBagSlotCount()
-	for i = 1, n do
-		Append(ids, seen, numBags + i)
+	local bag = (tonumber(_G.NUM_BAG_SLOTS) or 4) + 1
+	for _ = 1, BankBagSlotCount() do
+		if bag == reagent then bag = bag + 1 end
+		Append(ids, seen, bag)
+		bag = bag + 1
 	end
 	return ids
 end
@@ -288,18 +294,18 @@ function C.GetCarriedBagIDs()
 	return ids
 end
 
---- Restock destinations: backpack + bags 1–4, plus the reagent bag on retail.
---- Never bag 5 on classic (that is the first bank bag). Never the keyring.
+--- Restock destinations: backpack, worn bags, and the native reagent slot when supported.
 function C.GetPlayerRestockBagIDs()
 	local ids, seen = {}, {}
+	local hasReagents = HasReagentBag()
+	local reagent = hasReagents and ReagentBagID()
 	local syn = C.GetSyndicatorBagIndexes and C.GetSyndicatorBagIndexes()
 	if syn then
 		for i = 1, #syn do
 			local bag = tonumber(syn[i])
 			if bag and not C.IsKeyringBag(bag) then
-				if HasReagentBag() then
-					Append(ids, seen, bag)
-				elseif bag == BACKPACK or (bag >= 1 and bag <= WornBagCount()) then
+				if (Client.isRetail and hasReagents) or bag == reagent
+					or bag == BACKPACK or (bag >= 1 and bag <= WornBagCount()) then
 					Append(ids, seen, bag)
 				end
 			end
@@ -310,10 +316,8 @@ function C.GetPlayerRestockBagIDs()
 		for i = 1, WornBagCount() do
 			Append(ids, seen, i)
 		end
-		if HasReagentBag() then
-			Append(ids, seen, ReagentBagID())
-		end
 	end
+	Append(ids, seen, reagent)
 	return ids
 end
 
@@ -333,10 +337,12 @@ function C.GetCharacterBankIDs()
 		return cachedCharBank
 	end
 	local ids, seen = {}, {}
+	local reagent = HasReagentBag() and ReagentBagID()
 	local syn = C.GetSyndicatorBankIndexes and C.GetSyndicatorBankIndexes()
 	if syn then
 		for i = 1, #syn do
-			Append(ids, seen, syn[i])
+			local bag = tonumber(syn[i])
+			if bag ~= reagent then Append(ids, seen, bag) end
 		end
 	end
 	if not C.IsLegacyBankLayout() then
@@ -348,7 +354,8 @@ function C.GetCharacterBankIDs()
 		end
 		if tabs then
 			for i = 1, #tabs do
-				Append(ids, seen, tabs[i])
+				local bag = tonumber(tabs[i])
+				if bag ~= reagent then Append(ids, seen, bag) end
 			end
 		end
 	elseif #ids == 0 then
@@ -468,16 +475,7 @@ function C.GetKeyringBagID()
 end
 
 function C.GetReagentBagID()
-	if Enum and Enum.BagIndex and Enum.BagIndex.ReagentBag then
-		return Enum.BagIndex.ReagentBag
-	end
-	if _G.REAGENTBAG_CONTAINER then
-		return _G.REAGENTBAG_CONTAINER
-	end
-	if Client.isRetail then
-		return 5
-	end
-	return nil
+	if Client.isRetail or HasReagentBag() then return ReagentBagID() end
 end
 
 function C.IsKeyringBag(bag)

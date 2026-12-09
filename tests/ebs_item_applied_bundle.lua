@@ -271,7 +271,12 @@ for _,family in ipairs(selected)do
  s:advance(.5)
  for i,btn in ipairs(buttons)do eq(btn.ItemId,ids[i][2],family.." prepared identity");eq(btn.Widget.attrs.type,"item",family.." prepared native type")end
  reset(s)
- for cycle=1,10 do s.combat=true;s:event("PLAYER_REGEN_DISABLED");eq(s.attrWrites,2*7*(cycle-1),family.." entry no secure writes");s.combat=false;s:event("PLAYER_REGEN_ENABLED");s:advance(.05)end
+ for _=1,10 do
+  local before=s.attrWrites
+  s.combat=true;s:event("PLAYER_REGEN_DISABLED")
+  eq(s.attrWrites,before,family.." entry no secure writes")
+  s.combat=false;s:event("PLAYER_REGEN_ENABLED");s:advance(.05)
+ end
  print("CLEAN|"..family.."|"..summary(s))
  for i,btn in ipairs(buttons)do eq(btn.ItemId,ids[i][2],family.." stable desired");eq(btn.Widget.attrs.type,"item",family.." stable native type");eq(btn.Widget.attrs.item,"item"..ids[i][2],family.." stable native item")end
  -- A failed native application updates desired tracked state before throwing.

@@ -4,22 +4,79 @@ local A, L = FluxAuctionRestock, ns.FluxOptionsLocale
 local replacements, catalog, current, blocked = {}, nil, nil, {}
 local replacementKinds = {}
 local declined = {}
+
+local function CanChoosePotionTier(target)
+    -- A first bandage choice fills an empty preset; upgrades are optional.
+    return A.IsUpgradeEnabled(target.kind) or (target.kind == "bandage" and not target.sourceID)
+end
+local function IsKnownVendor(id)
+    if A.HasUnlimitedVendor then return A.HasUnlimitedVendor(id) end
+    return A.IsVendorItem(id)
+end
+local function HasCurrentOffer(id, book, quantity, cap)
+    if not IsKnownVendor(id) then return true end
+    if not A.HasCheaperVendorBook or not A.priceBooks or A.priceBooks[id] ~= book then return false end
+    return A.HasCheaperVendorBook(id, quantity, cap, A.AllowExcessStacks(id))
+end
+local function ClassifyItem(classify, id)
+    if id and classify and classify.Classify then return classify.Classify(id) end
+end
+local function IsHybridPotion(classify, cls)
+    return cls and (cls.isHybridRestore == true
+        or classify and classify.IsHybridRestorePotion and classify.IsHybridRestorePotion(cls)) or false
+end
+local function ProposalRestoreIsCurrent(proposal, readAgain)
+    if proposal.kind ~= "healPotion" and proposal.kind ~= "manaPotion" then return true end
+    local classify = _G.FluxConsumableClassify
+    if not classify then return false end
+    local sameClassifier = proposal.classifier == classify
+    local revision = classify.GetInvalidationRevision and classify.GetInvalidationRevision()
+    if not readAgain and sameClassifier and revision ~= nil and proposal.classificationRevision == revision then
+        return true
+    end
+    if InCombatLockdown() then return false end
+    local cls = ClassifyItem(classify, proposal.candidate.itemID)
+    if not cls or cls.kind ~= proposal.kind or cls.restoreKnown == false or cls.isConjured
+        or IsHybridPotion(classify, cls) then return false end
+    proposal.classifier, proposal.classificationRevision = classify, revision
+    return true
+end
+local function RetireOffer(job, proposal)
+    proposal.resolved = true
+    if not job.discoveryDone or job.offerRetirement then return end
+    job.offerRetirement = true
+    A.Defer(0, function()
+        job.offerRetirement = nil
+        if current == job and A.state == "upgrade" then job.complete() end
+    end)
+end
 local function UpgradeCombat()
-    if current and #A.GetUpgradeProposals() > 0 then A.Invalidate("combat") end
+    if current and #current.proposals > 0 then A.Invalidate("combat") end
 end
 function A.GetUpgradeProposals()
-    local result = {}
-    for _, proposal in ipairs(current and current.proposals or {}) do
-        if not proposal.resolved then result[#result + 1] = proposal end
+    local result, job = {}, current
+    for _, proposal in ipairs(job and job.proposals or {}) do
+        if not proposal.resolved then
+            local valid, expires = HasCurrentOffer(proposal.candidate.itemID, proposal.priceBook, proposal.target, proposal.cap)
+            if valid and ProposalRestoreIsCurrent(proposal) then
+                if expires and A.WatchVendorAuctionExpiry then A.WatchVendorAuctionExpiry(expires) end
+                result[#result + 1] = proposal
+            else RetireOffer(job, proposal) end
+        end
     end
     return result
 end
 function A.ResolveUpgrade(proposal, action)
     if A.state ~= "upgrade" or not current or not A.active or not A.houseOpen or InCombatLockdown()
-        or not proposal or not A.IsUpgradeEnabled(proposal.kind)
+        or not proposal or not CanChoosePotionTier(proposal)
         or (action ~= "upgrade" and action ~= "keep" and action ~= "blacklist") then return false end
     for _, live in ipairs(current.proposals) do
         if live == proposal and not live.resolved then
+            if not HasCurrentOffer(live.candidate.itemID, live.priceBook, live.target, live.cap)
+                or not ProposalRestoreIsCurrent(live, true) then
+                RetireOffer(current, live)
+                return false
+            end
             live.resolved = true; live.resolve(action); return true
         end
     end
@@ -35,30 +92,58 @@ local function Kind(row)
     if not row.itemID or not ic or not ic.GetClassID or not ic.GetSubClassID
         or ic.GetClassID(row.itemID) ~= 0
         or (ic.GetSubClassID(row.itemID) ~= 1 and ic.GetSubClassID(row.itemID) ~= 7) then return end
-    local cls = classify and classify.Classify and classify.Classify(row.itemID)
-    if cls and (cls.kind == "healPotion" or cls.kind == "manaPotion" or cls.kind == "bandage") then return cls.kind end
+    local cls = ClassifyItem(classify, row.itemID)
+    if cls and (cls.kind == "healPotion" or cls.kind == "manaPotion" or cls.kind == "bandage")
+        and not IsHybridPotion(classify, cls) then return cls.kind end
 end
 A.PotionKind = Kind
+
+local function PresetReference(row, kind, best, classify)
+    local ref = best.GetBestRef and best.GetBestRef(kind)
+    if ref and ref.itemID and not ref.isConjured and not IsHybridPotion(classify, ref)
+        and not IsHybridPotion(classify, ClassifyItem(classify, ref.itemID)) then return ref end
+    if (row.target or 0) <= 0 then return end
+
+    local tiers = _G.FluxRestockTiers
+    if not tiers then return end
+    local strength, id = 0, nil
+    if tiers.GetPresetBagBest then strength, id = tiers.GetPresetBagBest(kind) end
+    if row.countBank and tiers.GetPresetBankBest then
+        local bankStrength, bankID = tiers.GetPresetBankBest(kind)
+        if bankID and bankStrength > strength then strength, id = bankStrength, bankID end
+    end
+    if id and strength > 0 then return { itemID = id, effective = strength, observed = true } end
+end
+
 function A.CapturePotionTargets(list)
     A.potionTargets = {}
-    local best, score = Services()
+    local best, score, classify = Services()
     if not score or not score.IsBetter or not score.IsUsableForVendor then return end
     local preferences = A.Settings()
     preferences.potionLimitSources = type(preferences.potionLimitSources) == "table" and preferences.potionLimitSources or {}
+    local references
     for _, row in ipairs(list) do
         local kind = Kind(row)
         if kind and (row.target or 0) >= 0 and (not best.IsManaKindRelevant or best.IsManaKindRelevant(kind)) then
-            local ref = row.isTierRestock and best.GetBestRef and best.GetBestRef(kind)
-            local id = ref and ref.itemID or row.itemID
-            local limitID = id
+            local id, limitID, observed = row.itemID, row.itemID
             if row.isTierRestock then
+                local ref = PresetReference(row, kind, best, classify)
+                references = references or {}
+                references[row] = ref or false
+                id = ref and ref.itemID
+                observed = ref and ref.observed and ref.effective
                 local previous = preferences.potionLimitSources[kind]
-                if id and (not previous or preferences.maxUnitPrices[id] ~= nil) then preferences.potionLimitSources[kind] = id end
-                limitID = preferences.potionLimitSources[kind] or id
+                if id and not observed and (not previous or preferences.maxUnitPrices[id] ~= nil) then
+                    preferences.potionLimitSources[kind] = id
+                end
+                limitID = preferences.potionLimitSources[kind]
+                if not limitID and not observed then limitID = id end
             end
-            A.potionTargets[#A.potionTargets + 1] = { kind = kind, sourceID = id, limitSourceID = limitID, target = row.target, countBank = row.countBank }
+            A.potionTargets[#A.potionTargets + 1] = { kind = kind, sourceID = id, limitSourceID = limitID,
+                observed = observed, target = row.target, countBank = row.countBank }
         end
     end
+    return references
 end
 ns.AuctionRestockCapturePotionTargets = A.CapturePotionTargets
 function A.PotionReplacement(id)
@@ -128,9 +213,17 @@ function A.HasBlockedPotionTargets() return next(blocked) ~= nil end
 function A.PotionRowBlocked(row)
     local kind = Kind(row)
     if not kind then return false end
-    local best, score = Services()
-    return A.IsUpgradeBlacklisted(row.itemID) or blocked[kind] == true or (best and best.IsManaKindRelevant and not best.IsManaKindRelevant(kind))
-        or (score and score.IsKnownUnusable and score.IsKnownUnusable(row.itemID, kind)) or false
+    local best, score, classify = Services()
+    if A.IsUpgradeBlacklisted(row.itemID) or (best and best.IsManaKindRelevant and not best.IsManaKindRelevant(kind))
+        or (score and score.IsKnownUnusable and score.IsKnownUnusable(row.itemID, kind)) then return true end
+    if row.isTierRestock or blocked[kind] then
+        local cls = ClassifyItem(classify, row.itemID)
+        if row.isTierRestock and IsHybridPotion(classify, cls) then return true end
+        -- An unresolved listing can leave the kind's discovery incomplete.
+        -- A dedicated current SKU with verified restore can still be bought.
+        if blocked[kind] and (not cls or cls.kind ~= kind or cls.restoreKnown == false) then return true end
+    end
+    return false
 end
 
 local function RequestRestoreSpell(id)
@@ -174,7 +267,8 @@ local function Candidate(id)
         if record and not record.ready and C_Spell and C_Spell.GetSpellDescription then pending = true end
         return nil, pending
     end
-    if cls.isConjured or (cls.kind ~= "healPotion" and cls.kind ~= "manaPotion" and cls.kind ~= "bandage") then return end
+    if cls.isConjured or (cls.kind ~= "healPotion" and cls.kind ~= "manaPotion" and cls.kind ~= "bandage")
+        or IsHybridPotion(classify, cls) then return end
     if not score.IsUsableForVendor(id, cls.kind) or (score.IsKnownUnusable and score.IsKnownUnusable(id, cls.kind)) then return end
     if cls.restoreKnown == false then
         -- The bag classifier can keep a name-only placeholder. AH ranking needs
@@ -193,7 +287,8 @@ local function Limit(target, id)
     local saved = A.Number(A.Settings().maxUnitPrices[id])
     local source = id
     if saved == nil then
-        source = target.limitSourceID or target.sourceID
+        source = target.limitSourceID
+        if not source and not target.observed then source = target.sourceID end
     end
     return A.PriceLimit(source), A.GetMaxPrice(source), A.IsPriceUnlimited(source)
 end
@@ -218,7 +313,7 @@ function A.DiscoverPotionUpgrades(targets, done, includeStocked)
     for _, source in ipairs({ targets, A.potionTargets or {} }) do
         for _, target in ipairs(source) do
             local key = target.kind .. ":" .. (target.sourceID or 0)
-            if (target.target or 0) > 0 and A.IsUpgradeEnabled(target.kind) and not seen[key]
+            if (target.target or 0) > 0 and CanChoosePotionTier(target) and not seen[key]
                 and (includeStocked or MissingTarget(target)) then all[#all + 1], seen[key] = target, true end
         end
     end
@@ -244,6 +339,7 @@ function A.DiscoverPotionUpgrades(targets, done, includeStocked)
         ns.Flux.Events.Unregister("PLAYER_REGEN_DISABLED", UpgradeCombat)
         current = nil; A.state = "idle"; done(targets)
     end
+    job.complete = Complete
     local targetIndex = 0
     local NextTarget
     NextTarget = function()
@@ -251,7 +347,7 @@ function A.DiscoverPotionUpgrades(targets, done, includeStocked)
         targetIndex = targetIndex + 1
         local target = targets[targetIndex]
         if not target then Complete(); return end
-        if blocked[target.kind] or declined[target.kind] == (target.sourceID or 0) then NextTarget(); return end
+        if declined[target.kind] == (target.sourceID or 0) then NextTarget(); return end
         local baseline = target.sourceID and Candidate(target.sourceID)
         if not baseline and target.sourceID then
             local best = _G.FluxConsumableBest
@@ -267,8 +363,7 @@ function A.DiscoverPotionUpgrades(targets, done, includeStocked)
             local market = job.market[candidate.itemID]
             candidate.price = market.minPrice
             local cap = Limit(target, candidate.itemID)
-            local vendor = A.HasUnlimitedVendor and A.HasUnlimitedVendor(candidate.itemID)
-                or (not A.HasUnlimitedVendor and A.IsVendorItem(candidate.itemID))
+            local vendor = IsKnownVendor(candidate.itemID)
             local vendorPrice = vendor and A.VendorPrice(candidate.itemID)
             local auctionSource = not vendor or (vendorPrice and market.minPrice < vendorPrice)
             if candidate.kind == target.kind and candidate.itemID ~= target.sourceID and auctionSource
@@ -291,7 +386,8 @@ function A.DiscoverPotionUpgrades(targets, done, includeStocked)
             local cap, inherited, inheritedUnlimited = Limit(target, candidate.itemID)
             local function Check(book)
                 if not Alive() then return end
-                A.priceBooks[candidate.itemID] = book
+                if not book or not HasCurrentOffer(candidate.itemID, book, target.target, cap) then TryOption(); return end
+                if not IsKnownVendor(candidate.itemID) then A.priceBooks[candidate.itemID] = book end
                 local offers = A.FilterVendorOffers and A.FilterVendorOffers(candidate.itemID, book.offers, book.commodity) or book.offers
                 local offer = book.commodity and A.CommodityOffer(offers, 1, cap)
                     or (not book.commodity and A.SelectStack(offers, target.target > 0 and target.target or math.huge, cap, A.AllowExcessStacks(candidate.itemID)))
@@ -302,7 +398,10 @@ function A.DiscoverPotionUpgrades(targets, done, includeStocked)
                 local referenceID, referenceTier = reference and reference.itemID, reference and reference.effective
                 local level = PlayerLevel()
                 local proposal = { sourceID = target.sourceID, kind = target.kind, candidate = candidate,
-                    unitPrice = candidate.price, target = target.target, previousRestore = baseline and baseline.effective or 0 }
+                    unitPrice = candidate.price, target = target.target, previousRestore = baseline and baseline.effective or 0,
+                    priceBook = book, cap = cap }
+                -- A price response can arrive after the item's restore data changes.
+                if not ProposalRestoreIsCurrent(proposal) then TryOption(); return end
                 proposal.resolve = function(action)
                     if not Alive() then return end
                     if action == "blacklist" then
@@ -321,13 +420,15 @@ function A.DiscoverPotionUpgrades(targets, done, includeStocked)
                         local targetMatches = false
                         for _, latest in ipairs(A.potionTargets or {}) do
                             if latest.kind == target.kind and latest.sourceID == target.sourceID and latest.target == target.target
-                                and latest.countBank == target.countBank then targetMatches = true; break end
+                                and latest.countBank == target.countBank
+                                and latest.observed == target.observed then targetMatches = true; break end
                         end
                         local tiers = _G.FluxRestockTiers
                         if InCombatLockdown() or level ~= PlayerLevel() or not fresh or fresh.kind ~= target.kind
                             or fresh.effective ~= candidate.effective or (ref and ref.itemID) ~= referenceID
                             or (ref and ref.effective) ~= referenceTier or not targetMatches or freshCap ~= cap
                             or freshInherited ~= inherited or freshUnlimited ~= inheritedUnlimited
+                            or not HasCurrentOffer(candidate.itemID, book, target.target, cap)
                             or not tiers or not tiers.ApplyAuctionTierUpgrade then
                             A.Invalidate("changed")
                             A.Defer(0, function() if A.active and A.houseOpen then A.PrepareNext() end end)
@@ -361,6 +462,9 @@ function A.DiscoverPotionUpgrades(targets, done, includeStocked)
                 TargetDone()
             end
             local book = A.priceBooks[candidate.itemID]
+            if IsKnownVendor(candidate.itemID) and A.HasFreshVendorAuctionBook then
+                book = A.HasFreshVendorAuctionBook(candidate.itemID)
+            end
             if book and GetTime() - book.at < 30 then Check(book)
             else A.BeginSearch({ itemID = candidate.itemID, target = target.target, unitsPerItem = 1 }, Check) end
         end

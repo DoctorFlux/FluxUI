@@ -30,7 +30,8 @@ local professionWindowListeners = {}
 local pendingNativeCraft
 local nativeCraftRefresh = {}
 local observedNativePages = {}
-local logisticsIncoming, logisticsMailTaken = {}, {}
+local logisticsIncoming, logisticsMailTaken, networkIncoming = {}, {}, {}
+local logisticsObservedMail, logisticsMailRevision = {}, nil
 local mailOpen, merchantOpen = false, false
 local busy, taking, buying
 local bankTargets = {}
@@ -133,10 +134,31 @@ local function LogisticsVendorState()
     local state = State("vendor", items)
     state.vendorProvider, state.vendorKey = provider, stage.key
     state.contextOpen = not (issecretvalue and issecretvalue(stage.canBuy)) and stage.canBuy == true
+    state.waitingForCraft = not state.contextOpen
+        and not (issecretvalue and issecretvalue(stage.waitingForCraft)) and stage.waitingForCraft == true
+    state.beforeNetworkMail = not (issecretvalue and issecretvalue(stage.beforeNetworkMail)) and stage.beforeNetworkMail == true
+    state.beforeMail = not (issecretvalue and issecretvalue(stage.beforeMail)) and stage.beforeMail == true
     return state
 end
 
-local function LogisticsCraftState()
+local function BagSpaceLimited()
+    local free = Flux.Container and Flux.Container.GetTotalFreeBagSlots
+    local mail = Flux.Mail
+    return N(free and free()) == 0 or (mail and mail.IsRestockSpaceBlocked and mail.IsRestockSpaceBlocked())
+end
+
+local function LogisticsActiveCraftState()
+    local reader = logisticsCraft and logisticsCraft.GetActiveCraft
+    if not reader then return end
+    local ok, itemID, quantity = pcall(reader)
+    quantity = N(quantity)
+    if not ok or not PositiveInteger(itemID) or not quantity or quantity % 1 ~= 0 then return end
+    local state = State("crafting", { [itemID] = quantity })
+    state.logistics = { itemID = itemID, outputQuantity = quantity }
+    return state
+end
+
+local function LogisticsCraftState(makeSpace)
     if not logisticsCraft or A.transaction or A.ownsQuote or A.state == "quoting" then return end
     if logisticsCraft.GetPreparedNativeCraft then
         local ok, prepared = pcall(logisticsCraft.GetPreparedNativeCraft)
@@ -147,15 +169,34 @@ local function LogisticsCraftState()
             return state
         end
     end
-    local ok, ready = pcall(logisticsCraft.GetReady)
+    local ok, ready = pcall(logisticsCraft.GetReady, makeSpace)
     if not ok or type(ready) ~= "table" or not PositiveInteger(ready.jobId)
         or not PublicKey(ready.taskId) or not PublicKey(ready.planRevision)
         or not PositiveInteger(ready.itemID) or not PositiveInteger(ready.quantity)
-        or not PositiveInteger(ready.outputQuantity) then return end
+        or not PositiveInteger(ready.outputQuantity) or makeSpace and not PositiveInteger(ready.freeSlots) then return end
     local state = State("craft", { [ready.itemID] = ready.outputQuantity })
     state.quantity = ready.quantity
     state.logistics = { jobId = ready.jobId, taskId = ready.taskId, planRevision = ready.planRevision,
         itemID = ready.itemID, quantity = ready.quantity, outputQuantity = ready.outputQuantity }
+    if not (issecretvalue and issecretvalue(ready.prerequisite)) and ready.prerequisite == true then
+        state.logistics.prerequisite = true
+    end
+    local essenceAction = PublicKey(ready.essenceAction) and ready.essenceAction
+    if essenceAction == "Split" or essenceAction == "Combine" then
+        if makeSpace or not PositiveInteger(ready.essenceInputItemID) or not PositiveInteger(ready.essenceInputQuantity)
+            or ready.essenceInputItemID == ready.itemID or ready.quantity ~= 1
+            or (issecretvalue and issecretvalue(ready.essenceBlocked)) then return end
+        local input, output = essenceAction == "Split" and 1 or 3, essenceAction == "Split" and 3 or 1
+        if ready.essenceInputQuantity ~= input or ready.outputQuantity ~= output then return end
+        state.logistics.essenceAction = essenceAction
+        state.logistics.essenceInputItemID, state.logistics.essenceInputQuantity = ready.essenceInputItemID, input
+        state.essenceBlocked = ready.essenceBlocked == true
+    elseif essenceAction then
+        return
+    end
+    if makeSpace then
+        state.logistics.makeSpace, state.logistics.freeSlots = true, ready.freeSlots
+    end
     if not (issecretvalue and issecretvalue(ready.direct)) and ready.direct == true then
         state.logistics.direct = true
     end
@@ -171,6 +212,142 @@ local function LogisticsCraftState()
     return state
 end
 
+local function LogisticsReviewState()
+    local provider = logisticsCraft
+    if not provider or not provider.GetReview or A.transaction or A.ownsQuote or A.state == "quoting" then return end
+    local ok, ready = pcall(provider.GetReview)
+    if not ok or type(ready) ~= "table" or not PositiveInteger(ready.jobId)
+        or not PublicKey(ready.taskId) or not PublicKey(ready.planRevision) or not PublicKey(ready.review)
+        or not PositiveInteger(ready.itemID) or not PositiveInteger(ready.quantity) then return end
+    local state = State("review", { [ready.itemID] = ready.quantity })
+    state.logistics = { jobId = ready.jobId, taskId = ready.taskId, planRevision = ready.planRevision,
+        itemID = ready.itemID, quantity = ready.quantity, review = ready.review }
+    currentCraftProvider = provider
+    return state
+end
+
+local function LogisticsEnchantState()
+    local provider = logisticsCraft
+    if not provider or not provider.GetEnchant or A.transaction or A.ownsQuote or A.state == "quoting" then return end
+    local ok, ready = pcall(provider.GetEnchant)
+    if not ok or type(ready) ~= "table" or not PositiveInteger(ready.jobId)
+        or not PublicKey(ready.taskId) or not PublicKey(ready.planRevision) or not PublicKey(ready.recipeId)
+        or not PublicKey(ready.recipeName) or not PositiveInteger(ready.quantity) then return end
+    local icon = ready.icon
+    if issecretvalue and issecretvalue(icon) then return end
+    if icon ~= nil and not (PositiveInteger(icon) or PublicKey(icon)) then return end
+    local state = State("enchant", {})
+    state.name, state.quantity = ready.recipeName, ready.quantity
+    state.icon = (PositiveInteger(icon) or PublicKey(icon)) and icon or "Interface\\Icons\\Trade_Engraving"
+    state.logistics = {jobId = ready.jobId, taskId = ready.taskId, planRevision = ready.planRevision,
+        recipeId = ready.recipeId, recipeName = ready.recipeName, icon = ready.icon, quantity = ready.quantity}
+    if ready.targetKey ~= nil then
+        if not PublicKey(ready.targetKey) or not PublicKey(ready.targetName) or not PositiveInteger(ready.targetItemID) then return end
+        state.targetName = ready.targetName
+        state.logistics.targetKey, state.logistics.targetName = ready.targetKey, ready.targetName
+        state.logistics.targetItemID = ready.targetItemID
+    end
+    currentCraftProvider = provider
+    return state
+end
+
+local characterPhases = {
+    ["prepare-mail"] = true, ["send-mail"] = true, ["open-mailbox"] = true,
+    ["collect-mail"] = true, deposit = true, ["check-mail"] = true, ["craft-order"] = true,
+    ["log-out"] = true, ["retrieve-bank"] = true, ["retrieve-mail"] = true, ["retrieve-warband"] = true,
+}
+
+local characterSelectionKeys = {"viewerKey", "identity", "reference"}
+
+local function NetworkStage(stage)
+    if PublicKey(stage) and (stage == "supply" or stage == "prerequisite") then return stage end
+end
+
+local function CharacterSelection(ready)
+    if issecretvalue and issecretvalue(ready) or type(ready) ~= "table"
+        or not (PositiveInteger(ready.orderID) or PublicKey(ready.orderID))
+        or not PublicKey(ready.actorKey) or not PublicKey(ready.actorName)
+        or not (PositiveInteger(ready.revision) or PublicKey(ready.revision))
+        or not PositiveInteger(ready.itemID) or not PositiveInteger(ready.quantity) then return end
+    local phase, expiresAt = ready.phase, ready.expiresAt
+    local stage = NetworkStage(ready.workflowStage)
+    if issecretvalue and issecretvalue(phase) or phase ~= nil and (not PublicKey(phase) or not characterPhases[phase]) then return end
+    if issecretvalue and issecretvalue(expiresAt) or expiresAt ~= nil and not PositiveInteger(expiresAt) then return end
+    local pending = ready.pendingQuantity
+    if issecretvalue and issecretvalue(pending) or pending ~= nil
+        and (not PositiveInteger(pending) or pending < ready.quantity) then return end
+    local selection = {orderID = ready.orderID, actorKey = ready.actorKey, actorName = ready.actorName,
+        revision = ready.revision, itemID = ready.itemID, quantity = ready.quantity, phase = phase,
+        expiresAt = expiresAt, pendingQuantity = pending, workflowStage = stage}
+    for _, field in ipairs(characterSelectionKeys) do
+        local value = ready[field]
+        if issecretvalue and issecretvalue(value) or value ~= nil and not PublicKey(value) then return end
+        selection[field] = value
+    end
+    if phase == "log-out" and (not (expiresAt or stage) or not selection.viewerKey
+        or selection.viewerKey == ready.actorKey) then return end
+    return selection
+end
+
+local function LogisticsCharacterState()
+    local provider = logisticsCraft
+    if not provider or not (provider.GetCharacterActions or provider.GetCharacter)
+        or A.transaction or A.ownsQuote or A.state == "quoting" then return end
+    local ok, list, stage = pcall(provider.GetCharacterActions or provider.GetCharacter)
+    if not ok or issecretvalue and issecretvalue(list) or type(list) ~= "table" then return end
+    if not provider.GetCharacterActions then list = {list} end
+    stage = NetworkStage(stage)
+    local items, actions = {}, {}
+    local primary, mixed
+    for _, ready in ipairs(list) do
+        local selection = CharacterSelection(ready)
+        if selection and selection.workflowStage == stage then
+            primary = primary or selection
+            if primary.phase ~= selection.phase or primary.actorKey ~= selection.actorKey then mixed = true end
+            local id = selection.itemID
+            items[id] = (items[id] or 0) + (selection.pendingQuantity or selection.quantity)
+            if not actions[id] then actions[id] = {} end
+            actions[id][#actions[id] + 1] = selection
+        end
+    end
+    if not primary then return nil, stage end
+    local state = State("character", items)
+    state.actorName, state.phase, state.expiresAt = primary.actorName, primary.phase, primary.expiresAt
+    state.logistics, state.characterActions, state.mixedCharacterActions = primary, actions, mixed
+    return state, stage
+end
+
+local function LogisticsFollowupState()
+    local mail
+    local mailboxOpen = F.IsContextOpen("mail")
+    local owner = Flux.Mail
+    local stage = mailboxOpen and owner and owner.GetLogisticsRestockStage and owner.GetLogisticsRestockStage()
+    local assessed = type(stage) == "table"
+    if assessed and next(stage) then
+        mail = State("mail", Copy(stage))
+        mail.companionMail = true
+        return mail
+    end
+    if next(logisticsIncoming) or next(logisticsObservedMail) then
+        local items = Copy(logisticsIncoming)
+        for id, quantity in pairs(logisticsObservedMail) do items[id] = math.max(items[id] or 0, quantity) end
+        mail = State("mail", items)
+        mail.companionMail, mail.deferred = true, assessed
+        if mailboxOpen and not assessed then return mail end
+    end
+    local vendor = LogisticsVendorState()
+    if vendor and (vendor.contextOpen or vendor.waitingForCraft) then return vendor end
+    local craft = LogisticsCraftState()
+    if craft then return craft end
+    local enchant = LogisticsEnchantState()
+    if enchant then return enchant end
+    if vendor and vendor.beforeNetworkMail then return vendor end
+    if vendor and vendor.beforeMail then return vendor, true end
+    local review = LogisticsReviewState()
+    if review then return review end
+    return mail or vendor, mail ~= nil or vendor ~= nil
+end
+
 local function NativeProfessionAction(job)
     local task = current and current.kind == "craft" and not current.settling and current.task
     local plan = task and job and job.outputs[task.parentID]
@@ -183,17 +360,18 @@ local function NativeProfessionAction(job)
     return state
 end
 
-local function LogisticsProfessionAction()
+local function LogisticsProfessionAction(makeSpace)
     local provider = logisticsCraft
     if not provider or not provider.GetProfession then return end
-    local ok, ready = pcall(provider.GetProfession)
+    local ok, ready = pcall(provider.GetProfession, makeSpace)
     if not ok or type(ready) ~= "table" or not PositiveInteger(ready.jobId)
         or not PublicKey(ready.taskId) or not PublicKey(ready.planRevision) or not PositiveInteger(ready.itemID)
         or not PositiveInteger(ready.quantity) or not PositiveInteger(ready.outputQuantity)
-        or not PositiveInteger(ready.professionID) then return end
-    local state = State("profession", { [ready.itemID] = 1 })
-    local name = PublicKey(ready.professionName) and ready.professionName or state.name
+        or not PositiveInteger(ready.professionID) or makeSpace and not PositiveInteger(ready.freeSlots) then return end
     local queueSwitch = not (issecretvalue and issecretvalue(ready.queueSwitch)) and ready.queueSwitch == true
+    local processOnOpen = queueSwitch and not (issecretvalue and issecretvalue(ready.processOnOpen)) and ready.processOnOpen == true
+    local state = State("profession", { [ready.itemID] = processOnOpen and ready.outputQuantity or 1 })
+    local name = PublicKey(ready.professionName) and ready.professionName or state.name
     state.name, state.provider, state.canAct = name, provider, true
     state.profession = { id = ready.professionID, name = name }
     -- The tracked queue opener needs the original physical click, not a spell overlay.
@@ -202,7 +380,14 @@ local function LogisticsProfessionAction()
     end
     state.logistics = { jobId = ready.jobId, taskId = ready.taskId, planRevision = ready.planRevision,
         itemID = ready.itemID, quantity = ready.quantity, outputQuantity = ready.outputQuantity,
-        professionID = ready.professionID, professionName = name, queueSwitch = queueSwitch or nil }
+        professionID = ready.professionID, professionName = name, queueSwitch = queueSwitch or nil,
+        processOnOpen = processOnOpen or nil }
+    if not (issecretvalue and issecretvalue(ready.prerequisite)) and ready.prerequisite == true then
+        state.logistics.prerequisite = true
+    end
+    if makeSpace then
+        state.logistics.makeSpace, state.logistics.freeSlots = true, ready.freeSlots
+    end
     return state
 end
 
@@ -345,11 +530,15 @@ function F.CanAct(state)
         and automaticAttempt.submitted and automaticAttempt.kind == state.kind
         and SameMap(automaticAttempt.items, state.items) then return false end
     if state.kind == "auction" then return state.offer == A.GetFollowupOffer() end
+    if state.kind == "review" or state.kind == "enchant" or state.kind == "character" then
+        return currentCraftProvider == logisticsCraft and not A.transaction and not A.ownsQuote and A.state ~= "quoting"
+            and (state.kind ~= "enchant" or A.IsInventoryReliable() == true)
+    end
     if state.kind == "craft" then
         if state.logisticsPrepared then return false end
         if state.logistics then
             return currentCraftProvider == logisticsCraft and not A.transaction and not A.ownsQuote
-                and A.IsInventoryReliable()
+                and not state.essenceBlocked and A.IsInventoryReliable()
         end
         if not F.CanCraft then return false end
         local canCraft, operations = F.CanCraft(state.task)
@@ -829,13 +1018,16 @@ function F.GetProfessionWindowAction() return professionWindowAction end
 
 local function PublishProfessionWindowAction(state)
     if state and (state.settling or state.kind ~= "craft" and state.kind ~= "crafting"
-        and state.kind ~= "profession") then state = nil end
+        and state.kind ~= "profession" and state.kind ~= "review" and state.kind ~= "enchant"
+        and (state.kind ~= "vendor" or not state.vendorProvider)) then state = nil end
     local previous = professionWindowAction
     if previous == state or previous and state and previous.kind == state.kind
         and previous.name == state.name and previous.quantity == state.quantity and previous.canAct == state.canAct
         and previous.nativeCraft == state.nativeCraft and previous.nativeCraftPrepared == state.nativeCraftPrepared
         and previous.nativeCraftOperations == state.nativeCraftOperations and previous.plan == state.plan
         and previous.provider == state.provider and SameMap(previous.items, state.items)
+        and previous.vendorProvider == state.vendorProvider and previous.vendorKey == state.vendorKey
+        and previous.waitingForCraft == state.waitingForCraft
         and (not previous.task and not state.task or SameCraftTask(previous.task, state.task))
         and (not previous.profession and not state.profession or SameMap(previous.profession, state.profession))
         and (not previous.logistics and not state.logistics or SameMap(previous.logistics, state.logistics)) then return end
@@ -856,6 +1048,19 @@ function F.UnregisterProfessionWindowListener(listener)
     professionWindowListeners[listener] = nil
 end
 
+function F.RefreshCraftProgress()
+    if refreshing or dispatching or InCombatLockdown()
+        or not current or current.kind ~= "crafting" or not current.logistics then return end
+    local progress = LogisticsActiveCraftState()
+    if not progress or progress.itemID ~= current.itemID or progress.quantity >= current.quantity then return end
+    -- The regular refresh owns stage changes. A batch progress update only
+    -- republishes its count, without rebuilding vendor or mailbox plans.
+    progress.canAct = false
+    current = progress
+    PublishProfessionWindowAction(current)
+    if F.Paint then F.Paint(current) end
+end
+
 function F.ClickProfessionWindowAction(shown)
     if not shown or shown ~= professionWindowAction or shown.canAct ~= true or shown.nativeCraftPrepared then return end
     if shown.kind == "profession" then return F.ClickProfession(professionAction) end
@@ -871,6 +1076,23 @@ function F.GetVendorTargets()
     -- Lifecycle notifications own publication; execution revalidates live needs.
     return current and current.kind == "vendor" and not current.vendorProvider and Copy(current.items) or {}
 end
+
+local function CanDeferForNetwork(state)
+    if not state then return true end
+    if state.settling or state.logisticsPrepared or state.waitingForCraft then return false end
+    local kind = state.kind
+    if kind == "mail" or kind == "bank" or kind == "vendor" then
+        if state.companionMail and state.deferred then return true end
+        if state.vendorProvider then return not state.contextOpen and not state.beforeNetworkMail and not state.beforeMail end
+        return not F.IsContextOpen(kind)
+    end
+    return kind == "waiting" or kind == "craft" or kind == "review" or kind == "enchant"
+end
+
+local function IsPrerequisite(state)
+    return state and state.logistics and state.logistics.prerequisite == true
+end
+
 function F.Refresh(reason)
     if refreshing or dispatching then return end
     if InCombatLockdown() then
@@ -886,28 +1108,67 @@ function F.Refresh(reason)
     current = job and Build(job) or nil
     countMemo, currentJob = nil, job and Job()
     currentCraftProvider = nil
-    if not current or current.kind == "waiting" then
+    local passiveSupply, spaceCraft, spaceProfession
+    local activeCraft = LogisticsActiveCraftState()
+    if activeCraft then
+        current = activeCraft
+    elseif logisticsCraft and not busy and not taking and not buying and not A.transaction and not A.ownsQuote
+        and A.state ~= "quoting" and (not current or not current.settling)
+        and BagSpaceLimited() then
+        spaceCraft = LogisticsCraftState(true)
+        if not spaceCraft then spaceProfession = LogisticsProfessionAction(true) end
+    end
+    if spaceCraft then
+        current = spaceCraft
+    elseif not spaceProfession and (not current or current.kind == "waiting") then
         local offer = A.GetFollowupOffer and A.GetFollowupOffer()
         if offer then
             current = State("auction", { [offer.itemID] = offer.quantity })
             current.offer = offer
-        elseif next(logisticsIncoming) then
-            current = State("mail", Copy(logisticsIncoming))
-            current.companionMail = true
         else
-            current = LogisticsVendorState() or LogisticsCraftState() or current
+            local state
+            state, passiveSupply = LogisticsFollowupState()
+            current = state or current
+        end
+    end
+    local character, workflowStage, prerequisiteProfession, orderedWorkflow
+    if logisticsCraft and not busy and not taking and not buying and CanDeferForNetwork(current) then
+        character, workflowStage = LogisticsCharacterState()
+        if workflowStage and not (pendingNativeCraft and pendingNativeCraft.prepared)
+            and not CompanionNativeCraftBusy() then
+            local prerequisite
+            if workflowStage == "prerequisite" then
+                if current and current.kind == "craft" and current.logistics and not spaceCraft then
+                    prerequisite = current
+                else
+                    prerequisite = LogisticsCraftState()
+                end
+                if prerequisite and not (prerequisite.logisticsPrepared or IsPrerequisite(prerequisite)) then
+                    prerequisite = nil
+                end
+                if not prerequisite then
+                    local action = LogisticsProfessionAction()
+                    if IsPrerequisite(action) then prerequisiteProfession = action end
+                end
+            end
+            current = prerequisite or not prerequisiteProfession and character or nil
+            if character and current == character then currentCraftProvider = logisticsCraft end
+            orderedWorkflow, spaceCraft, spaceProfession = true, nil, nil
         end
     end
     if not currentJob then automaticAttempt, requestedStage = nil, nil end
-    if automaticAttempt and current and current.kind ~= "waiting" and current.kind ~= automaticAttempt.kind then automaticAttempt = nil end
-    if requestedStage and (not current or requestedStage ~= current.kind) then requestedStage = nil end
+    if not spaceCraft and not spaceProfession then
+        if automaticAttempt and current and current.kind ~= "waiting" and current.kind ~= automaticAttempt.kind then automaticAttempt = nil end
+        if requestedStage and (not current or requestedStage ~= current.kind) then requestedStage = nil end
+    end
     if current then
         if not current.vendorProvider then current.contextOpen = F.IsContextOpen(current.kind) end
         local canAct, operations = F.CanAct(current)
         current.canAct = canAct
         RefreshCompanionWhenBagsSettle(current)
         if current.kind == "craft" and F.UsesNativeCraftHandoff
-            and not (current.logistics and (current.logistics.direct or current.logistics.resume)) then
+            and not (current.logistics and (current.logistics.direct or current.logistics.resume
+                or current.logistics.essenceAction)) then
             current.nativeCraft = F.UsesNativeCraftHandoff() == true and not (current.task and current.task.legacy)
             if current.nativeCraft then
                 current.nativeCraftOperations = current.nativeCraftPrepared or current.logistics and current.logistics.quantity
@@ -930,14 +1191,21 @@ function F.Refresh(reason)
     end
     -- An idle pass with no published goals has run no job-changing callbacks.
     Listen((job ~= nil or hadBankGoals) and Job() ~= nil)
-    professionAction = nil
+    professionAction = spaceProfession or prerequisiteProfession
     local kind = current and current.kind
-    if not busy and not A.transaction and not A.ownsQuote and A.state ~= "quoting"
+    if not orderedWorkflow and not spaceCraft and not professionAction and not busy and not A.transaction and not A.ownsQuote and A.state ~= "quoting"
         and not (current and (current.logisticsPrepared or current.settling))
-        and (not kind or kind == "waiting" or kind == "craft") then
+        and (not kind or kind == "waiting" or kind == "craft" or passiveSupply) then
         professionAction = NativeProfessionAction(currentJob)
         if not professionAction and (kind ~= "craft" or current.logistics) then
             professionAction = LogisticsProfessionAction()
+        end
+    end
+    if not orderedWorkflow and not professionAction and not busy and not taking and not buying
+        and (not current or current.kind == "waiting" and not current.settling) then
+        if character then
+            current, currentCraftProvider = character, logisticsCraft
+            current.canAct = F.CanAct(current)
         end
     end
     PublishProfessionWindowAction(professionAction or current)
@@ -947,7 +1215,8 @@ function F.Refresh(reason)
     local sameAttempt = state and automaticAttempt and automaticAttempt.kind == state.kind
         and SameMap(automaticAttempt.items, state.items)
         and (automaticAttempt.submitted or SameMap(automaticAttempt.facts, AttemptFacts()))
-    if state and not state.companionMail and not state.vendorProvider and not state.settling and state.contextOpen
+    if not spaceProfession and state and not state.companionMail and not state.vendorProvider
+        and not state.settling and state.contextOpen
         and (state.kind == "mail" or state.kind == "bank" or state.kind == "vendor")
         and (requestedStage == state.kind or F.IsAutoEnabled() and not sameAttempt) then
         dispatching = true
@@ -961,7 +1230,25 @@ function F.Refresh(reason)
     end
 end
 
-function F.RefreshLogistics()
+function F.GetNetworkIncoming(itemID)
+    return PositiveInteger(itemID) and networkIncoming[itemID] or 0
+end
+
+function F.SetNetworkIncoming(items)
+    local incoming = {}
+    if type(items) == "table" then
+        for id, quantity in pairs(items) do
+            if PositiveInteger(id) and PositiveInteger(quantity) then incoming[id] = quantity end
+        end
+    end
+    if SameMap(networkIncoming, incoming) then return end
+    networkIncoming = incoming
+    -- The tracked quantity is display-only. The native restock mailbox still
+    -- handles its existing own receipts and ordinary item-ID collection.
+    if A.UpdateUI then A.UpdateUI() end
+end
+
+local function RefreshLogistics(onlyChanged)
     local incoming = {}
     if logisticsCraft and logisticsCraft.GetIncoming then
         local ok, items = pcall(logisticsCraft.GetIncoming)
@@ -976,27 +1263,81 @@ function F.RefreshLogistics()
         local confirmed = math.max(0, (logisticsIncoming[id] or 0) - (incoming[id] or 0))
         logisticsMailTaken[id] = taken > confirmed and taken - confirmed or nil
     end
-    local changed = not SameMap(logisticsIncoming, incoming)
-    logisticsIncoming = incoming
-    F.Refresh()
+    local observed, revision = {}, nil
+    if logisticsCraft and logisticsCraft.GetObservedMail then
+        local ok, items = pcall(logisticsCraft.GetObservedMail)
+        if ok and type(items) == "table" then
+            for id, quantity in pairs(items) do
+                if PositiveInteger(id) and PositiveInteger(quantity) then observed[id] = quantity end
+            end
+        end
+    end
+    if logisticsCraft and logisticsCraft.GetMailPlanRevision then
+        local ok, key = pcall(logisticsCraft.GetMailPlanRevision)
+        if ok and PublicKey(key) then revision = key end
+    end
+    local changed = not SameMap(logisticsIncoming, incoming) or not SameMap(logisticsObservedMail, observed)
+        or logisticsMailRevision ~= revision
+    logisticsIncoming, logisticsObservedMail, logisticsMailRevision = incoming, observed, revision
+    local network
+    if logisticsCraft and logisticsCraft.GetNetworkIncoming then
+        local ok, items = pcall(logisticsCraft.GetNetworkIncoming)
+        if ok then network = items end
+    end
+    local previousNetwork = networkIncoming
+    F.SetNetworkIncoming(network)
+    if not onlyChanged or changed or networkIncoming ~= previousNetwork
+        or F.IsContextOpen("mail") or F.IsContextOpen("bank") or F.IsContextOpen("vendor") then
+        F.Refresh()
+    end
     local mail = Flux.Mail
     if changed and mail and mail.NotifyRestockTargetsChanged then mail.NotifyRestockTargetsChanged() end
+end
+
+function F.RefreshLogistics()
+    RefreshLogistics(false)
+end
+
+function F.RefreshLogisticsIfChanged()
+    -- A queued paint can be reused. Receipt offsets still settle for every observation.
+    RefreshLogistics(true)
 end
 
 function F.RegisterLogisticsCraft(provider)
     if provider ~= nil and (type(provider) ~= "table" or type(provider.GetReady) ~= "function"
         or type(provider.Process) ~= "function"
+        or provider.GetActiveCraft ~= nil and type(provider.GetActiveCraft) ~= "function"
+        or provider.PrepareEssence ~= nil and type(provider.PrepareEssence) ~= "function"
         or provider.GetPreparedNativeCraft ~= nil and type(provider.GetPreparedNativeCraft) ~= "function"
         or provider.GetIncoming ~= nil and type(provider.GetIncoming) ~= "function"
+        or provider.GetObservedMail ~= nil and type(provider.GetObservedMail) ~= "function"
+        or provider.GetMailPlanRevision ~= nil and type(provider.GetMailPlanRevision) ~= "function"
+        or provider.GetNetworkIncoming ~= nil and type(provider.GetNetworkIncoming) ~= "function"
         or provider.RevealNativeCraft ~= nil and type(provider.RevealNativeCraft) ~= "function"
         or provider.IsNativeCraftBusy ~= nil and type(provider.IsNativeCraftBusy) ~= "function"
         or (provider.GetVendorStage ~= nil or provider.BuyVendorStage ~= nil)
             and (type(provider.GetVendorStage) ~= "function" or type(provider.BuyVendorStage) ~= "function")
+        or (provider.GetReview ~= nil or provider.OpenReview ~= nil)
+            and (type(provider.GetReview) ~= "function" or type(provider.OpenReview) ~= "function")
+        or (provider.GetEnchant ~= nil or provider.ProcessEnchant ~= nil)
+            and (type(provider.GetEnchant) ~= "function" or type(provider.ProcessEnchant) ~= "function")
+        or provider.GetCharacterActions ~= nil and type(provider.GetCharacterActions) ~= "function"
+        or (provider.GetCharacter ~= nil or provider.GetCharacterActions ~= nil or provider.OpenCharacter ~= nil)
+            and (type(provider.OpenCharacter) ~= "function"
+                or provider.GetCharacter ~= nil and type(provider.GetCharacter) ~= "function"
+                or provider.GetCharacter == nil and provider.GetCharacterActions == nil)
         or (provider.GetProfession ~= nil or provider.OpenProfession ~= nil)
             and (type(provider.GetProfession) ~= "function" or type(provider.OpenProfession) ~= "function")) then return false end
-    logisticsCraft = provider and { GetReady = provider.GetReady, Process = provider.Process, GetIncoming = provider.GetIncoming,
+    logisticsCraft = provider and { GetReady = provider.GetReady, GetActiveCraft = provider.GetActiveCraft,
+        Process = provider.Process, GetIncoming = provider.GetIncoming, GetObservedMail = provider.GetObservedMail, GetMailPlanRevision = provider.GetMailPlanRevision,
+        PrepareEssence = provider.PrepareEssence,
+        GetNetworkIncoming = provider.GetNetworkIncoming,
         GetVendorStage = provider.GetVendorStage, BuyVendorStage = provider.BuyVendorStage,
         GetProfession = provider.GetProfession, OpenProfession = provider.OpenProfession, RevealNativeCraft = provider.RevealNativeCraft,
+        GetReview = provider.GetReview, OpenReview = provider.OpenReview,
+        GetEnchant = provider.GetEnchant, ProcessEnchant = provider.ProcessEnchant,
+        GetCharacter = provider.GetCharacter, OpenCharacter = provider.OpenCharacter,
+        GetCharacterActions = provider.GetCharacterActions,
         IsNativeCraftBusy = provider.IsNativeCraftBusy, GetPreparedNativeCraft = provider.GetPreparedNativeCraft }
     logisticsMailTaken = {}
     F.RefreshLogistics()
@@ -1043,11 +1384,37 @@ Dispatch = function(state, manual)
     end
 end
 
-function F.Click()
+local function CompanionSelection(state, itemID)
+    if state.kind == "character" and itemID ~= nil then
+        local actions = state.characterActions and state.characterActions[itemID]
+        return actions and actions[1]
+    end
+    return state.logistics
+end
+
+local function CraftInventoryReady()
+    local ri = _G.FluxRestock and FluxRestock.Inv
+    return ri and ri.IsReliable and ri.IsReliable() and not (Inv.IsBagStorm and Inv.IsBagStorm())
+end
+
+function F.PrepareEssence(shown, itemID)
+    if not shown or shown ~= current or shown.kind ~= "craft" or shown.nativeCraftPrepared
+        or not shown.logistics or not shown.logistics.essenceAction
+        or itemID ~= nil and itemID ~= shown.logistics.itemID
+        or not F.CanAct(shown) or not CraftInventoryReady() then return end
+    local prepare = currentCraftProvider and currentCraftProvider.PrepareEssence
+    -- The companion checks the exact queue task and carried slot. Repainting
+    -- here could move or disarm the secure button during its hardware click.
+    if prepare then return prepare(Copy(shown.logistics)) end
+end
+
+function F.Click(itemID, prepareEssence)
+    if prepareEssence then return F.PrepareEssence(current, itemID) end
     if InCombatLockdown() then return end
     local shown = current
     if not shown then return end
-    local displayed = shown.logistics
+    if shown.logistics and shown.logistics.essenceAction then return end
+    local displayed = CompanionSelection(shown, itemID)
     local displayedProvider = currentCraftProvider
     if shown.companionMail then F.RefreshLogistics() else F.Refresh() end
     local state = current
@@ -1059,9 +1426,8 @@ function F.Click()
         A.ClickFollowupOffer(shown.offer)
         return
     end
-    local ri = _G.FluxRestock and FluxRestock.Inv
-    if state.kind ~= "mail" then
-        if not ri or not ri.IsReliable or not ri.IsReliable() or (Inv.IsBagStorm and Inv.IsBagStorm()) then return end
+    if state.kind ~= "mail" and state.kind ~= "review" and state.kind ~= "character" then
+        if not CraftInventoryReady() then return end
     end
     if state.vendorProvider then
         if shown.vendorKey ~= state.vendorKey or not SameMap(shown.items, state.items) or not F.CanAct(state) then return end
@@ -1075,10 +1441,16 @@ function F.Click()
     if displayed or state.logistics then
         -- A refresh may repaint this button for a different job. This press
         -- belongs to the exact companion task the player could already see.
-        if not displayed or not state.logistics or displayedProvider ~= currentCraftProvider
-            or not SameMap(displayed, state.logistics) or not F.CanAct(state) then return end
+        local selection = CompanionSelection(state, itemID)
+        if not displayed or not selection or displayedProvider ~= currentCraftProvider
+            or not SameMap(displayed, selection) or not F.CanAct(state) or state.essenceBlocked then return end
+        if state.logistics.essenceAction and currentCraftProvider.PrepareEssence then return end
         dispatching = true
-        local ok, err = pcall(currentCraftProvider.Process, Copy(state.logistics))
+        local action = currentCraftProvider.Process
+        if state.kind == "review" then action = currentCraftProvider.OpenReview
+        elseif state.kind == "enchant" then action = currentCraftProvider.ProcessEnchant
+        elseif state.kind == "character" then action = currentCraftProvider.OpenCharacter end
+        local ok, err = pcall(action, Copy(selection))
         dispatching = nil
         F.Refresh()
         if not ok and geterrorhandler then geterrorhandler()(err) end

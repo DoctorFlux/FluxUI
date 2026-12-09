@@ -419,7 +419,7 @@ RefreshPanel = function(widget)
         end
 
         local rankNum = GetSpellRankNumber(spellID)
-        local rankFs = btn:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+        local rankFs = (_G.FluxThemeText or btn.CreateFontString)(btn, nil, "OVERLAY", "NumberFontNormalSmall")
         rankFs:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -1, 2)
         if rankNum then
             rankFs:SetText(tostring(rankNum))
@@ -480,7 +480,7 @@ local methods = {
             content:EnableMouse(true)
             self._fluxContent = content
 
-            local empty = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            local empty = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontHighlightSmall")
             empty:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
             empty:SetWidth(DEFAULT_CONTENT_W)
             empty:SetJustifyH("LEFT")

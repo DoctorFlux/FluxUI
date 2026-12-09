@@ -15,7 +15,6 @@ local listButtons = {}
 local cachedList = nil
 local spinner
 local merchantTab
-local bagEventsRegistered = false
 local QueryItems
 local RefreshScrollList -- Count refreshes above the renderer share this local.
 local metadataRetry
@@ -275,7 +274,7 @@ function Panel.InvalidateListCache()
 end
 
 function Panel.RefreshCountsOnly()
-    if not panelFrame or not panelFrame:IsShown() then
+    if not panelFrame or not panelFrame:IsVisible() then
         return
     end
     if not cachedList then
@@ -597,7 +596,7 @@ local function CreateListButton(parent, index)
     row.icon:SetSize(15, 15)
     row.icon:SetPoint("LEFT", row, "LEFT", 6, 0)
 
-    row.countText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    row.countText = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontHighlightSmall")
     row.countText:SetPoint("RIGHT", row, "RIGHT", -8, 0)
     row.countText:SetWidth(COUNT_COL_W)
     row.countText:SetJustifyH("RIGHT")
@@ -613,7 +612,7 @@ local function CreateListButton(parent, index)
     row.editBox:SetMaxLetters(4)
     row.editBox:Hide()
 
-    row.nameText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightLeft")
+    row.nameText = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontHighlightLeft")
     row.nameText:SetPoint("LEFT", row.icon, "RIGHT", 4, 0)
     row.nameText:SetPoint("RIGHT", row.countText, "LEFT", -6, 0)
     row.nameText:SetJustifyH("LEFT")
@@ -900,7 +899,7 @@ local function UpdateScrollChildWidth()
 end
 
 QueryItems = function()
-    if not panelFrame or not panelFrame:IsShown() then
+    if not panelFrame or not panelFrame:IsVisible() then
         CancelMetadataRetry()
         return
     end
@@ -953,7 +952,7 @@ end
 
 local function RefreshSelectedPanel()
     selectedRefreshPending = false
-    if panelFrame and panelFrame:IsShown() then
+    if panelFrame and panelFrame:IsVisible() then
         QueryItems()
     end
 end
@@ -1048,7 +1047,7 @@ local function EnsureStormPanelHook()
             return
         end
         pendingRefreshAfterStorm = false
-        if panelFrame and panelFrame:IsShown() then
+        if panelFrame and panelFrame:IsVisible() then
             Panel.RefreshCountsOnly()
         end
     end)
@@ -1056,7 +1055,7 @@ end
 
 local function RefreshScheduledCounts()
     refreshDebounceTimer = nil
-    if panelFrame and panelFrame:IsShown() then
+    if panelFrame and panelFrame:IsVisible() then
         Panel.RefreshCountsOnly()
     end
 end
@@ -1071,7 +1070,7 @@ local function ScheduleRefreshList()
         return
     end
     if not (C_Timer and C_Timer.After) then
-        if panelFrame and panelFrame:IsShown() then
+        if panelFrame and panelFrame:IsVisible() then
             Panel:RefreshList()
         end
         return
@@ -1079,19 +1078,6 @@ local function ScheduleRefreshList()
     local delay = IsVendorBurstActive() and RESTOCK_REFRESH_DEBOUNCE_BURST or RESTOCK_REFRESH_DEBOUNCE_IDLE
     refreshDebounceTimer = true
     C_Timer.After(delay, RefreshScheduledCounts)
-end
-
-local function SetupBagEvents()
-    if bagEventsRegistered or not panelFrame then
-        return
-    end
-    bagEventsRegistered = true
-    panelFrame:RegisterEvent("BAG_UPDATE_DELAYED")
-    panelFrame:SetScript("OnEvent", function(_, event)
-        if event == "BAG_UPDATE_DELAYED" and panelFrame:IsShown() then
-            ScheduleRefreshList()
-        end
-    end)
 end
 
 local function CreatePanelFrame()
@@ -1157,7 +1143,7 @@ local function CreatePanelFrame()
         RefreshScrollList()
     end)
 
-    local hint = panelFrame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local hint = (_G.FluxThemeText or panelFrame.CreateFontString)(panelFrame, nil, "OVERLAY", "GameFontDisableSmall")
     hint:SetPoint("BOTTOMLEFT", panelFrame.Inset or panelFrame, "BOTTOMLEFT", 8, 10)
     hint:SetPoint("BOTTOMRIGHT", panelFrame.Inset or panelFrame, "BOTTOMRIGHT", -8, 10)
     hint:SetWordWrap(true)
@@ -1168,7 +1154,7 @@ local function CreatePanelFrame()
     hideNotSoldCheck = CreateFrame("CheckButton", nil, panelFrame, "UICheckButtonTemplate")
     hideNotSoldCheck:SetSize(22, 22)
     hideNotSoldCheck:SetPoint("BOTTOMLEFT", panelFrame.Inset or panelFrame, "BOTTOMLEFT", 6, 28)
-    hideNotSoldCheck.text = hideNotSoldCheck:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    hideNotSoldCheck.text = (_G.FluxThemeText or hideNotSoldCheck.CreateFontString)(hideNotSoldCheck, nil, "OVERLAY", "GameFontHighlightSmall")
     hideNotSoldCheck.text:SetPoint("LEFT", hideNotSoldCheck, "RIGHT", 4, 0)
     hideNotSoldCheck.text:SetText("Show items not sold here")
     hideNotSoldCheck:SetScript("OnClick", function(self)
@@ -1204,32 +1190,37 @@ local function CreatePanelFrame()
     end
 
     local policy = _G.Flux and _G.Flux.RestockPolicy
-    local logistics = policy and policy.CreateActions(panelFrame, "vendor")
-    if logistics then
-        logistics:SetPoint("BOTTOMRIGHT", panelFrame.Inset or panelFrame, "BOTTOMRIGHT", -6, 28)
+    if policy and policy.Subscribe then
         policy.Subscribe("vendor-restock-view", function(_, reason)
             if reason ~= "inventory" then Panel.InvalidateListCache() end
-            if panelFrame:IsShown() then ScheduleRefreshList() end
+            if panelFrame:IsVisible() then ScheduleRefreshList() end
         end)
     end
 
     SetupDragDrop(panelFrame)
     SetupDragDrop(scrollFrame)
     SetupDragDrop(scrollChild)
-    SetupBagEvents()
 
-    panelFrame:SetScript("OnShow", function()
+    panelFrame:SetScript("OnEvent", function(self, event)
+        if event == "BAG_UPDATE_DELAYED" and self:IsVisible() then
+            ScheduleRefreshList()
+        end
+    end)
+
+    panelFrame:SetScript("OnShow", function(self)
+        self:RegisterEvent("BAG_UPDATE_DELAYED")
         Panel:OnTabSelected()
     end)
 
     panelFrame:SetScript("OnSizeChanged", function()
         UpdateScrollChildWidth()
-        if panelFrame:IsShown() then
+        if panelFrame:IsVisible() then
             Panel:RefreshList()
         end
     end)
 
-    panelFrame:SetScript("OnHide", function()
+    panelFrame:SetScript("OnHide", function(self)
+        self:UnregisterEvent("BAG_UPDATE_DELAYED")
         CancelMetadataRetry()
         for i = 1, #listButtons do
             local row = listButtons[i]
@@ -1266,8 +1257,7 @@ function Panel:Init()
     end
 
     if not merchantTab then
-        merchantTab = LibStub("SecureTabs-2.0"):Add(MerchantFrame)
-        merchantTab.frame = panelFrame
+        merchantTab = LibStub("SecureTabs-2.0"):Add(MerchantFrame, panelFrame, "Restock")
     end
     merchantTab.OnSelect = function()
         if FluxVendorAutoMerchantUI and FluxVendorAutoMerchantUI.OnBuyTabHidden then
@@ -1275,7 +1265,6 @@ function Panel:Init()
         end
         Panel:OnTabSelected()
     end
-    merchantTab:SetText("Restock")
     local FVID = _G.FluxVendorItemDisplay
     if FVID and FVID.ApplyPreDFMerchantSecureTabLayers then
         FVID.ApplyPreDFMerchantSecureTabLayers(MerchantFrame)

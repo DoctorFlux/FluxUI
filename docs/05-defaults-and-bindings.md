@@ -1,5 +1,14 @@
 # Game defaults, keyboard template and scale
 
+30 November. First-load verification covers supported scalar and bitfield
+defaults after the native world entry. A new character uses the client's
+character CVar scope. Blizzard's **These Settings** reapplies Flux defaults
+for the selected category, and the Keybindings category and **All Settings**
+restore the keyboard template in the active native set on the next frame
+out of combat, while the panel is open. CVar writes wait for the panel to
+close and for combat or Edit Mode to finish.
+[Client sources and validation](CLIENT_VALIDATION.md#first-load-defaults-and-blizzard-resets).
+
 Retail Sticky Targeting now uses Blizzard's registered inverted Controls
 setting when available, then verifies `deselectOnClick=1`; the raw CVar path
 remains for clients without the setting. General modern Settings callbacks
@@ -28,7 +37,7 @@ eight-write batching description below records the previous implementation.
 
 ## Automatic application
 
-Full settings apply on first account login when FluxUI_DB.accountDefaultsApplied is false. Encountered characters are recorded in FluxUI_DB.characters[charKey]. A later new character receives ApplyCharacterFirstLogin: character-stored CVars, nameplate bitfields, raid setup and chat class colors. The first-account keyboard pass starts on the first world-entry frame, selects the native account binding set, clears all bound keys and applies the supported Flux template. It records saved6 after SaveBindings(1), LoadBindings(1) and full key verification, then confirms version 6 after the next login restores the four bridge bindings. Older version-4/5 accounts with missing native bridge keys receive one migration repair; already bound and unmarked existing accounts keep their bindings. Unknown CVar scope is skipped so account preferences are preserved. The path accepts both C_CVar.GetCVarInfo table results and legacy GetCVarInfo tuples; unsupported CVars remain no-ops. Dynamic UI scale and camera maximum are recalculated before the character-scope filter. [Binding persistence rewrite](BINDING_PERSISTENCE_REWRITE.md).
+Full settings apply on first account login when FluxUI_DB.accountDefaultsApplied is false. Encountered characters are recorded in FluxUI_DB.characters[charKey]. A later new character receives ApplyCharacterFirstLogin: character-stored CVars, nameplate bitfields, raid setup and chat class colors. The first-account keyboard pass starts on the first world-entry frame. It loads the native account binding set, clears the assignments and applies the supported Flux template, then restores the character set if it was active before setup. It records saved6 after SaveBindings(1), LoadBindings(1) and full key verification, then confirms version 6 after the next login restores the four bridge bindings. Older version-4/5 accounts with missing native bridge keys receive one migration repair; already bound and unmarked existing accounts keep their bindings. Unknown CVar scope is skipped so account preferences are preserved. The path accepts both C_CVar.GetCVarInfo table results and legacy GetCVarInfo tuples; unsupported CVars remain no-ops. Dynamic UI scale and camera maximum are recalculated before the character-scope filter. [Binding persistence rewrite](BINDING_PERSISTENCE_REWRITE.md).
 
 There is no opt-in installer prompt in this flow. `Apply(force)` skips an already-applied account unless forced. Full application calls setting packs, keybind application, modified-click setup, raid/profile setup and chat setup, then marks the account flag. The first character is now marked seen only after `Apply` succeeds and sets that flag; a new character is marked seen only after its queued character CVar work completes without a Lua error. Some work is protected/deferred; the flags do not prove that every individual write succeeded.
 
@@ -59,11 +68,11 @@ ApplyKeybinds scans the native registry once, clears every bound key in batches 
 
 Bulk suppression prevents each `UPDATE_BINDINGS` from rebuilding every consumer. `FlushBindingRefreshAfterBulk` consolidates bar, mouseover, Extra Buttons, utility and trinket refresh, followed by guard release and a final late Extra Button refresh.
 
-[Bindings.xml](../Bindings.xml) supplies Flux command names/click routes. Conjure labels update from preferred available spells. `Flux.Hotkey` formats abbreviations and bundled mouse/scroll/Space glyphs. Shift takes display-prefix priority over Control; Alt is not a paging prefix. Conditional spell/chord routing is a separate Binding subsystem.
+[Bindings.xml](../Bindings.xml) declares the default keys for the 24 Flux commands with a chord in the template. The Single-Button Assistant remains available for manual assignment. The Lua template also covers Blizzard commands and supplies the full layout on first account setup and after explicit resets. Conjure labels update from preferred available spells. `Flux.Hotkey` formats abbreviations and bundled mouse/scroll/Space glyphs. Shift takes display-prefix priority over Control; Alt is not a paging prefix. Conditional spell/chord routing is a separate Binding subsystem.
 
 ## Settings packs and write routes
 
-`FLUX_DEFAULTS` groups controls, mouse/camera, names/nameplates, interface, raid/PVP, action bars, combat, social/chat and UI scale. Examples include auto-loot, combined bags, key-down actions, numeric cooldowns, enemy nameplates/class colors, Medium nameplates with 120% auras, compact party/power/heal displays, camera zoom and classic inline whispers. An existing nameplate size `3` migrates once to `2`; other values stay intact. A table entry is not proof of a write on every client: missing APIs/CVars and coupled settings have specific guards. [Raid/nameplate follow-up](RAID_NAMEPLATE_DEFAULTS.md).
+`FLUX_DEFAULTS` groups controls, mouse/camera, names, interface, raid/PVP, action bars, combat, social/chat and UI scale. Examples include auto-loot, combined bags, key-down actions, numeric cooldowns, compact party/power/heal displays, camera zoom and classic inline whispers. The native Nameplates preset uses Size 2, 100% aura scale, enemy-only stacking and zero debuff padding. The one-time migration from size `3` to `2` still applies. Supported values follow each client's CVar and Settings contracts. [Screenshot preset](19-nameplates.md#screenshot-nameplate-defaults).
 
 | Owner | Actual behavior |
 |---|---|
@@ -77,9 +86,24 @@ On modern Retail/Forever, `Write.MayUseSettingsAPI()` is false: it avoids `Setti
 
 Camera maximum zoom is resolved by `GetMaxCameraDistanceZoomFactor`; the table's 2.6 is not universal. Mouseover Cast also has an exception: wrap clients keep native mouseover off, while current Forever code leaves its native CVar to Blizzard's checkbox and updates Flux attributes. See [08-shared-services.md](08-shared-services.md).
 
+Forever polls Settings visibility only while the native panel is open
+and the soft-target or cast-bar default reassertion is pending. The
+owned frame detaches at close and the existing write runs on the
+next frame after the normal combat check.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#forever-idle-settings-watcher).
+
+The shared CVar writer observes closes while a Forever settings job
+is pending. Once the queue finishes, its reusable frame parks. Keyed
+work and the existing combat and Edit Mode write conditions apply.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#shared-settings-queue-idle-watcher).
+
+Classic Raid Self Highlight uses `findYourselfAnywhere`, `findYourselfModeCircle`, and `findYourselfModeIcon`. Combat text uses the client’s supported `floatingCombatText..._v2` settings. Action Bar locking and cooldown numbers are native CVars. Blizzard owns Disable Chat and Block Guild Invites through native Social settings proxies. [Classic Combat settings](https://github.com/Gethe/wow-ui-source/blob/4192ac60067fc55566182291bc67c85dd9b6794d/Interface/AddOns/Blizzard_SettingsDefinitions_Frame/Classic/CombatOverrides.lua) [Classic Social settings](https://github.com/Gethe/wow-ui-source/blob/4192ac60067fc55566182291bc67c85dd9b6794d/Interface/AddOns/Blizzard_SettingsDefinitions_Frame/Social.lua).
+
+Controls Auto Loot and Action Bars pickup both use Shift through the native `AUTOLOOTTOGGLE` and `PICKUPACTION` modified clicks. The pending binding save reapplies only the queued modifiers when the native binding set is refreshed. A Loot or Action Bars reset therefore preserves custom Self Cast and Focus Cast modifiers. [Modified-click save path](../FluxDefaultSettings.lua).
+
 ## Reset detection and state semantics
 
-Official Settings reset callbacks and legacy hooks/heuristics can reapply CVar and category packs. Modern Retail/Forever defer sensitive reset jobs until Settings closes. Blizzard Settings resets do not replay the Flux keyboard template; explicit Flux keyboard reset commands still can.
+Official Settings reset callbacks use Blizzard's category identity and the variables it registered to that category. Flux applies matching CVar recommendations and their proxy values after Settings closes. The Keybindings category, the dedicated Keybindings reset and All Settings restore and save the template on the next frame out of combat. Blizzard refreshes the visible rows from its binding-update event. Ordinary binding updates continue to refresh the addon without replaying the template.
 
 `GetState()` labels a small critical-CVar sample `FRESH`/`MODIFIED` by comparing to **Blizzard `GetCVarDefault`**, rather than the full Flux recommendation table. It is not an audit that Flux defaults are intact.
 
@@ -199,11 +223,12 @@ The tables below reproduce every literal entry from `DefaultKeyTemplate` and `FL
 | `ALT-MOUSEWHEELUP` | `FLUXTRINKET1` |
 | `ALT-MOUSEWHEELDOWN` | `FLUXTRINKET2` |
 
-### Scalar CVar recommendations (126)
+### Scalar CVar recommendations (146)
 
 | CVar | Literal recommendation |
 |---|---|
 | `autoClearAFK` | `1` |
+| `autoDismountFlying` | `0` |
 | `interactOnLeftClick` | `0` |
 | `lootUnderMouse` | `1` |
 | `autoLootDefault` | `1` |
@@ -211,15 +236,19 @@ The tables below reproduce every literal entry from `DefaultKeyTemplate` and `FL
 | `softTargetInteract` | `3` |
 | `softTargettingInteractKeySound` | `0` |
 | `stickyTargeting` | `0` |
+| `deselectOnClick` | `1` |
 | `combinedBags` | `1` |
-| `enableMouseoverCast` | `0` |
 | `ClipCursor` | `0` |
 | `mouseInvertPitch` | `0` |
 | `mouseLookSpeed` | `5.5` |
+| `cameraYawMoveSpeed` | `180` |
+| `cameraPitchMoveSpeed` | `90` |
 | `enableMouseSpeed` | `0` |
 | `autointeract` | `0` |
 | `cameraWaterCollision` | `0` |
 | `cameraFollowSpeed` | `5.5` |
+| `cameraYawSmoothSpeed` | `180` |
+| `cameraPitchSmoothSpeed` | `45` |
 | `cameraSmoothStyle` | `0` |
 | `cameraDistanceMaxZoomFactor` | `2.6` |
 | `cameraTerrainTilt` | `0` |
@@ -236,21 +265,15 @@ The tables below reproduce every literal entry from `DefaultKeyTemplate` and `FL
 | `UnitNameFriendlyMinionName` | `1` |
 | `UnitNameEnemyPlayerName` | `1` |
 | `UnitNameEnemyMinionName` | `1` |
-| `nameplateShowAll` | `1` |
-| `nameplateShowEnemies` | `1` |
-| `nameplateShowEnemyMinions` | `1` |
-| `nameplateShowEnemyMinus` | `1` |
-| `nameplateShowOffscreen` | `1` |
-| `nameplateShowFriendlyPlayers` | `0` |
-| `nameplateShowSelf` | `0` |
-| `nameplateSize` | `2` |
-| `nameplateAuraScale` | `1.2` |
-| `nameplateStyle` | `2` |
-| `nameplateShowClassColor` | `1` |
-| `nameplateShowFriendlyClassColor` | `0` |
 | `showTutorials` | `0` |
+| `Outline` | `2` |
 | `statusTextDisplay` | `BOTH` |
+| `statusText` | `1` |
+| `chatBubbles` | `1` |
 | `chatBubblesParty` | `1` |
+| `chatBubblesRaid` | `0` |
+| `ReplaceOtherPlayerPortraits` | `0` |
+| `ReplaceMyPlayerPortrait` | `0` |
 | `displayHelm` | `1` |
 | `displayCloak` | `1` |
 | `instantQuestText` | `1` |
@@ -260,6 +283,8 @@ The tables below reproduce every literal entry from `DefaultKeyTemplate` and `FL
 | `hideOutdoorWorldState` | `0` |
 | `rotateMinimap` | `0` |
 | `showMinimapClock` | `1` |
+| `showNewbieTips` | `1` |
+| `showLoadingScreenTips` | `1` |
 | `showDetailedTooltips` | `1` |
 | `threatShowNumeric` | `1` |
 | `threatWarning` | `3` |
@@ -302,8 +327,13 @@ The tables below reproduce every literal entry from `DefaultKeyTemplate` and `FL
 | `multiBarBottomRight` | `0` |
 | `ActionButtonUseKeyDown` | `1` |
 | `raidSelfHighlight` | `0` |
+| `findYourselfAnywhere` | `0` |
+| `findYourselfModeCircle` | `0` |
+| `findYourselfModeIcon` | `0` |
+| `findYourselfModeOutline` | `0` |
 | `showTargetOfTarget` | `1` |
 | `doNotFlashLowHealthWarning` | `0` |
+| `lossOfControl` | `1` |
 | `autoSelfCast` | `1` |
 | `occludedSilhouettePlayer` | `1` |
 | `assistedCombatHighlight` | `0` |
@@ -325,10 +355,24 @@ The tables below reproduce every literal entry from `DefaultKeyTemplate` and `FL
 | `showTimestamps` | `none` |
 | `useUIScale` | `1` |
 | `enableFloatingCombatText` | `0` |
+| `floatingCombatTextFloatMode_v2` | `1` |
+| `floatingCombatTextLowManaHealth_v2` | `1` |
+| `floatingCombatTextAuras_v2` | `0` |
+| `floatingCombatTextAuraFade_v2` | `0` |
+| `floatingCombatTextCombatState_v2` | `0` |
+| `floatingCombatTextDodgeParryMiss_v2` | `0` |
+| `floatingCombatTextDamageReduction_v2` | `0` |
+| `floatingCombatTextRepChanges_v2` | `0` |
+| `floatingCombatTextReactives_v2` | `1` |
+| `floatingCombatTextFriendlyHealers_v2` | `0` |
+| `floatingCombatTextComboPoints_v2` | `0` |
+| `floatingCombatTextEnergyGains_v2` | `0` |
+| `floatingCombatTextHonorGains_v2` | `0` |
 | `floatingCombatTextCombatDamage_v2` | `1` |
 | `floatingCombatTextCombatLogPeriodicSpells_v2` | `1` |
 | `floatingCombatTextPetMeleeDamage_v2` | `1` |
 | `floatingCombatTextCombatHealing_v2` | `1` |
+| `autoRangedCombat` | `1` |
 
 ### Nameplate enum bitfields
 
@@ -343,6 +387,6 @@ The tables below reproduce every literal entry from `DefaultKeyTemplate` and `FL
 | `nameplateEnemyPlayerAuraDisplay` | Buffs, Debuffs, LossOfControl. |
 | `nameplateFriendlyPlayerAuraDisplay` | Buffs, Debuffs, LossOfControl. |
 | `nameplateSimplifiedTypes` | Minion, MinusMob. |
-| `nameplateStackingTypes` | Enemy, Friendly. |
+| `nameplateStackingTypes` | Enemy. |
 
 The raid/PVP table also associates scalar values with typed Settings values and writes active profile options through [Raid.lua](../BlizzardSettings/Raid.lua), `CVARS`/`ApplyProfile`. Self/focus modified-click setup and dynamic camera limits remain defined by the named pack functions; they are not extra literal rows in FLUX_DEFAULTS.

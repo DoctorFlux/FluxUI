@@ -473,7 +473,7 @@ RefreshPanel = function(widget)
             hl:SetAllPoints()
             hl:SetColorTexture(1, 1, 1, 0.15)
 
-            local nameLabel = slot:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            local nameLabel = (_G.FluxThemeText or slot.CreateFontString)(slot, nil, "OVERLAY", "GameFontNormalSmall")
             nameLabel:SetPoint("TOP", iconBtn, "BOTTOM", 0, -2)
             nameLabel:SetWidth(SLOT_W + 4)
             nameLabel:SetJustifyH("CENTER")
@@ -620,7 +620,7 @@ local methods = {
             child:EnableMouse(false)
             self._scrollChild = child
 
-            local emptyFS = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            local emptyFS = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY", "GameFontHighlightSmall")
             emptyFS:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -4)
             emptyFS:SetWidth(360)
             emptyFS:SetJustifyH("LEFT")

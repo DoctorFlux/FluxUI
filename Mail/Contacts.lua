@@ -11,6 +11,8 @@ local pendingRecipient
 local pendingDraft
 local MAX_RECENT = 20
 local PAGE_SIZE = 8
+local POPUP_WIDTH = 280
+local regionalRulesets = { pve = "PvE", pvp = "PvP", rp = "RP", rppvp = "RPPvP", hc = "HC" }
 
 local function DB()
 	if type(FluxMailDB) ~= "table" then FluxMailDB = {} end
@@ -32,17 +34,80 @@ local function Key(name)
 	return name:lower()
 end
 
+local function RealmToken(value)
+	local realm = CleanName(value)
+	return realm and CleanName((realm:gsub("[%s%-]+", "")))
+end
+
+local function Ruleset(value)
+	local rule = CleanName(value)
+	return rule and regionalRulesets[Key(rule)]
+end
+
+local function RecipientContext()
+	local names = Flux.PlayerName
+	local ledger = Flux.Inventory and Flux.Inventory.Ledger
+	local realm = names and names.GetRealmToken and names.GetRealmToken()
+	realm = RealmToken(realm or (GetNormalizedRealmName and GetNormalizedRealmName()))
+	local regional = names and names.UsesRegionalUniqueNames and names.UsesRegionalUniqueNames()
+	local currentRule = regional and ledger and ledger.GetCurrentRuleset and Ruleset(ledger.GetCurrentRuleset())
+	return {
+		realm = realm and Key(realm),
+		regional = regional,
+		ruleset = currentRule,
+		separator = regional and names.GetSurnameSeparator and names.GetSurnameSeparator() or " ",
+	}
+end
+
+local function RegionalParts(value, context)
+	local character, suffix = value:match("^(.+)%-([^%-]+)$")
+	if character then
+		local scope = Ruleset(suffix)
+		local legacy = Key(suffix) == "forever" or Key(suffix) == context.realm
+		if scope or legacy then
+			local first, last = character:match("^([^%s%-]+)[%s%-]+([^%s%-]+)$")
+			if first then
+				local rank = scope and (character:find(" ", 1, true) and 3 or 2) or 1
+				return first, last, scope, rank
+			end
+		end
+	end
+	-- A final segment can itself be the surname, including "PvP".
+	return value:match("^([^%s%-]+)[%s%-]+([^%s%-]+)$")
+end
+
+local function DetailsRuleset(details)
+	return details and (Ruleset(details.goldRuleset) or Ruleset(details.realmNormalized))
+end
+
+local function RecipientIdentity(context)
+	if not context.regional then return Key end
+	return function(value, details)
+		local first, last, scope, rank = RegionalParts(value, context)
+		if first then
+			local rule = scope or DetailsRuleset(details)
+			-- When this build cannot identify the sender's ruleset, match aliases
+			-- by the region-unique name so the current character stays excluded.
+			local identityScope = context.ruleset and Key(rule or context.ruleset) or ""
+			return Key(first .. "-" .. last) .. "@" .. identityScope, rank or 1, rule
+		end
+		return Key(value)
+	end
+end
+
 local function CurrentRecipient()
 	return SendMailNameEditBox and CleanName(SendMailNameEditBox:GetText())
 end
 
-local function IsSelf(name)
+local function SelfIdentity(identity)
 	local store = Flux.Inventory and Flux.Inventory.Store
-	local selfName = store and store.GetCharacterFullName and store.GetCharacterFullName()
-	if selfName then
-		return Key(name) == Key(selfName)
-	end
-	return false
+	local name = store and store.GetCharacterFullName and CleanName(store.GetCharacterFullName())
+	return name and identity(name)
+end
+
+local function IsSelf(name)
+	local identity = RecipientIdentity(RecipientContext())
+	return identity(name) == SelfIdentity(identity)
 end
 
 function Mail.AddContact(name)
@@ -73,41 +138,279 @@ function Mail.RecordRecipient(name)
 	return true
 end
 
-local function KnownAlts()
-	local db = DB()
-	local store = Flux.Inventory and Flux.Inventory.Store
-	if store and store.GetAllCharacters then
-		local known = store.GetAllCharacters()
-		for i = 1, #known do
-			local name = CleanName(known[i])
-			if name then db.alts[Key(name)] = name end
-		end
-	end
-	local names = {}
-	for _, name in pairs(db.alts) do
-		if not IsSelf(name) then names[#names + 1] = name end
-	end
-	table.sort(names)
-	return names
+local function RestoredCharacterProfiles()
+	local inventory = rawget(_G, "FluxUIInventoryDB")
+	local sync = type(inventory) == "table" and inventory.SyndicatorSync
+	local snapshot = type(sync) == "table" and sync.data
+	local characters = type(snapshot) == "table" and snapshot.Characters
+	return type(characters) == "table" and characters or nil
 end
 
-function Mail.GetRecipients()
-	local db = DB()
-	local result, seen = {}, {}
-	local function Add(name, source)
-		name = CleanName(name)
-		if not name or IsSelf(name) or seen[Key(name)] then return end
-		seen[Key(name)] = true
-		result[#result + 1] = { name = name, source = source }
+local function KnownAlts(identity, self, readOnly)
+	local names, owned
+	if readOnly then
+		names = {}
+		local db = type(FluxMailDB) == "table" and FluxMailDB
+		local saved = db and db.alts
+		owned = db and type(db.ownedAlts) == "table" and db.ownedAlts
+		if type(saved) == "table" then
+			for key, name in pairs(saved) do names[key] = name end
+		end
+	else
+		names = DB().alts
 	end
-	for i = 1, #db.recent do Add(db.recent[i], "Recent") end
-	local contacts = {}
-	for _, name in pairs(db.contacts) do contacts[#contacts + 1] = name end
-	table.sort(contacts)
-	for i = 1, #contacts do Add(contacts[i], "Contact") end
-	local alts = KnownAlts()
-	for i = 1, #alts do Add(alts[i], "Alt") end
-	return result
+	local store = Flux.Inventory and Flux.Inventory.Store
+	local delegated = readOnly and store and store.UsesSyndicator and store.UsesSyndicator()
+	local restored = readOnly and not delegated and RestoredCharacterProfiles()
+	if store and store.GetAllCharacters then
+		local known = store.GetAllCharacters() or {}
+		for i = 1, #known do
+			local name = CleanName(known[i])
+			if name then names[Key(name)] = name end
+		end
+	end
+	local alts, preferred = {}, {}
+	for _, saved in pairs(names) do
+		local name = CleanName(saved)
+		if name then
+			local record = store and store.GetCharacter and store.GetCharacter(name)
+			local details = type(record) == "table" and type(record.details) == "table" and record.details or nil
+			local id, rank, scope = identity(name, details)
+			rank = rank or 0
+			if id ~= self then
+				local alt = preferred[id]
+				if not alt then
+					alt = { id = id, name = name, rank = rank, ruleset = scope }
+					preferred[id] = alt
+					alts[#alts + 1] = alt
+				elseif rank > alt.rank or (rank == alt.rank and name < alt.name) then
+					alt.name, alt.rank = name, rank
+					alt.ruleset = scope or alt.ruleset
+				end
+				alt.ruleset = alt.ruleset or scope
+				if readOnly and not alt.sameAccount then
+					-- The native ledger can retain imported profiles after delegation ends.
+					local localProfile = not delegated and type(record) == "table"
+						and not (restored and restored[name] ~= nil)
+					alt.sameAccount = localProfile or (owned and owned[id] == true)
+				end
+				if details then
+					local scope = DetailsRuleset(details)
+					local mailScope = id:match("@([^@]+)$")
+					local sex = tonumber(details.sex)
+					local score = rank + ((details.className or details.class) and 4 or 0)
+						+ (details.race and (sex == 2 or sex == 3) and 4 or 0)
+					if (not scope or not mailScope or Key(scope) == mailScope)
+						and (not alt.detailsScore or score > alt.detailsScore
+							or (score == alt.detailsScore and name < alt.detailsName)) then
+						alt.details, alt.detailsScore, alt.detailsName = details, score, name
+						alt.guid = record.guid or details.guid
+					end
+				end
+			end
+		end
+	end
+	table.sort(alts, function(a, b) return a.name < b.name end)
+	return alts, preferred
+end
+
+local function SetRecipientAddress(entry, context, alt)
+	local address, scope = entry.name
+	local hint
+	if context.regional then
+		local first, last, explicitRule = RegionalParts(address, context)
+		if first then
+			local join = NameUtil and NameUtil.GetFullNameWithoutRealm
+			address = (join and join(first, last)) or first .. context.separator .. last
+			scope = explicitRule or (alt and alt.ruleset)
+			if scope then
+				hint = scope
+				if context.ruleset and scope ~= context.ruleset then hint = hint .. ", other ruleset" end
+			elseif alt then
+				hint = "Ruleset unknown"
+			end
+		elseif alt or address:find("[%s%-]") then
+			hint = "Check address"
+		end
+	else
+		local first, realm = address:match("^([^%s%-]+)%-(.+)$")
+		realm = RealmToken(realm)
+		if realm then address = first .. "-" .. realm end
+		local realmKey = realm and Key(realm)
+		if alt and context.realm and realmKey then
+			if realmKey == context.realm then
+				hint = "Same realm"
+			elseif context.connected[realmKey] then
+				hint = "Connected realm"
+			else
+				hint = "Other realm"
+				if context.accountBoundAcrossRealms then hint = hint .. ", account-bound items" end
+			end
+		end
+	end
+	local faction = entry.details and CleanName(entry.details.faction)
+	if faction and context.faction and Key(faction) ~= context.faction then
+		hint = hint and (hint .. ", Other faction") or "Other faction"
+	end
+	entry.address, entry.ruleset, entry.routeHint = address, scope, hint
+end
+
+local function RecipientRows(byCategory, altsOnly)
+	local db = not altsOnly and DB()
+	local result, seen = {}, {}
+	local context = RecipientContext()
+	local faction = UnitFactionGroup and UnitFactionGroup("player")
+	local secrets = Flux.Secrets
+	local canAccess = (secrets and secrets.CanAccessValue) or canaccessvalue
+	if (not canAccess or canAccess(faction)) and not (issecretvalue and issecretvalue(faction)) then
+		faction = CleanName(faction)
+		context.faction = faction and Key(faction)
+	end
+	if not context.regional then
+		local store = Flux.Inventory and Flux.Inventory.Store
+		local realms, _, realmListAvailable
+		if store and store.GetConnectedRealms then
+			realms, _, realmListAvailable = store.GetConnectedRealms()
+		end
+		context.connected = {}
+		for _, name in ipairs(realms or {}) do
+			local realm = RealmToken(name)
+			if realm then context.connected[Key(realm)] = true end
+		end
+		local client = Flux.Client
+		context.accountBoundAcrossRealms = realmListAvailable and client
+			and ((client.isRetail and not client.isForever) or client.isMists)
+	end
+	local identity = RecipientIdentity(context)
+	local self = SelfIdentity(identity)
+	local alts, preferred = KnownAlts(identity, self, altsOnly)
+	local function Add(name, source, alt)
+		-- KnownAlts only publishes names it has already normalized.
+		if not alt then
+			name = CleanName(name)
+			if not name then return end
+		end
+		local id = alt and alt.id or identity(name)
+		if id == self then return end
+		if seen[id] then return end
+		alt = alt or preferred[id]
+		local entry = { name = name, source = source, details = alt and alt.details }
+		if altsOnly then
+			entry.altKey, entry.profileKey, entry.guid = id, alt.detailsName, alt.guid
+			entry.sameAccount = alt.sameAccount == true
+		end
+		SetRecipientAddress(entry, context, alt)
+		seen[id] = entry
+		result[#result + 1] = entry
+	end
+	if not altsOnly then
+		for i = 1, #db.recent do Add(db.recent[i], "Recent") end
+		if byCategory then seen = {} end
+		local contacts = {}
+		for _, name in pairs(db.contacts) do contacts[#contacts + 1] = name end
+		table.sort(contacts)
+		for i = 1, #contacts do Add(contacts[i], "Contact") end
+		if byCategory then seen = {} end
+	end
+	for i = 1, #alts do Add(alts[i].name, "Alt", alts[i]) end
+	return result, context.regional
+end
+
+function Mail.GetRecipients(byCategory)
+	local entries = RecipientRows(byCategory)
+	return entries
+end
+
+local function StyledRecipientName(entry)
+	local details = entry.details
+	if not details then return entry.address end
+	local classFile = CleanName(details.className)
+	classFile = classFile and classFile:upper()
+	local className = CleanName(details.class)
+	local sex = tonumber(details.sex)
+	if not classFile and type(details.class) == "number" then
+		if C_CreatureInfo and C_CreatureInfo.GetClassInfo then
+			local info = C_CreatureInfo.GetClassInfo(details.class)
+			if info then className, classFile = info.className, info.classFile end
+		elseif GetClassInfo then
+			className, classFile = GetClassInfo(details.class)
+		end
+	end
+	local names = sex == 3 and LOCALIZED_CLASS_NAMES_FEMALE or LOCALIZED_CLASS_NAMES_MALE
+	className = classFile and (names and names[classFile]
+		or LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[classFile]) or className
+	local label = className and (entry.address .. " (" .. className .. ")") or entry.address
+	local style = Flux.Inventory and Flux.Inventory.Tooltip
+	if not style then return label end
+	label = style.ClassColorName(label, classFile)
+	local atlas = (sex == 2 or sex == 3) and style.GetCharacterRaceAtlas(CleanName(details.race), sex)
+	if atlas and (not ns.API or not ns.API.GetAtlasInfo or ns.API.GetAtlasInfo(atlas)) then
+		label = "|A:" .. atlas .. ":13:13|a " .. label
+	end
+	return label
+end
+
+local function RecipientLabel(entry)
+	local label = StyledRecipientName(entry)
+	if entry.routeHint then label = label .. " [" .. entry.routeHint .. "]" end
+	return label
+end
+
+local function RosterClient()
+	local client = Flux.Client
+	if not client then return end
+	if client.isForever then return "forever" end
+	if client.isClassicEra or client.isEra then return "era" end
+	if client.isAnniversary then return "anniversary" end
+	if client.isMists or client.isClassic then return "classic" end
+	if client.isRetail then return "retail" end
+end
+
+local function PositiveInteger(value)
+	if not (issecretvalue and issecretvalue(value)) and type(value) == "number"
+		and value > 0 and value % 1 == 0 then return value end
+end
+
+local function CachedProfileDetails(characters, entry)
+	if type(characters) ~= "table" then return end
+	local profile = characters[entry.profileKey] or characters[entry.name] or characters[entry.address]
+	if type(profile) == "table" and type(profile.details) == "table" then return profile.details end
+end
+
+-- Account-owned Alts use the same address, deduplication and labels as BlackBook.
+-- The snapshot contains scalar copies and never adds observations to the mail ledger.
+function FluxUI_GetMailAlts()
+	local entries, regional = RecipientRows(true, true)
+	local client = RosterClient()
+	local region = PositiveInteger(GetCurrentRegion and GetCurrentRegion())
+	local inventory = rawget(_G, "FluxUIInventoryDB")
+	local cachedProfiles = type(inventory) == "table" and inventory.Characters
+	for i, entry in ipairs(entries) do
+		local details = entry.details
+		local cached = CachedProfileDetails(cachedProfiles, entry)
+		local profile = cached or details
+		local realm = profile and (CleanName(profile.realm) or CleanName(profile.realmNormalized))
+		if regional then realm = realm or entry.ruleset
+		else realm = entry.address:match("^[^%s%-]+%-(.+)$") or realm end
+		local faction = cached and CleanName(cached.faction) or details and CleanName(details.faction)
+		faction = faction and Key(faction)
+		faction = faction == "alliance" and "Alliance" or faction == "horde" and "Horde" or nil
+		local guid = CleanName(entry.guid)
+		entries[i] = {
+			key = entry.altKey, profileKey = entry.profileKey,
+			guid = guid and guid:match("^Player%-%d+%-%x+$") and guid or nil,
+			sameAccount = entry.sameAccount, source = entry.source, name = entry.name, address = entry.address,
+			client = client, region = details and PositiveInteger(details.region) or region,
+			realm = realm, ruleset = entry.ruleset, faction = faction,
+			race = profile and (CleanName(profile.race) or CleanName(profile.raceName)),
+			raceFile = (cached and CleanName(cached.raceFile)) or (details and CleanName(details.raceFile)),
+			raceID = (cached and PositiveInteger(cached.raceID)) or (details and PositiveInteger(details.raceID)),
+			class = details and (CleanName(details.className) or CleanName(details.class)),
+			className = details and (CleanName(details.classDisplayName) or CleanName(details.classLocalized)
+				or CleanName(details.class)), label = RecipientLabel(entry), routeHint = entry.routeHint,
+		}
+	end
+	return entries
 end
 
 local function SelectRecipient(name)
@@ -161,17 +464,28 @@ local function RefreshPopup()
 			actions[#actions + 1] = { text = "Save contact: " .. current, action = function() Mail.AddContact(current); RefreshPopup() end }
 		end
 	end
-	local all = {}
-	for i = 1, #actions do all[#all + 1] = actions[i] end
-	for i = 1, #entries do
-		local entry = entries[i]
-		all[#all + 1] = { text = entry.source .. ": " .. entry.name,
-			action = function() SelectRecipient(entry.name) end }
+	local actionCount = #actions
+	local total = actionCount + #entries
+	local maxOffset = math.max(0, total - PAGE_SIZE)
+	if offset > maxOffset then offset = maxOffset end
+	-- Plan the visible page before changing buttons. A fresh roster can
+	-- change scroll bounds without requiring labels or callbacks for hidden rows.
+	local page = {}
+	for i = 1, PAGE_SIZE do
+		local index = i + offset
+		local action = actions[index]
+		if not action then
+			local entry = entries[index - actionCount]
+			if entry then
+				action = { text = entry.source .. ": " .. RecipientLabel(entry),
+					action = function() SelectRecipient(entry.address) end }
+			end
+		end
+		page[i] = action
 	end
-	if offset > math.max(0, #all - PAGE_SIZE) then offset = math.max(0, #all - PAGE_SIZE) end
 	for i = 1, PAGE_SIZE do
 		local row = rows[i]
-		local entry = all[i + offset]
+		local entry = page[i]
 		if entry then
 			row:SetText(entry.text)
 			row.action = entry.action
@@ -181,15 +495,64 @@ local function RefreshPopup()
 			row:Hide()
 		end
 	end
-	popup.total = #all
-	popup:SetHeight(math.max(1, math.min(PAGE_SIZE, #all)) * 21 + 12)
+	popup.total = total
+	popup:SetHeight(math.max(1, math.min(PAGE_SIZE, total)) * 21 + 12)
+end
+
+local function FillPicker(add, source, recipients)
+	if source then
+		local found = false
+		for _, entry in ipairs(recipients or Mail.GetRecipients(true)) do
+			if entry.source == source then
+				local name = entry.address
+				add(RecipientLabel(entry), nil, function() SelectRecipient(name) end)
+				found = true
+			end
+		end
+		if not found then add(EMPTY or "Empty", nil, nil, true) end
+		return
+	end
+	add("BlackBook", nil, nil, true)
+	local name = CurrentRecipient()
+	if name and not IsSelf(name) then
+		if DB().contacts[Key(name)] then
+			add("Remove contact: " .. name, nil, function() Mail.RemoveContact(name) end)
+		else
+			add("Save contact: " .. name, nil, function() Mail.AddContact(name) end)
+		end
+	end
+	add("Contacts", "Contact")
+	add("Recently Mailed", "Recent")
+	add("Alts", "Alt")
+	add(CLOSE or "Close", nil, function()
+		if dropdown and UIDROPDOWNMENU_OPEN_MENU == dropdown and CloseDropDownMenus then CloseDropDownMenus() end
+	end)
+end
+
+local function FillNativePicker(menu, source, recipients)
+	FillPicker(function(text, childSource, action, title)
+		if title then
+			menu:CreateTitle(text)
+		else
+			local row = menu:CreateButton(text, action)
+			if childSource then FillNativePicker(row, childSource, recipients) end
+		end
+	end, source, recipients)
+end
+
+local function ClosePicker()
+	if dropdown and UIDROPDOWNMENU_OPEN_MENU == dropdown and CloseDropDownMenus then CloseDropDownMenus() end
+	if popup then popup:Hide() end
 end
 
 local function CreatePicker()
 	if picker or not SendMailFrame or not SendMailNameEditBox then return end
 	picker = CreateFrame("Button", "FluxMailContactsButton", SendMailFrame)
 	picker:SetSize(25, 25)
-	picker:SetPoint("RIGHT", SendMailNameEditBox, "RIGHT", -2, 2)
+	picker:SetPoint("LEFT", SendMailNameEditBox, "RIGHT", 2, 0)
+	picker:SetFrameLevel(SendMailNameEditBox:GetFrameLevel() + 1)
+	picker:EnableMouse(true)
+	picker:RegisterForClicks("LeftButtonUp")
 	picker:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
 	picker:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Round")
 	picker:SetDisabledTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Disabled")
@@ -198,42 +561,27 @@ local function CreatePicker()
 		dropdown = CreateFrame("Frame", "FluxMailContactsDropdown", UIParent, "UIDropDownMenuTemplate")
 		dropdown.displayMode = "MENU"
 		UIDropDownMenu_Initialize(dropdown, function(_, level)
-			local function Add(text, value, action, arrow)
+			if level ~= 1 and level ~= 2 then return end
+			FillPicker(function(text, value, action, title)
 				local info = UIDropDownMenu_CreateInfo()
 				info.text, info.value, info.func = text, value, action
-				info.notCheckable, info.hasArrow = true, arrow
+				info.notCheckable, info.hasArrow, info.isTitle = true, value ~= nil, title
 				UIDropDownMenu_AddButton(info, level)
-			end
-			if level == 1 then
-				Add("BlackBook", nil, nil, false)
-				local name = CurrentRecipient()
-				if name and not IsSelf(name) then
-					if DB().contacts[Key(name)] then
-						Add("Remove contact: " .. name, nil, function() Mail.RemoveContact(name) end)
-					else
-						Add("Save contact: " .. name, nil, function() Mail.AddContact(name) end)
-					end
-				end
-				Add("Contacts", "Contact", nil, true)
-				Add("Recently Mailed", "Recent", nil, true)
-				Add("Alts", "Alt", nil, true)
-				Add(CLOSE or "Close", nil, function() if CloseDropDownMenus then CloseDropDownMenus() end end)
-			elseif level == 2 then
-				local source = UIDROPDOWNMENU_MENU_VALUE
-				for _, entry in ipairs(Mail.GetRecipients()) do
-					if entry.source == source then
-						local name = entry.name
-						Add(name, nil, function() SelectRecipient(name) end)
-					end
-				end
-			end
+			end, level == 2 and UIDROPDOWNMENU_MENU_VALUE or nil)
 		end, "MENU")
 	end
-	picker:SetScript("OnClick", function()
+	picker:SetScript("OnClick", function(self, mouseButton, down)
+		if down or (mouseButton and mouseButton ~= "LeftButton") then return end
+		if Mail.OpenContextMenu and Mail.OpenContextMenu(self, function(_, menu)
+			FillNativePicker(menu, nil, Mail.GetRecipients(true))
+		end, "TOPRIGHT", 2, 0, mouseButton) then
+			return
+		end
 		if dropdown and ToggleDropDownMenu then
-			ToggleDropDownMenu(1, nil, dropdown, picker:GetName(), 0, 0)
+			ToggleDropDownMenu(1, nil, dropdown, self:GetName(), 0, 0)
 		elseif popup:IsShown() then popup:Hide() else offset = 0; popup:Show(); RefreshPopup() end
 	end)
+	picker:SetScript("OnHide", ClosePicker)
 	picker:SetScript("OnEnter", function(self)
 		if not GameTooltip then return end
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -243,8 +591,8 @@ local function CreatePicker()
 	picker:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
 
 	popup = CreateFrame("Frame", "FluxMailContactsPopup", SendMailFrame)
-	popup:SetSize(204, 180)
-	popup:SetPoint("TOPLEFT", SendMailNameEditBox, "BOTTOMLEFT", 0, -2)
+	popup:SetSize(POPUP_WIDTH, 180)
+	popup:SetPoint("TOPLEFT", picker, "TOPRIGHT", 2, 0)
 	popup:SetFrameStrata("DIALOG")
 	popup:EnableMouse(true)
 	popup:EnableMouseWheel(true)
@@ -254,7 +602,7 @@ local function CreatePicker()
 	rows = {}
 	for i = 1, PAGE_SIZE do
 		local row = CreateFrame("Button", nil, popup)
-		row:SetSize(196, 20)
+		row:SetSize(POPUP_WIDTH - 8, 20)
 		row:SetPoint("TOPLEFT", popup, "TOPLEFT", 4, -6 - (i - 1) * 21)
 		row:SetNormalFontObject(GameFontNormalSmall)
 		row:SetHighlightFontObject(GameFontHighlightSmall)
@@ -287,7 +635,12 @@ frame:SetScript("OnEvent", function(_, event, interactionType)
 		local store = Flux.Inventory and Flux.Inventory.Store
 		local name = store and store.GetCharacterFullName and store.GetCharacterFullName()
 		name = CleanName(name)
-		if name then DB().alts[Key(name)] = name end
+		if name then
+			local db = DB()
+			db.alts[Key(name)] = name
+			if type(db.ownedAlts) ~= "table" then db.ownedAlts = {} end
+			db.ownedAlts[RecipientIdentity(RecipientContext())(name)] = true
+		end
 	elseif event == "MAIL_SHOW" or (event == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW"
 		and Enum and Enum.PlayerInteractionType and interactionType == Enum.PlayerInteractionType.MailInfo) then
 		CreatePicker()
@@ -297,7 +650,7 @@ frame:SetScript("OnEvent", function(_, event, interactionType)
 			and interactionType == Enum.PlayerInteractionType.MailInfo) then
 		pendingRecipient = nil
 		pendingDraft = nil
-		if popup then popup:Hide() end
+		ClosePicker()
 	elseif event == "MAIL_SEND_SUCCESS" then
 		if pendingRecipient then Mail.RecordRecipient(pendingRecipient) end
 		if pendingDraft then DB().lastSend = pendingDraft end

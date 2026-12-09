@@ -206,7 +206,7 @@ local function UpdateOwnedSlot(button)
 		SetSlotIcon(button, ForeverClient() and "Interface\\Icons\\ui-hud-actionbar-bag" or BACKPACK_ICON)
 		local count = button.Count
 		if not count and button.CreateFontString then
-			count = button:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+			count = (_G.FluxThemeText or button.CreateFontString)(button, nil, "OVERLAY", "NumberFontNormal")
 			count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 2)
 			button.Count = count
 		end
@@ -863,6 +863,8 @@ local function SlotOrder(button)
 	return bagID, slot
 end
 
+local availableSortKeys
+
 local function CollectCombinedItems(bag)
 	local items = {}
 	local list = bag.Items
@@ -896,14 +898,35 @@ local function CollectCombinedItems(bag)
 			end
 		end)
 	end
+	if #items < 2 then
+		return items
+	end
+	-- Each button maps to the start of its bag/slot pair in the same table.
+	-- A nested layout borrows different storage until this sort finishes.
+	local keys = availableSortKeys or {}
+	availableSortKeys = nil
+	for i = 1, #items do
+		local button = items[i]
+		if keys[button] == nil then
+			local index = 2 * i - 1
+			keys[button] = index
+			keys[index], keys[index + 1] = SlotOrder(button)
+		end
+	end
 	table.sort(items, function(a, b)
-		local bagA, slotA = SlotOrder(a)
-		local bagB, slotB = SlotOrder(b)
+		local indexA, indexB = keys[a], keys[b]
+		local bagA, bagB = keys[indexA], keys[indexB]
 		if bagA ~= bagB then
 			return bagA < bagB
 		end
-		return slotA < slotB
+		return keys[indexA + 1] < keys[indexB + 1]
 	end)
+	if wipe then
+		wipe(keys)
+	else
+		for key in pairs(keys) do keys[key] = nil end
+	end
+	availableSortKeys = keys
 	return items
 end
 

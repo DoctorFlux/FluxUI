@@ -9,7 +9,7 @@ local function loadenv(b,p,e)
  return load(b,p,'t',e)
 end
 local checks=0;local function check(v,m)checks=checks+1;assert(v,m)end
-local function fixture(layoutPath)
+local function fixture(layoutPath, rejectRegen)
  local s={frames={},timers={},events={},locked=false,forms=3,buttons={},catalogs=0,paints=0,binds=0,commits=0,chrome=0,pet=0,clips=0}
  local e=setmetatable({}, {__index=_G});e._G=e
  local private=setmetatable({}, {__eq=function()error('private value compared')end})
@@ -75,7 +75,10 @@ local function fixture(layoutPath)
   Safecall=function(fn,...)return pcall(fn,...)end,
   Timer={After=function(_,fn)s.timers[#s.timers+1]=fn end,Defer=function(fn)s.timers[#s.timers+1]=fn end}}
  flux.Bars.Pet={UpdatePosition=function()s.pet=s.pet+1 end}
- flux.Events={Register=function(name,fn)s.events[name]=s.events[name]or{};table.insert(s.events[name],fn)end}
+ flux.Events={Register=function(name,fn)
+  if rejectRegen and name=='PLAYER_REGEN_ENABLED' then return false end
+  s.events[name]=s.events[name]or{};table.insert(s.events[name],fn);return true
+ end}
  e.FluxBorder={Junctions={CommitLayout=function()s.commits=s.commits+1 end}}
  e.FluxUILayoutSqueeze={GetEffectiveEmulatedDependentXFactorForUnitFrames=function()return s.squeeze or 1 end}
  local ns={Flux=flux,PlayerFrame=player}
@@ -213,6 +216,44 @@ do
  s.hud=false;s.flux.Bars.Strip.ApplyGamepadHud();check(s.flux.Bars.Strip.frame.shown,'leaving gamepad restores strip visibility')
  local pet,chrome=s.pet,s.chrome;s.stance.Anchor();check(s.pet==pet+1 and s.chrome==chrome+1,'standalone Anchor preserves integrations')
 end
+
+for _, rejectRegen in ipairs{false, true} do
+ local s=fixture(nil, rejectRegen)
+ local strip=s.flux.Bars.Strip
+ s.flux.Cap.GetGamepadActionBarFloor=function()return 100 end
+ check(s.stance.ApplyLayout(),'initial layout completes before visibility recovery')
+ for _, hud in ipairs{true, false} do
+  s.locked=true;s.hud=hud;s:emit('PLAYER_REGEN_DISABLED')
+  local catalogs,paints,bindings,commits=s.catalogs,s.paints,s.binds,s.commits
+  for _=1,8 do strip.SyncVisibility() end
+  check(s.catalogs==catalogs,'locked strip visibility leaves stance layout alone')
+  local queued=s.flux.Combat.PendingCount()
+  s:regen()
+  check(strip.frame.shown==not hud and s.flux.Combat.PendingCount()==0,'gamepad visibility settles on release')
+  check(s.catalogs==catalogs+1 and s.paints==paints+3 and s.binds==bindings+1 and s.commits==commits+1,
+   'strip visibility and stance layout are restored once on release, got '..(s.catalogs-catalogs)..' layouts')
+  check(queued==(rejectRegen and 1 or 0),'strip only defers layout if its regen subscriber was rejected')
+ end
+end
+
+do
+ local s=fixture()
+ local strip=s.flux.Bars.Strip
+ s.flux.Cap.GetGamepadActionBarFloor=function()return 100 end
+ check(s.stance.ApplyLayout(),'initial stance layout completes before early combat exit')
+ for _,hud in ipairs{true, false} do
+  s.locked=true;s.hud=hud;s:emit('PLAYER_REGEN_DISABLED')
+  strip.SyncVisibility()
+  local catalogs,commits=s.catalogs,s.commits
+  s:emit('PLAYER_REGEN_ENABLED')
+  check(strip.frame.shown==hud and s.catalogs==catalogs,'early regen cannot move or hide protected widgets')
+  check(s.flux.Combat.PendingCount()==1,'early regen queues the strip recovery while lockdown holds')
+  s.locked=false;s:drain()
+  check(strip.frame.shown==not hud and s.flux.Combat.PendingCount()==0,'combat retry restores visibility after unlock without another event')
+  check(s.catalogs==catalogs+1 and s.commits==commits+1,'combat retry applies exactly one stance layout')
+ end
+end
+
 for _,mode in ipairs{'private','error','missing'}do
  local s=fixture();s.stance.ApplyLayout();s.marker={}
  local b=s.buttons[1]

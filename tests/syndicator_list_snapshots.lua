@@ -33,6 +33,20 @@ for _,client in ipairs({"forever","retail","era","anniversary","mists"})do
  a.RebuildAll=function()a.RebuildMail();a.RebuildAuctions()end
  a.Start();check(inv.snapshots.mail.generation==1 and inv.snapshots.auctions.generation==1,"cold snapshots published")
  local mail,auction=inv.snapshots.mail,inv.snapshots.auctions
+ local listPasses, originalPairs=0,e.pairs or pairs
+ e.pairs=function(list)
+  if list==char.auctions then listPasses=listPasses+1 end
+  return originalPairs(list)
+ end
+ local appended={itemID=925,itemCount=3,itemLink="item:925"}
+ char.auctions[1001]=appended
+ check(a.RebuildAuctions() and auction.counts[925]==3 and listPasses==1,client.." dense append skips the full comparison")
+ listPasses=0;char.auctions[1001]=nil
+ check(a.RebuildAuctions() and auction.counts[925]==nil and listPasses==1,client.." dense tail removal skips the full comparison")
+ listPasses=0;char.auctions[1001]={itemID=0}
+ check(not a.RebuildAuctions() and listPasses==1,client.." invalid tail still compares the normalized list")
+ char.auctions[1001]=nil
+ e.pairs=originalPairs
  h.requests={};h.sorts=0;h.keys=0
  local gen=auction.generation;local rows,maps=0,0
  for i=1,100 do
@@ -57,6 +71,25 @@ for _,client in ipairs({"forever","retail","era","anniversary","mists"})do
  check(mail.generation==oldGen,"mail publication keeps existing debounce")
  flush();check(mail.byIndex[1].link==char.mail[1].itemLink and mail.generation==oldGen+1,"mail link-only metadata preserved")
  check(h.requests.mail==1,"changed mail publishes once")
+ local replacement={}
+ for i,row in ipairs(char.mail)do replacement[i]=row end
+ replacement[1001]={itemID=926,itemCount=5}
+ char.mail=replacement;h.requests={};oldGen=mail.generation
+ h.callbacks.MailCacheUpdate(nil,"Fixture")
+ check(h.requests.mail==1 and mail.generation==oldGen and a.GetObservedMailCount(926)==5,
+     client.." readable physical mail publishes before the delayed snapshot")
+ flush()
+ check(h.requests.mail==2 and mail.counts[926]==5 and mail.generation==oldGen+1,
+     client.." delayed mailbox snapshot still reaches listeners")
+ local timer=e.C_Timer;e.C_Timer=nil
+ local inline={}
+ for i,row in ipairs(char.mail)do inline[i]=row end
+ inline[1002]={itemID=927,itemCount=6}
+ char.mail=inline;h.requests={};oldGen=mail.generation
+ h.callbacks.MailCacheUpdate(nil,"Fixture")
+ check(h.requests.mail==1 and mail.counts[927]==6 and a.GetObservedMailCount(927)==6 and mail.generation==oldGen+1,
+     client.." timerless physical counts and snapshot publish together")
+ e.C_Timer=timer
  -- Buyer delivery/seller removal/quantity corrections, including sparse keys.
  local removed=char.auctions[1000];local count=auction.counts[removed.itemID]
  char.auctions[1000]=nil;h.requests={};h.callbacks.AuctionsCacheUpdate(nil,"Fixture");flushInventory()

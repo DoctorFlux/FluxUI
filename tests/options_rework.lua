@@ -425,7 +425,35 @@ local clients={"live","forever","classic","classic_era","classic_anniversary"}
 if os.getenv("FLUX_OPTIONS_REWORK_CLIENT")then clients={os.getenv("FLUX_OPTIONS_REWORK_CLIENT")}end
 for _,client in ipairs(clients) do
     local env,ns,shell,objects,roots,counters,flush,hooks,sourceInfo,generations=fixture(client)
+    local failedColor, pickedColor
+    roots.general.args.testColor = { type="color", name="Test RGBA", order=8, hasAlpha=true,
+        get=function()
+            if failedColor then error("unavailable color") end
+            return 0.25, nil, 0.75, 0.4
+        end }
+    env.ColorPickerFrame = { SetupColorPickerAndShow = function(_, config) pickedColor = config end }
     shell:Show("general")
+    local coldReads, coldWrites = counters()
+    check(coldReads == 2, client .. ": cold open reads the setting only for its two layouts (got " .. coldReads .. ")")
+    check(coldWrites == 0, client .. ": cold open does not write settings")
+    local colorButton
+    for _, row in ipairs(shell.active.rows) do
+        if row.kind == "color" then
+            for _, child in ipairs(row.children) do
+                if child.scripts.OnClick then colorButton = child; break end
+            end
+            break
+        end
+    end
+    check(colorButton ~= nil, client .. ": color option has a picker button")
+    colorButton:Fire("OnClick")
+    check(pickedColor and pickedColor.r==0.25 and pickedColor.g==1 and pickedColor.b==0.75 and pickedColor.opacity==0.4,
+        client .. ": color getter preserves values after a nil component")
+    failedColor = true
+    shell.active:Refresh()
+    colorButton:Fire("OnClick")
+    check(pickedColor.r==1 and pickedColor.g==1 and pickedColor.b==1 and pickedColor.opacity==1,
+        client .. ": failed color lookup keeps the existing picker defaults")
     check(shell.frame.template=="PortraitFrameTemplate"and shell.frame:GetTitleText():GetText()=="FluxUI",client..": native window template and title mixins")
     if client=="live"or client=="forever"then
         check(shell.frame.NineSlice.TopLeftCorner and shell.frame.NineSlice.TopLeftCorner.atlasName=="UI-Frame-PortraitMetal-CornerTopLeft",client..": native child OnLoad initializes the portrait NineSlice")

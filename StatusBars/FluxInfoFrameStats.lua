@@ -74,19 +74,31 @@ local function display(label, fmt, sample, ...)
     return { text = sample, compact = sample, live = { format = format, sample = sample, args = args } }
 end
 local function scalar(label, fmt, value, color)
-    if not number(value) then return end
+    local restricted = opaque(value)
+    if not restricted and type(value) ~= "number" then return end
     color = color or "ffffff"
+    local format = "|cff" .. color .. fmt .. "|r"
+    if not restricted then
+        local text = string.format(label .. ": " .. format, value)
+        return { text = text, compact = text }
+    end
     local suffix = fmt:find("%%", 1, true) and "%" or ""
-    return display(label, "|cff" .. color .. fmt .. "|r", "|cff" .. color .. "999999.99" .. suffix .. "|r", value)
+    return display(label, format, "|cff" .. color .. "999999.99" .. suffix .. "|r", value)
 end
 local function sum(label, fmt, ...)
-    local args, total, restricted = { ... }, 0, false
+    local total, restricted = 0, false
     for i = 1, select("#", ...) do
-        local value = args[i]
-        if not number(value) then return end
-        if opaque(value) then restricted = true else total = total + value end
+        local value = select(i, ...)
+        if opaque(value) then
+            restricted = true
+        elseif type(value) ~= "number" then
+            return
+        else
+            total = total + value
+        end
     end
     if not restricted then return scalar(label, fmt, total) end
+    local args = { ... }
     local formats, samples = {}, {}
     for i = 1, #args do
         formats[i] = i == 1 and fmt or (fmt:gsub("%%", "%%+", 1))
@@ -100,7 +112,7 @@ local function spellDamage()
     local best, selected, ties, restricted = nil, nil, 0, false
     for school = 2, 7 do
         local value = read("GetSpellBonusDamage", school)
-        if opaque(value) or not number(value) then restricted = true
+        if opaque(value) or type(value) ~= "number" then restricted = true
         elseif best == nil or value > best then best, selected, ties = value, school, 1
         elseif value == best then ties = ties + 1 end
     end
@@ -159,15 +171,17 @@ providers.versatility = function(reg)
 end
 local function attackPower(reg, api)
     local override = read("GetOverrideAPBySpellPower")
-    if type(GetOverrideAPBySpellPower) == "function" and not number(override) then return end
-    if opaque(override) and apOverride == nil then return end
-    if number(override) and not opaque(override) then apOverride = override > 0 end
+    local restrictedOverride = opaque(override)
+    local readableOverride = not restrictedOverride and type(override) == "number"
+    if type(GetOverrideAPBySpellPower) == "function" and not (restrictedOverride or readableOverride) then return end
+    if restrictedOverride and apOverride == nil then return end
+    if readableOverride then apOverride = override > 0 end
     if apOverride then
         local lowest, channel, restricted
         for school = 2, 8 do
             local value
             if school == 8 then value = read("GetSpellBonusHealing") else value = read("GetSpellBonusDamage", school) end
-            if not number(value) or opaque(value) then restricted = true
+            if opaque(value) or type(value) ~= "number" then restricted = true
             elseif lowest == nil or value < lowest then lowest, channel = value, school end
         end
         if not restricted then apSchool = channel

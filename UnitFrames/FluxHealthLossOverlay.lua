@@ -208,15 +208,17 @@ local function AbsorbBlocks(unit)
     return type(n) == "number" and n > 0
 end
 
+local function SetLossRange(loss, unit)
+    loss:SetMinMaxValues(0, UnitHealthMax(unit))
+end
+
 local function SyncLossImmediate(healthBar)
     local loss = healthBar and healthBar.AnimatedLossBar
     local unit = healthBar and healthBar._fluxHealthLossUnit
     if not loss or not unit then
         return
     end
-    pcall(function()
-        loss:SetMinMaxValues(0, UnitHealthMax(unit))
-    end)
+    pcall(SetLossRange, loss, unit)
     SetLossValue(loss, UnitHealth(unit), Interpolation("Immediate"))
     loss:Hide()
     loss.animationStartTime = nil
@@ -255,9 +257,7 @@ local function ScheduleSecretCatchUp(healthBar)
         return
     end
 
-    pcall(function()
-        loss:SetMinMaxValues(0, UnitHealthMax(unit))
-    end)
+    pcall(SetLossRange, loss, unit)
     loss:SetStatusBarColor(1, 0, 0, 1)
     loss:Show()
 

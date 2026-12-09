@@ -17,7 +17,7 @@ local function read(root, path)
     if path == "Bars/Blizzard.lua" then replacePart("function Blizzard.QuietGrid()", nil, old.grid)
     elseif path == "Core/ButtonFX/Cast.lua" then replacePart("local function ReadableAlpha(value)", "local function SpellOf(entry)", old.cast)
     elseif path == "Core/ButtonFX/Charges.lua" then replacePart("local function SetBling(cd, on)", "-- ButtonForge Classic:", old.bling)
-    elseif path == "Bars/BadgeHost.lua" then replacePart("function BadgeHost.GetVisibleBadgesForButton(button)", "function BadgeHost.RefreshLayout()", old.badge)
+    elseif path == "Bars/BadgeHost.lua" then replacePart("function BadgeHost.GetVisibleBadgesForButton(button)", "function BadgeHost.RefreshLayout(", old.badge)
     elseif path == "ExtraButtonSystem/Engine/Button.lua" then
         local count; text, count = text:gsub("local alpha = PublicCooldownAlpha%(cd%)", "local alpha = (cd.GetEffectiveAlpha and cd:GetEffectiveAlpha()) or 1")
         assert(count == 2, "both old Extra alpha-reader controls exist")
@@ -96,17 +96,36 @@ end
 local function quiet(root, alpha, secret, rounds)
     local e, ns = env(); local timers, objects = {}, {}
     e.Bars = { secureReady = true, NUM_NATIVE = 12, started = true }
-    e.Blizzard = {}; ns.Flux.Bars = e.Bars; e.Bars.Blizzard = e.Blizzard
-    for i = 1, 24 do objects[i] = frame(alpha); objects[i].opaque = secret == true; objects[i].callDenied = secret == "call-denied" end
-    e.Blizzard.GetActionButton = function(i) return objects[i] end
-    for i = 1, 12 do e["MainActionBarButtonContainer" .. i] = objects[12 + i] end
-    local list = part(root, "Bars/Blizzard.lua", "local MULTI_BARS = {", "local MAIN_BAR_ART")
-    e.MULTI_BARS = assert(load(list .. "\nreturn MULTI_BARS", "@native-list", "t", e))()
-    for _, name in ipairs(e.MULTI_BARS) do
-        local f = frame(alpha); f.opaque = secret == true; f.callDenied = secret == "call-denied"; e[name] = f; objects[#objects + 1] = f
+    ns.Flux.Bars = e.Bars
+    local client = ns.Flux.Client
+    client.isRetail = clientModel == "live" or clientModel == "forever"
+    client.isPostDF, client.isForever = client.isRetail, clientModel == "forever"
+    local refs = {}
+    e.CreateFrame = function()
+        return { SetFrameRef = function(_, key, value) refs[key] = value end,
+            GetFrameRef = function(_, key) return refs[key] end, Execute = function() end }
     end
-    e.CanReplaceBar = function() return true end
-    compile(root, "Bars/Blizzard.lua", "function Blizzard.QuietGrid()", nil, e)
+    ns.Flux.Restricted = { PagingWorks = function() return true end,
+        ExecutePaging = function(header, body)
+            assert(load(body, "@stock-alpha", "t", { self = header }))()
+            return true
+        end }
+    local function tracked()
+        local f = frame(alpha)
+        f.opaque, f.callDenied = secret == true, secret == "call-denied"
+        objects[#objects + 1] = f
+        return f
+    end
+    for i = 1, 12 do
+        e["ActionButton" .. i] = tracked()
+        e["MainActionBarButtonContainer" .. i] = tracked()
+    end
+    e.MainActionBar = tracked()
+    local list = part(root, "Bars/Blizzard.lua", "local MULTI_BARS = {", "local MAIN_BAR_ART")
+    for _, name in ipairs(assert(load(list .. "\nreturn MULTI_BARS", "@native-list", "t", e))()) do
+        e[name] = tracked()
+    end
+    assert(load(read(root, "Bars/Blizzard.lua"), "@stock-bar-policy", "t", e))("_FluxUI", ns)
     -- Actual event sweep queue coalesces to the next frame and defers in combat.
     ns.Flux.Timer = { After = function(_, fn) timers[#timers + 1] = fn end }
     e.Flux = ns.Flux; e.InLockdown = function() return false end
@@ -118,7 +137,8 @@ local function quiet(root, alpha, secret, rounds)
     end
     local reads, writes = 0, 0
     for _, f in ipairs(objects) do reads = reads + f.reads; writes = writes + f.writes end
-    return { reads = reads, writes = writes, alpha = objects[1].alpha, excludedStanceAlpha = e.StanceBar.alpha }
+    return { reads = reads, writes = writes, alpha = e.ActionButton1.alpha, mainAlpha = e.MainActionBar.alpha,
+        excludedStanceAlpha = e.StanceBar.alpha }
 end
 local function castShown(root, alpha, secret, options)
     local e = env(); options = options or {}; local w = frame(alpha); w.opaque = secret == true; w.callDenied = secret == "call-denied"
@@ -136,7 +156,7 @@ local function badgeVisible(root, alpha, secret, configured, hidden)
     e.BadgeHost, e.instances, e.slotBadges = {}, { [button] = { [1] = { badge } } }, { [1] = { {} } }
     e.LiveSlotOf = function() return 1 end; e.ShouldShow = function() return true end
     local readable = part(root, "Bars/BadgeHost.lua", "local function CanRead(value)", "local function CooldownRunning(")
-    local body = part(root, "Bars/BadgeHost.lua", "function BadgeHost.GetVisibleBadgesForButton(button)", "function BadgeHost.RefreshLayout()")
+    local body = part(root, "Bars/BadgeHost.lua", "function BadgeHost.GetVisibleBadgesForButton(button)", "function BadgeHost.RefreshLayout(")
     assert(load(readable .. body, "@badge-visible-production", "t", e))()
     local got = e.BadgeHost.GetVisibleBadgesForButton(button)
     return { count = got and #got or 0, reads = w.reads }
@@ -197,7 +217,12 @@ for _, alpha in ipairs({ 0, .01, .4, .40001, .75, 1 }) do
         { "extra-duration", function(root) return extra(root, alpha, false, true, false) end },
         { "extra-duration-charge", function(root) return extra(root, alpha, false, true, true) end } }) do
         local okB, b = pcall(test[2], baseline); local okC, c = pcall(test[2], candidate)
-        check(okB and okC and stable(b) == stable(c), "public parity " .. model .. " " .. test[1] .. " alpha=" .. alpha .. " " .. tostring(b) .. " / " .. tostring(c))
+        if test[1] == "grid" and (model == "live" or model == "forever") then
+            check(okB and okC and c.mainAlpha == 0 and c.alpha == alpha and c.excludedStanceAlpha == alpha,
+                "modern grid mutes the parent and leaves native child and stance alpha alone")
+        else
+            check(okB and okC and stable(b) == stable(c), "public parity " .. model .. " " .. test[1] .. " alpha=" .. alpha .. " " .. tostring(b) .. " / " .. tostring(c))
+        end
     end
 end
 end
@@ -255,8 +280,10 @@ for _, durationObject in ipairs({ false, true }) do
     b:ClearCooldownVisual(); check(not cd.shown and not b._lastCooldownVisible, "Extra cooldown completion still clears/hides")
 end
 do
+    clientModel = "classic"
     local z = quiet(candidate, 0, false, 100)
     local u = quiet(candidate, 1, true, 100)
+    clientModel = "live"
     check(z.writes == 0, "stable public zero grid has no extra native writes")
     check(u.writes == 3600, "100 opaque grid sweeps reassert exactly36selected fixture objects each")
     print(("METRIC grid rounds=100 requests_per_round=1000 public_zero_reads=%d public_zero_writes=%d opaque_reads=%d opaque_writes=%d excluded_stance_alpha=%s")

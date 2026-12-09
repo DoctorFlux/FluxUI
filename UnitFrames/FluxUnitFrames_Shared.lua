@@ -97,6 +97,11 @@ local function SafePollNumber(v)
     if PollValueUnusable(v) then
         return nil
     end
+    local api = ns.API
+    -- A number already checked by both readers needs no conversion.
+    if type(v) == "number" and api and api.IsSecretValue and api.CanAccessValue then
+        return v
+    end
     local ok, n = pcall(tonumber, v)
     if not ok or n == nil or PollValueUnusable(n) then
         return nil
@@ -107,11 +112,53 @@ local function SafePollNumber(v)
     return n
 end
 
+local function SecurePollClassifier(name)
+    local fn = _G[name]
+    if type(fn) ~= "function" or type(issecurevariable) ~= "function" then return end
+    local ok, secure = pcall(issecurevariable, name)
+    if ok and secure == true then return fn end
+end
+
+local pollAPI = ns.API
+-- Auras.lua points the public scalar predicate at the preferred native global.
+local pollNativeSecret = SecurePollClassifier(IsSecretValue and "IsSecretValue" or "issecretvalue")
+local pollNativeAccess = SecurePollClassifier("canaccessvalue")
+local pollAnySecret = SecurePollClassifier("hasanysecretvalues")
+local pollCanAccessAll = SecurePollClassifier("canaccessallvalues")
+local pollScalarAccess = ns._FluxAPICompat and ns._FluxAPICompat.CanAccessValue
+local canGroupPollNumbers = pollAPI and pollScalarAccess and pollNativeSecret
+    and pollNativeAccess and pollAnySecret and pollCanAccessAll
+
+local function AllPollNumbersPublic(api, ...)
+    -- Getters can call addons, so check the current policy after reading them.
+    if api ~= pollAPI or ns.API ~= api or api.IsSecretValue ~= pollNativeSecret
+        or api.CanAccessValue ~= pollScalarAccess or (IsSecretValue or issecretvalue) ~= pollNativeSecret
+        or canaccessvalue ~= pollNativeAccess or hasanysecretvalues ~= pollAnySecret
+        or canaccessallvalues ~= pollCanAccessAll then
+        return false
+    end
+    local ok, secret = pcall(pollAnySecret, ...)
+    if not ok or secret ~= false then return false end
+    local checked, accessible = pcall(pollCanAccessAll, ...)
+    return checked and accessible == true
+end
+
 local function PollHealthUnchanged(frame, unit)
     if not frame or not unit then return false end
     local api = ns.API
     local health = (api and api.SafeUnitHealth and api.SafeUnitHealth(unit)) or UnitHealth(unit)
     local maxH = (api and api.SafeUnitHealthMax and api.SafeUnitHealthMax(unit)) or UnitHealthMax(unit)
+    if canGroupPollNumbers then
+        local lastHealth, lastMax = frame._fluxPollHealth, frame._fluxPollHealthMax
+        if type(health) == "number" and type(maxH) == "number"
+            and type(lastHealth) == "number" and type(lastMax) == "number"
+            and AllPollNumbersPublic(api, health, maxH, lastHealth, lastMax) then
+            if health == lastHealth and maxH == lastMax then return true end
+            frame._fluxPollHealth = health
+            frame._fluxPollHealthMax = maxH
+            return false
+        end
+    end
     local h = SafePollNumber(health)
     local m = SafePollNumber(maxH)
     -- Secret / non-numeric: always update; never keep secrets on the frame cache.
@@ -141,6 +188,18 @@ local function PollPowerUnchanged(frame, unit)
     local powerType = UnitPowerType and UnitPowerType(unit) or 0
     local power = (api and api.SafeUnitPower and api.SafeUnitPower(unit, powerType)) or UnitPower(unit, powerType)
     local maxP = (api and api.SafeUnitPowerMax and api.SafeUnitPowerMax(unit, powerType)) or UnitPowerMax(unit, powerType)
+    if canGroupPollNumbers then
+        local lastPower, lastMax, lastType = frame._fluxPollPower, frame._fluxPollPowerMax, frame._fluxPollPowerType
+        if type(power) == "number" and type(maxP) == "number" and type(powerType) == "number"
+            and type(lastPower) == "number" and type(lastMax) == "number" and type(lastType) == "number"
+            and AllPollNumbersPublic(api, power, maxP, powerType, lastPower, lastMax, lastType) then
+            if power == lastPower and maxP == lastMax and powerType == lastType then return true end
+            frame._fluxPollPower = power
+            frame._fluxPollPowerMax = maxP
+            frame._fluxPollPowerType = powerType
+            return false
+        end
+    end
     local p = SafePollNumber(power)
     local m = SafePollNumber(maxP)
     if p == nil or m == nil or PollValueUnusable(powerType) then
@@ -529,18 +588,25 @@ local function SetWatchedFrameClickable(frame, enabled)
         return
     end
     if frame._fluxTargetClickVisibilityDriver then return end
+    enabled = enabled and true or false
+    local target = frame.outerBorderFrame or frame
+    -- The current request is already applied or queued. Only a new request
+    -- needs to read native visibility and lockdown before changing state.
+    if target._fluxMouseWanted == enabled
+        and (target._fluxMousePending or target._fluxMouseEnabled == enabled) then
+        return
+    end
     if InCombatLockdown and InCombatLockdown() then
         return
     end
     if frame.IsShown and not frame:IsShown() then
         return
     end
-    enabled = enabled and true or false
-    local target = frame.outerBorderFrame or frame
-    local function MouseAlready(want)
-        if target._fluxMouseEnabled == want then
-            return true
-        end
+    target._fluxMouseWanted = enabled
+    if target._fluxMousePending or target._fluxMouseEnabled == enabled then
+        return
+    end
+    local function ReadAndRememberMouseState(want)
         if target.IsMouseEnabled then
             local ok, current = pcall(target.IsMouseEnabled, target)
             if ok and (current and true or false) == want then
@@ -550,11 +616,7 @@ local function SetWatchedFrameClickable(frame, enabled)
         end
         return false
     end
-    target._fluxMouseWanted = enabled
-    if target._fluxMousePending then
-        return
-    end
-    if MouseAlready(enabled) then
+    if ReadAndRememberMouseState(enabled) then
         return
     end
     if not (C_Timer and C_Timer.After) then
@@ -570,7 +632,7 @@ local function SetWatchedFrameClickable(frame, enabled)
             return
         end
         local want = target._fluxMouseWanted
-        if MouseAlready(want) then
+        if target._fluxMouseEnabled == want or ReadAndRememberMouseState(want) then
             return
         end
         target._fluxMouseEnabled = want
@@ -584,9 +646,19 @@ local function SetWatchedFrameClickable(frame, enabled)
 end
 
 local function SetWatchedFrameAlpha(frame, alpha)
-    if frame and frame.SetAlpha then
-        pcall(frame.SetAlpha, frame, alpha)
+    if not frame or not frame.SetAlpha then
+        return
     end
+    if frame.GetAlpha then
+        local ok, current = pcall(frame.GetAlpha, frame)
+        if ok and type(current) == "number"
+            and not (issecretvalue and issecretvalue(current))
+            and not (canaccessvalue and not canaccessvalue(current))
+            and current == alpha then
+            return
+        end
+    end
+    pcall(frame.SetAlpha, frame, alpha)
 end
 
 local function SetWatchedSeparatorShown(frame, shown)
@@ -612,7 +684,11 @@ local function HideEmptyUnitPortrait(self)
         -- Flux-owned model needs no further ClearModel until it is painted or
         -- shown again. Failed clears stay retryable; replacement models start
         -- without this flag. Do not retain an invisible, animating model.
-        if not portrait._fluxEmptyCleared or (portrait.IsShown and portrait:IsShown()) then
+        local cleared, shown = portrait._fluxEmptyCleared
+        if cleared and portrait.IsShown then
+            shown = portrait:IsShown()
+        end
+        if not cleared or shown then
             local ok = pcall(function()
                 if portrait.SetKeepModelOnHide then
                     portrait:SetKeepModelOnHide(false)
@@ -623,7 +699,10 @@ local function HideEmptyUnitPortrait(self)
             end)
             portrait._fluxEmptyCleared = ok or nil
         end
-        portrait:Hide()
+        -- The existing explicit shown-state read also covers repeat hides.
+        if type(shown) ~= "boolean" or shown then
+            portrait:Hide()
+        end
     end
     if self.Portrait2D then
         self.Portrait2D:Hide()
@@ -1961,13 +2040,20 @@ local function FluxTargetTotPetNameRichText()
 end
 
 -- Midnight (12+): StatusBar can interpolate; loss overlays sample fill width between min/max and value updates.
+-- Keep widget method lookup inside pcall while reusing its Lua callback.
+local function SetStatusBarMinMaxInterpolated(bar, minV, maxV, interpolation)
+    bar:SetMinMaxValues(minV, maxV, interpolation)
+end
+
+local function SetStatusBarValueInterpolated(bar, value, interpolation)
+    bar:SetValue(value, interpolation)
+end
+
 local function StatusBarSetMinMaxImmediate(bar, minV, maxV)
     if not bar then return end
     if API.isMidnight and Enum and Enum.StatusBarInterpolation then
         local im = Enum.StatusBarInterpolation.Immediate
-        pcall(function()
-            bar:SetMinMaxValues(minV, maxV, im)
-        end)
+        pcall(SetStatusBarMinMaxInterpolated, bar, minV, maxV, im)
     else
         bar:SetMinMaxValues(minV, maxV)
     end
@@ -1977,9 +2063,7 @@ local function StatusBarSetValueImmediate(bar, value)
     if not bar then return end
     if API.isMidnight and Enum and Enum.StatusBarInterpolation then
         local im = Enum.StatusBarInterpolation.Immediate
-        pcall(function()
-            bar:SetValue(value, im)
-        end)
+        pcall(SetStatusBarValueInterpolated, bar, value, im)
         if bar.SetToTargetValue then
             pcall(bar.SetToTargetValue, bar)
         end
@@ -3084,12 +3168,12 @@ function UF.UpdateHealPrediction(frame, sample)
         if frame.overAbsorbGlow then
             local showGlow = false
             local okAbs, absAmt = pcall(UnitGetTotalAbsorbs, frame.unit)
-            if okAbs and not ValueIsSecret(absAmt) and type(absAmt) == "number" then
+            if okAbs and not ValueIsSecret(absAmt) and type(absAmt) == "number" and absAmt > 0 then
                 local _, maxHP = frame.Health:GetMinMaxValues()
                 local curHP = frame.Health:GetValue()
                 if not ValueIsSecret(maxHP) and not ValueIsSecret(curHP)
                     and type(maxHP) == "number" and type(curHP) == "number" then
-                    showGlow = absAmt > 0 and curHP + absAmt >= maxHP
+                    showGlow = curHP + absAmt >= maxHP
                 end
             end
             frame.overAbsorbGlow:SetShown(showGlow)
@@ -3470,20 +3554,21 @@ function UF.UpdateVerticalTargetHealth(frame, unit, rosterRefresh)
     UF.UpdateVerticalTargetAbsorbs(frame)
 end
 
+do -- Keep the hidden-label helper private to the health painter.
+local function HideHealthText(fs)
+    if not fs then
+        return
+    end
+    fs:SetText("")
+    fs:Hide()
+end
+
 function UF.PaintHealthLabels(self, unit, health, maxHealth, percent, nested)
     local healthTextMode = "both"
     if FluxUnitFrames_GetHealthTextMode then
         healthTextMode = FluxUnitFrames_GetHealthTextMode(unit)
     elseif unit == "targettarget" or unit == "focustarget" or unit == "focus" or unit == "pet" or unit == "pettarget" then
         healthTextMode = "percent"
-    end
-
-    local function HideHealthText(fs)
-        if not fs then
-            return
-        end
-        fs:SetText("")
-        fs:Hide()
     end
 
     local healthTextAnchor = self._fluxPartyHealthTextAnchor or self.Health._fluxTextAnchor or self.Health
@@ -3570,6 +3655,7 @@ function UF.PaintHealthLabels(self, unit, health, maxHealth, percent, nested)
             self.Health.Percent:SetPoint("CENTER", healthTextAnchor, "CENTER", 0, 0)
         end
     end
+end
 end
 
 function UF.UpdateHealth(self, unit)
@@ -3856,19 +3942,19 @@ function UF.CreateHealthBar(frame)
         barFont = 8 -- ~30% smaller than default 12
     end
 
-    local value = health:CreateFontString(nil, "OVERLAY")
+    local value = (_G.FluxThemeText or health.CreateFontString)(health, nil, "OVERLAY")
     value:SetPoint("RIGHT", -5, 0)
     value:SetFont("Fonts\\FRIZQT__.TTF", barFont, "OUTLINE") 
     value:SetTextColor(1, 1, 1, 1) 
     health.Value = value
 
-    local percent = health:CreateFontString(nil, "OVERLAY")
+    local percent = (_G.FluxThemeText or health.CreateFontString)(health, nil, "OVERLAY")
     percent:SetPoint("LEFT", 5, 0)
     percent:SetFont("Fonts\\FRIZQT__.TTF", barFont, "OUTLINE") 
     percent:SetTextColor(1, 1, 1, 1) 
     health.Percent = percent
 
-    local healthStatusLabel = health:CreateFontString(nil, "OVERLAY")
+    local healthStatusLabel = (_G.FluxThemeText or health.CreateFontString)(health, nil, "OVERLAY")
     healthStatusLabel:SetPoint("CENTER", health, "CENTER", 0, 0)
     healthStatusLabel:SetFont("Fonts\\FRIZQT__.TTF", barFont, "OUTLINE")
     healthStatusLabel:SetTextColor(1, 1, 1, 1)
@@ -4181,13 +4267,13 @@ function UF.CreatePowerBar(frame)
     textOverlay:EnableMouse(false)
     power.TextOverlay = textOverlay
 
-    local value = textOverlay:CreateFontString(nil, "OVERLAY")
+    local value = (_G.FluxThemeText or textOverlay.CreateFontString)(textOverlay, nil, "OVERLAY")
     value:SetPoint("RIGHT", power, "RIGHT", -5, 0)
     value:SetFont("Fonts\\FRIZQT__.TTF", barFont, "OUTLINE") -- Match FluxStatusBar styling
     value:SetTextColor(1, 1, 1, 1) -- White text like FluxStatusBar
     power.Value = value
 
-    local percent = textOverlay:CreateFontString(nil, "OVERLAY")
+    local percent = (_G.FluxThemeText or textOverlay.CreateFontString)(textOverlay, nil, "OVERLAY")
     percent:SetPoint("LEFT", power, "LEFT", 5, 0)
     percent:SetFont("Fonts\\FRIZQT__.TTF", barFont, "OUTLINE") -- Match FluxStatusBar styling
     percent:SetTextColor(1, 1, 1, 1) -- White text like FluxStatusBar
@@ -5926,14 +6012,14 @@ function UF.CreateOuterBorder(frame)
     end
 
     -- Create name text display with same outline styling as HP/mana text
-    local nameText = outerBorderFrame:CreateFontString(nil, "OVERLAY")
+    local nameText = (_G.FluxThemeText or outerBorderFrame.CreateFontString)(outerBorderFrame, nil, "OVERLAY")
     nameText:SetPoint("CENTER", outerBorderFrame, "CENTER") -- Will be repositioned in UpdateOuterBorder
     nameText:SetFont("Fonts\\FRIZQT__.TTF", nameFont, "OUTLINE") -- Match FluxStatusBar styling with outline
     nameText:SetTextColor(1, 1, 1, 1) -- White text like FluxStatusBar
     frame.nameText = nameText
 
     -- Create pet name text display (for player frame)
-    local petNameText = outerBorderFrame:CreateFontString(nil, "OVERLAY")
+    local petNameText = (_G.FluxThemeText or outerBorderFrame.CreateFontString)(outerBorderFrame, nil, "OVERLAY")
     petNameText:SetFont("Fonts\\FRIZQT__.TTF", 12, "OUTLINE") -- Smaller than nameText
     petNameText:SetTextColor(0.8, 0.8, 0.8, 1) -- Slightly gray
     petNameText:Hide()
@@ -5976,19 +6062,22 @@ function UF.CreateOuterBorder(frame)
             flipbook:SetFlipBookFrames(42)
             frame.restIcon, frame.restAnimation = restIcon, animation
             combatIconFrame:HookScript("OnHide", function() animation:Stop() end)
+            combatIconFrame:HookScript("OnShow", function()
+                if restIcon:IsShown() and not animation:IsPlaying() then animation:Play() end
+            end)
         end
         restIcon:Hide()
     end
 
     -- Create level text display (same styling as name text)
-    local levelText = outerBorderFrame:CreateFontString(nil, "OVERLAY")
+    local levelText = (_G.FluxThemeText or outerBorderFrame.CreateFontString)(outerBorderFrame, nil, "OVERLAY")
     levelText:SetFont("Fonts\\FRIZQT__.TTF", levelFont, "OUTLINE") -- Slightly smaller than name text
     levelText:SetTextColor(1, 1, 1, 1) -- White text
     levelText:Hide() -- Hidden by default
     frame.levelText = levelText
 
     -- Create group number text display (for raids)
-    local groupText = outerBorderFrame:CreateFontString(nil, "OVERLAY")
+    local groupText = (_G.FluxThemeText or outerBorderFrame.CreateFontString)(outerBorderFrame, nil, "OVERLAY")
     groupText:SetFont("Fonts\\FRIZQT__.TTF", groupFont, "OUTLINE") -- Smaller than level text
     groupText:SetTextColor(1, 1, 0, 1) -- Yellow for visibility
     groupText:Hide() -- Hidden by default
@@ -6027,7 +6116,7 @@ function UF.CreateOuterBorder(frame)
     if groupText.SetDrawLayer then groupText:SetDrawLayer("OVERLAY", 7) end
 
     -- Create PvP timer text
-    local pvpTimer = outerBorderFrame:CreateFontString(nil, "OVERLAY")
+    local pvpTimer = (_G.FluxThemeText or outerBorderFrame.CreateFontString)(outerBorderFrame, nil, "OVERLAY")
     pvpTimer:SetFont("Fonts\\FRIZQT__.TTF", pvpTimerFont, "OUTLINE")
     pvpTimer:SetTextColor(1, 1, 0, 1) -- Yellow text
     pvpTimer:Hide() -- Hidden by default
@@ -7044,7 +7133,9 @@ local function LayoutNameStripCombatIcon(self, sample)
             end
             end
         end
-        if self.restAnimation and not self.restAnimation:IsPlaying() then self.restAnimation:Play() end
+        if self.restAnimation and combatIcon:IsVisible() and not self.restAnimation:IsPlaying() then
+            self.restAnimation:Play()
+        end
     else
         combatIcon:Hide()
     end
@@ -8347,13 +8438,13 @@ function UF.CreateAdditionalPowerBar(frame)
     textOverlay:EnableMouse(false)
     ap.TextOverlay = textOverlay
 
-    local value = textOverlay:CreateFontString(nil, "OVERLAY")
+    local value = (_G.FluxThemeText or textOverlay.CreateFontString)(textOverlay, nil, "OVERLAY")
     value:SetPoint("RIGHT", ap, "RIGHT", -5, 0)
     value:SetFont("Fonts\\FRIZQT__.TTF", 12, "OUTLINE") -- Match FluxStatusBar styling
     value:SetTextColor(1, 1, 1, 1) -- White text like FluxStatusBar
     ap.Value = value
 
-    local percent = textOverlay:CreateFontString(nil, "OVERLAY")
+    local percent = (_G.FluxThemeText or textOverlay.CreateFontString)(textOverlay, nil, "OVERLAY")
     percent:SetPoint("LEFT", ap, "LEFT", 5, 0)
     percent:SetFont("Fonts\\FRIZQT__.TTF", 12, "OUTLINE") -- Match FluxStatusBar styling
     percent:SetTextColor(1, 1, 1, 1) -- White text like FluxStatusBar
@@ -8839,14 +8930,14 @@ function UF.CreateThreatBar(frame)
     shell.TextFrame = textFrame
 
     local threatFont = (frame.unit == "focus") and 10 or 14
-    local positionText = textFrame:CreateFontString(nil, "OVERLAY")
+    local positionText = (_G.FluxThemeText or textFrame.CreateFontString)(textFrame, nil, "OVERLAY")
     positionText:SetPoint("BOTTOM", threatBar, "CENTER", 0, 1)
     positionText:SetFont("Fonts\\FRIZQT__.TTF", threatFont, "OUTLINE")
     positionText:SetTextColor(1, 1, 1, 1)
     positionText:SetJustifyH("CENTER")
     shell.PositionText = positionText
 
-    local percentText = textFrame:CreateFontString(nil, "OVERLAY")
+    local percentText = (_G.FluxThemeText or textFrame.CreateFontString)(textFrame, nil, "OVERLAY")
     percentText:SetPoint("TOP", positionText, "BOTTOM", 0, -1)
     percentText:SetFont("Fonts\\FRIZQT__.TTF", threatFont, "OUTLINE")
     percentText:SetTextColor(1, 1, 1, 1)
@@ -9671,22 +9762,71 @@ do
     end
 end
 
+do
+    local nextFrame, settling, settleAt
+
+    local function RefreshQueuedPortraits(frames)
+        local safeCall = ns.Flux and ns.Flux.Safecall
+        for _, frame in ipairs(frames) do
+            if safeCall then safeCall(UF.RefreshPortraitAfterDisplayMetrics, frame)
+            else UF.RefreshPortraitAfterDisplayMetrics(frame) end
+        end
+    end
+
+    local function RefreshPortraitsNextFrame()
+        local frames = nextFrame
+        nextFrame = nil
+        RefreshQueuedPortraits(frames)
+    end
+
+    local function SettleDisplayPortraits()
+        local remaining = settleAt - GetTime()
+        if remaining > 0 then
+            C_Timer.After(remaining, SettleDisplayPortraits)
+            return
+        end
+        local frames = settling
+        settling = nil
+        RefreshQueuedPortraits(frames)
+    end
+
+    function UF.QueuePortraitDisplayRefresh(frame)
+        if not frame.PortraitFrame or not frame.Portrait then return end
+        local after = C_Timer and C_Timer.After
+        if not after then
+            UF.RefreshPortraitAfterDisplayMetrics(frame)
+            return
+        end
+
+        -- Scale and size often arrive together. Keep the immediate and next-frame
+        -- paints, sharing their wake across portraits and settling once after a drag.
+        if not nextFrame then
+            nextFrame = {}
+            after(0, RefreshPortraitsNextFrame)
+        end
+        if nextFrame[frame] then return end
+        nextFrame[frame] = true
+        nextFrame[#nextFrame + 1] = frame
+
+        settleAt = GetTime() + 0.05
+        if not settling then
+            settling = {}
+            after(0.05, SettleDisplayPortraits)
+        end
+        if not settling[frame] then
+            settling[frame] = true
+            settling[#settling + 1] = frame
+        end
+        UF.RefreshPortraitAfterDisplayMetrics(frame)
+    end
+end
+
 local function OnEvent(self, event, unit, ...)
     if HEALTH_LOSS_IDENTITY_EVENTS[event] then
         ResetHealthLossForIdentityEvent(self, event, unit)
     end
-    -- 3D portraits need size + SetUnit refresh when UI scale or resolution changes
     if event == "UI_SCALE_CHANGED" or event == "DISPLAY_SIZE_CHANGED" then
-        local function doPortraitMetrics()
-            if self.PortraitFrame and self.Portrait then
-                UF.RefreshPortraitAfterDisplayMetrics(self)
-            end
-        end
-        doPortraitMetrics()
-        if C_Timer and C_Timer.After then
-            C_Timer.After(0, doPortraitMetrics)
-            C_Timer.After(0.05, doPortraitMetrics)
-        end
+        UF.QueuePortraitDisplayRefresh(self)
         return
     end
 

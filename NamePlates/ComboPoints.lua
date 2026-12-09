@@ -103,8 +103,14 @@ local function Refresh(suppressTransitions)
     local _, plate, _, bar = NP.GetParts("target")
     local token
     if plate and bar then
-        for unit in pairs(NP.activeUnits) do
-            if NP.GetPlate(unit) == plate then token = unit; break end
+        -- Recheck the attached token since native plates can be recycled.
+        if currentPlate == plate and currentUnit and NP.activeUnits[currentUnit]
+            and NP.GetPlate(currentUnit) == plate then
+            token = currentUnit
+        else
+            for unit in pairs(NP.activeUnits) do
+                if NP.GetPlate(unit) == plate then token = unit; break end
+            end
         end
     end
     if not token then Clear(); return end

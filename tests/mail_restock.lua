@@ -10,6 +10,7 @@ local function boot(client, provider, cancellable, saved)
     local function widget(name)
         local w = { events = {}, shown = true }
         function w:RegisterEvent(event) self.events[event] = true end
+        function w:UnregisterEvent(event) self.events[event] = nil end
         function w:SetScript(event, fn) self[event] = fn end
         function w:SetShown(value) self.shown = value end
         function w:IsShown() return self.shown end
@@ -20,7 +21,7 @@ local function boot(client, provider, cancellable, saved)
         function w:GetFrameLevel() return 1 end
         function w:CreateFontString() return widget() end
         function w:SetPoint(...) self.point = { ... } end
-        for _, key in ipairs({ "SetSize", "SetFrameLevel", "SetNormalTexture", "SetHighlightTexture",
+        for _, key in ipairs({ "SetSize", "SetFrameLevel", "RegisterForClicks", "SetNormalTexture", "SetHighlightTexture",
             "SetDisabledTexture", "SetPushedTexture" }) do w[key] = function() end end
         s.frames[#s.frames + 1] = w
         if name then e[name] = w end
@@ -183,7 +184,26 @@ for _, client in ipairs({ "retail", "forever", "era", "anniversary", "mists" }) 
   for _, cancellable in ipairs({ false, true }) do
     local label = client .. "/" .. provider .. "/" .. tostring(cancellable)
     local s = boot(client, provider, cancellable)
+    local refreshes, wakes = 0, 0
+    s.env.FluxAuctionRestock.Followup.Refresh = function() refreshes = refreshes + 1 end
+    local notifySnapshot = s.mail.NotifyRestockSnapshotReady
+    s.mail.NotifyRestockSnapshotReady = function()
+        wakes = wakes + 1
+        return notifySnapshot()
+    end
+    s.combat = true; s:event("PLAYER_REGEN_DISABLED")
+    refreshes = 0
+    s.combat = false; s:event("PLAYER_REGEN_ENABLED")
+    check(refreshes == 0 and wakes == 0, label .. " closed mailbox does not repeat the follow-up HUD refresh on combat exit")
+    s:show(); s:update()
+    s.combat = true; s:event("PLAYER_REGEN_DISABLED")
+    refreshes = 0
+    s.combat = false; s:event("PLAYER_REGEN_ENABLED")
+    check(refreshes == 1 and wakes == 1, label .. " open mailbox still refreshes the HUD and wakes the paused worker")
+
+    s = boot(client, provider, cancellable)
     check(s.mail.GetSetting("Restock", "AutoCollect") == true, label .. " new preference enables requested mailbox auto collection")
+    s.mail.SetSetting("OpenSpeed", nil, 0.5)
     s.wanted = { [101] = 1, [303] = 2 }
     s.inbox = { mail({ [1] = item(101), [2] = item(202, 3), [16] = item(303, 2) }, { money = 77 }) }
     s:show()
@@ -234,17 +254,43 @@ for _, client in ipairs({ "retail", "forever", "era", "anniversary", "mists" }) 
     s:show(); s:update()
     check(#s.calls == 0 and #s.snapshots == 0, label .. " unavailable item metadata is never empty authoritative mail")
     s:advance(.3); check(#s.calls == 0, label .. " metadata retries use shared cadence")
-    s.inbox[1].items[1].unavailable = nil; s:advance(.2)
+    s.inbox[1].items[1].unavailable = nil; s:advance(.3)
     check(#s.calls == 1 and #s.snapshots > 0, label .. " valid metadata resumes the same worker")
     s:close(); s.pending = false; s:advance(20)
     check(not s.mail.GetJobGroup() and #s.calls == 1 and not s.mail.CanTakeRestockItems(), label .. " close cancels all subset work and readiness")
 
     s = boot(client, provider, cancellable)
-    s.wanted = { [101] = 1 }; s.inbox = { mail({ item(101) }) }; s.free = 1
+    s.wanted = { [101] = 1 }; s.inbox = { mail({ item(101) }) }; s.free = 2
     s:show(); s:update()
-    check(#s.calls == 0 and not s.mail.GetJobGroup(), label .. " Open All free slot reservation applies to restock")
-    s.free = 2; s:update()
-    check(#s.calls == 1, label .. " free bag space permits next event driven attempt")
+    check(#s.calls == 0 and not s.mail.GetJobGroup() and s.mail.IsRestockSpaceBlocked(),
+        label .. " Open All free slot reservation applies to restock")
+    s:event("BAG_UPDATE_DELAYED")
+    check(#s.calls == 0, label .. " an unchanged full bag does not start collection")
+    s.free = 3; s:event("BAG_UPDATE")
+    check(#s.calls == 0, label .. " collection waits for settled capacity")
+    s:event("BAG_UPDATE_DELAYED")
+    check(#s.calls == 1 and not s.mail.IsRestockSpaceBlocked(),
+        label .. " gaining space resumes auto collection without another inbox event")
+    s:event("BAG_UPDATE_DELAYED"); s:advance(1)
+    check(#s.calls == 1 and #s.snapshots == 1, label .. " unchanged capacity cannot issue a second command or rescan the inbox")
+    s:close()
+    check(not s.restockFrame.events.BAG_UPDATE_DELAYED and not s.mail.IsRestockSpaceBlocked(),
+        label .. " mailbox close stops the capacity listener")
+
+    s = boot(client, provider, cancellable)
+    s.mail.SetSetting("Restock", "AutoCollect", false)
+    s.wanted = { [101] = 2 }; s.inbox = { mail({ item(101), item(101) }) }; s.free = 2
+    s:show(); s:update()
+    s.free = 3; s:event("BAG_UPDATE_DELAYED")
+    check(#s.calls == 0 and s.mail.CanTakeRestockItems(), label .. " regained capacity respects disabled auto collection")
+    s.free = 2; s:event("BAG_UPDATE_DELAYED")
+    check(s.mail.TakeRestockItems() and #s.calls == 0, label .. " a manual request can wait for bag space")
+    s.free = 3; s:event("BAG_UPDATE_DELAYED")
+    check(#s.calls == 1 and s.pending, label .. " regained capacity honors the pending manual request once")
+    s.free = 2; s:event("BAG_UPDATE_DELAYED"); s:ack(); s:advance(.5)
+    check(#s.calls == 1 and not s.mail.GetJobGroup(), label .. " a manual batch pauses at the free-slot reserve")
+    s.free = 3; s:event("BAG_UPDATE_DELAYED"); s:pumpFrames(4)
+    check(#s.calls == 2 and s.pending, label .. " freed slots resume the remaining approved manual batch")
 
     s = boot(client, provider, cancellable)
     s.wanted = { [101] = 1 }; s.inbox = { mail({ item(101) }) }; s.pending = true
@@ -299,6 +345,19 @@ for _, client in ipairs({ "retail", "forever", "era", "anniversary", "mists" }) 
     check(#s.calls == 0 and not s.mail.GetJobGroup(), label .. " native Open All gap retains its owner without takeover")
     s.env.OpenAllMail.timeUntilNextRetrieval = nil; s:update()
     check(#s.calls == 1, label .. " native Open All relinquishes ownership before restock starts")
+
+    s = boot(client, provider, cancellable)
+    s.wanted = { [101] = 1 }; s.inbox = { mail({ item(101) }) }
+    local shipmentActive = true
+    s.ns.Flux.Disenchant = {IsShipmentCollectionActive = function() return shipmentActive end}
+    s:show(); s:update(); s:advance(0.5)
+    local exactRow = {index = 1, header = {sender = "Auction House", subject = "Auction won", cod = 0}}
+    s.mail.ProcessSelected("take", {exactRow}, "Select")
+    check(#s.calls == 0 and not s.mail.GetJobGroup() and not s.mail.CanTakeRestockItems(),
+        label .. " the exact shipment lease blocks generic selects and restock takes")
+    shipmentActive = false
+    s.mail.NotifyRestockTargetsChanged(); s:update(); s:advance(0.5)
+    check(#s.calls == 1, label .. " restock resumes after the exact shipment releases the lease")
 
     -- Real saved follow-up receipts with a provider that never updates and no
     -- net bag growth (e.g. an old charged copy is consumed as mail arrives).
@@ -569,10 +628,11 @@ for _, client in ipairs({ "retail", "forever", "era", "anniversary", "mists" }) 
     s.inbox = { mail({ item(101) }, { invoice = "buyer", subject = "Different buyer invoice" }) }
     s:update(); s:advance(.5)
     state = f.GetState()
-    check(#s.calls == 2 and not s.mail.GetJobGroup(), label .. " whole-row removal does not advance onto a replacement invoice")
+    check(#s.calls == 2 and s.mail.GetJobGroup() == "Restock",
+        label .. " a shifted replacement invoice cannot advance until the original take is proved")
     check(not state or not state.canAct, label .. " replacement invoice cannot rearm a take before queue credit")
     incoming[101] = nil; f.RefreshLogistics(); s:advance(.5)
-    check(not f.GetState() and #s.calls == 2 and s.inbox[1].items[1].id == 101,
+    check(not f.GetState() and not s.mail.GetJobGroup() and #s.calls == 2 and s.inbox[1].items[1].id == 101,
         label .. " queue credit retires the removed invoice and preserves its replacement")
 
     for _, closeBeforeAck in ipairs({ false, true }) do
@@ -601,10 +661,29 @@ for _, client in ipairs({ "retail", "forever", "era", "anniversary", "mists" }) 
         check(#s.calls == beforeCollection + 2 and second.index == 1 and second.quantity == 3,
             label .. " mailbox acknowledgment preserves the second receipt after early bag credit")
         s:ack(); s:advance(.5)
-        s.bags[101] = 6; incoming[101] = nil; f.RefreshLogistics()
+        s.bags[101] = 6; incoming[101] = nil; f.RefreshLogistics(); s:advance(0)
         check(not f.GetState() and not next(f.GetMailItems(true)) and #s.calls == beforeCollection + 2 and #s.inbox == 0,
             label .. " both receipts settle with two commands and no reminder")
     end
+
+    local beforeDelayedCredit = #s.calls
+    incoming[101] = 2; f.RefreshLogistics()
+    s.inbox = {
+        mail({ item(101) }, { invoice = "buyer", subject = "Remaining purchase" }),
+        mail({ item(101) }, { invoice = "buyer", subject = "Current purchase" }),
+    }
+    s:update(); f.Click()
+    check(#s.calls == beforeDelayedCredit + 1 and s.calls[#s.calls].index == 2,
+        label .. " the oldest purchased envelope is requested first")
+    s:ack(); s:advance(.5)
+    check(#s.calls == beforeDelayedCredit + 1 and s.mail.GetJobGroup() == "Restock",
+        label .. " a Classic inbox update before bag credit keeps just one requested take")
+    incoming[101] = 1; f.RefreshLogistics(); s:advance(.5)
+    check(#s.calls == beforeDelayedCredit + 2 and s.calls[#s.calls].index == 1,
+        label .. " late receipt publication resumes collection without a new click")
+    s:ack(); incoming[101] = nil; f.RefreshLogistics(); s:advance(.5)
+    check(#s.calls == beforeDelayedCredit + 2 and not s.mail.GetJobGroup() and #s.inbox == 0,
+        label .. " the resumed run settles both receipts once")
 
     local beforeFailure = #s.calls
     incoming[101] = 1; f.RefreshLogistics()

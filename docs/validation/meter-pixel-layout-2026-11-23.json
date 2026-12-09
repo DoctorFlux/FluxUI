@@ -1,0 +1,53 @@
+{
+  "change": "METER-PIXEL-LAYOUT-20261123",
+  "scope": "Use the Flux Window perimeter for docked meters. Align the top, middle, and bottom joins and contain the Blizzard and FluxUI-owned decorative title artwork in its title band. Reflow existing panes as editor splits change.",
+  "checkpoint": {
+    "directory": "meter-pixel-layout-before-20261123T103139Z",
+    "main": "920d0d8c4fb203673190bf532b38d744084f2534",
+    "sourceFilesVerified": 168,
+    "sourceArchiveSha256": "2654d2b27a123774649d877a40c7ce63d49e609209590401e1403ef827931764",
+    "historyBundleSha256": "66a4e0ce24c8ee56ee8c73faf8d6bc5821bba1634101e1da69d4182b6b049435",
+    "settingsMetadata": {"Retail": 6, "Forever": 10, "Classic": 6, "Era": 12, "Anniversary": 29}
+  },
+  "reportedPixels": {
+    "outsideRailStepSha256": "4c2c25876b71c32f3bf6d9c20afe4ddc0234324e46c570356db6590611eaac1a",
+    "obscuredHealingRailSha256": [
+      "2e31807bb51473cf8ab7fd42eb60273c7f21c161722ded75d261294777842c8a",
+      "38b30408f58a8256a2e65597ba52254955811dc39aebb2ffcc941dab0f65e360",
+      "5699305c0c5b1b238c4fdabe17030bea3ba77ad654327fe41214ee30ef5cb391"
+    ],
+    "upperDividerAndHeaderOverflowSha256": "e95c41620a3fcd70bcd6761743ab19cbc23f179c8513bcbe17fccedf87bf68aa",
+    "observations": "The first left rail transitions from x20–21 to x19–20. A later shared bottom rail is visible under Dispels and dark under Healing Done. In the last screenshot, gray sits above the gold rail at y1–2 and y152–153 and covers the upper divider at x179 from y7–17. The right exterior is cropped."
+  },
+  "baselineSha256": {
+    "FluxBorder.lua": "f48e28bd422e3a13a266f72d267c9b7aa3a3e719872fba55c54416dfd03a8ca1",
+    "Battlezonemap/FluxBlizzardMeter.lua": "90c71405a76e0f3f484564a5aea0449d6333e68fc8d5f27f89ff00428afb36a7",
+    "Battlezonemap/FluxDetails.lua": "32943434e9d37b428c997777c1c49a448c08e3e350c57b1371f3200463132a1a",
+    "Battlezonemap/FluxMeterSkin.lua": "210c814cf6bfcb689ee50810b67fe79f98c32e1baa189fc8dbec1b32f384b3fd",
+    "Battlezonemap/FluxMeterLayout.lua": "d4bdb1b93d6b8340ff43ebb0b7729790f28d0d722f7bc4aefa9d003c824e4c6e",
+    "Battlezonemap/FluxWindowFrame.lua": "3377ed724dbab7968afba394860db681e534ae8579f665d6329a777fadcbb197"
+  },
+  "candidateSha256": {
+    "FluxBorder.lua": "5c2e68f7a347802143ade31077feba9f7bdf622a9f395e6c2941991d35914e37",
+    "Battlezonemap/FluxBlizzardMeter.lua": "71157ada6a9ac14ca5dcd8134d652f7ddca995ead49935b5c05b6c4d21109240",
+    "Battlezonemap/FluxDetails.lua": "a5b54462c458962388ef0bcb115321fa4e849ed865b81ada5e7aeb2ea9b407c4",
+    "Battlezonemap/FluxMeterSkin.lua": "5dd35affb314df2a6cb3815e51d65d7b2f9725150bf22c25afef3ad71c479ae2",
+    "Battlezonemap/FluxMeterLayout.lua": "cdb326e45e739d5d083c901da0eb557dd0e48c8c7007a3bd002378888d9a9328",
+    "Battlezonemap/FluxWindowFrame.lua": "d2438ccf77abb10532e1761b76a925cc89580d5719fda39b8de25e5f3d2cebdb",
+    "tests/border_types.lua": "fb199764a727e1dc12086711f5e45a9c9997efa95bbb91ca967f9b2f46fe785e",
+    "tests/native_threat_layout.lua": "3a039e79ee5cb3f1bcbe2cf957bd3149818ac91004080762f0aed2183719141e",
+    "tests/native_meter_skin.lua": "b0f92e3c4fcc64dda81c6dc82c5e1ffa39901087691981593f3a8514d6e2e05e",
+    "tests/details_meter_borders.lua": "79c990a6e413916bd5071793ba3ce1e398f7e7205579b47574bc777d6e1d5482",
+    "tests/window_runtime_spec.lua": "3669a9da80214dad6926c3823ee3a6a6e04b0b7dd00d44ecb512627043f4d8f9"
+  },
+  "installedRuntimeFileMatches": ["_retail_", "_forever_", "_classic_", "_classic_era_", "_anniversary_"],
+  "desktop": {
+    "runtime": "Lua 5.4.6",
+    "focusedScriptsPassed": 16,
+    "additionalJunctionScriptsPassed": 4,
+    "changedLuaFilesSyntaxPassed": 11,
+    "checks": {"border_types": 939, "native_threat_layout": 121, "native_meter_skin": 231, "details_meter_borders": 50, "window_runtime_spec": 69, "native_meter_grid_parity": 28992},
+    "negativeControls": "The checkpoint reproduces editor timing, missing perimeter layer, and Details reflow failures. Removing the top inset, painting duplicate exterior rails, and restoring the row gap are independently detected."
+  },
+  "nativeAcceptance": "Final candidate pixels, controller input, combat behavior, and frame timing remain unverified."
+}

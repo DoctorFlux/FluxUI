@@ -1,5 +1,31 @@
 # FluxLogistics restock handoff
 
+## Pending actions and character handoffs
+
+The shared pending button docks at the crafting controls while a profession is open. It uses the embedded Flowcraft surface when present and returns to the HUD when the profession closes. Multi-item steps keep their grid and item actions.
+
+**Find at Auction House** revalidates the displayed job, task, material and quantity. With an auctioneer open, it fills Blizzard's Buy or Browse search with the item name. Use the native Search control to look up offers. With the window closed, the step directs the player to the Auction House. The queue's Shopping List remains available.
+
+Character handoffs retain their existing expiration and actor checks. The pending button opens Blizzard's Game Menu. Select **Log Out**, then choose the character shown on the handoff. Blizzard controls the logout countdown and confirmation. [Client evidence](CLIENT_VALIDATION.md#restock-and-logistics-pending-actions)
+
+## Disenchant owner bridge
+
+Version 1 exposes coherent carried instances from the selected inventory backend, fresh slot and Blizzard/FluxRespec gear protection, and the click-only salvage action. FluxLogistics owns the marks, model and account jobs. FluxUI owns mailbox actions and checks the draft, envelope, attachment and native acknowledgement. Purchased gear and routed output share the same purchase and mail owners. Exact marked gear is protected from the vendor junk action.
+
+Explicit equipment review uses `ScanLogisticsEquipmentBooks` for the available item link and exact auction identity or seller. Ordinary `ScanLogisticsBooks` returns sanitized quantities and prices. The owner checks the live listing when processing an accepted gear purchase. The manual disenchant restock action uses the ordinary policy and reports only confirmed physical coverage. Gear returns and exact pre-split material deliveries use one explicitly collected attachment at a time.
+
+Desktop owner and existing auction, inventory, restock and mail fixtures passed. Native click/taint, actor swaps, mail operations and layout remain pending. [FluxLogistics acceptance](../../FluxLogistics/docs/IMPLEMENTATION_MATRIX.md#disenchant-and-shuffle-acceptance).
+
+### Mailbox worklist and draft recovery
+
+An optional companion registers `Flux.Mail.RegisterDisenchantActions(open, sendText, collectText)`. FluxUI places a native-style button beside the native Send Mail tab while the matching mailbox surface is visible. On the player's click it calls `open("send", MailFrame)` or `open("collect", MailFrame)`. The callback opens the applicable worklist. Mail Send, attachment preparation, and item collection retain their normal explicit owner actions.
+
+`ObserveEquipmentShipment` matches a unique envelope by reference, corresponding actor, return status and the complete expected set of outstanding equipment variants. `ObserveUnsentEquipmentShipment` can release an uncertain draft only if the native draft is empty, dispatch has not been observed, and the selected FluxUI inventory backend shows each original unlocked GUID and variant still carried. A matched envelope or proven unsent draft records evidence for the companion. Crediting collection or return still requires the exact native attachment and carried receipt. [Client validation](CLIENT_VALIDATION.md#fluxlogistics-mailbox-worklist-and-equipment-draft-recovery).
+
+### Character-bank receipt
+
+The optional bank capability exposes `IsStockpileOpen`, `SnapshotStockpile(itemID)` and `WatchStockpile(callback)`. The live character bank and carried snapshots come from the selected FluxUI inventory backend. The owner corroborates bank slot variants and quantities against the live client, and checks the character-bank total independently. Warband and cached bank views are excluded. The companion prepares the exact carried GUID and confirms a player-operated whole-stack move only when carried and bank evidence agrees. The owner performs read-only observation and emits inventory and bank-access notifications. [Client validation](CLIENT_VALIDATION.md#fluxlogistics-character-bank-receipt).
+
 Temporary companion auction requirements are projected into the existing Restock grid. These rows distinguish still-needed units from incoming items and disappear when carried stock is credited. Clicking a temporary row prepares that exact requirement and the existing main button checks the selected job and live quote before spending. An optional ready companion craft appears in the existing follow-up control.
 
 The optional ScanLogisticsBooks function captures observed quantities and prices through the existing Auction House search owner. Books contain sanitized commodity tiers or whole listings and report whether the search completed. The scan never buys or changes presets. Approved stack quantities and their price caps filter eligible listings before the existing Restock button can submit one purchase. A legacy consumable preset keeps its implicit Normal membership when first edited.
@@ -18,7 +44,14 @@ An explicit shopping-row quote can use the open FluxUI Restock tab. Its main pur
 
 The optional Followup registration accepts `GetReady`, `Process` and `GetIncoming` callbacks from FluxLogistics. `GetReady` returns the next eligible queued craft with enough carried materials. The button checks the displayed job, task, revision and quantities before a player press reaches the companion processor. Actionable FluxUI follow-up steps retain priority over companion work.
 
-`GetProfession` publishes the next exact queued craft's profession after the order's external inputs are available in bags and the next task is ready. Mail collection, purchases and bank withdrawals come first. `OpenProfession` verifies the displayed job, revision, task and profession on the ordinary click path. Forever can also open the owned profession through the secure spell action. The companion observes the resulting native profession session.
+**Open profession** and **Craft** use the next eligible queued step and
+its carried allocation. When every prerequisite step is confirmed,
+the final craft can use the carried portion of the remaining batch.
+A ready offer or an active supply context retains priority. A closed
+merchant or mailbox reminder remains available when no craft action is
+ready. **Open profession** verifies the displayed job, revision, task
+and profession on the player click. The companion observes the resulting
+native profession session.
 
 If a partial craft triggers a bag update, FluxUI rechecks a temporarily
 disabled companion action as soon as the inventory settles. The action
@@ -82,9 +115,11 @@ _FluxUI owns restock targets, preset membership, tier eligibility, inventory obs
 
 ## Policy
 
+The bank, vendor, and Auction Restock panels had their Restock Plans dropdown removed on 30 November.
+
 Consumable membership is stored on each existing preset. A legacy preset follows the selected HUD preset until its membership is explicitly edited. Explicit memberships are inherited from Normal to Open world to Raid/dungeon. All modes is an explicit common membership. Disabled presets remain disabled. An item in overlapping eligible presets uses the largest compatible refill target once. Ties favor the currently selected preset and then preset names in alphabetical order.
 
-Common manual, tier and spell-reagent targets remain in their original stores. A per-target refill trigger can be set in the Restock plans menu. The owner target remains the refill quantity. Default triggers equal the target. Below-trigger stock or existing accepted coverage can continue to the refill target in eligible passive modes. Normal permits manual order creation only while FluxLogistics is registered. The owner passive setting is off by default and independent of the existing vendor repair and junk controls.
+Common manual, tier and spell-reagent targets remain in their original stores. Per-target refill triggers default to the owner target, which supplies the refill quantity. Below-trigger stock or existing accepted coverage can continue to the refill target in eligible passive modes. Normal permits manual order creation only while FluxLogistics is registered. The owner passive setting is off by default and independent of the existing vendor repair and junk controls.
 
 Rules use stable item or tier keys on the current character and retain ordinary-item or charge counting, bank participation and owner flags. A tier matches the existing FluxUI eligibility predicate and can only be routed to a qualified reference item. For bank sourcing, tier targets apply the owner's stricter withdrawal threshold to that reference. Exact-item demand gets first use of matching observed stock. A transfer between locations already counted in the same target scope cannot increase coverage.
 
@@ -109,7 +144,7 @@ Use dot calls on Flux.RestockPolicy and check its version field. Readiness comes
 - GetAcquisitions returns live owner-qualified current-character offers. Merchant offers carry bundle cost, availability, slot and merchant identity. The owner only supplies gold offers with validated purchasing eligibility. Character-bank offers require the actual open live bank. Catalog and price estimates are separate from those executable offers.
 - GetVendorPriceEstimate returns a price per physical item, bundle cost, bundle size and provenance from typed merchant observations or a qualified vendor catalogue. The unit and bundle values must agree. The estimate has no offer identity, executable qualification or availability. Unknown and limited terms give no estimate.
 - ExecuteAcquisition receives the accepted offer, quantity and validation callback. It returns an issuance result, reason, and bounded issued or scheduled quantity. The owner checks the current actor, context, terms, funds, cursor and competing workflow. Bank movement uses the existing scoped mover and validates each command against the accepted task. Vendor purchases use one qualified native stack per request. FluxLogistics confirms physical outcomes from inventory observations before advancing the plan.
-- GetShoppingRequirements exposes materials still needed in the Auction Restock dropdown. A planner may provide GetShoppingRequirements with live net quantities after inbox deliveries and stock-target limits. Older planners use the accepted procurement rows from GetRequirements. GetRequirements continues to drive reservation checks. Optional planner.OpenAuctionShopping receives the existing Auction House Restock panel and the selected material. The menu checks the current job, revision, requirement, SKU and net quantity before handing off. OpenAuctionRequirement applies the same check before prefilling native Buy or Browse.
+- GetShoppingRequirements exposes materials still needed by live auction shopping requirements. A planner may provide GetShoppingRequirements with live net quantities after inbox deliveries and stock-target limits. Older planners use the accepted procurement rows from GetRequirements. GetRequirements continues to drive reservation checks. OpenAuctionRequirement checks the current job, revision, requirement, SKU and net quantity before prefilling native Buy or Browse.
 - FluxAuctionRestock.ExecuteLogistics receives an accepted auction requirement with its job, revision, SKU, need and price limits, a physical count bounded by the requirement, and authorization and observation callbacks. It searches the exact SKU in the open Auction House. Results delivered after the initial press require a new physical press to submit the available eligible buyout or commodity quote. Each press covers at most one listing or one commodity quantity. The owner rechecks the accepted plan, the live quote or listing, the price limits, buyer funds and competing workflows before a purchase. Auctionator's public search remains available independently of the native transaction.
 - FluxAuctionRestock.GetLogisticsState exposes the matching search, offer, quote or purchase state. A fresh ready offer also returns a copy of its available purchase quantity and total copper. The observation callback receives state changes for asynchronous UI updates and purchase receipts keyed by attempt, plan revision, requirement and SKU. A matching native outcome confirms the bounded physical quantity once. Expected deliveries use the existing FluxUI inventory backend, including Syndicator when selected. Receipts can constrain the accepted job while delivery is pending. General auction restock continues to use its existing pending reservations and owner preferences.
 

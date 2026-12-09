@@ -566,6 +566,7 @@ end
 
 -- Post-DF: zone refresh without replacing BattlefieldMapFrame.OnEvent (avoids map canvas taint).
 local zoneLayoutWatcher = nil
+local zoneLayoutPending
 
 local function RefreshEmbeddedMapLayout(mapFrame)
     if not state.isActive or not mapFrame then
@@ -590,9 +591,14 @@ local function OnZoneLayoutWatcherEvent()
         return
     end
     if C_Timer and C_Timer.After then
-        C_Timer.After(0, function()
-            RefreshEmbeddedMapLayout(mapFrame)
-        end)
+        if zoneLayoutPending then return end
+        local function refresh()
+            if zoneLayoutPending ~= refresh then return end
+            zoneLayoutPending = nil
+            RefreshEmbeddedMapLayout(state.mapFrame)
+        end
+        zoneLayoutPending = refresh
+        C_Timer.After(0, refresh)
     else
         RefreshEmbeddedMapLayout(mapFrame)
     end
@@ -610,6 +616,7 @@ local function EnsureZoneLayoutWatcher()
 end
 
 local function StopZoneLayoutWatcher()
+    zoneLayoutPending = nil
     if not zoneLayoutWatcher then
         return
     end
@@ -1343,6 +1350,7 @@ end
 
 -- Hide the battlefield map
 function FluxBattlefieldMap:Hide()
+    zoneLayoutPending = nil
     StopInitializationWatchers()
     if not state.mapFrame then return end
 

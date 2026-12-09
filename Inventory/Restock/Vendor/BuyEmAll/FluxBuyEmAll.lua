@@ -7,6 +7,8 @@ FluxBuyEmAll = FluxBuyEmAll or {}
 local M = FluxBuyEmAll
 local Compat = FluxBuyEmAllCompat
 local CancelPurchaseLoop
+local quantityRequest
+local quantityFields = {"AltCurrencyMode", "defaultStack", "max", "partialFit", "split", "stack", "stackClick", "typing"}
 
 BUYEMALL_LOCALS = BUYEMALL_LOCALS or {
     MAX = "Max",
@@ -91,6 +93,8 @@ local function GetItemCountCompat(itemID, includeBank)
 end
 
 function M:OnLoad()
+    local theme = _G.Flux and _G.Flux.Theme
+    if theme and BuyEmAllFrame then theme.TrackTree(BuyEmAllFrame) end
     StaticPopupDialogs["BUYEMALL_CONFIRM"] = {
         preferredIndex = 3,
         text = L.CONFIRM,
@@ -160,7 +164,7 @@ end)
 
 function M:MerchantFrame_OnHide(...)
     if CancelPurchaseLoop then CancelPurchaseLoop() end
-    BuyEmAllFrame:Hide()
+    if not quantityRequest then BuyEmAllFrame:Hide() end
     if self.OrigMerchantFrame_OnHide then
         return self.OrigMerchantFrame_OnHide(...)
     end
@@ -187,6 +191,7 @@ function M:MerchantItemButton_OnModifiedClick(frame, button)
             and IsShiftKeyDown()
             and not IsControlKeyDown()
             and not ChatFrame1EditBox:HasFocus() then
+        if quantityRequest then BuyEmAllFrame:Hide() end
         self.NPCName = UnitName("npc")
 
         self.AltCurrencyMode = false
@@ -334,14 +339,63 @@ function M:Show(frame)
     end
 
     BuyEmAllFrame:ClearAllPoints()
-    BuyEmAllFrame:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", 0, 0)
+    if frame then
+        BuyEmAllFrame:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", 0, 0)
+    else
+        BuyEmAllFrame:SetPoint("CENTER")
+    end
 
     BuyEmAllFrame:Show()
     self:UpdateDisplay()
 end
 
+-- Other addons may reuse the vendor quantity controls without opening a merchant action.
+function M:OpenQuantityRequest(anchor, maximum, stack, accept, initial, partialFit)
+    if not (BuyEmAllFrame and type(accept) == "function" and type(maximum) == "number"
+        and maximum >= 1 and maximum < math.huge and maximum % 1 == 0) then return false end
+    BuyEmAllFrame:Hide()
+    local request = {
+        accept = accept, fields = {}, strata = BuyEmAllFrame:GetFrameStrata(),
+        clamped = BuyEmAllFrame:IsClampedToScreen(),
+    }
+    for _, field in ipairs(quantityFields) do request.fields[field] = self[field] end
+    quantityRequest = request
+    self.AltCurrencyMode, self.defaultStack = false, 1
+    self.max = maximum
+    self.stack = math.max(1, math.floor(tonumber(stack) or 1))
+    self.partialFit = math.floor(tonumber(partialFit) or 0) % self.stack
+    self.split = math.max(1, math.min(maximum, math.floor(tonumber(initial) or 1)))
+    self:SetStackClick()
+    BuyEmAllFrame:SetFrameStrata("FULLSCREEN_DIALOG")
+    BuyEmAllFrame:SetClampedToScreen(true)
+    self:Show(anchor)
+    return true
+end
+
+function M:IsQuantityRequestOpen(accept)
+    return quantityRequest ~= nil and quantityRequest.accept == accept and BuyEmAllFrame:IsShown()
+end
+
+function M:RefreshQuantityRequest(accept, maximum)
+    if not self:IsQuantityRequestOpen(accept) then return end
+    if type(maximum) ~= "number" or maximum < 1 or maximum >= math.huge or maximum % 1 ~= 0 then
+        BuyEmAllFrame:Hide()
+        return
+    end
+    self.max = maximum
+    self:UpdateDisplay()
+end
+
 function M:VerifyPurchase(amount)
     amount = amount or self.split
+    if quantityRequest then
+        local request = quantityRequest
+        if type(amount) == "number" and amount >= 1 and amount <= self.max and amount % 1 == 0
+            and request.accept(amount) and quantityRequest == request then
+            BuyEmAllFrame:Hide()
+        end
+        return
+    end
 
     if self.AltCurrencyMode == true then
         amount = self:AltCurrRounding(amount)
@@ -399,6 +453,7 @@ function M:onUpdate(sinceLastUpdate)
 end
 
 function M:DoPurchase(amount)
+    if quantityRequest then return end
     CancelPurchaseLoop()
     local generation = purchaseGeneration
     BuyEmAllFrame:Hide()
@@ -451,6 +506,7 @@ function M:AltCurrRounding(purchase)
 end
 
 function M:UpdateDisplay()
+    if quantityRequest then self.split = math.max(1, math.min(self.max, self.split)) end
     BuyEmAllLeftButton:Enable()
     BuyEmAllRightButton:Enable()
     BuyEmAllMaxButton:Enable()
@@ -473,7 +529,14 @@ function M:UpdateDisplay()
 
     local purchase = self.split
 
-    if self.AltCurrencyMode == false then
+    if quantityRequest then
+        BuyEmAllCurrency1:SetTexture()
+        BuyEmAllCurrency2:SetTexture()
+        BuyEmAllCurrency3:SetTexture()
+        BuyEmAllCurrencyAmt1:SetText()
+        BuyEmAllCurrencyAmt2:SetText()
+        BuyEmAllCurrencyAmt3:SetText()
+    elseif self.AltCurrencyMode == false then
         local cost = 0
         if self.defaultStack > 1 then
             cost = purchase * (self.price / self.defaultStack)
@@ -654,6 +717,13 @@ M.lines = {
 }
 
 function M:OnEnter(frame)
+    if quantityRequest then
+        local isMax = frame == BuyEmAllMaxButton
+        GameTooltip:SetOwner(frame, "ANCHOR_BOTTOMRIGHT")
+        GameTooltip:SetText(("%s %d"):format(isMax and L.MAX or L.STACK, isMax and self.max or self.stackClick))
+        GameTooltip:Show()
+        return
+    end
     local lines = self.lines[frame == BuyEmAllMaxButton and "max" or "stack"]
 
     lines.amount = self[lines.field]
@@ -683,6 +753,13 @@ function M:OnLeave()
 end
 
 function M:OnHide()
+    local request = quantityRequest
+    if request then
+        quantityRequest = nil
+        for _, field in ipairs(quantityFields) do self[field] = request.fields[field] end
+        BuyEmAllFrame:SetFrameStrata(request.strata)
+        BuyEmAllFrame:SetClampedToScreen(request.clamped)
+    end
     BuyEmAllCurrency1:SetTexture()
     BuyEmAllCurrency2:SetTexture()
     BuyEmAllCurrency3:SetTexture()

@@ -1,5 +1,33 @@
 # Nameplate overlays and chrome
 
+## Screenshot nameplate defaults
+
+30 November. FluxUI uses the supplied screenshots for supported Blizzard
+Nameplates options. The preset is used for first-account setup, first-character
+CVars in the client's character scope, and native **Nameplates → Defaults →
+These Settings** or **All Settings**.
+
+| Control | Default |
+| --- | --- |
+| Visibility | Always Show, enemy units, enemy minions and minor enemies on. Friendly players, friendly minions, friendly NPCs and offscreen plates off. |
+| Friendly name display | Only Show Names off. Use Class Color for Names on. |
+| Stack Nameplates | Enemy Units. |
+| Size, aura scale, style and debuff padding | Size 2, 100%, Block and 0. |
+| Nameplate Distance | 41 on Classic progression, Era and Anniversary when the client supports the setting. |
+| Nameplate Information | Health Percentage, Health Value and Rarity Icon. |
+| Cast Bar Information | Spell Name, Spell Icon, Spell Target, Highlight Important Casts and Flash When Targeted By Enemy. |
+| Aggro Display | Progressive, Flash and Health Bar Color. |
+| Enemy NPC Buffs/Debuffs | Mob Buffs, Personal Debuffs and Shared CC. |
+| Enemy Player Buffs/Debuffs | Enemy Buffs, Personal Debuffs and Big Debuff. |
+| Friendly Player Buffs/Debuffs | Personal Buffs, Enemy Debuffs and Big Debuff. |
+| Simplify Nameplates | Minions and Minor. |
+| Nameplate Class Color | Enemy Players. |
+
+Native defaults that affect the preview are applied after closing Options
+and when combat and Edit Mode allow writes. Resetting the native health
+display also resets the matching saved Flux options so that zoning retains
+both readouts. [Client validation](CLIENT_VALIDATION.md#screenshot-nameplate-defaults).
+
 ## Nameplate debuff ownership
 
 22 November. Enable **Combat → Nameplates → Auras → Only show my debuffs**

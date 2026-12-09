@@ -29,6 +29,9 @@ FluxVendorJunk = FJ
 local WEAPON = Enum.ItemClass.Weapon
 local ARMOR = Enum.ItemClass.Armor
 local CONSUMABLES = Enum.ItemClass.Consumable
+local consumableSubclass = Enum.ItemConsumableSubclass or {}
+local ELIXIR = consumableSubclass.Elixir or 2
+local FLASK_OR_PHIAL = consumableSubclass.Flasksphials or 3
 local MISC = Enum.ItemClass.Miscellaneous
 local COMPANION = Enum.ItemMiscellaneousSubclass.CompanionPet
 local MOUNT = Enum.ItemMiscellaneousSubclass.Mount
@@ -77,13 +80,21 @@ local function IC()
     return _G.FluxItemClass
 end
 
--- nil leaves other junk rules alone; false protects a combat consumable until
--- a strictly better usable tier is physically carried. Manual lists win later.
-local function CombatUpgradeAllowsAutoJunk(itemID)
+-- A false verdict protects buff elixirs and flasks, or a restore consumable
+-- without a better carried tier. A nil verdict delegates to the other rules.
+local function ConsumableAllowsAutoJunk(itemID)
     local ic = IC()
     local info = ic and ic.GetInfo and ic.GetInfo(itemID)
     if info and ((info.classID ~= nil and info.classID ~= CONSUMABLES) or info.quality == POOR) then
         return nil
+    end
+    local category = info
+    if not category or category.classID == nil or category.subClassID == nil then
+        category = ic and ic.GetStatic and ic.GetStatic(itemID) or category
+    end
+    if category and category.classID == CONSUMABLES
+        and (category.subClassID == ELIXIR or category.subClassID == FLASK_OR_PHIAL) then
+        return false
     end
     local Classify = _G.FluxConsumableClassify
     local cls = Classify and Classify.Classify and Classify.Classify(itemID)
@@ -239,7 +250,7 @@ function FJ.SetInferiorSet(setTable, opts)
     for id in pairs(setTable) do
         local numeric = tonumber(id)
         if numeric and not FJ.IsConjuredConsumable(numeric) and not IsManualRestockItem(numeric)
-            and CombatUpgradeAllowsAutoJunk(numeric) ~= false then
+            and ConsumableAllowsAutoJunk(numeric) ~= false then
             cleaned[numeric] = true
         end
     end
@@ -289,7 +300,7 @@ end
 function FJ.IsUpgradeInferior(itemID)
     itemID = tonumber(itemID)
     return itemID ~= nil and inferiorSet[itemID] == true and not IsCraftMaterialProtected(itemID)
-        and CombatUpgradeAllowsAutoJunk(itemID) ~= false
+        and ConsumableAllowsAutoJunk(itemID) ~= false
 end
 
 function FJ.MarkUpgradeInferior(itemID)
@@ -298,7 +309,7 @@ function FJ.MarkUpgradeInferior(itemID)
         return false
     end
     if FJ.IsConjuredConsumable(itemID) or IsManualRestockItem(itemID)
-        or CombatUpgradeAllowsAutoJunk(itemID) == false then
+        or ConsumableAllowsAutoJunk(itemID) == false then
         return false
     end
     inferiorSet[itemID] = true
@@ -678,7 +689,7 @@ end
 function FJ.IsFiltered(id)
     id = tonumber(id)
     if not id or IsCraftMaterialProtected(id) then return false end
-    if CombatUpgradeAllowsAutoJunk(id) == false then return false end
+    if ConsumableAllowsAutoJunk(id) == false then return false end
     return RuleVerdict(id)
 end
 
@@ -703,7 +714,7 @@ function FJ.IsJunk(id, slotInfo)
         end
         return false
     end
-    if CombatUpgradeAllowsAutoJunk(id) == false then return false end
+    if ConsumableAllowsAutoJunk(id) == false then return false end
     if inferiorSet[id] then
         return true
     end
@@ -729,7 +740,7 @@ function FJ.IsJunkForDisplay(id, slotInfo)
         end
         return false
     end
-    if CombatUpgradeAllowsAutoJunk(id) == false then return false end
+    if ConsumableAllowsAutoJunk(id) == false then return false end
     if inferiorSet[id] then
         return true
     end
@@ -1027,6 +1038,8 @@ function FJ.InvalidateJunkWorklist(force)
 end
 
 function FJ.IsSlotProtectedFromSell(bag, slot)
+    local owner = _G.Flux and _G.Flux.Disenchant
+    if owner and owner.IsReservedSlot and owner.IsReservedSlot(bag, slot) then return true end
     local lock = _G.FluxRespec and _G.FluxRespec.GearSetLock
     if lock and lock.IsSlotProtected then
         return lock.IsSlotProtected(bag, slot)

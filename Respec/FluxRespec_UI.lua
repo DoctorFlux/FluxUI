@@ -397,12 +397,19 @@ local function BindingsSummary(profile)
     if not (_G.FluxSpellBindings_MatchesSnapshot and _G.FluxSpellBindings_CaptureSnapshot) then
         return "—", nil
     end
-    -- Live editor instances (includes unbound action-bar profiles).
+    -- Keep the live capture here because it initializes the live binding document.
     local liveSnap = _G.FluxSpellBindings_CaptureSnapshot and _G.FluxSpellBindings_CaptureSnapshot()
-    local liveN = (_G.FluxSpellBindings_CountBoundSpells and liveSnap
-        and _G.FluxSpellBindings_CountBoundSpells(liveSnap)) or 0
-    local liveCustom = (_G.FluxSpellBindings_CountCustomizedBindings and liveSnap
-        and _G.FluxSpellBindings_CountCustomizedBindings(liveSnap)) or liveN
+    local saved = type(profile) == "table" and getmetatable(profile) == nil and rawget(profile, "spellBindings")
+    local savedDoc = type(saved) == "table" and getmetatable(saved) == nil and rawget(saved, "doc")
+    local liveN, liveCustom
+    -- Saved V3 summaries use saved counts and compare current live state separately.
+    if type(savedDoc) ~= "table" or getmetatable(savedDoc) ~= nil or rawget(saved, "version") ~= 3 then
+        -- Live editor instances include unbound action-bar profiles.
+        liveN = (_G.FluxSpellBindings_CountBoundSpells and liveSnap
+            and _G.FluxSpellBindings_CountBoundSpells(liveSnap)) or 0
+        liveCustom = (_G.FluxSpellBindings_CountCustomizedBindings and liveSnap
+            and _G.FluxSpellBindings_CountCustomizedBindings(liveSnap)) or liveN
+    end
 
     if not profile then
         if liveN <= 0 then return "none", nil end
@@ -698,19 +705,19 @@ local function MakeRow(parent, iconSize)
     icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     row.icon = icon
 
-    local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local label = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontNormal")
     label:SetPoint("LEFT", iconBg, "RIGHT", 8, 0)
     label:SetWidth(100)
     label:SetJustifyH("LEFT")
     row.label = label
 
-    local value = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    local value = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontHighlight")
     value:SetPoint("LEFT", label, "RIGHT", 0, 0)
     value:SetJustifyH("LEFT")
     value:SetWordWrap(false)
     row.value = value
 
-    local tag = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local tag = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontHighlightSmall")
     tag:SetPoint("RIGHT", row, "RIGHT", -8, 0)
     tag:SetJustifyH("RIGHT")
     tag:SetWordWrap(false)
@@ -846,7 +853,7 @@ local function MakePresetFooterButtons(section, strip, loadLabel)
     local loadBtn = MakeButton(footer, loadLabel or "Load Preset", 92, PRESET_FOOTER_H - 2)
     loadBtn:SetPoint("LEFT", saveBtn, "RIGHT", PRESET_FOOTER_BTN_GAP, 0)
 
-    local tag = footer:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local tag = (_G.FluxThemeText or footer.CreateFontString)(footer, nil, "OVERLAY", "GameFontHighlightSmall")
     tag:SetPoint("LEFT", loadBtn, "RIGHT", PRESET_FOOTER_TAG_GAP, 0)
     tag:SetPoint("RIGHT", footer, "RIGHT", 0, 0)
     tag:SetJustifyH("LEFT")
@@ -993,19 +1000,25 @@ local function ShowGearStripTooltip(btn)
     end
     if pname and Eq and Eq.GetProfileGearAvailability and targetEquip then
         local synthProfile = { equipment = targetEquip }
-        for _, row in ipairs(Eq.GetProfileGearAvailability(synthProfile)) do
-            if row.slotID == slotID then
-                if row.status == "missing" then
-                    GameTooltip:AddLine("Not in bags or bank.", 1, 0.28, 0.2, true)
-                elseif row.status == "bank" then
-                    GameTooltip:AddLine("In bank: open bank, then Load moves it to bags and equips.", 1, 0.72, 0.38, true)
-                elseif row.status == "unknown" then
-                    GameTooltip:AddLine("Not in bags — open bank to see if it is stored there.", 0.95, 0.78, 0.45, true)
-                elseif row.status == "bags" and targetEntry and targetEntry.empty then
-                    GameTooltip:AddLine("Unequip to match preset.", 0.95, 0.78, 0.45, true)
+        local status
+        if type(slotID) == "number" and Eq.GetSlotGearStatus then
+            status = Eq.GetSlotGearStatus(synthProfile, slotID)
+        else
+            for _, row in ipairs(Eq.GetProfileGearAvailability(synthProfile)) do
+                if row.slotID == slotID then
+                    status = row.status
+                    break
                 end
-                break
             end
+        end
+        if status == "missing" then
+            GameTooltip:AddLine("Not in bags or bank.", 1, 0.28, 0.2, true)
+        elseif status == "bank" then
+            GameTooltip:AddLine("In bank: open bank, then Load moves it to bags and equips.", 1, 0.72, 0.38, true)
+        elseif status == "unknown" then
+            GameTooltip:AddLine("Not in bags — open bank to see if it is stored there.", 0.95, 0.78, 0.45, true)
+        elseif status == "bags" and targetEntry and targetEntry.empty then
+            GameTooltip:AddLine("Unequip to match preset.", 0.95, 0.78, 0.45, true)
         end
     end
     if R.Includes and R.Includes.GearStripSlotEnabled then
@@ -1092,13 +1105,13 @@ local function MakeGearSection(parent)
     categoryIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     categoryIcon:SetTexture("Interface\\Icons\\INV_Chest_Chain")
 
-    local label = section:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local label = (_G.FluxThemeText or section.CreateFontString)(section, nil, "OVERLAY", "GameFontNormal")
     label:SetPoint("LEFT", iconBg, "RIGHT", 8, 0)
     label:SetWidth(72)
     label:SetJustifyH("LEFT")
     label:SetText("Gear:")
 
-    local value = section:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    local value = (_G.FluxThemeText or section.CreateFontString)(section, nil, "OVERLAY", "GameFontHighlight")
     value:SetPoint("LEFT", label, "RIGHT", 4, 0)
     value:SetPoint("RIGHT", section, "RIGHT", -120, 0)
     value:SetJustifyH("LEFT")
@@ -1231,7 +1244,7 @@ local function MakeGearSection(parent)
     local protectCheck = CreateFrame("CheckButton", nil, protectRow, "UICheckButtonTemplate")
     protectCheck:SetSize(20, 20)
     protectCheck:SetPoint("LEFT", protectRow, "LEFT", 0, 0)
-    local protectLabel = protectCheck:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local protectLabel = (_G.FluxThemeText or protectCheck.CreateFontString)(protectCheck, nil, "OVERLAY", "GameFontHighlightSmall")
     protectLabel:SetPoint("LEFT", protectCheck, "RIGHT", 2, 0)
     protectLabel:SetText("Protect gear set items")
     protectCheck:SetScript("OnClick", function(self)
@@ -1449,13 +1462,13 @@ local function MakeRunesSection(parent)
         categoryIcon:SetTexture(tex)
     end
 
-    local label = headerRow:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local label = (_G.FluxThemeText or headerRow.CreateFontString)(headerRow, nil, "OVERLAY", "GameFontNormal")
     label:SetPoint("LEFT", iconBg, "RIGHT", 8, 0)
     label:SetWidth(72)
     label:SetJustifyH("LEFT")
     label:SetText("Runes:")
 
-    local value = headerRow:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    local value = (_G.FluxThemeText or headerRow.CreateFontString)(headerRow, nil, "OVERLAY", "GameFontHighlight")
     value:SetPoint("LEFT", label, "RIGHT", 0, 0)
     value:SetJustifyH("LEFT")
     value:SetWordWrap(false)
@@ -1638,7 +1651,7 @@ local function MakeRunesSection(parent)
     end)
     runePresetLoad:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-    local barsLabel = footer:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local barsLabel = (_G.FluxThemeText or footer.CreateFontString)(footer, nil, "OVERLAY", "GameFontHighlightSmall")
     barsLabel:SetText("Bars:")
     barsLabel:Hide()
 

@@ -68,32 +68,47 @@ local function Num(fn)
 	return tonumber(value) or 0
 end
 
+local spareSignatureParts
+
 local function Signature()
-	local parts = {}
+	-- API hooks can reenter Sync. Only an unborrowed array is available.
+	local parts = spareSignatureParts or {}
+	spareSignatureParts = nil
+	local partCount = 0
 	local SB = C_SpellBook
 	if SB and SB.GetNumSpellBookSkillLines and SB.GetSpellBookSkillLineInfo then
 		-- Retail / post-DF spellbook.
 		local lines = Num(SB.GetNumSpellBookSkillLines)
-		parts[#parts + 1] = lines
+		partCount = 1
+		parts[partCount] = lines
 		for i = 1, lines do
 			local ok, info = pcall(SB.GetSpellBookSkillLineInfo, i)
 			if ok and type(info) == "table" then
-				parts[#parts + 1] = (info.itemIndexOffset or 0) .. ":" .. (info.numSpellBookItems or 0)
+				partCount = partCount + 1
+				parts[partCount] = (info.itemIndexOffset or 0) .. ":" .. (info.numSpellBookItems or 0)
 			end
 		end
 	elseif GetNumSpellTabs and GetSpellTabInfo then
 		-- Classic-family spellbook tabs.
 		local tabs = Num(GetNumSpellTabs)
-		parts[#parts + 1] = tabs
+		partCount = 1
+		parts[partCount] = tabs
 		for i = 1, tabs do
 			local ok, _, _, offset, count = pcall(GetSpellTabInfo, i)
 			if ok then
-				parts[#parts + 1] = (offset or 0) .. ":" .. (count or 0)
+				partCount = partCount + 1
+				parts[partCount] = (offset or 0) .. ":" .. (count or 0)
 			end
 		end
 	end
-	parts[#parts + 1] = Num(GetNumShapeshiftForms)
-	return tconcat(parts, "|")
+	partCount = partCount + 1
+	parts[partCount] = Num(GetNumShapeshiftForms)
+	for i = partCount + 1, #parts do
+		parts[i] = nil
+	end
+	local signature = tconcat(parts, "|")
+	spareSignatureParts = parts
+	return signature
 end
 
 local function Dispatch()

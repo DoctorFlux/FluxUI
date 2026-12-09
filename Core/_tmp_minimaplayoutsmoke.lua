@@ -11,7 +11,7 @@ local function Slice(first, last)
 end
 local code = Slice("local function MinimapNativeValue", "function FluxMinimap:CleanupBlizzardFrames()")
     .. Slice("function FluxMinimap:EnforcePosition()", "function FluxMinimap:PositionIndicators()")
-    .. Slice("function FluxMinimap:EmbedInFrame(parentFrame)", "function FluxMinimap:IsEmbedded()")
+    .. Slice("local function RememberMinimapLayer", "function FluxMinimap:IsEmbedded()")
 local combat, writes = false, 0
 local function NoNativeWrite() writes = writes + 1; error("native action-bar method or minimap cluster geometry changed", 2) end
 local function Frame(width, height)
@@ -23,6 +23,7 @@ local function Frame(width, height)
     function t:SetWidth(w) self.width = w end
     function t:SetHeight(h) self.height = h end
     function t:SetScale(scale) self.scale = scale end
+    function t:GetEffectiveScale() return self.scale or 1 end
     function t:SetParent(parent) assert(not combat); self.parent = parent end
     function t:GetParent() return self.parent end
     function t:ClearAllPoints() assert(not combat); self.point = {} end

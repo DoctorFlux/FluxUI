@@ -13,9 +13,11 @@ local started = false
 local houseOpen = false
 local queryAttempted = false
 local scanFrame, scan, scanAt, firstQueued, lastList
+local scanTimer
 local cancelledScans = 0
 local soldAuctionIDs
 local legacySalePending = false
+local NewTimer = C_Timer and C_Timer.NewTimer
 
 local function Request()
 	Auctions.Refresh()
@@ -35,14 +37,15 @@ local function NumericID(value)
 	return nil
 end
 
-local function PrepareRecord(job, savedIndex)
-	local i = #job.list
+local function PrepareRecord(job, i, savedIndex)
 	local rec = job.list[i]
-	local old = lastList and lastList[i]
-	if not old or old.itemID ~= rec.itemID or old.itemCount ~= rec.itemCount
-		or (old.auctionID ~= rec.auctionID
-			and tostring(old.auctionID or "") ~= tostring(rec.auctionID or "")) then
-		job.changed = true
+	if not job.changed then
+		local old = lastList and lastList[i]
+		if not old or old.itemID ~= rec.itemID or old.itemCount ~= rec.itemCount
+			or (old.auctionID ~= rec.auctionID
+				and tostring(old.auctionID or "") ~= tostring(rec.auctionID or "")) then
+			job.changed = true
+		end
 	end
 	local id, n, link = rec.itemID, rec.itemCount, rec.itemLink or rec.link
 	if savedIndex then
@@ -82,14 +85,23 @@ end
 local function RemoveListing(char, list, index)
 	if Store.UsesSyndicator() or char.auctions ~= list then return end
 	local job = { list = {}, byIndex = {}, counts = {}, changed = true }
-	local slots = {}
+	-- The outgoing list is private until ApplyList. Stage the numeric keys
+	-- in it, then replace each key with its surviving row.
+	local slots = job.list
+	local previous, needsSort = -math.huge, false
 	for i in pairs(list) do
-		if type(i) == "number" and i ~= index then slots[#slots + 1] = i end
+		if type(i) == "number" and i ~= index then
+			if i < previous then needsSort = true end
+			slots[#slots + 1] = i
+			previous = i
+		end
 	end
-	table.sort(slots)
-	for _, i in ipairs(slots) do
-		job.list[#job.list + 1] = list[i]
-		PrepareRecord(job, i)
+	-- Saved snapshots can be sparse or enumerate out of order. Sort only
+	-- when the numeric slots did not already arrive in publication order.
+	if needsSort then table.sort(slots) end
+	for i, savedIndex in ipairs(slots) do
+		slots[i] = list[savedIndex]
+		PrepareRecord(job, i, savedIndex)
 	end
 	ApplyList(job, char)
 	Inv.Notify({ auctions = true })
@@ -217,7 +229,7 @@ local function StepScan(self)
 		self:SetScript("OnUpdate", nil)
 		return
 	end
-	if Now() < scanAt then return end
+	if not NewTimer and Now() < scanAt then return end
 	if not scan then
 		local job = { list = {}, byIndex = {}, counts = {}, index = 1, changed = lastList == nil }
 		scan = job
@@ -251,7 +263,7 @@ local function StepScan(self)
 			self:SetScript("OnUpdate", nil)
 			return
 		end
-		if #job.list > size then PrepareRecord(job) end
+		if #job.list > size then PrepareRecord(job, #job.list) end
 		job.index, calls = job.index + 1, calls + 1
 		if startedAt and debugprofilestop() - startedAt >= 1 then break end
 	end
@@ -262,9 +274,36 @@ local function StepScan(self)
 	if ApplyList(job) then Inv.Notify({ auctions = true }) end
 end
 
+local function ArmScan(now)
+	if scanTimer then return end
+	if NewTimer and now < scanAt then
+		-- A newer result can extend the quiet window. Let the one scheduled
+		-- wake-up recheck the deadline instead of replacing it on every event.
+		if scanFrame then scanFrame:SetScript("OnUpdate", nil) end
+		local timer
+		timer = NewTimer(scanAt - now, function()
+			if scanTimer ~= timer then return end
+			scanTimer = nil
+			if Store.UsesSyndicator() then
+				scanAt, firstQueued, cancelledScans = nil, nil, 0
+			else
+				ArmScan(Now())
+			end
+		end)
+		scanTimer = timer
+		return
+	end
+	scanFrame = scanFrame or CreateFrame("Frame")
+	scanFrame:SetScript("OnUpdate", StepScan)
+end
+
 local function Close()
 	houseOpen, queryAttempted, scan, firstQueued = false, false, nil, nil
 	cancelledScans = 0
+	if scanTimer then
+		scanTimer:Cancel()
+		scanTimer = nil
+	end
 	if scanFrame then scanFrame:SetScript("OnUpdate", nil) end
 end
 
@@ -300,8 +339,7 @@ function Auctions.Refresh()
 	-- discarding another staged prefix every maximum-debounce interval.
 	scanAt = cancelledScans >= 2 and (now + 0.15) or math.min(now + 0.15, firstQueued + 0.6)
 	scan = nil
-	scanFrame = scanFrame or CreateFrame("Frame")
-	scanFrame:SetScript("OnUpdate", StepScan)
+	ArmScan(now)
 end
 
 function Auctions.Start()
@@ -330,11 +368,13 @@ function Auctions.Start()
 	end)
 	Flux.Events.Register("AUCTION_HOUSE_CLOSED", Close)
 	Flux.Events.Register("AUCTION_OWNED_LIST_UPDATE", function()
-		if houseOpen then legacySalePending = false end
+		if not houseOpen then return end
+		legacySalePending = false
 		Request()
 	end)
 	Flux.Events.Register("OWNED_AUCTIONS_UPDATED", function()
-		if houseOpen then soldAuctionIDs = nil end
+		if not houseOpen then return end
+		soldAuctionIDs = nil
 		Request()
 	end)
 	local notifications = Enum and Enum.AuctionHouseNotification

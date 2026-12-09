@@ -1965,8 +1965,7 @@ local function WantItemDisplayName(want)
     return "#" .. tostring(want.itemID or "?")
 end
 
---- Rows for UI: `status` = equipped | bags | bank | missing | unknown (no bank memory yet).
-function Equipment.GetProfileGearAvailability(profile)
+local function ReadGearAvailability(profile, throughSlot)
     local snap = profile and profile.equipment
     local out = {}
     if type(snap) ~= "table" then
@@ -1982,7 +1981,9 @@ function Equipment.GetProfileGearAvailability(profile)
     local usedBags = {}
     local usedBank = {}
     local bankCountUsed = {}
-    for slotID = SLOT_MIN, SlotMax() do
+    local lastSlot = SlotMax()
+    if throughSlot then lastSlot = math.min(lastSlot, throughSlot) end
+    for slotID = SLOT_MIN, lastSlot do
         if not (slotID == INVSLOT_OFFHAND and Equipment.ShouldIgnoreOffHandSlot(snap)) then
             local want = snap[slotID]
             if want and want.itemID then
@@ -2064,13 +2065,29 @@ function Equipment.GetProfileGearAvailability(profile)
     return out
 end
 
+--- Rows for UI: `status` = equipped | bags | bank | missing | unknown (no bank memory yet).
+local function GetProfileGearAvailability(profile)
+    return ReadGearAvailability(profile)
+end
+Equipment.GetProfileGearAvailability = GetProfileGearAvailability
+
 --- Single-slot availability for UI incremental refresh.
 function Equipment.GetSlotGearStatus(profile, slotID)
     slotID = tonumber(slotID)
     if not slotID then
         return nil
     end
-    for _, row in ipairs(Equipment.GetProfileGearAvailability(profile)) do
+    local readProfile = Equipment.GetProfileGearAvailability
+    local rows
+    if readProfile == GetProfileGearAvailability and not (issecretvalue and issecretvalue(slotID))
+        and slotID >= SLOT_MIN and slotID % 1 == 0 then
+        -- Earlier slots can claim the same bag or bank copy. Later slots
+        -- cannot change the status already assigned to this slot.
+        rows = ReadGearAvailability(profile, slotID)
+    else
+        rows = readProfile(profile)
+    end
+    for _, row in ipairs(rows) do
         if row.slotID == slotID then
             return row.status
         end

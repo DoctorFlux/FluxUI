@@ -7,7 +7,14 @@ text=text:sub(1,assert(text:find('for _, client in ipairs({ "retail"',1,true))-1
 text=text:gsub('local sourceRoot = arg%[1%] or "."','local sourceRoot = "."',1)
 text=text:gsub('function methods:CreateFontString%(%) return frame%(nil, self%) end','function methods:CreateFontString()local f=frame(nil,self);f.Show=function(s)s.shown=true end;f.Hide=function(s)s.shown=false end;return f end',1)
 local nativeLoadfile=loadfile
-if arg[1]then loadfile=function(path,mode,env)if path=='./RaidFrame/FluxRaidLayout.lua'then path=arg[1]end;return nativeLoadfile(path,mode,env)end end
+if arg[1] or arg[3] then
+    loadfile = function(path, mode, env)
+        if path == './RaidFrame/FluxRaidLayout.lua' then path = arg[1] or path end
+        if path == './RaidFrame/FluxRaidFrame.lua' then path = arg[3] or path end
+        return nativeLoadfile(path, mode, env)
+    end
+end
+local measureDisplay = arg[4] == '--measure-display'
 local fixture=assert(load(text..'\nreturn fixture','@actual-roster-header-model','t',_G))()
 local focusSource=read(arg[2]or'UnitFrames/FluxUnitFrames_Focus.lua')
 local focus=part(focusSource,focusSource:find('local function FocusRosterNative',1,true)and'local function FocusRosterNative'or'function FluxUIPositionFocusFrameDefault(', 'local function InitializeFocusFrame()')
@@ -105,4 +112,88 @@ for _,client in ipairs{'forever','live'}do for _,raid in ipairs{false,true}do
  replacement.UpdatePartition=previous.UpdatePartition;replacement.UpdateOuterBorder=previous.UpdateOuterBorder
  t.ns.FocusFrame=replacement;event(t,'replacement');check(calls(t,'focus.partition')==1,'a replacement context performs first layout before reusing its pose')
 end end
+
+for _, raid in ipairs({false, true}) do
+    local t = boot('forever', raid)
+    local e, s, focus = t.e, t.s, t.f
+    local function display(eventName)
+        e.FluxRaid_OnEvent(s.eventFrame, eventName)
+    end
+    local inset = 80
+    e.FluxChatFrame_GetPrimaryBottomInsetY = function() return inset end
+    local arms = s.timersCreated
+    measured(t, 'display-pair', function()
+        display('DISPLAY_SIZE_CHANGED')
+        local first = e.FluxRaidContainer.point[5]
+        inset = inset + 20
+        display('UI_SCALE_CHANGED')
+        check(e.FluxRaidContainer.point[5] == first + 20, 'each display event can immediately move the raid container')
+        check(calls(t, 'focus.partition') == 0, 'full focus layout stays deferred')
+    end)
+    local pairArms, partitions = s.timersCreated - arms, calls(t, 'focus.partition')
+    local targetX, targetY = e.FluxRaid_GetPlacement2FocusAnchorBottomRight()
+    check(focus.point[1] == 'BOTTOMRIGHT' and focus.point[4] == targetX and focus.point[5] == targetY,
+        'focus uses final raid geometry')
+    check(calls(t, 'focus.auraEntry') == 2 + partitions, 'immediate display and final focus aura positioning remain')
+    if not measureDisplay then
+        check(pairArms == 1 and partitions == 1 and calls(t, 'focus.outer') == 1,
+            'display events share one deferred focus layout while roots update immediately')
+    end
+
+    arms = s.timersCreated
+    measured(t, 'display-storm', function()
+        for _ = 1, 25 do
+            display('DISPLAY_SIZE_CHANGED')
+            display('UI_SCALE_CHANGED')
+        end
+    end)
+    local stormArms, stormPartitions = s.timersCreated - arms, calls(t, 'focus.partition')
+    check(e.FluxRaidContainer.point[5] and calls(t, 'container.SetPoint') == 0 and calls(t, 'focus.auraEntry') == 50 + stormPartitions,
+        'identical viewport events do not rewrite settled root anchors or suppress immediate aura positioning')
+    if not measureDisplay then
+        check(stormArms == 1 and stormPartitions == 1, 'a same-turn display storm cannot enqueue multiple focus layouts')
+    end
+    print(string.format('RAID_FOCUS_DISPLAY %s pairTimers=%d pairPartitions=%d stormTimers=%d stormPartitions=%d',
+        raid and 'raid' or 'party', pairArms, partitions, stormArms, stormPartitions))
+
+    if not measureDisplay then
+        local initial = e.FluxUIPositionFocusFrameDefault
+        local replacements = 0
+        measured(t, 'replace-display-callback', function()
+            display('DISPLAY_SIZE_CHANGED')
+            e.FluxUIPositionFocusFrameDefault = function(...)
+                replacements = replacements + 1
+                return initial(...)
+            end
+            display('UI_SCALE_CHANGED')
+        end)
+        check(replacements == 1 and calls(t, 'focus.partition') == 1, 'display batch retains the latest requested focus callback')
+
+        local reentered = false
+        e.FluxUIPositionFocusFrameDefault = function(...)
+            if not reentered then
+                reentered = true
+                display('UI_SCALE_CHANGED')
+            end
+            return initial(...)
+        end
+        measured(t, 'reenter-display', function() display('DISPLAY_SIZE_CHANGED') end)
+        check(reentered and calls(t, 'focus.partition') == 2, 'a synchronous event during layout gets its own later wake')
+        e.FluxUIPositionFocusFrameDefault = initial
+
+        measured(t, 'combat-before-display-wake', function()
+            display('DISPLAY_SIZE_CHANGED')
+            s.combat = true
+        end)
+        check(calls(t, 'focus.partition') == 0 and next(e.FluxRaidState.pendingCombatWork),
+            'combat before the display wake defers protected focus layout')
+        measured(t, 'display-combat-release', function()
+            s.combat = false
+            e.FluxRaid_RunPendingCombatWork()
+        end)
+        check(calls(t, 'focus.partition') == 1 and not next(e.FluxRaidState.pendingCombatWork),
+            'combat release settles the deferred focus geometry exactly once')
+    end
+end
+
 print('Roster focus dock: '..checks..' checks PASS; first/settings/default/unknown/drift recovery; body/scale/parent/context; combat+reentrant native-header policy; notification retention. Native latency/taint/pixels pending.')

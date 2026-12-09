@@ -1,0 +1,758 @@
+{
+  "change": "PASSIVE-IDLE-20261124",
+  "scope": "Current worktree checkpoint and desktop production-source operation comparisons. Native FPS and feature acceptance pending.",
+  "workingBranch": "main",
+  "userReportedIdleFps": {
+    "withFluxUI": 120,
+    "withoutFluxUI": 190,
+    "impliedFrameTimeDifferenceMs": 3.07017543859649
+  },
+  "checkpoint": {
+    "id": "fluxui-passive-idle-before-20261124T021004Z",
+    "head": "920d0d8c4fb203673190bf532b38d744084f2534",
+    "archiveSha256": "3b62d5df984b463fff71127a80080ff642a590dee7612eb9682d70a3538d8f04",
+    "bundleSha256": "6b37b0eab82868d2ac3b4567b5040245a31621daaadb2c6a6ebeb972161d35bf",
+    "sourceCount": 3502,
+    "settingsCounts": {
+      "_retail_": 16,
+      "_forever_": 11,
+      "_classic_": 6,
+      "_classic_era_": 18,
+      "_anniversary_": 41
+    }
+  },
+  "clients": [
+    {
+      "client": "Retail Midnight",
+      "installedBuild": "12.1.5.70961",
+      "interface": 120105,
+      "branch": "live",
+      "sourceBuild": "12.1.5.70961",
+      "sourceCommit": "ab5cb850a3f65e742959e379c4689353a2f4549f",
+      "candidateRuntimeFilesMatchingOnDisk": 13,
+      "candidateRuntimeFilesCompared": 13
+    },
+    {
+      "client": "Forever Camelot",
+      "installedBuild": "1.60.1.71037",
+      "interface": 16001,
+      "branch": "forever",
+      "sourceBuild": "1.60.1.71037",
+      "sourceCommit": "734f065329cff4992835b01a84f210a297db91b6",
+      "candidateRuntimeFilesMatchingOnDisk": 13,
+      "candidateRuntimeFilesCompared": 13
+    },
+    {
+      "client": "Classic MoP",
+      "installedBuild": "5.5.4.70631",
+      "interface": 50504,
+      "branch": "classic",
+      "sourceBuild": "5.5.4.71089",
+      "sourceCommit": "b440d809126599ab29ce7a85cb4be18266d48883",
+      "exactInstalledSourceCommit": "e5d9b3a22c3f0f6f41ebac0e454f4969594261cf",
+      "candidateRuntimeFilesMatchingOnDisk": 13,
+      "candidateRuntimeFilesCompared": 13
+    },
+    {
+      "client": "Classic Era",
+      "installedBuild": "1.15.9.70576",
+      "interface": 11509,
+      "branch": "classic_era",
+      "sourceBuild": "1.15.9.70576",
+      "sourceCommit": "4192ac60067fc55566182291bc67c85dd9b6794d",
+      "candidateRuntimeFilesMatchingOnDisk": 13,
+      "candidateRuntimeFilesCompared": 13
+    },
+    {
+      "client": "Classic Anniversary",
+      "installedBuild": "2.5.6.70577",
+      "interface": 20506,
+      "branch": "classic_anniversary",
+      "sourceBuild": "2.5.6.70577",
+      "sourceCommit": "68e0a2ec559d9761dfc4e7f864c3944f9d758a49",
+      "candidateRuntimeFilesMatchingOnDisk": 13,
+      "candidateRuntimeFilesCompared": 13
+    }
+  ],
+  "sourceSha256": {
+    "Core/ButtonFX/Glow.lua": {
+      "before": "8eb3fd79b6399b115d46607445402d8ef39ed78270d5891f2a51ac34af236e92",
+      "after": "d1e366823b248c66f9ea216a5692f373e5864692c9c70b12ff77b91bf711abf0"
+    },
+    "Core/Engine/SpellBookChrome.lua": {
+      "before": "775de54a421bf4e4c2c77eca8119e476762d3e75411dc032086211b1034407df",
+      "after": "84813ca04c14e42c648444a4c329fe5e91b67f5a04ffe9b1df1afa14274f6e65"
+    },
+    "ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua": {
+      "before": "f1d98a2e12e911e7876b695bd856223fd1ad85f330a1c190955ca63309756089",
+      "after": "6e7d1a3bb638f579cf027ec02075897adc69a4808c1121856a97dc0d0f0976fa"
+    },
+    "ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua": {
+      "before": "bf53644626a7b6e00629d719908518e02dda2c4c06a8b3d933305ea9a1ebb69c",
+      "after": "800703f60bd2d7c4029f90372b79c9971988f3ea2b9274722dfce670817ede78"
+    },
+    "Inventory/Builtin/Auctions.lua": {
+      "before": "d8266787b2ec7c79780f0494cab5d9699cd1b7d9ebf9f1ae8f893714ec60b0e8",
+      "after": "0409c5b199694caa3955f12a5792b7aa0842e0767af899a0b56c33632332edc0"
+    },
+    "Inventory/Builtin/Mail.lua": {
+      "before": "df703cdcff13f711640f24ee02b0cdd254f0c68755bec8d97300be6efdcdd203",
+      "after": "cbb84000d571534315a0eda5eb7e2f3ef2ff6d7132038228e31e43e92d7419ba"
+    },
+    "Inventory/FluxConsumableBest/FluxConsumableBest.lua": {
+      "before": "0659ee2ad3a3b9c8c711e3f6c9081b6be14917f759d8d3be7989e02363081479",
+      "after": "022e4d163beeb5e1cd9d506f6ce0ec52431fe2466c645133d606d4c506496b4b"
+    },
+    "MicroMenu/FluxAddonMicroButton.lua": {
+      "before": "433ce723e1a9d9b5702da5e82e30070f87ce8897718de9c0e38fcbaf08fd65af",
+      "after": "40825f211db10d3955d5832a55d371b0337c3bfb3ceca440b25a7ca076334724"
+    },
+    "Minimap/FluxMinimap.lua": {
+      "before": "d97997b0c08526fce4ba492813540fab032541d90c442d6145217725cb3f5265",
+      "after": "e52e654c8a152267e334f597d5bd50381cbbf976afcb1e9c05e2691d0bdd28de"
+    },
+    "Minimap/FluxMinimapButtons.lua": {
+      "before": "e7e310b17d99b2bb1e142c411acb231256c55f3bd5d06876005d13a30cb6f396",
+      "after": "e25b890e2d6f6746af198c940c9eb3a15b2aad0533000deb53f8801378678592"
+    },
+    "NamePlates/CastBarSchools.lua": {
+      "before": "2c5839f551f08e2340d1dfc3e094b48aa267085c78d4eed858f0f14657899a10",
+      "after": "29362ad6e633638d58c8a2dff31edef2c78d45e1afb9b3e7bf99bcf26dc4ec33"
+    },
+    "StatusBars/FluxInfoFrame.lua": {
+      "before": "9aeab68eddc1009a798b7fbbf0111f46fe9235528cbf4b2f3d260faab41caa68",
+      "after": "1c5d8c526cf9f9f3b458a9758e951f3157169c1bd7955d4a2fc661ef503c29a1"
+    },
+    "WindowMover/Engine.lua": {
+      "before": "fbf0a437dcbf34ad78434c4e3b0d517c920be1516296213573b20911ed758ddb",
+      "after": "ea3f56fc8cb55c62dc1b5c9b9999875c44f6e6db3fb260d48a48f659fd79a614"
+    },
+    "CharacterInfo/_tmp_foreverstatssmoke.lua": {
+      "before": "ae90991555a483a3b55eb791f071ae0a1962ec7f2e0b50c125d0b8dce6011c26",
+      "after": "fb936c6dfbf1d1715aa3740c2fc0d6986758d7ec9e6a2a4ed903bba78cf86d9c"
+    },
+    "tests/builtin_auction_publication.lua": {
+      "before": "85a5a09bf30684dbfae53051a7fac2d80fcd14d1bcc04ecf983a2a40cc6485b1",
+      "after": "82a491fd5f41f16a8760eeea282797752a1a8ed6c208426142ef33df4be2ceb2"
+    },
+    "tests/builtin_mail_publication.lua": {
+      "before": "628fedaebfdb6e12cff123405c01dcb49eb0404c46970745ba499417b3b75b74",
+      "after": "dc87a616da6b3af1043d0ba161926c07cd35d6cdd3ff22038a5d56821dc487d5"
+    },
+    "tests/consumable_idle_eligibility.lua": {
+      "before": null,
+      "after": "8968849e571806db36626d442a2d39c6e3c7647bf089e9992ce17c91b79ff0d2"
+    },
+    "tests/forever_sao_combat_signal.lua": {
+      "before": "c7158a2a5971ed4a67f6c25977879cedff3d3990d98529c7634666b66e9439cc",
+      "after": "4a700f0b7312413655460e4238727da48efb087f72c9c371dd0a8ac2c3986fda"
+    },
+    "tests/idle_trinkets.lua": {
+      "before": "fd34be659eab5073cb3d51fbfb285b460b053ec5a626b18edec13e04cb7d0172",
+      "after": "ea379a7bcecd51fe83d0c07591a6b1c5b82dc4486511ed190dfdd08414110381"
+    },
+    "tests/minimap_extra_layout.lua": {
+      "before": "1f9225a39347a5f8278e752702a9e43b45476ec8abdd6fc1d313ae3557869aef",
+      "after": "fa6932be25f8ca7e2cfaa1e07f7a4bd13232c8b001ea71e19e7a597ffda778ef"
+    },
+    "tests/modern_spellbook_ownership.lua": {
+      "before": "e7ae252ee59d72b4473c8fcc7fc2ad5cdc35356326cac8b2b747e4d560013ca5",
+      "after": "5c1c857565f7c8f513aa74a482ea29da4c45ec20dc2cfbb602bbbbbea2b7413c"
+    },
+    "tests/nameplate_castbar_schools.lua": {
+      "before": "786234c7b4325a06ddfdf5f4385b9294ce81bf53f1c86db530474f53ac1c2f53",
+      "after": "f8cd23aa3cb60bd430695924a5be63f34bdea6f0a8912048b7238d0478bc8d0d"
+    },
+    "tests/passive_world_pass2.lua": {
+      "before": "4dabeeb643a0bb70394027dbe3b595b20f0d1a33ff9f1fae28588f07f9617f53",
+      "after": "c2ffd0bfc86971fa4468c28500680f4218225579398363b8cc8226e4fa69d087"
+    },
+    "tests/strip_panel_settle.lua": {
+      "before": "bbf2700b01b24d41d74603c93241bf5d1d991d677cd7a7f842f3e897bd1d07c8",
+      "after": "5b8ccf03182a00d363f67b41610fa55f660a3ca26f36618593d733c31694c077"
+    },
+    "tests/syndicator_consumable_updates.lua": {
+      "before": "cd79238c165fd27bf6d87e75c1cd82b449137bcbadb780961952333e79274a14",
+      "after": "268410d23b888c2d06b6bc760b55c669748cd9dee5ecd75fd23531f213af8fbe"
+    }
+  },
+  "operationCounts": [
+    {
+      "scenario": "Closed Player Spells for 60 seconds at modeled 120 FPS",
+      "unit": "mover Lua frame callbacks",
+      "before": 7200,
+      "after": 0,
+      "source": "WindowMover/Engine.lua",
+      "fixture": "tests/modern_spellbook_ownership.lua",
+      "parity": "Opens recover with and without notifications"
+    },
+    {
+      "scenario": "Closed Player Spells for 60 seconds at modeled 120 FPS",
+      "unit": "combined native timer callbacks",
+      "before": 600,
+      "after": 120,
+      "source": "Core/Engine/SpellBookChrome.lua",
+      "fixture": "tests/modern_spellbook_ownership.lua",
+      "parity": "Zero closed control polls and identical visible-state assertions"
+    },
+    {
+      "scenario": "Hidden minimap strip with 120 slots and 600 hover ticks",
+      "unit": "popup plus arrow reads",
+      "before": 144000,
+      "after": 0,
+      "source": "Minimap/FluxMinimapButtons.lua",
+      "fixture": "tests/minimap_extra_layout.lua",
+      "parity": "Visible flyout hover and geometry remain covered"
+    },
+    {
+      "scenario": "360 addon-button discovery scans with 72,000 child names",
+      "unit": "Lua pattern matches",
+      "before": 252000,
+      "after": 0,
+      "source": "MicroMenu/FluxAddonMicroButton.lua",
+      "fixture": "tests/passive_world_pass2.lua",
+      "parity": "Exact discovery output and same late discovery cadence"
+    },
+    {
+      "scenario": "Forever ordinary proc at zero alpha for 4,800 sampled frames",
+      "unit": "frames with a running transparent flipbook",
+      "before": 4800,
+      "after": 0,
+      "source": "Core/ButtonFX/Glow.lua",
+      "fixture": "tests/forever_sao_combat_signal.lua",
+      "parity": "Visible and secret outcomes covered"
+    },
+    {
+      "scenario": "600 idle cleanup passes per nameplate bar",
+      "unit": "IsShown calls",
+      "before": 600,
+      "after": 0,
+      "source": "NamePlates/CastBarSchools.lua",
+      "fixture": "tests/nameplate_castbar_schools.lua",
+      "parity": "Active hidden effect cleanup still runs"
+    },
+    {
+      "scenario": "4,800 idle ticks with visible bound trinkets",
+      "unit": "GetTime calls",
+      "before": 4800,
+      "after": 0,
+      "source": "ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua",
+      "fixture": "tests/idle_trinkets.lua",
+      "parity": "14,400 unchanged physical input reads"
+    },
+    {
+      "scenario": "12 settled consumable scans across 40 active buffs per model",
+      "unit": "carried-item reads",
+      "before": 960,
+      "after": 480,
+      "source": "ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua",
+      "fixture": "tests/consumable_idle_eligibility.lua",
+      "parity": "Buff reads also halve and cooldown reads and choices match"
+    },
+    {
+      "scenario": "20 settled Info position polls with three matching anchors",
+      "unit": "SetPoint calls",
+      "before": 60,
+      "after": 0,
+      "source": "StatusBars/FluxInfoFrame.lua",
+      "fixture": "tests/strip_panel_settle.lua",
+      "parity": "20 stat and chrome passes plus drift repair in both timer models"
+    },
+    {
+      "scenario": "2,400 Forever frames with Character closed",
+      "unit": "InCombatLockdown calls",
+      "before": 2400,
+      "after": 0,
+      "source": "StatusBars/FluxInfoFrame.lua",
+      "fixture": "CharacterInfo/_tmp_foreverstatssmoke.lua",
+      "parity": "Open-panel and combat recovery replays pass"
+    },
+    {
+      "scenario": "Two legacy and modern queued auction quiet windows",
+      "unit": "waiting frame callbacks",
+      "before": 56,
+      "after": 0,
+      "source": "Inventory/Builtin/Auctions.lua",
+      "fixture": "tests/builtin_auction_publication.lua",
+      "parity": "Eight timer wakes and one scan frame per burst"
+    },
+    {
+      "scenario": "Inbox debounce and metadata retry",
+      "unit": "waiting frame callbacks",
+      "before": 33,
+      "after": 0,
+      "source": "Inventory/Builtin/Mail.lua",
+      "fixture": "tests/builtin_mail_publication.lua",
+      "parity": "Five timer wakes with snapshot and handoff preserved"
+    }
+  ],
+  "renderReplay": [
+    "baseline closed 60s at 120fps model: OnUpdate=7200 native-timer=600 panel-reads=554 book-reads=600 control-polls=600 scale-writes=0",
+    "candidate closed 60s at 120fps model: OnUpdate=0 native-timer=120 panel-reads=60 book-reads=60 control-polls=0 scale-writes=0",
+    "minimap hidden ticks=600 slots=120 rootRects=0 rootBounds=2400 popupReads=72000 arrowReads=72000",
+    "minimap extra layout: 50040 checks PASS (runtime geometry, saved actions, reuse, deferred combat writes and state-driver model; native acceptance pending)",
+    "minimap hidden ticks=600 slots=120 rootRects=600 rootBounds=0 popupReads=0 arrowReads=0",
+    "minimap extra layout: 50041 checks PASS (runtime geometry, saved actions, reuse, deferred combat writes and state-driver model; native acceptance pending)",
+    "SAMPLE scans=360 names=72000 enumerations=720 patternMatches=252000 literalSearches=0 uncollectedHeapKB=1164.402",
+    "IDENTITIES protectedFunctions=5",
+    "passive world pass2: 91 checks, 0 failures",
+    "SAMPLE scans=360 names=72000 enumerations=720 patternMatches=0 literalSearches=108000 uncollectedHeapKB=1164.402",
+    "IDENTITIES protectedFunctions=5",
+    "passive world pass2: 94 checks, 0 failures",
+    "live closed minute: panel visibility reads=60, book visibility reads=60, control polls=0, layout writes=0",
+    "forever closed minute: panel visibility reads=60, book visibility reads=60, control polls=0, layout writes=0",
+    "Modern spellbook ownership: 468 checks passed; native taint VM unverified"
+  ],
+  "infoPairs": [
+    {
+      "trial": 1,
+      "state": "base",
+      "test": "tests/strip_panel_settle.lua",
+      "returnCode": 1,
+      "output": "lua: tests/strip_panel_settle.lua:155: settled position polls preserve stat and chrome refresh without rewriting anchors\nstack traceback:\n\t[C]: in function 'assert'\n\ttests/strip_panel_settle.lua:155: in main chunk\n\t[C]: in ?"
+    },
+    {
+      "trial": 1,
+      "state": "candidate",
+      "test": "tests/strip_panel_settle.lua",
+      "returnCode": 0,
+      "output": "Strip panel settlement passes all Info placements, narrow slots, changing ownership and combat guards."
+    },
+    {
+      "trial": 1,
+      "state": "base",
+      "test": "CharacterInfo/_tmp_foreverstatssmoke.lua",
+      "returnCode": 1,
+      "output": "lua: CharacterInfo/_tmp_foreverstatssmoke.lua:262: closed character window does not sample lockdown each frame\nstack traceback:\n\t[C]: in function 'assert'\n\tCharacterInfo/_tmp_foreverstatssmoke.lua:262: in main chunk\n\t[C]: in ?"
+    },
+    {
+      "trial": 1,
+      "state": "candidate",
+      "test": "CharacterInfo/_tmp_foreverstatssmoke.lua",
+      "returnCode": 0,
+      "output": "Forever shared stats OK: native values, live combat text/merged rows, native totals, saved order, row clicks/tooltips; Live/Era/Wrath isolated"
+    },
+    {
+      "trial": 2,
+      "state": "candidate",
+      "test": "tests/strip_panel_settle.lua",
+      "returnCode": 0,
+      "output": "Strip panel settlement passes all Info placements, narrow slots, changing ownership and combat guards."
+    },
+    {
+      "trial": 2,
+      "state": "base",
+      "test": "tests/strip_panel_settle.lua",
+      "returnCode": 1,
+      "output": "lua: tests/strip_panel_settle.lua:155: settled position polls preserve stat and chrome refresh without rewriting anchors\nstack traceback:\n\t[C]: in function 'assert'\n\ttests/strip_panel_settle.lua:155: in main chunk\n\t[C]: in ?"
+    },
+    {
+      "trial": 2,
+      "state": "candidate",
+      "test": "CharacterInfo/_tmp_foreverstatssmoke.lua",
+      "returnCode": 0,
+      "output": "Forever shared stats OK: native values, live combat text/merged rows, native totals, saved order, row clicks/tooltips; Live/Era/Wrath isolated"
+    },
+    {
+      "trial": 2,
+      "state": "base",
+      "test": "CharacterInfo/_tmp_foreverstatssmoke.lua",
+      "returnCode": 1,
+      "output": "lua: CharacterInfo/_tmp_foreverstatssmoke.lua:262: closed character window does not sample lockdown each frame\nstack traceback:\n\t[C]: in function 'assert'\n\tCharacterInfo/_tmp_foreverstatssmoke.lua:262: in main chunk\n\t[C]: in ?"
+    },
+    {
+      "trial": 3,
+      "state": "base",
+      "test": "tests/strip_panel_settle.lua",
+      "returnCode": 1,
+      "output": "lua: tests/strip_panel_settle.lua:155: settled position polls preserve stat and chrome refresh without rewriting anchors\nstack traceback:\n\t[C]: in function 'assert'\n\ttests/strip_panel_settle.lua:155: in main chunk\n\t[C]: in ?"
+    },
+    {
+      "trial": 3,
+      "state": "candidate",
+      "test": "tests/strip_panel_settle.lua",
+      "returnCode": 0,
+      "output": "Strip panel settlement passes all Info placements, narrow slots, changing ownership and combat guards."
+    },
+    {
+      "trial": 3,
+      "state": "base",
+      "test": "CharacterInfo/_tmp_foreverstatssmoke.lua",
+      "returnCode": 1,
+      "output": "lua: CharacterInfo/_tmp_foreverstatssmoke.lua:262: closed character window does not sample lockdown each frame\nstack traceback:\n\t[C]: in function 'assert'\n\tCharacterInfo/_tmp_foreverstatssmoke.lua:262: in main chunk\n\t[C]: in ?"
+    },
+    {
+      "trial": 3,
+      "state": "candidate",
+      "test": "CharacterInfo/_tmp_foreverstatssmoke.lua",
+      "returnCode": 0,
+      "output": "Forever shared stats OK: native values, live combat text/merged rows, native totals, saved order, row clicks/tooltips; Live/Era/Wrath isolated"
+    }
+  ],
+  "native": {
+    "verifiedWindow": {
+      "client": "Forever",
+      "build": "1.60.1.71037",
+      "visible": true,
+      "foreground": true
+    },
+    "candidateLoaded": null,
+    "fpsMeasured": false,
+    "taintVerified": false,
+    "inputSent": false,
+    "acceptance": "docs/CLIENT_VALIDATION.md#fully-idle-performance"
+  },
+  "desktopCheckStatus": {
+    "lua51": {
+      "files": 25,
+      "prototypes": 1869,
+      "upvaluesMax": 27,
+      "failures": 0
+    },
+    "runtimeLua54Upvalues": {
+      "files": 13,
+      "prototypes": 1271,
+      "upvaluesMax": 28,
+      "failures": 0
+    },
+    "fullLua54": {
+      "syntaxPassed": 1283,
+      "syntaxFailed": 0,
+      "passed": 569,
+      "failed": 16,
+      "failingScripts": [
+        "Bars/_tmp_barsmoke.lua",
+        "Core/_tmp_minimaplayoutsmoke.lua",
+        "Inventory/Restock/Junk/_tmp_junksmoke.lua",
+        "tests/alpha_reader_safety.lua",
+        "tests/auction_restock_craft_settle.lua",
+        "tests/border_fallback_array_guards.lua",
+        "tests/border_fallback_compile_cache.lua",
+        "tests/border_fallback_opacity.lua",
+        "tests/border_fallback_plan_cache.lua",
+        "tests/bulk_capacity_work.lua",
+        "tests/deferred_inventory_handoff.lua",
+        "tests/flux_logistics_restock_membership_ui.lua",
+        "tests/late_inventory.lua",
+        "tests/passive_unit_styles.lua",
+        "tests/raid_owned_settings.lua",
+        "tests/regional_border_cuts.lua"
+      ],
+      "failuresAlsoInExactSourceArchive": [
+        "Bars/_tmp_barsmoke.lua",
+        "Core/_tmp_minimaplayoutsmoke.lua",
+        "Inventory/Restock/Junk/_tmp_junksmoke.lua",
+        "tests/alpha_reader_safety.lua",
+        "tests/auction_restock_craft_settle.lua",
+        "tests/border_fallback_array_guards.lua",
+        "tests/border_fallback_compile_cache.lua",
+        "tests/border_fallback_opacity.lua",
+        "tests/border_fallback_plan_cache.lua",
+        "tests/bulk_capacity_work.lua",
+        "tests/deferred_inventory_handoff.lua",
+        "tests/flux_logistics_restock_membership_ui.lua",
+        "tests/late_inventory.lua",
+        "tests/passive_unit_styles.lua",
+        "tests/raid_owned_settings.lua",
+        "tests/regional_border_cuts.lua"
+      ],
+      "newFailuresVersusPreviousInstalledLayout": [],
+      "changedPriorFailureFirstLine": [],
+      "sourceManifestDrift": []
+    },
+    "changedFixtures": [
+      {
+        "path": "CharacterInfo/_tmp_foreverstatssmoke.lua",
+        "exitCode": 0,
+        "output": "Forever shared stats OK: native values, live combat text/merged rows, native totals, saved order, row clicks/tooltips; Live/Era/Wrath isolated"
+      },
+      {
+        "path": "tests/builtin_auction_publication.lua",
+        "exitCode": 0,
+        "output": "auction quiet waits: 0 OnUpdates, 8 timer wakes through the burst deadline\nbuiltin auction publication: 6474 checks, 0 failures; unchangedFingerprintRows=0 maxUpdateWork=104 unchangedNewRecords=0 reentryErrors=0 publications=20 stagedRowWrites=30720"
+      },
+      {
+        "path": "tests/builtin_mail_publication.lua",
+        "exitCode": 0,
+        "output": "inbox quiet waits: 0 OnUpdates, 5 timer wakes through the burst deadline\nbuiltin mail publication: 8223 checks, 0 failures; arrival normalized=1600 peak=46 fingerprint fields=0; unchanged capture=0 normalized=0 fingerprint fields=0; one-change normalized=1 cleared=0; money-only cleared=0"
+      },
+      {
+        "path": "tests/consumable_idle_eligibility.lua",
+        "exitCode": 0,
+        "output": "PASS consumable idle eligibility: 100 checks; five client models; settled bag/buff reads per model 480/480"
+      },
+      {
+        "path": "tests/forever_sao_combat_signal.lua",
+        "exitCode": 0,
+        "output": "Forever SAO combat signal: 40 checks passed; transparent animation samples 0/4800"
+      },
+      {
+        "path": "tests/idle_trinkets.lua",
+        "exitCode": 0,
+        "output": "idle trinkets: 1564 checks; five client models; 4 mutations rejected; 4800 frames binding queries 9600 -> 0; clock reads 0; physical reads 14400; Lua heap 1275.09KB -> 0.00KB (GC paused in fixture only)"
+      },
+      {
+        "path": "tests/minimap_extra_layout.lua",
+        "exitCode": 0,
+        "output": "minimap hidden ticks=600 slots=120 rootRects=600 rootBounds=0 popupReads=0 arrowReads=0\nminimap extra layout: 50041 checks PASS (runtime geometry, saved actions, reuse, deferred combat writes and state-driver model; native acceptance pending)"
+      },
+      {
+        "path": "tests/modern_spellbook_ownership.lua",
+        "exitCode": 0,
+        "output": "live closed minute: panel visibility reads=60, book visibility reads=60, control polls=0, layout writes=0\nforever closed minute: panel visibility reads=60, book visibility reads=60, control polls=0, layout writes=0\nModern spellbook ownership: 468 checks passed; native taint VM unverified"
+      },
+      {
+        "path": "tests/nameplate_castbar_schools.lua",
+        "exitCode": 0,
+        "output": "PASS nameplate cast-bar themes: 75 checks; idle native reads per bar 0/600"
+      },
+      {
+        "path": "tests/passive_world_pass2.lua",
+        "exitCode": 0,
+        "output": "SAMPLE scans=360 names=72000 enumerations=720 patternMatches=0 literalSearches=108000 uncollectedHeapKB=1164.402\nIDENTITIES protectedFunctions=5\npassive world pass2: 94 checks, 0 failures"
+      },
+      {
+        "path": "tests/strip_panel_settle.lua",
+        "exitCode": 0,
+        "output": "Strip panel settlement passes all Info placements, narrow slots, changing ownership and combat guards."
+      },
+      {
+        "path": "tests/syndicator_consumable_updates.lua",
+        "exitCode": 0,
+        "output": "Syndicator consumable updates: 445 checks, 0 failures"
+      }
+    ]
+  },
+  "concurrentSourceChanges": [
+    "Inventory/Restock/Vendor/FluxVendorBuy.lua",
+    "tests/vendor_slot_identity.lua"
+  ],
+  "repeatedIdleReplays": [
+    {
+      "trial": 1,
+      "case": "Core/ButtonFX/Glow.lua",
+      "state": "baseline",
+      "exitCode": 0,
+      "stdout": "Forever SAO baseline: 4800 of 4800 transparent samples running the animation"
+    },
+    {
+      "trial": 1,
+      "case": "Core/ButtonFX/Glow.lua",
+      "state": "candidate",
+      "exitCode": 0,
+      "stdout": "Forever SAO combat signal: 40 checks passed; transparent animation samples 0/4800"
+    },
+    {
+      "trial": 1,
+      "case": "NamePlates/CastBarSchools.lua",
+      "state": "baseline",
+      "exitCode": 0,
+      "stdout": "PASS nameplate cast-bar themes: 75 checks; idle native reads per bar 600/600"
+    },
+    {
+      "trial": 1,
+      "case": "NamePlates/CastBarSchools.lua",
+      "state": "candidate",
+      "exitCode": 0,
+      "stdout": "PASS nameplate cast-bar themes: 75 checks; idle native reads per bar 0/600"
+    },
+    {
+      "trial": 1,
+      "case": "ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua",
+      "state": "baseline",
+      "exitCode": 0,
+      "stdout": "idle trinkets: 1564 checks; five client models; 4 mutations rejected; 4800 frames binding queries 9600 -> 0; clock reads 4800; physical reads 14400; Lua heap 1275.09KB -> 0.00KB (GC paused in fixture only)"
+    },
+    {
+      "trial": 1,
+      "case": "ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua",
+      "state": "candidate",
+      "exitCode": 0,
+      "stdout": "idle trinkets: 1564 checks; five client models; 4 mutations rejected; 4800 frames binding queries 9600 -> 0; clock reads 0; physical reads 14400; Lua heap 1275.09KB -> 0.00KB (GC paused in fixture only)"
+    },
+    {
+      "trial": 1,
+      "case": "ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua",
+      "state": "baseline",
+      "exitCode": 0,
+      "stdout": "PASS consumable idle eligibility: 100 checks; five client models; settled bag/buff reads per model 960/960"
+    },
+    {
+      "trial": 1,
+      "case": "ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua",
+      "state": "candidate",
+      "exitCode": 0,
+      "stdout": "PASS consumable idle eligibility: 100 checks; five client models; settled bag/buff reads per model 480/480"
+    },
+    {
+      "trial": 1,
+      "case": "closed_player_spells",
+      "state": "baseline",
+      "exitCode": 0,
+      "stdout": "baseline closed 60s at 120fps model: OnUpdate=7200 native-timer=600 panel-reads=554 book-reads=600 control-polls=600 scale-writes=0"
+    },
+    {
+      "trial": 1,
+      "case": "closed_player_spells",
+      "state": "candidate",
+      "exitCode": 0,
+      "stdout": "candidate closed 60s at 120fps model: OnUpdate=0 native-timer=120 panel-reads=60 book-reads=60 control-polls=0 scale-writes=0"
+    },
+    {
+      "trial": 2,
+      "case": "Core/ButtonFX/Glow.lua",
+      "state": "candidate",
+      "exitCode": 0,
+      "stdout": "Forever SAO combat signal: 40 checks passed; transparent animation samples 0/4800"
+    },
+    {
+      "trial": 2,
+      "case": "Core/ButtonFX/Glow.lua",
+      "state": "baseline",
+      "exitCode": 0,
+      "stdout": "Forever SAO baseline: 4800 of 4800 transparent samples running the animation"
+    },
+    {
+      "trial": 2,
+      "case": "NamePlates/CastBarSchools.lua",
+      "state": "candidate",
+      "exitCode": 0,
+      "stdout": "PASS nameplate cast-bar themes: 75 checks; idle native reads per bar 0/600"
+    },
+    {
+      "trial": 2,
+      "case": "NamePlates/CastBarSchools.lua",
+      "state": "baseline",
+      "exitCode": 0,
+      "stdout": "PASS nameplate cast-bar themes: 75 checks; idle native reads per bar 600/600"
+    },
+    {
+      "trial": 2,
+      "case": "ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua",
+      "state": "candidate",
+      "exitCode": 0,
+      "stdout": "idle trinkets: 1564 checks; five client models; 4 mutations rejected; 4800 frames binding queries 9600 -> 0; clock reads 0; physical reads 14400; Lua heap 1275.09KB -> 0.00KB (GC paused in fixture only)"
+    },
+    {
+      "trial": 2,
+      "case": "ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua",
+      "state": "baseline",
+      "exitCode": 0,
+      "stdout": "idle trinkets: 1564 checks; five client models; 4 mutations rejected; 4800 frames binding queries 9600 -> 0; clock reads 4800; physical reads 14400; Lua heap 1275.09KB -> 0.00KB (GC paused in fixture only)"
+    },
+    {
+      "trial": 2,
+      "case": "ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua",
+      "state": "candidate",
+      "exitCode": 0,
+      "stdout": "PASS consumable idle eligibility: 100 checks; five client models; settled bag/buff reads per model 480/480"
+    },
+    {
+      "trial": 2,
+      "case": "ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua",
+      "state": "baseline",
+      "exitCode": 0,
+      "stdout": "PASS consumable idle eligibility: 100 checks; five client models; settled bag/buff reads per model 960/960"
+    },
+    {
+      "trial": 2,
+      "case": "closed_player_spells",
+      "state": "candidate",
+      "exitCode": 0,
+      "stdout": "candidate closed 60s at 120fps model: OnUpdate=0 native-timer=120 panel-reads=60 book-reads=60 control-polls=0 scale-writes=0"
+    },
+    {
+      "trial": 2,
+      "case": "closed_player_spells",
+      "state": "baseline",
+      "exitCode": 0,
+      "stdout": "baseline closed 60s at 120fps model: OnUpdate=7200 native-timer=600 panel-reads=554 book-reads=600 control-polls=600 scale-writes=0"
+    },
+    {
+      "trial": 3,
+      "case": "Core/ButtonFX/Glow.lua",
+      "state": "baseline",
+      "exitCode": 0,
+      "stdout": "Forever SAO baseline: 4800 of 4800 transparent samples running the animation"
+    },
+    {
+      "trial": 3,
+      "case": "Core/ButtonFX/Glow.lua",
+      "state": "candidate",
+      "exitCode": 0,
+      "stdout": "Forever SAO combat signal: 40 checks passed; transparent animation samples 0/4800"
+    },
+    {
+      "trial": 3,
+      "case": "NamePlates/CastBarSchools.lua",
+      "state": "baseline",
+      "exitCode": 0,
+      "stdout": "PASS nameplate cast-bar themes: 75 checks; idle native reads per bar 600/600"
+    },
+    {
+      "trial": 3,
+      "case": "NamePlates/CastBarSchools.lua",
+      "state": "candidate",
+      "exitCode": 0,
+      "stdout": "PASS nameplate cast-bar themes: 75 checks; idle native reads per bar 0/600"
+    },
+    {
+      "trial": 3,
+      "case": "ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua",
+      "state": "baseline",
+      "exitCode": 0,
+      "stdout": "idle trinkets: 1564 checks; five client models; 4 mutations rejected; 4800 frames binding queries 9600 -> 0; clock reads 4800; physical reads 14400; Lua heap 1275.09KB -> 0.00KB (GC paused in fixture only)"
+    },
+    {
+      "trial": 3,
+      "case": "ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua",
+      "state": "candidate",
+      "exitCode": 0,
+      "stdout": "idle trinkets: 1564 checks; five client models; 4 mutations rejected; 4800 frames binding queries 9600 -> 0; clock reads 0; physical reads 14400; Lua heap 1275.09KB -> 0.00KB (GC paused in fixture only)"
+    },
+    {
+      "trial": 3,
+      "case": "ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua",
+      "state": "baseline",
+      "exitCode": 0,
+      "stdout": "PASS consumable idle eligibility: 100 checks; five client models; settled bag/buff reads per model 960/960"
+    },
+    {
+      "trial": 3,
+      "case": "ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua",
+      "state": "candidate",
+      "exitCode": 0,
+      "stdout": "PASS consumable idle eligibility: 100 checks; five client models; settled bag/buff reads per model 480/480"
+    },
+    {
+      "trial": 3,
+      "case": "closed_player_spells",
+      "state": "baseline",
+      "exitCode": 0,
+      "stdout": "baseline closed 60s at 120fps model: OnUpdate=7200 native-timer=600 panel-reads=554 book-reads=600 control-polls=600 scale-writes=0"
+    },
+    {
+      "trial": 3,
+      "case": "closed_player_spells",
+      "state": "candidate",
+      "exitCode": 0,
+      "stdout": "candidate closed 60s at 120fps model: OnUpdate=0 native-timer=120 panel-reads=60 book-reads=60 control-polls=0 scale-writes=0"
+    }
+  ],
+  "sourceInventory": {
+    "classifiedSources": 1316,
+    "tocXmlReachable": 635,
+    "missing": 0
+  },
+  "verifiedWidgetDeclaration": {
+    "source": "Interface/AddOns/Blizzard_APIDocumentationGenerated/SimpleScriptRegionAPIDocumentation.lua",
+    "GetRectLine": {
+      "live": 169,
+      "forever": 193,
+      "classic": 158,
+      "classic_70631": 158,
+      "classic_era": 158,
+      "classic_anniversary": 158
+    }
+  }
+}

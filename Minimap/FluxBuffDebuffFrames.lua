@@ -1,27 +1,65 @@
 -- FluxBuffDebuffFrames.lua
 -- Use Blizzard's actual BuffFrame and DebuffFrame. Flux only places the two
 -- system frames; all aura buttons, events, styling and behavior stay Blizzard's.
+local _, ns = ...
+local Flux = ns and ns.Flux
 local M = FluxBuffDebuffFrames or {}
 FluxBuffDebuffFrames = M
 
 local GAP, TOP, DEBUFF_X, DEBUFF_Y = 10, -10, -15, -145
 local hooked = setmetatable({}, { __mode = "k" })
 local scheduled, editModeActive = false, false
+local anchorHandler
+local PLACE_NATIVE_AURA = [[
+    local frame = self:GetFrameRef("aura")
+    if frame then
+        frame:ClearAllPoints()
+        frame:SetPoint("TOPRIGHT", "$parent", "TOPRIGHT", self:GetAttribute("x"), self:GetAttribute("y"))
+    end
+]]
 
 local function Blocked()
     return InCombatLockdown() or editModeActive or (FluxEditModeBusy and FluxEditModeBusy())
 end
 
+local function HasScreenAnchor(frame, x, y)
+    local count = frame:GetNumPoints()
+    if (issecretvalue and issecretvalue(count)) or count ~= 1 then return false end
+    local point, parent, relative, dx, dy = frame:GetPoint(1)
+    if issecretvalue and (issecretvalue(point) or issecretvalue(parent) or issecretvalue(relative)
+        or issecretvalue(dx) or issecretvalue(dy) or issecretvalue(x) or issecretvalue(y)) then return false end
+    return point == "TOPRIGHT" and parent == UIParent and relative == "TOPRIGHT"
+        and type(dx) == "number" and type(dy) == "number"
+        and math.abs(dx - x) < 0.0001 and math.abs(dy - y) < 0.0001
+end
+
 local function Place(frame, x, y)
-    if not frame then return end
-    -- Edit Mode's SetPoint/ClearAllPoints overrides alter snapping/layout data.
-    -- Use its saved widget methods so positioning does not write that state.
+    if not frame or (frame.IsForbidden and frame:IsForbidden()) then return end
+    local scale = frame.GetScale and frame:GetScale() or 1
+    if (issecretvalue and issecretvalue(scale)) or type(scale) ~= "number" or scale <= 0 then return end
+    local offsetX, offsetY = x / scale, y / scale
+    -- Check the live anchor. A native layout pass can move it between resets.
+    local ok, matches = pcall(HasScreenAnchor, frame, offsetX, offsetY)
+    if ok and matches then return end
+    local client = Flux and Flux.Client
+    if client and (client.isForever or client.isCamelot) then
+        local restricted = Flux.Restricted
+        if not (restricted and restricted.PagingWorks and restricted.ExecutePaging and restricted.PagingWorks()) then return end
+        -- Forever's native aura frames are UIParent children. The restricted
+        -- frame methods keep their edit-mode layout and aura scripts native.
+        if not frame.GetParent or frame:GetParent() ~= UIParent then return end
+        anchorHandler = anchorHandler or CreateFrame("Frame", nil, UIParent, "SecureHandlerBaseTemplate")
+        if not pcall(anchorHandler.SetFrameRef, anchorHandler, "aura", frame) then return end
+        anchorHandler:SetAttribute("x", offsetX)
+        anchorHandler:SetAttribute("y", offsetY)
+        restricted.ExecutePaging(anchorHandler, PLACE_NATIVE_AURA)
+        return
+    end
+    -- Other clients use the saved widget methods to preserve Edit Mode data.
     local clear = frame.ClearAllPointsBase or frame.ClearAllPoints
     local point = frame.SetPointBase or frame.SetPoint
-    local scale = frame.GetScale and frame:GetScale() or 1
-    if scale == 0 then return end
     clear(frame)
-    point(frame, "TOPRIGHT", UIParent, "TOPRIGHT", x / scale, y / scale)
+    point(frame, "TOPRIGHT", UIParent, "TOPRIGHT", offsetX, offsetY)
 end
 
 function M:PositionBuffFrames()

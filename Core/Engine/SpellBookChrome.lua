@@ -14,12 +14,21 @@ local COMPACT_LEFT, COMPACT_RIGHT, COMPACT_TOP = 32, 46, -64
 local COMPACT_GAP, COMPACT_HEIGHT = 12, 18
 
 -- Modern book visibility/page changes can occur inside PlayerSpells OnShow,
--- before MultiActionBar_ShowAllGrids and protected spell casting. Observe from
--- one independent, throttled driver; never wrap the native book/filter methods.
+-- before MultiActionBar_ShowAllGrids and protected spell casting. Queue the
+-- native visibility notifications and sample outside the native callbacks.
 local observers = {}
 local observerFrame
 local observerTicker
-local function PollObservers()
+local observerRecovery
+local observerTimer
+local observerQueued = false
+local PollObservers
+
+local function RecoverVisibility()
+	if not observerQueued then PollObservers(true) end
+end
+
+function PollObservers(recovering)
 	local host=Chrome.GetHost()
 	local shown=false
 	if host then
@@ -27,6 +36,12 @@ local function PollObservers()
 		elseif host.IsShown then shown=host:IsShown() end
 	end
 	shown=shown and true or false
+	if recovering == true and not shown then return end
+	if observerTimer and shown and not observerTicker then
+		observerRecovery:Cancel()
+		observerRecovery = nil
+		observerTicker = observerTimer.NewTicker(0.1, PollObservers)
+	end
 	local paged=shown and host.PagedSpellsFrame
 	local provider=paged and paged.dataProvider
 	local views=paged and paged.viewDataList
@@ -46,15 +61,45 @@ local function PollObservers()
 		elseif shown and pageChanged and observer.onUpdate then observer.onUpdate() end
 		if observer.onPoll then observer.onPoll() end
 	end
+	if observerTimer and not shown and observerTicker then
+		observerTicker:Cancel()
+		observerTicker = nil
+		-- A native OnShow can abort before emitting its notification.
+		observerRecovery = observerTimer.NewTicker(1, RecoverVisibility)
+	end
+end
+
+local function PollAfterVisibilityChange()
+	observerQueued = false
+	PollObservers()
+end
+
+local function QueueObserverPoll()
+	if observerQueued or observerTicker then return end
+	observerQueued = true
+	observerTimer.After(0.1, PollAfterVisibilityChange)
 end
 
 function Chrome.Observe(owner, onShow, onHide, onUpdate, onPoll)
 	observers[owner] = { onShow=onShow, onHide=onHide, onUpdate=onUpdate, onPoll=onPoll }
-	if observerFrame or observerTicker then return end
-	-- Keep the independent 0.1s observation, including closed-book ownership
-	-- changes, without entering Lua on every rendered frame just to wait.
-	if Flux.Timer and Flux.Timer.NewTicker and Flux.Timer.HasNativeTicker ~= false then
-		observerTicker=Flux.Timer.NewTicker(0.1,PollObservers)
+	if observerFrame or observerTicker or observerTimer then return end
+	local client, timer = Flux.Client, Flux.Timer
+	local registry = EventRegistry
+	if client and (client.isRetail or client.isCamelot or client.isForever)
+		and registry and registry.RegisterCallback and timer and timer.After and timer.NewTicker
+		and timer.HasNativeAfter ~= false and timer.HasNativeTicker ~= false then
+		observerTimer = timer
+		registry:RegisterCallback("PlayerSpellsFrame.OpenFrame", QueueObserverPoll, Chrome)
+		registry:RegisterCallback("PlayerSpellsFrame.CloseFrame", QueueObserverPoll, Chrome)
+		registry:RegisterCallback("PlayerSpellsFrame.SpellBookFrame.Show", QueueObserverPoll, Chrome)
+		registry:RegisterCallback("PlayerSpellsFrame.SpellBookFrame.Hide", QueueObserverPoll, Chrome)
+		observerRecovery = timer.NewTicker(1, RecoverVisibility)
+		QueueObserverPoll()
+		return
+	end
+	-- Older profiles without the modern panel notifications keep the sampler.
+	if timer and timer.NewTicker and timer.HasNativeTicker ~= false then
+		observerTicker=timer.NewTicker(0.1,PollObservers)
 		return
 	end
 	observerFrame=CreateFrame("Frame")

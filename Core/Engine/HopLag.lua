@@ -763,7 +763,7 @@ local function EnsureOverlay()
 			bg:SetTexture(0, 0, 0, 0.78)
 		end
 	end
-	local text = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	local text = (_G.FluxThemeText or f.CreateFontString)(f, nil, "OVERLAY", "GameFontHighlightSmall")
 	text:SetPoint("TOPLEFT", 10, -8)
 	text:SetPoint("BOTTOMRIGHT", -10, 8)
 	text:SetJustifyH("LEFT")

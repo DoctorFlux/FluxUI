@@ -16,6 +16,7 @@ local lightQ = {}
 local heavyQ = {}
 local drainArmed = false
 local flushing = false
+local earlyRegenWake
 local timingObserver,timingToken
 local function Clock()
 	if type(debugprofilestop)~="function" then return end
@@ -153,6 +154,11 @@ function Combat.Flush()
 	if Combat.InLockdown() or flushing then
 		return false
 	end
+	earlyRegenWake = nil
+	if #pendingOrder == 0 then
+		if Flux.Startup then Flux.Startup.CheckLayout() end
+		return true
+	end
 	local Regen = Flux.Perf and Flux.Perf.Regen
 	local order = pendingOrder
 	local map = pending
@@ -208,6 +214,18 @@ function Combat.PendingCount()
 	return #pendingOrder
 end
 
+local function RetryEarlyRegen()
+	if earlyRegenWake then return end
+	local function wake()
+		if earlyRegenWake ~= wake then return end
+		earlyRegenWake = nil
+		Combat.Flush()
+		Combat.ScheduleRegenQueues()
+	end
+	earlyRegenWake = wake
+	After0(wake)
+end
+
 -- File-scope frame.
 local regen = CreateFrame("Frame")
 regen:RegisterEvent("PLAYER_REGEN_ENABLED")
@@ -217,7 +235,9 @@ regen:SetScript("OnEvent", function(_, event)
 		if Regen and Regen.OnRegen then
 			Regen.OnRegen()
 		end
-		Combat.Flush()
+		-- Some clients can deliver regen before the protected-state flag clears.
+		-- Retry once for work queued before or by later listeners on this edge.
+		if not Combat.Flush() then RetryEarlyRegen() end
 		Combat.ScheduleRegenQueues()
 	end
 end)

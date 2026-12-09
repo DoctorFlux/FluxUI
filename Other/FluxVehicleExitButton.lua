@@ -345,8 +345,20 @@ function FluxVehicleExitButton:UpdatePosition()
     -- Position button: bottom right corner at outer border's top left corner
     -- Button's BOTTOMRIGHT at outer border's TOPLEFT (with small vertical offset)
     local offset = 2 -- Small spacing above the border
+    local outer = playerFrame.outerBorderFrame
+    if button.GetNumPoints and button.GetPoint then
+        local count = button:GetNumPoints()
+        local secret = issecretvalue
+        if not (secret and secret(count)) and count == 1 then
+            local point, relative, relativePoint, x, y = button:GetPoint(1)
+            if not (secret and (secret(point) or secret(relative) or secret(relativePoint) or secret(x) or secret(y)))
+                and point == "BOTTOMRIGHT" and relative == outer and relativePoint == "TOPLEFT" and x == 0 and y == offset then
+                return
+            end
+        end
+    end
     button:ClearAllPoints()
-    button:SetPoint("BOTTOMRIGHT", playerFrame.outerBorderFrame, "TOPLEFT", 0, offset)
+    button:SetPoint("BOTTOMRIGHT", outer, "TOPLEFT", 0, offset)
 end
 
 -- ---------------------------------------------------------------------------

@@ -37,6 +37,7 @@ local function fixture(branch, side, body)
         return dependsOn(region.parent, target, seen) or
             dependsOn(region.anchor and region.anchor.target, target, seen)
     end
+    function state.dependsOn(region, target) return dependsOn(region, target, {}) end
     local function frame(name, parent, height)
         local r = { name = name, parent = parent, height = height or 27, top = 0, children = {}, events = {}, scripts = {} }
         if parent and parent.children then parent.children[#parent.children + 1] = r end
@@ -55,7 +56,8 @@ local function fixture(branch, side, body)
             if self.anchor then
                 local p = self.anchor
                 local edge = p.relative:match("^BOTTOM") and p.target:GetBottom() or p.target:GetTop()
-                return edge + p.y + (self.point:match("^BOTTOM") and self.height or 0)
+                return edge * p.target:GetEffectiveScale() / self:GetEffectiveScale()
+                    + p.y + (self.point:match("^BOTTOM") and self.height or 0)
             end
             return self.top
         end
@@ -251,6 +253,74 @@ for _, mutation in ipairs(mutations) do
     check(not ok and tostring(err):find(mutation[3], 1, true), "column regression rejected: " .. mutation[3])
 end
 print("chat column: " .. checks .. " checks across five branches, both sides; " .. #mutations .. " regressions rejected")
+
+local protectionBefore = checks
+local upstreamNames = { "QuickJoinToastButton", "ChatFrameChannelButton", "FluxCCPChatGuildButton", "FluxCCPChatBagButton" }
+local function screenEdge(frame, method) return frame[method](frame) * frame:GetEffectiveScale() end
+for _, branch in ipairs({ "forever", "live" }) do
+    for _, side in ipairs({ "left", "right" }) do
+        for _, scale in ipairs({ .75, 1, 1.25 }) do
+            for _, hidden in ipairs({ {}, { FluxCCPChatBagButton = true },
+                { ChatFrameChannelButton = true, FluxCCPChatGuildButton = true, FluxCCPChatBagButton = true },
+                { QuickJoinToastButton = true, FluxCCPChatBagButton = true } }) do
+                local s, chat, bf, env = fixture(branch, side)
+                env.UIParent.scale = scale
+                local qj = env.CreateFrame("Button", "QuickJoinToastButton", env.UIParent)
+                qj.height, qj.scale = 32, scale * 1.2
+                env.ChatFrameChannelButton.scale = scale * .9
+                env.FluxCCPChatBagButton.scale = scale * 1.1
+                local durability = env.FluxCCPChatDurabilityButton
+                durability.scale = scale * .8
+                for name in pairs(hidden) do env[name]._fluxChatOptHidden = true; env[name]:Hide() end
+
+                -- Pinned Blizzard anchors the alert container to the button
+                -- strip, which in turn follows the Chat Background texture.
+                bf:SetPoint("TOP", chat.Background, "TOP", 0, -3)
+                local alert = env.CreateFrame("Frame", "ChatAlertFrame", env.UIParent)
+                alert:SetPoint("BOTTOMLEFT", bf, "TOPLEFT", 0, 27)
+
+                -- Lay out before the Forever child opener exists. Its deferred
+                -- creation must be safe without another column layout pass.
+                env.FluxCCP.PlaceColumnButtons()
+                local opener = env.CreateFrame("Button", "FluxCCPChatCharacterOpener", durability)
+                opener:SetPoint("TOP", durability, "TOP", 0, 0)
+                local oldSetPoint = qj.SetPoint
+                qj.SetPoint = function(self, point, target, relative, x, y)
+                    assert(not (s.dependsOn(opener, self) and s.dependsOn(target, chat.Background)),
+                        "Cannot anchor protected frames to regions")
+                    oldSetPoint(self, point, target, relative, x, y)
+                end
+                local qjTop = screenEdge(qj, "GetTop")
+                if not hidden.QuickJoinToastButton then
+                    -- AlertFrameAutoAnchoredMixin:AdjustAnchors on visibility.
+                    qj:ClearAllPoints()
+                    local ok, err = pcall(qj.SetPoint, qj, "BOTTOMLEFT", alert, "BOTTOMLEFT", 0, 0)
+                    check(ok, branch .. " native Quick Join alert can reanchor: " .. tostring(err))
+                end
+                env.FluxCCP.PlaceColumnButtons()
+                local holder = env.FluxCCPChatColumn
+                local previous = holder
+                for _, name in ipairs(upstreamNames) do
+                    if not hidden[name] then previous = env[name] end
+                    check(not s.dependsOn(opener, env[name]), "secure opener has no incoming dependency on " .. name)
+                end
+                local expected = screenEdge(previous, previous == holder and "GetTop" or "GetBottom")
+                check(math.abs(screenEdge(durability, "GetTop") - expected) < 1e-7,
+                    "durability keeps its exact scaled offset with conditional preceding rows")
+                check(durability.anchor.target == holder and s.dependsOn(opener, durability),
+                    "secure opener follows the same durability button on an independent holder anchor")
+                local copy = env.FluxCCPChatCopyButton
+                local copyTop = screenEdge(durability, "GetBottom") - 8 * copy:GetEffectiveScale()
+                check(math.abs(screenEdge(copy, "GetTop") - copyTop) < 1e-7,
+                    "copy row follows the same scaled durability spacing")
+                if not hidden.QuickJoinToastButton then
+                    check(math.abs(screenEdge(qj, "GetTop") - qjTop) < 1e-7, "native anchor retry restores the same Quick Join row")
+                end
+            end
+        end
+    end
+end
+print("Quick Join protected anchor: " .. (checks - protectionBefore) .. " checks across both modern clients, sides, scales and row variants")
 
 
 -- Run the real column and social callback together; isolated layouts miss the cycle.

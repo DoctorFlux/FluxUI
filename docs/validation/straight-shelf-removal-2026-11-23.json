@@ -1,0 +1,270 @@
+{
+  "change": "BUTTON-SHAPES-STRAIGHT-SHELF-REMOVAL-20261123",
+  "captured_utc": "2026-11-23T08:12:27.206629+00:00",
+  "checkout": "F:\\World of Warcraft\\_retail_\\Interface\\AddOns\\_FluxUI",
+  "main": "920d0d8c4fb203673190bf532b38d744084f2534",
+  "checkpoints": {
+    "straight-shelf-stage1-before-20261122T185507Z": {
+      "source_files": 3472,
+      "source_sha256": "e269fe9c87ed628ef4aac2b1477e2d1118d0949f9d7e3d5e8c732a2f1689afb8",
+      "history_sha256": "81cd3cab14a5012c4295bb27464a152325629e3997605553eaa0ca422c368ff7"
+    },
+    "straight-shelf-removal-before-20261123T075336Z": {
+      "source_files": 3498,
+      "source_sha256": "d1ab298b00ff4c3a2666d7913f0bd954cae593f3e87954f11f3cf9e2195a7d6c",
+      "history_sha256": "49a66c05412aebeb585ba62380459b56e821717bacdac31e1cbd11bf8546b9b3"
+    }
+  },
+  "runtime_sources": {
+    "AddonOptions/FluxOptionsActionBars.lua": {
+      "before_sha256": "c49d0ffa98af4cb23f9abf57d32b4c530e3751b9d98a65f305894a4653f2b9d5",
+      "pre_feature_sha256": "0cec8a382ae97f9b5719089f7b418449bcd4f5b92dd31ae8d83b02663cce83ed",
+      "candidate_sha256": "0cec8a382ae97f9b5719089f7b418449bcd4f5b92dd31ae8d83b02663cce83ed"
+    },
+    "AddonOptions/FluxOptionsActionBars_Bar.lua": {
+      "before_sha256": "70ead0e16ef81b66ca8907d4556e11760e3697c9625d614a0cd4b8b768dbb43c",
+      "pre_feature_sha256": "05da5c0d66c53c56180942ca18c0708105bb2fd9d521ed35e48106eb8576f93a",
+      "candidate_sha256": "05da5c0d66c53c56180942ca18c0708105bb2fd9d521ed35e48106eb8576f93a"
+    },
+    "AddonOptions/FluxOptionsCatalog.lua": {
+      "before_sha256": "70d171c97662e35259e4359d8f324043f5d2d7253a03235d11e0ee0dd0d5e2d7",
+      "pre_feature_sha256": "1fb51d2beb29b556eb72869b8bb88f727f05ad012fa22d7b1ff5fcb3cafdf0e1",
+      "candidate_sha256": "1fb51d2beb29b556eb72869b8bb88f727f05ad012fa22d7b1ff5fcb3cafdf0e1"
+    },
+    "AddonOptions/FluxOptionsDefaults.lua": {
+      "before_sha256": "dc4ffc546703613006c7834fb129a228cbba6cdc233862a8d34ae7a0cf04a406",
+      "pre_feature_sha256": "fa26c4e539f3cf980a8c7861d54e6875e8e2771026e7f7b07ee29020a025bd93",
+      "candidate_sha256": "fa26c4e539f3cf980a8c7861d54e6875e8e2771026e7f7b07ee29020a025bd93"
+    },
+    "AddonOptions/FluxOptionsRender.lua": {
+      "before_sha256": "4d229e9273d6c8446ce3102af7bfaf1a95085b366cc020097b04fd1b4d5d15b8",
+      "pre_feature_sha256": "36a5d6b3797200fa0e588b142c4d298d3efb4db563d008d60ce36d5988311c45",
+      "candidate_sha256": "36a5d6b3797200fa0e588b142c4d298d3efb4db563d008d60ce36d5988311c45"
+    },
+    "Bars/BadgeHost.lua": {
+      "before_sha256": "00b975b8b2ca84c7af8ef98a93d43c43b35bcdf7648f34bc488437e5a05393d5",
+      "pre_feature_sha256": "76409cbedcff2415b7ab75bef72a5c792979306e1ec3e648d687e47d2614e360",
+      "candidate_sha256": "76409cbedcff2415b7ab75bef72a5c792979306e1ec3e648d687e47d2614e360"
+    },
+    "Bars/Blizzard.lua": {
+      "before_sha256": "15ad09e9ee07b6dcad85394c00a111b87b588a452263708f73303e32f06db419",
+      "pre_feature_sha256": "8ae9c4e7ca9e0cc0b6c1879ae6590b64877c98ef5f3bfee9e14e6ed142426746",
+      "candidate_sha256": "8ae9c4e7ca9e0cc0b6c1879ae6590b64877c98ef5f3bfee9e14e6ed142426746"
+    },
+    "Bars/Flyout.lua": {
+      "before_sha256": "ee223a6c8c97885ead02eada92829ff81a01ce654251846e2655c438b01c28ea",
+      "pre_feature_sha256": "ec356dd044dda3722cd7c2b6536ac73d9b733441806a71e0d1da66ddaa6edb14",
+      "candidate_sha256": "ec356dd044dda3722cd7c2b6536ac73d9b733441806a71e0d1da66ddaa6edb14"
+    },
+    "Bars/Hosts.lua": {
+      "before_sha256": "98b07dd915b37876430d92c28a59942d0e686b286f1b025913208f957489cf9b",
+      "pre_feature_sha256": "adf2b7d34f779cafdd5be9ab3c5a4524845aff762e574dbf97bb83d43eff5047",
+      "candidate_sha256": "adf2b7d34f779cafdd5be9ab3c5a4524845aff762e574dbf97bb83d43eff5047"
+    },
+    "Bars/Layout.lua": {
+      "before_sha256": "d06463742a02a8b77d61a009e1cad186c8074d0f4befeee374d5a1b7e6a2ed7f",
+      "pre_feature_sha256": "888aa6d273d2feada3f7ea071b8fb37c25b81124cf5f82aa8d60c442b4bbf2a0",
+      "candidate_sha256": "888aa6d273d2feada3f7ea071b8fb37c25b81124cf5f82aa8d60c442b4bbf2a0"
+    },
+    "Bars/Paint.lua": {
+      "before_sha256": "b7ab64f4cefa954ce34e69922869e818656d3cfafa6c5f0fdd2d6ef9f05aa7f7",
+      "pre_feature_sha256": "d30b8c025a1da87c6b3b177ec68a9e496df433ebda7dc5160350d8ace88ae64f",
+      "candidate_sha256": "d30b8c025a1da87c6b3b177ec68a9e496df433ebda7dc5160350d8ace88ae64f"
+    },
+    "Bars/Strip.lua": {
+      "before_sha256": "85d4c8a475db86c3558bdeec92388ec6f48ddc5427cc3dc48a542c505c4158c1",
+      "pre_feature_sha256": "aace75c3e67537ac5057276d5c0c20772427bee76ed6a760d6daa3b238099309",
+      "candidate_sha256": "f4e4aaa550f7de628cc099eee569742d52c76b345eba178a026b0c3359cb59ee",
+      "retained_change": "Two combat-exit visibility guards"
+    },
+    "Bars/Watch.lua": {
+      "before_sha256": "fab99979408c838ad5d0160428ea06c8adb3741f82fad73ac28390ee59bf8123",
+      "pre_feature_sha256": "673d19a0f3ba57537710a6cf42af2ca71b520d8aa588156665fe909ad49a59fb",
+      "candidate_sha256": "29724980f53807d7146062c13046510083546f27ed7639a25cdd21cb4c6f97fd",
+      "retained_change": "Later combat-exit watch path"
+    },
+    "Core/ButtonFX/Charges.lua": {
+      "before_sha256": "280c802c64c9b3a255c11569682877910a6723331b5f20385bbf0aa85a74dd68",
+      "pre_feature_sha256": "004502522b4e4d1c692dff1293ee0a77daae5778446e047867565455e2ace134",
+      "candidate_sha256": "004502522b4e4d1c692dff1293ee0a77daae5778446e047867565455e2ace134"
+    },
+    "Core/ButtonFX/Flash.lua": {
+      "before_sha256": "63402da938e503d9af5f611225b94fa03c912f46a765835c955d60c1d525c6f2",
+      "pre_feature_sha256": "6f8a64cddc732c0b7a4459744c8ee507dcf0b2b15c6b4ad7bf8624abe9c277a4",
+      "candidate_sha256": "6f8a64cddc732c0b7a4459744c8ee507dcf0b2b15c6b4ad7bf8624abe9c277a4"
+    },
+    "Core/ButtonFX/Glow.lua": {
+      "before_sha256": "f16363fa67549752aa3cf4524d3f678619a287c1418aec77a95aeafb8fd4414c",
+      "pre_feature_sha256": "72ce65582c870cc747281d1f71e0b76427d87cac3c7ebe4b779f299227f3cc05",
+      "candidate_sha256": "72ce65582c870cc747281d1f71e0b76427d87cac3c7ebe4b779f299227f3cc05"
+    },
+    "Core/ButtonFX/Overlay.lua": {
+      "before_sha256": "970a0045d85db6f2c8a57c0370d5dced34fbe60df021f91c459b0ed765bdebd1",
+      "pre_feature_sha256": "dd918d614df76084f2b6d6b2cf35c8f083b99529b654337a8a77b51b480c4901",
+      "candidate_sha256": "dd918d614df76084f2b6d6b2cf35c8f083b99529b654337a8a77b51b480c4901"
+    },
+    "Core/Theme.lua": {
+      "before_sha256": "7cd96f6c80e2dba142428ab14caff87c63f05feeff9dfa0987697e5966956d48",
+      "pre_feature_sha256": "3351f37b173b27b934ee8a542245c9616d1ab798cd34f65a84f70b24e6adaa69",
+      "candidate_sha256": "3351f37b173b27b934ee8a542245c9616d1ab798cd34f65a84f70b24e6adaa69"
+    },
+    "ExtraButtonSystem/Engine/Badge.lua": {
+      "before_sha256": "5053274dd77e109e120179f3a1d13fe4ebf875674332b31c3683d4420edb0300",
+      "pre_feature_sha256": "7a0b7ab54ed39b35268eaa1dd2a2dec4f0bacc766f6c31a637a47f42f422f1d6",
+      "candidate_sha256": "7a0b7ab54ed39b35268eaa1dd2a2dec4f0bacc766f6c31a637a47f42f422f1d6"
+    },
+    "ExtraButtonSystem/Engine/Paint.lua": {
+      "before_sha256": "e93d0b01cd533dc35dba48d71d415386618bbe2e19ad97551673820c0d40bf99",
+      "pre_feature_sha256": "9b5241e6890a18e13b98d8bc95f77a5995050f6b0b90084e363035c615aca3c4",
+      "candidate_sha256": "9b5241e6890a18e13b98d8bc95f77a5995050f6b0b90084e363035c615aca3c4"
+    },
+    "ExtraButtonSystem/Engine/Style.lua": {
+      "before_sha256": "32c585e312b86c4c70c60526048a2361e6cc0cfbe65c32c05e1b520ab0ca9b7e",
+      "pre_feature_sha256": "06e83d020afdf60f6fcf54c1d7ab0bc769c0bff8e311b3038d599192f0bbccc1",
+      "candidate_sha256": "06e83d020afdf60f6fcf54c1d7ab0bc769c0bff8e311b3038d599192f0bbccc1"
+    },
+    "ExtraButtonSystem/Engine/Util.lua": {
+      "before_sha256": "9da3701ea54b972dc54c3d4468e05b77e149a0e0c51b84f21efd0cb8659890c5",
+      "pre_feature_sha256": "4fbd956bf4bd62389a7cc737f4ebc1aa726f9f17d3de9326bab15ccaa2492f50",
+      "candidate_sha256": "4fbd956bf4bd62389a7cc737f4ebc1aa726f9f17d3de9326bab15ccaa2492f50"
+    },
+    "FluxDefaultSettings.lua": {
+      "before_sha256": "5b82e7de726be6a4b0227fd121cefd831414478fe5d49258dbbe9dcb00d5996b",
+      "pre_feature_sha256": "fa4946ae65833a81751c62df0cc0a3a4df67453d275c9af3444df5309865e5d1",
+      "candidate_sha256": "fa4946ae65833a81751c62df0cc0a3a4df67453d275c9af3444df5309865e5d1"
+    }
+  },
+  "test_sources": {
+    "tests/assisted_highlight_work.lua": {
+      "before_sha256": "128aa8adcfcae53a555e3775c944e614219ed412332980ff2ad5364ecd84aeb9",
+      "pre_feature_sha256": "0cc94ad4adb3638558f75b3fa67486c11e9be074aea70bdf3b40090cc5d9a75a",
+      "candidate_sha256": "0cc94ad4adb3638558f75b3fa67486c11e9be074aea70bdf3b40090cc5d9a75a"
+    },
+    "tests/bars_hotkey_range.lua": {
+      "before_sha256": "04457a609bdf9eb9d27060bcea6ed9d58ef6308a258fe3b53196d0ff63e710eb",
+      "pre_feature_sha256": "725d5986bc8b2dc744017370125883d9612938f3eac201d0c219861d244f9cf7",
+      "candidate_sha256": "725d5986bc8b2dc744017370125883d9612938f3eac201d0c219861d244f9cf7"
+    },
+    "tests/bars_strip_layout_work.lua": {
+      "before_sha256": "ce2e3c4391dbe35c4a446598942962b5fff97d79fa6c77b8c362ef46a1803ecb",
+      "pre_feature_sha256": "3648763f4200e3fa3b4ef624f75e4533c90d3680b24c5a3a18280013d48170e2",
+      "candidate_sha256": "3648763f4200e3fa3b4ef624f75e4533c90d3680b24c5a3a18280013d48170e2"
+    },
+    "tests/block_theme.lua": {
+      "before_sha256": "e0f5e6a67f29b0ff68ba640f127414b8af2f711aae1db3eec02f9c4990674625",
+      "pre_feature_sha256": "4b9d23d714227348699011e32d72ebba8fb339acd2e04acf2461688b3aeaa446",
+      "candidate_sha256": "4b9d23d714227348699011e32d72ebba8fb339acd2e04acf2461688b3aeaa446"
+    },
+    "tests/options_navigation.lua": {
+      "before_sha256": "cc81ff77ddf628b4a9030a950cffe8026d0453c8d8b47da2dd3a26cb55c3b268",
+      "pre_feature_sha256": "e6fd9fa03eb7060976586a20dbe74641fc36a4f0c530c6b75cab2c9224399675",
+      "candidate_sha256": "ed73d52bce660ba22de0d37878234fc6150f2fb2c967fc78603c9465c28008eb",
+      "retained_change": "Meter description regression"
+    },
+    "tests/options_rework.lua": {
+      "before_sha256": "263bf1223c64142af0c6761e1f21214a456a146547696d71e976f8afb1418f71",
+      "pre_feature_sha256": "1dc26ce3d49c2a5155c5c9a7be1e27095cfcbefb548f85513ec4cd1a0694169a",
+      "candidate_sha256": "1dc26ce3d49c2a5155c5c9a7be1e27095cfcbefb548f85513ec4cd1a0694169a"
+    }
+  },
+  "archived_removed_fixtures": {
+    "tests/button_shapes_straight_shelf.lua": "5172a2e8e1390ae3837479f7348ee5f89031a83ea77e892738640c449b85d439",
+    "tests/button_shapes_straight_shelf_badges.lua": "9c6b045a675994eea88f08397e582d1c0d7234b6568460f6165d8912de581c2f",
+    "tests/button_shapes_straight_shelf_fx.lua": "5b4def19f5710e7f04c371396b261bf4082cb22a9f62b18feb11e70cfc4ff70e",
+    "tests/button_shapes_straight_shelf_live_layout.lua": "e53ae6e7a3fa3cb0ac828bc582433fad0ca19cce6bead8c6c75b75b07ceefe0f",
+    "tests/straight_shelf_chrome.lua": "b1c9e2e2e80d3f01999b992ec54f30a343478f1f19d405f5ba8faaf870b92897",
+    "tests/straight_shelf_cooldowns.lua": "1cf94ee40195092de78fa8ea834363cc3810d8e52b6c8981c9e998020859143f",
+    "tests/straight_shelf_icon_autocast.lua": "1f0f8276ccdbd2dfa5bd7a667d18c16e4ed34c9692568bf243b31884a60d9ace",
+    "tests/support/button_shapes_straight_shelf_geometry.lua": "104b2a776698f96ac3c19358a441e01ca5e88119b90b21dd762ff6c028bfa9e7",
+    "tests/support/button_shapes_straight_shelf_routes.lua": "3a2b0e266836375a3e9389af049acdea0518b5372119624d5b6fa5f5cc50f3e1"
+  },
+  "preserved": {
+    "retail_settings_and_binding_cache_metadata_matches": 6,
+    "protected_source_matches": 45,
+    "bindings_or_saved_files_written": false,
+    "other_client_installations_edited": false
+  },
+  "desktop": {
+    "runtime": "Lua 5.4.6  Copyright (C) 1994-2023 Lua.org, PUC-Rio",
+    "passed": 49,
+    "suites": [
+      "tests/options_navigation.lua",
+      "tests/options_rework.lua",
+      "tests/mouseover_native.lua",
+      "tests/native_meter_all_options.lua",
+      "tests/native_meter_controls.lua",
+      "tests/native_meter_writer_provenance.lua",
+      "tests/native_threat_layout.lua",
+      "tests/bars_contract_regression.lua",
+      "tests/bars_modifier_matrix.lua",
+      "tests/bars_modifier_visuals.lua",
+      "tests/bars_native_click_route.lua",
+      "tests/bars_explicit_modifier_keys.lua",
+      "tests/bars_hotkey_range.lua",
+      "tests/bars_refresh_regression.lua",
+      "tests/bars_startup_retry.lua",
+      "tests/binding_hover_modifier_routes.lua",
+      "tests/default_flux_grid_bindings.lua",
+      "tests/possession_layout.lua",
+      "tests/bars_strip_layout_work.lua",
+      "tests/strip_drag_button_chrome.lua",
+      "tests/strip_grid_packing.lua",
+      "tests/strip_panel_settle.lua",
+      "tests/strip_drag_hover_edges.lua",
+      "tests/rapid_strip_drops.lua",
+      "tests/strip_border_spacing.lua",
+      "tests/border_strip_envelope.lua",
+      "tests/border_strip_poses.lua",
+      "tests/border_cap_junctions.lua",
+      "tests/stance_regen_geometry_work.lua",
+      "tests/regen_perf_capture.lua",
+      "tests/assisted_highlight_work.lua",
+      "tests/badge_page_owners.lua",
+      "tests/badge_cooldown_secrets.lua",
+      "tests/block_theme.lua",
+      "tests/ebs_glow_startup.lua",
+      "tests/ebs_proc_refresh.lua",
+      "tests/forever_sao_badge_preparation.lua",
+      "tests/forever_sao_face_paging.lua",
+      "tests/forever_sao_glow.lua",
+      "tests/forever_sao_combat_signal.lua",
+      "tests/forever_sao_auracontainer.lua",
+      "tests/forever_badge_combat_row_swap.lua",
+      "tests/buttonfx_paint_recovery.lua",
+      "tests/utility_modifier_vfx.lua",
+      "tests/cast_slot_pass_lifecycle.lua",
+      "tests/trinket_squeeze_geometry_work.lua",
+      "tests/cooldown_defaults.lua",
+      "tests/ebs_item_applied_bundle.lua",
+      "tests/forever_sao_immediate_bars.lua"
+    ],
+    "syntax_passed": 29,
+    "shelf_references_in_lua_toc_and_xml": 0,
+    "lua_5_1_syntax_passed": 29,
+    "full_run": {
+      "syntax_files": 1279,
+      "syntax_failures": 0,
+      "passed": 566,
+      "reproduced_pre_rollback_failures": [
+        "Bars/_tmp_barsmoke.lua",
+        "Core/_tmp_minimaplayoutsmoke.lua",
+        "Inventory/Restock/Junk/_tmp_junksmoke.lua",
+        "tests/alpha_reader_safety.lua",
+        "tests/auction_restock_craft_settle.lua",
+        "tests/border_fallback_array_guards.lua",
+        "tests/border_fallback_compile_cache.lua",
+        "tests/border_fallback_opacity.lua",
+        "tests/border_fallback_plan_cache.lua",
+        "tests/bulk_capacity_work.lua",
+        "tests/deferred_inventory_handoff.lua",
+        "tests/flux_logistics_restock_membership_ui.lua",
+        "tests/late_inventory.lua",
+        "tests/passive_unit_styles.lua",
+        "tests/raid_owned_settings.lua",
+        "tests/regional_border_cuts.lua"
+      ],
+      "verification_index": "docs/reference/verification.json"
+    }
+  },
+  "native": "Pending after a normal Retail reload. No standalone probe or client control used."
+}

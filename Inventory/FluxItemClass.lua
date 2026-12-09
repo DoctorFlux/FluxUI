@@ -510,6 +510,8 @@ function IC.GetRestore(itemID, itemLink)
         mana = parsed.effectiveM or 0,
         minimumH = parsed.minimumH,
         minimumM = parsed.minimumM,
+        isPotion = parsed.isPotion == true,
+        isHybridRestore = parsed.isHybridRestore == true,
         healthAxis = parsed.isPotion and parsed.health or nil,
         manaAxis = parsed.isPotion and parsed.mana or nil,
         tooltipText = parsed.isPotion and text or nil,
@@ -588,7 +590,8 @@ function IC.ClassifyConsumable(itemID, itemLink)
     local resolveAxes = (Classify and Classify.ResolveCombatTierAxes)
         or (combatDet and combatDet.ResolveCombatTierAxes)
     if resolveAxes then
-        local healPotion, manaPotion, bandage = resolveAxes(itemID, itemLink)
+        local healPotion, manaPotion, bandage, isHybridRestore = resolveAxes(itemID, itemLink)
+        rec.isHybridRestore = isHybridRestore == true
         if healPotion > 0 then
             rec.healPotion = healPotion
             any = true
@@ -623,6 +626,9 @@ function IC.ClassifyConsumable(itemID, itemLink)
         if restore then
             if not restore.ready then
                 rec.stable = false
+            end
+            if Classify and Classify.IsHybridRestorePotion and Classify.IsHybridRestorePotion(restore) then
+                rec.isHybridRestore = true
             end
             local foodVal, waterVal = FoodWaterAxisFromRestore(restore)
             if foodVal > 0 or waterVal > 0 then
@@ -692,6 +698,9 @@ function IC.OnItemDataLoaded(itemID)
     if best and best.Scan and best.Scan.OnItemDataLoaded then
         pcall(best.Scan.OnItemDataLoaded, itemID, nil, wasClassifyPending)
     end
+    if best and best.Persist and best.Persist.OnItemDataLoaded then
+        best.Persist.OnItemDataLoaded(itemID)
+    end
     local isConsumable = false
     local rec = infoCache[itemID]
     if rec and rec.classID ~= nil then
@@ -713,6 +722,10 @@ function IC.OnItemDataLoaded(itemID)
     local core = _G.FluxItemDetectionCore
     if core and core.InvalidateParsedItemCache then
         pcall(core.InvalidateParsedItemCache, itemID)
+    end
+    local tiers = _G.FluxRestockTiers
+    if tiers and tiers.OnBankItemDataLoaded then
+        tiers.OnBankItemDataLoaded(itemID)
     end
 end
 

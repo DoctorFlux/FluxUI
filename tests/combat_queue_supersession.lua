@@ -110,4 +110,27 @@ local a = assert(source:find("local fn = not pending[key] and map[key]", 1, true
 local mutant = source:sub(1, a - 1) .. "local fn = map[key]" .. source:sub(a + #"local fn = not pending[key] and map[key]")
 local ok, err = pcall(exercise, mutant, "forever")
 check(not ok and tostring(err):find("stale future job does not execute", 1, true), "stale-execution mutation is rejected")
+
+local s = fixture(source, "early-regen")
+local c, restored = s.combat, 0
+local function restore() restored = restored + 1 end
+local function earlyRegen() s.frames[1].event(nil, "PLAYER_REGEN_ENABLED") end
+earlyRegen()
+c.Defer("later-listener", restore)
+c.RegenDefer(restore)
+earlyRegen()
+check(restored == 0 and c.PendingCount() == 1 and #s.timers == 2, "early events coalesce one named and one light wake")
+s.locked = false
+s:frame()
+check(restored == 2 and not c.HasPending() and #s.timers == 0, "the next frame restores work queued by later listeners")
+s.locked = true
+c.Defer("second-fight", restore)
+earlyRegen()
+s:frame()
+check(restored == 2 and c.HasPending() and #s.timers == 0, "lockdown reentry retains work without a retry loop")
+earlyRegen()
+s:regen()
+s:frame()
+check(restored == 3 and not c.HasPending() and #s.timers == 0, "a fully unlocked event supersedes the early wake")
+
 print(string.format("combat queue supersession: %d checks; five clients; stale mutation rejected; recovery job executions %d -> %d with identical latest result", checks, oldCount, newCount))

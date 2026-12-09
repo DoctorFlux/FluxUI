@@ -178,6 +178,8 @@ equals(estimate.bundleSize, 5, "estimate preserves the observed bundle quantity"
 equals(estimate.provenance, "merchant", "estimate preserves typed owner provenance")
 equals(estimate.estimate, true, "cached vendor amount remains an estimate")
 equals(estimate.qualified, nil, "cached vendor estimate is not an executable offer")
+equals(policy.SupportsExactVendorQuantities(), false, "owner without an exact buyer does not advertise the capability")
+equals(estimate.exactQuantity, nil, "cached estimate remains compatible with a legacy vendor owner")
 equals(#policy.GetAcquisitions(estimateItem, "Player-1-Fixture"), 0, "cached vendor amount cannot authorize a buy")
 st.settings.merchantSources[estimateItem].priceDenominator = 8
 equals(policy.GetVendorPriceEstimate(estimateItem), nil, "conflicting bundle and unit values remain unknown")
@@ -241,6 +243,13 @@ equals(vendorOffer.kind, "vendor", "qualified merchant offer comes from the live
 equals(vendorOffer.bundleSize, 5, "merchant bundle unit preserved")
 equals(vendorOffer.bundlePrice, 6, "merchant purchase bundle price preserved")
 equals(vendorOffer.availableUnits, 30, "finite merchant availability preserved")
+equals(vendorOffer.exactQuantity, true, "ordinary gold offers support exact quantities")
+equals(policy.SupportsExactVendorQuantities(), true, "the current owner advertises exact gold buying")
+st.settings.merchantSources[estimateItem] = {
+    unlimited = true, unitPrice = 1.2, priceNumerator = 6, priceDenominator = 5,
+}
+equals(policy.GetVendorPriceEstimate(estimateItem).exactQuantity, true, "typed estimates carry the current buyer capability")
+st.settings.merchantSources[estimateItem] = nil
 bundlePrice = 7
 equals(policy.ExecuteAcquisition(vendorOffer, 25, function() return true end), false, "changed offer blocks purchase")
 equals(purchased, 0, "changed terms issue no merchant command")
@@ -276,6 +285,28 @@ equals(policy.AllowsAutomaticVendorPurchase(), false, "the merchant Auto Restock
 st.settings.autoRestock = true
 equals(policy.AllowsAutomaticVendorPurchase(), true, "a normal merchant visit resets the Shift veto")
 st.settings.autoRestock = false
+
+do
+    local current = assert(policy.GetAcquisitions(17001, "Player-1-Fixture")[1])
+    local before, charged = purchased
+    local ok, _, units = policy.ExecuteAcquisition(current, 1, function(offer, quantity, copper)
+        charged = copper or charged
+        return offer.exactQuantity and quantity == 1 and (not copper or copper <= 2)
+    end)
+    equals(ok, true, "one reagent can be bought below the listed stack size")
+    equals(units, 1, "the exact request returns one issued unit")
+    equals(purchased, before + 1, "the native merchant receives one unit")
+    equals(charged, 2, "fractional unit cost rounds up to whole copper")
+    equals(policy.ExecuteAcquisition(current, 1, function(_, _, copper) return not copper or copper <= 1 end), false,
+        "an exact unit cannot exceed the accepted whole-copper budget")
+    equals(purchased, before + 1, "the declined price issues no merchant command")
+
+    local buyMerchantItem = env.BuyMerchantItem
+    env.BuyMerchantItem = nil
+    equals(policy.SupportsExactVendorQuantities(), false, "an unavailable native buyer disables the capability")
+    equals(policy.ExecuteAcquisition(current, 1, function() return true end), false, "a stale exact offer cannot execute")
+    env.BuyMerchantItem = buyMerchantItem
+end
 
 do
     local vendor = env.FluxVendorAuto
@@ -408,34 +439,7 @@ equals(browsed, true, "legacy handoff enters native Browse view")
 equals(searchName, env.FluxItemClass.GetName(17001), "legacy handoff fills the exact item name")
 equals(st.calls.quote, nil, "preparing an accepted auction search creates no quote")
 equals(st.calls.buyStack, nil, "preparing an accepted auction search creates no purchase")
-local panel, menu, reported = {}
-env.FluxBlizzardDropdown = { Create = function(parent)
-    equals(parent, panel, "shopping menu belongs to the existing Auction House panel")
-    return { FluxSetText = function() end, SetShown = function() end,
-        FluxSetMenu = function(_, makeMenu) menu = makeMenu end }
-end }
-env.DEFAULT_CHAT_FRAME = { AddMessage = function(_, message) reported = message end }
-local originalGetDemands = policy.GetDemands
-policy.GetDemands = function() return {} end
-policy.CreateActions(panel, "auction")
-local shoppingAction = menu()[1].submenu[1].func
-provider.OpenAuctionShopping = function(parent, item)
-    equals(parent, panel, "planner receives the owner Auction House panel")
-    equals(item.jobId, 7, "planner receives the accepted job identity")
-    equals(item.planRevision, "rev1", "planner receives the current job revision")
-    equals(item.itemID, 17001, "planner receives the exact material")
-    equals(item.quantity, 5, "planner receives the remaining accepted quantity")
-    return false, "shopping feedback"
-end
-browsed, searchName = false, nil
-shoppingAction()
-equals(browsed, false, "planner shopping action keeps the existing Auction House panel")
-equals(searchName, nil, "planner shopping action skips native search prefill")
-equals(reported, policy.Text.plan .. "  shopping feedback", "planner feedback is reported in the standard place")
-provider.OpenAuctionShopping = nil
-shoppingAction()
-equals(browsed, true, "optional planner hook falls back to the existing native shopping handoff")
-equals(searchName, env.FluxItemClass.GetName(17001), "fallback selects the accepted item's native search")
+equals(policy.CreateActions, nil, "the shared policy exposes no Restock Plans control")
 
 local net = 2
 provider.GetShoppingRequirements = function()
@@ -448,26 +452,12 @@ equals(projected[1].planRevision, shopping.planRevision or shoppingJob.planRevis
 policy.NotifyCoverageChanged()
 equals(policy.GetReservedSupply("buy", 17001), 5, "supply reservations still use accepted procurement rows")
 
-local opens = 0
-provider.OpenAuctionShopping = function(_, item)
-    equals(item.quantity, 2, "opening detached shopping uses the verified net row")
-    opens = opens + 1
-    return true
-end
-local didOpen = menu()[1].submenu[1].func
-didOpen()
-equals(opens, 1, "a current projected shortage opens detached shopping")
 net = 0
-didOpen()
-equals(opens, 1, "a stale menu click cannot select a newly covered item")
-equals(reported, policy.Text.plan .. "  " .. policy.Text.shoppingChanged, "stale net search gives standard feedback")
 equals(policy.OpenAuctionRequirement(projected[1]), false, "legacy native fallback also rejects covered selections")
 equals(#policy.GetShoppingRequirements("auction"), 0, "covered requirements are absent from owner shopping")
-provider.OpenAuctionShopping = nil
 provider.GetShoppingRequirements = nil
 equals(policy.GetShoppingRequirements("auction")[1].quantity, 5, "older planners retain their original shopping rows")
 
-policy.GetDemands = originalGetDemands
 A.IsLegacy = originalIsLegacy
 
 do

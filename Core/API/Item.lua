@@ -358,14 +358,8 @@ end
 -- ButtonForge: C_Item on post-DF, C_Container on Classic/TBC. Table or start,duration,enable.
 -- Some clients expose a stub of the other API that always returns 0; pick the
 -- longest remaining timer so unique item CDs are not lost to a GCD stub.
-function Item.GetCooldown(itemId)
-	if not itemId then
-		return 0, 0, 0
-	end
-	if type(itemId) == "string" then
-		itemId = tonumber(itemId) or tonumber(itemId:match("(%d+)")) or itemId
-	end
-	local function unpackCd(a, b, c)
+do
+	local function UnpackCooldown(a, b, c)
 		if a == nil then
 			return nil
 		end
@@ -378,7 +372,8 @@ function Item.GetCooldown(itemId)
 		end
 		return a, b, c
 	end
-	local function isSecret(v)
+
+	local function IsSecretCooldownValue(v)
 		local S = Flux.Secrets
 		if S and S.IsSecretValue then
 			local ok, secret = pcall(S.IsSecretValue, v)
@@ -386,11 +381,12 @@ function Item.GetCooldown(itemId)
 		end
 		return false
 	end
-	local function remain(start, duration)
+
+	local function CooldownRemaining(start, duration)
 		if start == nil or duration == nil then
 			return nil
 		end
-		if isSecret(start) or isSecret(duration) then
+		if IsSecretCooldownValue(start) or IsSecretCooldownValue(duration) then
 			return nil
 		end
 		local s = tonumber(start) or 0
@@ -405,50 +401,58 @@ function Item.GetCooldown(itemId)
 		end
 		return rem
 	end
-	local bestStart, bestDur, bestEnable, bestRemain
-	local secretStart, secretDur, secretEnable
-	local function consider(a, b, c)
-		local start, duration, enable = unpackCd(a, b, c)
-		if start == nil then
-			return
+
+	function Item.GetCooldown(itemId)
+		if not itemId then
+			return 0, 0, 0
 		end
-		local rem = remain(start, duration)
-		if rem == nil then
-			secretStart, secretDur, secretEnable = start, duration, enable
-			return
+		if type(itemId) == "string" then
+			itemId = tonumber(itemId) or tonumber(itemId:match("(%d+)")) or itemId
 		end
-		if not bestRemain or rem > bestRemain then
-			bestRemain = rem
-			bestStart, bestDur, bestEnable = start, duration, enable
+		local bestStart, bestDur, bestEnable, bestRemain
+		local secretStart, secretDur, secretEnable
+		local function TryCooldown(fn)
+			if not fn then
+				return
+			end
+			local ok, a, b, c = pcall(fn, itemId)
+			if not ok then
+				return
+			end
+			local start, duration, enable = UnpackCooldown(a, b, c)
+			if start == nil then
+				return
+			end
+			local rem = CooldownRemaining(start, duration)
+			if rem == nil then
+				secretStart, secretDur, secretEnable = start, duration, enable
+				return
+			end
+			if not bestRemain or rem > bestRemain then
+				bestRemain = rem
+				bestStart, bestDur, bestEnable = start, duration, enable
+			end
 		end
-	end
-	local function try(fn)
-		if not fn then
-			return
+
+		local postDF = Flux.Client and Flux.Client.isPostDF
+		if postDF then
+			TryCooldown(C_Item and C_Item.GetItemCooldown)
+			TryCooldown(C_Container and C_Container.GetItemCooldown)
+			TryCooldown(GetItemCooldown)
+		else
+			TryCooldown(C_Container and C_Container.GetItemCooldown)
+			TryCooldown(GetItemCooldown)
+			TryCooldown(C_Item and C_Item.GetItemCooldown)
 		end
-		local ok, a, b, c = pcall(fn, itemId)
-		if ok then
-			consider(a, b, c)
+		if bestRemain and bestRemain > 0 then
+			return bestStart, bestDur, bestEnable
 		end
+		if secretStart ~= nil then
+			return secretStart, secretDur, secretEnable
+		end
+		if bestStart ~= nil then
+			return bestStart, bestDur, bestEnable
+		end
+		return 0, 0, 0
 	end
-	local postDF = Flux.Client and Flux.Client.isPostDF
-	if postDF then
-		try(C_Item and C_Item.GetItemCooldown)
-		try(C_Container and C_Container.GetItemCooldown)
-		try(GetItemCooldown)
-	else
-		try(C_Container and C_Container.GetItemCooldown)
-		try(GetItemCooldown)
-		try(C_Item and C_Item.GetItemCooldown)
-	end
-	if bestRemain and bestRemain > 0 then
-		return bestStart, bestDur, bestEnable
-	end
-	if secretStart ~= nil then
-		return secretStart, secretDur, secretEnable
-	end
-	if bestStart ~= nil then
-		return bestStart, bestDur, bestEnable
-	end
-	return 0, 0, 0
 end

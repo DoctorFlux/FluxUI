@@ -21,6 +21,7 @@ local WINDOW_OFFSET_Y = 0  -- Distance from bottom edge of screen
 
 -- Internal frame storage
 local windowFrame = nil
+local meterPerimeterLevel, meterPerimeterStrata
 
 -- Tab system
 local tabs = {} -- indexed by name
@@ -76,7 +77,7 @@ end
 local function GetTabStatusText(tab)
     local text = tab.statusText
     if not text then
-        text = tab.content:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        text = (_G.FluxThemeText or tab.content.CreateFontString)(tab.content, nil, "OVERLAY", "GameFontNormal")
         text:SetPoint("CENTER", tab.content, "CENTER")
         tab.statusText = text
     end
@@ -279,6 +280,29 @@ function FluxWindowFrame:GetFrame()
     self.frame = windowFrame
 
     return windowFrame
+end
+
+-- Paint the existing perimeter in front of the embedded Blizzard content.
+function FluxWindowFrame:SetMeterPerimeterLayer(meterRoot)
+    local border = windowFrame and windowFrame.FluxBorderFrame
+    if not border then return end
+    if meterRoot then
+        local strata, level = meterRoot:GetFrameStrata(), meterRoot:GetFrameLevel()
+        if issecretvalue and (issecretvalue(strata) or issecretvalue(level)) then return end
+        if type(strata) ~= "string" or type(level) ~= "number" then return end
+        if not meterPerimeterLevel then
+            meterPerimeterLevel, meterPerimeterStrata = border:GetFrameLevel(), border:GetFrameStrata()
+        end
+        if strata == "LOW" or strata == "BACKGROUND" then strata = meterPerimeterStrata end
+        -- Keep the shell above the session backgrounds and their pane border hosts.
+        level = math.min(65535, math.max(meterPerimeterLevel, level + 16))
+        if border:GetFrameStrata() ~= strata then border:SetFrameStrata(strata) end
+        if border:GetFrameLevel() ~= level then border:SetFrameLevel(level) end
+    elseif meterPerimeterLevel then
+        border:SetFrameStrata(meterPerimeterStrata)
+        border:SetFrameLevel(meterPerimeterLevel)
+        meterPerimeterLevel, meterPerimeterStrata = nil, nil
+    end
 end
 
 --- Show the window frame
@@ -505,7 +529,7 @@ local function CreateTabButton(container, name, index)
     tab.highlightRight = highlightRight
 
     -- Tab text
-    local text = tab:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local text = (_G.FluxThemeText or tab.CreateFontString)(tab, nil, "OVERLAY", "GameFontNormalSmall")
     text:SetPoint("CENTER", tab, "CENTER", 0, -5)
     text:SetText(name)
     tab.text = text
@@ -1289,7 +1313,7 @@ SlashCmdList["FLUXWINDOW"] = function(msg)
     elseif cmd == "addtab" and args[2] then
         local tabName = args[2]
         FluxWindowFrame:AddTab(tabName, function(tab)
-            local text = tab.content:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+            local text = (_G.FluxThemeText or tab.content.CreateFontString)(tab.content, nil, "OVERLAY", "GameFontNormal")
             text:SetPoint("CENTER", tab.content, "CENTER")
             text:SetText(tabName .. " Tab")
             text:SetTextColor(1, 1, 1, 1)
@@ -1671,8 +1695,17 @@ frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("PLAYER_REGEN_ENABLED")
+frame:RegisterEvent("UI_SCALE_CHANGED")
+frame:RegisterEvent("DISPLAY_SIZE_CHANGED")
 frame:SetScript("OnEvent", function(self, event, addon)
-    if event == "PLAYER_REGEN_ENABLED" then
+    if event == "UI_SCALE_CHANGED" or event == "DISPLAY_SIZE_CHANGED" then
+        if activeTab ~= "Meter" or not tabs.Meter then return end
+        TabAfter(tabs.Meter, "meter-grid-scale", 0, function()
+            local system = ResolveMeterSystem()
+            local meter = system == "BlizzardMeter" and FluxBlizzardMeter or system == "Details" and FluxDetails
+            if meter and meter.RefreshEmbeddedLayout then meter:RefreshEmbeddedLayout() end
+        end)
+    elseif event == "PLAYER_REGEN_ENABLED" then
         if InCombatLockdown() then return end
         if pendingTabConfig then
             pendingTabConfig = false

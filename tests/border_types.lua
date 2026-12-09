@@ -14,6 +14,7 @@ local function model(forever, atlasMode)
         objects[#objects + 1] = o; return o
     end
     function m:SetPoint(...) self.points[#self.points + 1] = {...}; writes = writes + 1 end
+    function m:ClearAllPoints() self.points = {}; writes = writes + 1 end
     function m:SetAllPoints(p) self.allPoints = p; writes = writes + 1 end
     function m:SetHeight(h) self.height=h; writes=writes+1 end
     function m:SetWidth(w) self.width=w; writes=writes+1 end
@@ -44,6 +45,7 @@ local function model(forever, atlasMode)
     function m:CreateTexture() return object(self) end
     function m:Hide() self.shown = false end
     function m:Show() self.shown = true end
+    function m:SetShown(shown) self.shown = shown end
     function m:RegisterEvent() end
     function m:UnregisterEvent() end
     function m:SetScript(event,fn) self[event] = fn end
@@ -125,6 +127,27 @@ for _, forever in ipairs({false,true}) do
     db.borderAccent="custom"; b:RefreshAppearanceDependents()
     check(bf.TR.color[1]==.3 and bf.TR.color[3]==.9,"custom tint applies to native artwork")
     check(b:GetBorderTypeChoices()[2]:find(":77:153:230|",1,true),"preview follows custom accent")
+    option.set(nil,3)
+    check(db.borderType==3 and option.sorting[3]==3 and option.get()==3,"block theme is a selectable profile style")
+    check(b:GetBorderThickness()==125 and choices[3]:find("Preview3.tga",1,true),"block theme has fixed weight and a no-tint preview")
+    check(b:GetBorderTypeChoices()[3]:find("Preview3Tint.tga",1,true),"block preview follows the custom accent")
+    local r,g,bg = b:GetThemedBackdropFillRGB()
+    check(r==.3*.4 and g==.6*.4 and bg==.9*.4,"block backdrop keeps the custom accent")
+    for _,key in ipairs(keys) do
+        local p,o = bf[key],original[key]
+        check(p.texture:find("VoxelTint.tga",1,true) and table.concat(p.uv,",")==table.concat(o.uv,","),
+            "block art uses the identical canonical UVs")
+        check(p.points==o.points and p.width==o.width and p.height==o.height,"block art preserves edge and corner geometry")
+    end
+    db.borderAccent="atlas";b:RefreshAppearanceDependents()
+    check(bf.TR.texture:find("Voxel.tga",1,true) and bf.TR.color[1]==1,"block no-tint is neutral on every client")
+    local fill = bf.Background.fill
+    check(fill[1]==.34 and fill[2]==.34 and fill[3]==.34 and fill[4]==.85,"block no-tint backdrop uses the panel gray")
+    local dr,dg,dbb = b:GetDefaultBackdropRGB()
+    check(dr==fill[1] and dg==fill[2] and dbb==fill[3],"default NPC chrome uses the same neutral panel gray")
+    option.set(nil,2)
+    check(bf.Background.fill[1]==.15 and bf.Background.fill[4]==.85,"switching art restores the original type 2 backdrop")
+    db.borderAccent="custom";b:RefreshAppearanceDependents()
     option.set(nil,1)
     for _,key in ipairs(keys) do
         local p,o = bf[key],original[key]
@@ -222,4 +245,138 @@ for _,forever in ipairs({false,true})do
         "clearing unit class chrome restores global untinted natural artwork")
     local _,finalWrites=counts();check(finalWrites==writes,"unit-class material switching never changes geometry")
 end
+
+-- Resolve the public corner and rail anchors written by the real meter layout.
+-- The border wrapper models unscaled screen units, including the title gap.
+do
+    local e, border, appearance, new, counts = model(true, "none")
+    local anchorFactors = {
+        TOPLEFT = {0, 1}, TOPRIGHT = {1, 1}, BOTTOMLEFT = {0, 0}, BOTTOMRIGHT = {1, 0},
+    }
+    local function bounds(piece)
+        if piece.bounds then return table.unpack(piece.bounds) end
+        local function position(point)
+            local _, owner, relative, dx, dy = table.unpack(point)
+            local left, bottom, right, top = bounds(owner)
+            local factors = anchorFactors[relative]
+            return left + (right - left) * factors[1] + (dx or 0),
+                bottom + (top - bottom) * factors[2] + (dy or 0)
+        end
+        local first, second = piece.points[1], piece.points[2]
+        local x, y = position(first)
+        if second then
+            assert(first[1] == "TOPLEFT" and second[1] == "BOTTOMRIGHT")
+            local right, bottom = position(second)
+            return x, bottom, right, y
+        end
+        local factors = anchorFactors[first[1]]
+        local left, bottom = x - piece.width * factors[1], y - piece.height * factors[2]
+        return left, bottom, left + piece.width, bottom + piece.height
+    end
+    local function pane(left, bottom, right, top)
+        local outline = border:ApplyTo(new(e.UIParent))
+        outline.bounds = {left, bottom, right, top}
+        return outline
+    end
+    local function verticalTrack(piece, track)
+        local left, bottom, _, top = bounds(piece)
+        return left + track, bottom, top
+    end
+    local function horizontalTrack(piece, track)
+        local left, _, right, top = bounds(piece)
+        return left, right, top - track
+    end
+    local function showsOnly(outline, shown)
+        for _, key in ipairs(keys) do
+            if outline[key].shown ~= (shown[key] == true) then return false end
+        end
+        return true
+    end
+
+    local upperLeft, upperRight = pane(0, 100, 120, 244), pane(120, 100, 300, 244)
+    local lowerLeft, lowerRight = pane(0, 0, 120, 98), pane(120, 0, 300, 98)
+    local shellTop, shellTopInset = 250, 6
+    local shell = pane(0, 0, 300, shellTop)
+    local shellUpperLeft = pane(-1, 100, 120, shellTop - shellTopInset)
+    local shellUpperRight = pane(120, 100, 301, shellTop - shellTopInset)
+    local shellLower = pane(-1, 0, 301, 98)
+    local standalone = pane(0, 0, 160, 90)
+    local defaultGeometry = {}
+    for _, key in ipairs(keys) do defaultGeometry[key] = table.concat({bounds(standalone[key])}, ",") end
+    local resources = counts()
+    for _, style in ipairs({1, 2, 3, 1}) do
+        appearance.borderType = style
+        border:RefreshAppearanceDependents()
+        local tracks = border:GetJoinTracks()
+        local label = " for meter border type " .. style
+        border:LayoutMeterPane(upperLeft, true, false, true, nil, true)
+        border:LayoutMeterPane(upperRight, true, true, false, nil, true)
+        check(not upperLeft.TL.shown and not upperLeft.Top.shown and not upperLeft.TR.shown
+            and not upperRight.TL.shown and not upperRight.Top.shown and not upperRight.TR.shown,
+            "the existing title plate owns the top border lanes" .. label)
+        check(not upperLeft.BL.shown and not upperLeft.BR.shown and not upperRight.BL.shown
+            and not upperRight.BR.shown and upperLeft.Right.shown and not upperRight.Left.shown,
+            "the row join has only straight rails and one shared vertical edge" .. label)
+        local _, upperEnd, rowCenter = horizontalTrack(upperLeft.Bottom, tracks.Bottom)
+        local upperStart, _, rightCenter = horizontalTrack(upperRight.Bottom, tracks.Bottom)
+        local upperSplit, upperBottom = verticalTrack(upperLeft.Right, tracks.Right)
+        check(upperEnd == 120 and upperStart == 120 and upperSplit == 120
+            and rowCenter == rightCenter and upperBottom == rowCenter,
+            "the upper rails meet without offset at the shared divider and row center" .. label)
+
+        for _, split in ipairs({120, 180}) do
+            lowerLeft.bounds[3], lowerRight.bounds[1] = split, split
+            border:LayoutMeterPane(lowerLeft, true, false, true, 2, false)
+            border:LayoutMeterPane(lowerRight, true, true, false, 2, false)
+            local _, lowerEnd, lowerCenter = horizontalTrack(lowerLeft.Bottom, tracks.Bottom)
+            local lowerStart = horizontalTrack(lowerRight.Bottom, tracks.Bottom)
+            local lowerSplit, lowerBottom, lowerTop = verticalTrack(lowerLeft.Right, tracks.Right)
+            local _, _, outerTop = verticalTrack(lowerRight.Right, tracks.Right)
+            check(lowerLeft.BL.shown and not lowerLeft.BR.shown
+                and not lowerRight.BL.shown and lowerRight.BR.shown and not lowerRight.Left.shown,
+                "only the two outer bottom corners remain" .. label)
+            check(lowerEnd == split and lowerStart == split and lowerSplit == split and lowerBottom == lowerCenter
+                and lowerTop == rowCenter and outerTop == rowCenter,
+                "the lower divider meets both row centers with a split at " .. split .. label)
+        end
+
+        border:LayoutMeterPane(shellUpperLeft, true, false, true, nil, true, 1, shellTopInset)
+        border:LayoutMeterPane(shellUpperRight, true, true, false, nil, true, 1, shellTopInset)
+        border:LayoutMeterPane(shellLower, true, false, false, 2, false, 1)
+        check(showsOnly(shellUpperLeft, {Right = true, Bottom = true})
+            and showsOnly(shellUpperRight, {Bottom = true}) and showsOnly(shellLower, {}),
+            "the two-over-one grid leaves its entire perimeter to the shell" .. label)
+        local shellLeft = verticalTrack(shell.Left, tracks.Left)
+        local shellRight = verticalTrack(shell.Right, tracks.Right)
+        local dividerLeft, leftSplit, dividerY = horizontalTrack(shellUpperLeft.Bottom, tracks.Bottom)
+        local rightSplit, dividerRight, otherDividerY = horizontalTrack(shellUpperRight.Bottom, tracks.Bottom)
+        local sharedX, sharedBottom, sharedTop = verticalTrack(shellUpperLeft.Right, tracks.Right)
+        local _, _, shellTopCenter = horizontalTrack(shell.Top, tracks.Top)
+        check(dividerLeft == shellLeft and dividerRight == shellRight
+            and leftSplit == 120 and rightSplit == 120 and sharedX == 120
+            and dividerY == otherDividerY and sharedBottom == dividerY,
+            "both halves of the row divider terminate on the actual shell tracks and center split" .. label)
+        check(sharedTop == shellTopCenter and not shellUpperLeft.Top.shown and not shellUpperRight.Top.shown,
+            "the upper divider reaches the actual shell top track without painting over either title" .. label)
+        for _, key in ipairs(keys) do
+            check(shell[key].shown, "the shared shell retains " .. key .. " outside the grid" .. label)
+        end
+
+        border:LayoutMeterPane(standalone, false, false, true)
+        local _, topEnd, topCenter = horizontalTrack(standalone.Top, tracks.Top)
+        local topSplit, _, dividerTop = verticalTrack(standalone.Right, tracks.Right)
+        check(standalone.Top.shown and standalone.TL.shown and not standalone.TR.shown
+            and topEnd == 160 and topSplit == topEnd and topCenter == dividerTop,
+            "a headerless split meets the visible top rail" .. label)
+        border:LayoutMeterPane(standalone, false, false, false, nil, false, 1)
+        check(showsOnly(standalone, {}), "the shell supplies all four sides of a one-pane grid" .. label)
+        border:LayoutMeterPane(standalone, false)
+        for _, key in ipairs(keys) do
+            check(standalone[key].shown and table.concat({bounds(standalone[key])}, ",") == defaultGeometry[key],
+                "returning from the shell restores standalone " .. key .. " geometry" .. label)
+        end
+    end
+    check(counts() == resources, "changing meter seam geometry and styles allocates no more border pieces")
+end
+
 print(("Border types: %d checks PASS; atlas/legacy/partial families; native pixels/controller pending"):format(checks))

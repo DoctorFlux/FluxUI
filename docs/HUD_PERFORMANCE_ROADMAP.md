@@ -36,7 +36,7 @@ Live acceptance remains pending. Begin with held-action crossings and rapid drop
 | **HUD-2 · Party and raid membership** | Native check pending | Exercise normal party and compact raid join, leave and conversion. Include optional pet and target frames where enabled. Check member appearance, hitching and protected input. |
 | **HUD-3 · Shared border builder** | Verify alongside HUD-1 and HUD-2 | In both styles, verify immediate joins, rounded corners, shadows, mixed tints and independent outlines. Confirm an actual layout change updates affected borders while unrelated borders stay stable. |
 | **HUD-4 · Embedded minimap and other HUD changes** | Native regression check pending | Check embedded-minimap toggles with side buttons present, including changes in button count or grid scale and nearby Flux Window contacts. Verify stable window size and immediate seam updates. |
-| **HUD-5 · Combat and final verification** | Native regression check pending | Exercise first and repeated combat exits, class/combat/dispel paint and target/focus changes. Check protected layout settlement after lockdown and taint. Verify the combined behavior on all supported client families. |
+| **HUD-5 · Combat and final verification** | Combat-exit desktop replays pass. Native check pending. | Exercise first and repeated exits, including Block locality, class/combat/dispel paint and target/focus changes. Check protected layout settlement after lockdown and taint. Verify the combined behavior on all supported client families. [Combat-exit audit](COMBAT_TRANSITION_PERFORMANCE.md#22-november-combat-exit-audit). |
 
 ## How acceptance is tracked
 

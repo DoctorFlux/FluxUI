@@ -293,6 +293,9 @@ do
  local setter=victim.SetTexture
  local path='Interface\\AddOns\\_FluxUI\\Texture\\borders\\ForeverMetal150.tga'
  source:SetTexture(path);record.art=path;record.artHandle=path
+ -- The immediate repaint already synchronized this field. Invalidate its
+ -- material cache to exercise a real texture write during the next commit.
+ victim._junctionSetCache.path=nil
  victim.SetTexture=function()error('regional intentional native failure',0)end
  m.j:Invalidate(true)
  local ok,err=pcall(function()m.j:CommitLayout()end)

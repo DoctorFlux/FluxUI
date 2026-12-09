@@ -156,6 +156,7 @@ local spellKnownCache = {}
 local classifyCache = {} -- [itemID] = { spellID, color, numItems } | false
 local comprehendSpellID
 local comprehendSpellName
+local spellRevision = 0
 
 local MILLING_SPELL = 51005
 local PROSPECTING_SPELL = 31252
@@ -197,6 +198,7 @@ function S.KnowsSpell(spellID)
 end
 
 function S.InvalidateSpellCache()
+    spellRevision = spellRevision + 1
     wipe(spellKnownCache)
     wipe(classifyCache)
     comprehendSpellID = nil
@@ -329,6 +331,7 @@ local function SpellIDFromIdentifier(ident)
     if not ident or ident == "" then
         return
     end
+    local ready = true
     if C_Spell and C_Spell.GetSpellIDForSpellIdentifier then
         local ok, id = pcall(C_Spell.GetSpellIDForSpellIdentifier, ident)
         if ok then
@@ -336,6 +339,8 @@ local function SpellIDFromIdentifier(ident)
             if id then
                 return id
             end
+        else
+            ready = false
         end
     end
     if C_Spell and C_Spell.GetSpellInfo then
@@ -345,6 +350,8 @@ local function SpellIDFromIdentifier(ident)
             if id then
                 return id
             end
+        elseif not ok then
+            ready = false
         end
     end
     if GetSpellInfo then
@@ -354,6 +361,7 @@ local function SpellIDFromIdentifier(ident)
             return spellID
         end
     end
+    return nil, ready
 end
 
 local function SpellIDFromBookSlot(slot, foundBank)
@@ -382,6 +390,7 @@ end
 local function FindComprehendScrollInSpellBook()
     local SB = C_SpellBook
     local bank = PlayerSpellBank()
+    local ready, hasEntries = true, false
     if SB and SB.FindSpellBookSlotForSpell then
         for i = 1, #COMPREHEND_SPELL_NAMES do
             local ident = COMPREHEND_SPELL_NAMES[i]
@@ -390,30 +399,41 @@ local function FindComprehendScrollInSpellBook()
                 local id = SpellIDFromBookSlot(slot, foundBank or bank)
                 return id, ident
             end
+            ready = ready and ok
         end
     end
     if SB and SB.GetNumSpellBookSkillLines and SB.GetSpellBookSkillLineInfo and SB.GetSpellBookItemInfo then
         local okLines, nLines = pcall(SB.GetNumSpellBookSkillLines)
         nLines = (okLines and tonumber(nLines)) or 0
+        ready = ready and nLines > 0
         for t = 1, nLines do
             local okTab, tab = pcall(SB.GetSpellBookSkillLineInfo, t)
             if okTab and type(tab) == "table" then
                 local offset = tab.itemIndexOffset or 0
                 local count = tab.numSpellBookItems or 0
+                ready = ready and tab.itemIndexOffset ~= nil and tab.numSpellBookItems ~= nil
                 for i = offset + 1, offset + count do
                     local okInfo, info = pcall(SB.GetSpellBookItemInfo, i, bank)
-                    if okInfo and type(info) == "table" and NameLooksLikeComprehendSpell(info.name) then
+                    local name = okInfo and type(info) == "table" and info.name
+                    if type(name) ~= "string" or name == "" then
+                        ready = false
+                    elseif NameLooksLikeComprehendSpell(name) then
                         local id = tonumber(info.spellID) or tonumber(info.actionID)
                         if id then
                             RememberKnownSpell(id)
                         end
-                        return id, info.name
+                        return id, name
                     end
+                    hasEntries = true
                 end
+            else
+                ready = false
             end
         end
     end
     if GetNumSpellTabs and GetSpellTabInfo then
+        -- Preserve the retry on clients that also use the legacy fallback.
+        ready = false
         local tabs = GetNumSpellTabs() or 0
         local book = BOOKTYPE_SPELL or "spell"
         for t = 1, tabs do
@@ -435,11 +455,10 @@ local function FindComprehendScrollInSpellBook()
             end
         end
     end
+    return nil, nil, ready and hasEntries
 end
 
---- Mage spell you learn (Forever). Slot in the spellbook counts as known, even
---- when the client will not give a numeric spell ID.
-function S.GetComprehendSpell()
+local function ResolveComprehendSpell()
     if comprehendSpellName and (not comprehendSpellID or KnowsSpell(comprehendSpellID)) then
         return comprehendSpellID, comprehendSpellName
     end
@@ -461,25 +480,39 @@ function S.GetComprehendSpell()
         end
     end
 
-    local id, name = FindComprehendScrollInSpellBook()
+    local id, name, ready = FindComprehendScrollInSpellBook()
     if id or name then
         return Remember(id, name)
     end
     for i = 1, #COMPREHEND_SPELL_NAMES do
         local ident = COMPREHEND_SPELL_NAMES[i]
-        id = SpellIDFromIdentifier(ident)
+        local identifierReady
+        id, identifierReady = SpellIDFromIdentifier(ident)
         if id and KnowsSpell(id) then
             return Remember(id, ident)
         end
+        ready = ready and (id ~= nil or identifierReady)
         local SB = C_SpellBook
         if SB and SB.FindSpellBookSlotForSpell then
             local ok, slot = pcall(SB.FindSpellBookSlotForSpell, ident, true, true, false, false)
             if ok and slot then
                 return Remember(id, ident)
             end
+            ready = ready and ok
         end
     end
+    return nil, nil, ready
 end
+
+--- Mage spell you learn (Forever). Slot in the spellbook counts as known, even
+--- when the client will not give a numeric spell ID.
+function S.GetComprehendSpell()
+    local id, name = ResolveComprehendSpell()
+    if id or name then
+        return id, name
+    end
+end
+local defaultGetComprehendSpell = S.GetComprehendSpell
 
 function S.GetComprehendSpellID()
     local id = S.GetComprehendSpell()
@@ -546,8 +579,7 @@ end
 
 --- Mage spell + Comprehension secondary skill on "Requires Comprehension" scrolls.
 --- No spell, no skill, or too-low rank: no glow and no extra tooltip line.
-function S.IsComprehensible(itemID, hint)
-    local spellID, spellName = S.GetComprehendSpell()
+local function IsComprehensible(itemID, hint, spellID, spellName)
     local action = spellID or spellName
     if not action then
         return
@@ -573,6 +605,11 @@ function S.IsComprehensible(itemID, hint)
     end
     return action, Colors.comprehensible, 1
 end
+
+function S.IsComprehensible(itemID, hint)
+    return IsComprehensible(itemID, hint, S.GetComprehendSpell())
+end
+local defaultIsComprehensible = S.IsComprehensible
 AddSalvager("IsComprehensible")
 
 function S.IsProspectable(itemID)
@@ -652,7 +689,7 @@ function S.NonDisenchantable(itemID)
 end
 
 function S.IsDisenchantable(itemID)
-    if not IsPlayerSpell(DISENCHANT_SPELL) then
+    if S.NonDisenchantable(itemID) or not IsPlayerSpell(DISENCHANT_SPELL) then
         return
     end
 
@@ -713,11 +750,13 @@ function S.IsOpenable(itemID)
     end
 end
 
-local function ItemInfoReadyForMissCache(itemID)
-    local comprehendID, comprehendName = S.GetComprehendSpell and S.GetComprehendSpell()
-    if comprehendID or comprehendName then
-        -- Tooltip skill lines may arrive after item info; never miss-cache scrolls.
-        return false
+local function ItemInfoReadyForMissCache(itemID, comprehendAbsent)
+    if not comprehendAbsent then
+        local comprehendID, comprehendName = S.GetComprehendSpell and S.GetComprehendSpell()
+        if comprehendID or comprehendName then
+            -- Tooltip skill lines may arrive after item info; never miss-cache scrolls.
+            return false
+        end
     end
     if not IsPlayerSpell(DISENCHANT_SPELL) then
         return true
@@ -757,9 +796,22 @@ function S.IsSalvageable(itemID, hint)
         return cached[1], cached[2], cached[3]
     end
 
+    local comprehendAbsentRevision
     for i = 1, #professionSalvagers do
         local method = professionSalvagers[i]
-        local spellID, color, numItems = S[method](itemID)
+        local salvager = S[method]
+        local spellID, color, numItems
+        if method == "IsComprehensible" and salvager == defaultIsComprehensible
+            and S.GetComprehendSpell == defaultGetComprehendSpell then
+            local revision = spellRevision
+            local comprehendID, comprehendName, absent = ResolveComprehendSpell()
+            if absent then
+                comprehendAbsentRevision = revision
+            end
+            spellID, color, numItems = IsComprehensible(itemID, nil, comprehendID, comprehendName)
+        else
+            spellID, color, numItems = salvager(itemID)
+        end
         if spellID then
             classifyCache[itemID] = { spellID, color, numItems }
             return spellID, color, numItems
@@ -772,7 +824,10 @@ function S.IsSalvageable(itemID, hint)
         return spellID, color
     end
 
-    if ItemInfoReadyForMissCache(itemID) then
+    -- A complete miss is reusable only during this classification.
+    local comprehendAbsent = comprehendAbsentRevision == spellRevision
+        and S.GetComprehendSpell == defaultGetComprehendSpell
+    if ItemInfoReadyForMissCache(itemID, comprehendAbsent) then
         classifyCache[itemID] = false
     end
 end

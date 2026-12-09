@@ -65,10 +65,25 @@ local function publish(bags)
     inventory.snapshots.bags.byBag = snapshot
 end
 
+local addonNS = {}
+local baseline = arg and arg[1]
+local publicBestListeners, ownedBestListeners = {}, {}
 local function loadAddon(path)
-    return assert(loadfile(path, "t", env))("_FluxUI", {})
+    if baseline and (path:find("ConsumableBind.lua", 1, true)
+        or path:find("Buttons/Food.lua", 1, true) or path:find("Buttons/Water.lua", 1, true)) then
+        path = baseline .. "/" .. path:match("[^/]+$")
+    end
+    return assert(loadfile(path, "t", env))("_FluxUI", addonNS)
 end
 loadAddon("Inventory/FluxConsumableBest/Score.lua")
+env.FluxConsumableBest.RegisterListener = function(...)
+    assert(select("#", ...) == 2, "legacy listener registration keeps two arguments")
+    local key, callback = ...
+    publicBestListeners[key] = callback
+end
+addonNS.RegisterOwnedConsumableListener = function(key, callback, wantsPendingRead)
+    ownedBestListeners[key] = { callback = callback, wantsPendingRead = wantsPendingRead }
+end
 loadAddon("ExtraButtonSystem/Engine/ConsumableBind.lua")
 local best = env.FluxConsumableBest
 local score = best.Score
@@ -97,13 +112,15 @@ best.GetLadder = function(kind, opts)
 end
 best.GetBest = function(kind) return best.GetLadder(kind)[1] end
 
-local function attach(kind)
+local function attach(kind, listenerKey, coalesce)
     local module, btn = {}, { Widget = frame() }
+    if listenerKey then env[listenerKey] = module end
     function btn:SetAction(typ, value)
         self.ActionType, self.ActionValue = typ, value
         self.Widget:SetAttribute("item", typ == "item" and "item:" .. value or nil)
     end
-    env.FluxEBSButtonRefresh.Attach({ module = module, btn = btn, kind = kind, listenerKey = kind })
+    env.FluxEBSButtonRefresh.Attach({ module = module, btn = btn, kind = kind,
+        listenerKey = listenerKey or kind, combatGridCoalesce = coalesce })
     return module, btn
 end
 local function click(btn, button, attr, expected)
@@ -191,3 +208,158 @@ water.Update()
 assert(water._trackedItemID == 40, "equal mana combo drinks prefer the smaller stack")
 click(waterButton, "LeftButton", "macrotext", "/use [nocombat] 0 1")
 print("Food and water use the smallest eligible physical stack")
+
+-- Exercise the actual Food preference owner, Water visibility and Bridge
+-- selector with current character settings, late spellbook data and overrides.
+env.FluxNCFood = nil
+loadAddon("ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua")
+loadAddon("ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua")
+local foodPrefs = env.FluxNCFood
+local visibility
+local realAttach = env.FluxEBSButtonRefresh.Attach
+env.FluxEBSButtonRefresh.Attach = function(args) visibility = args.shouldShow end
+env.FluxNCWater.Create({ CreateButton = function() return {} end })
+env.FluxEBSButtonRefresh.Attach = realAttach
+assert(visibility, "actual Water creation supplied its visibility policy")
+
+local resolveReads, known, holdings = 0, false, false
+inventory.Spells = { IsKnownByName = function(name)
+    if name == "Recuperate" then resolveReads = resolveReads + 1 end
+end }
+env.IsPlayerSpell = function(id) return known and id == 123456 end
+env.Flux.PlayerName = { GetCharKey = function() return "Profile-Realm" end }
+env.FluxNonCombatGridDB = { ["Profile-Realm"] = { foodWater = {} } }
+env._FluxUI_CharSavedVars = { food = {} }
+publish({ [0] = { stack(40, 3), stack(20, 1) } })
+best.GetLadder = function(kind, opts)
+    assert(kind == "water", "test selects the water ladder")
+    if opts and opts.allowComboDrinks then return { comboA } end
+    return holdings and { waterA } or {}
+end
+local function expectCombo(expected)
+    assert((not not visibility()) == expected, "combo-only Water visibility honors preferred Recuperate")
+    local choice = bridge.GetBestOwned("water")
+    assert((choice and choice.itemID) == (expected and comboA.itemID or nil), "water choice agrees with visibility")
+end
+for _ = 1, 100 do expectCombo(false) end
+local disabledReads = resolveReads
+assert((baseline and disabledReads > 0) or (not baseline and disabledReads == 0),
+    "100 default-off visibility and selector reads avoid all owned spell searches")
+holdings = true
+local pure = bridge.GetBestOwned("water")
+assert(visibility() and pure and pure.itemID == waterA.itemID, "pure water still owns the face when available")
+holdings = false
+local forced = bridge.GetBestOwned("water", { allowComboDrinks = true })
+assert(forced and forced.itemID == comboA.itemID, "explicit combo opt-in still overrides the default")
+
+local function spellBookItem()
+    return known and { spellID = 123456, name = "Recuperate" }
+        or { spellID = 123455, name = "An unrelated spell" }
+end
+for _, model in ipairs({ "retail", "forever", "classic", "era", "anniversary" }) do
+    local modern = model == "retail" or model == "forever" or model == "classic"
+    env.C_SpellBook = modern and {
+        GetNumSpellBookSkillLines = function() return 1 end,
+        GetSpellBookSkillLineInfo = function() return { itemIndexOffset = 0, numSpellBookItems = 1 } end,
+        GetSpellBookItemInfo = spellBookItem,
+    } or false
+    env.GetNumSpellTabs = not modern and function() return 1 end or false
+    env.GetSpellTabInfo = function() return nil, nil, 0, 1 end
+    env.GetSpellBookItemName = function()
+        local spell = spellBookItem()
+        return spell.name, nil, spell.spellID
+    end
+    env._FluxUI_CharSavedVars.food = {}
+    env.FluxNonCombatGridDB["Profile-Realm"].foodWater.preferRecuperate = true
+    known = true
+    expectCombo(true)
+    assert(env._FluxUI_CharSavedVars.food.preferRecuperate == true, model .. " migrates enabled account preference")
+    assert(not bridge.GetBestOwned("water", { allowComboDrinks = false }), model .. " keeps explicit combo opt-out")
+    known = false
+    expectCombo(false)
+    known = true
+    expectCombo(true) -- discover a newly available spell on the next read
+    foodPrefs.SetPreferRecuperate(false)
+    expectCombo(false)
+    assert(env._FluxUI_CharSavedVars.food.preferRecuperate == false, model .. " character override beats legacy preference")
+end
+
+local order = {}
+local function foreignHas() order[#order + 1] = "known"; return false end
+local function foreignPrefer() order[#order + 1] = "prefer"; return true end
+env.FluxNCFood = { HasRecuperate = foreignHas, GetPreferRecuperate = foreignPrefer }
+expectCombo(false)
+assert(#order > 0 and not table.concat(order, ","):find("prefer", 1, true), "foreign false known still short-circuits preference")
+env.FluxNCFood = foodPrefs
+foodPrefs.HasRecuperate, foodPrefs.GetPreferRecuperate = foreignHas, foreignPrefer
+order = {}
+expectCombo(false)
+assert(#order > 0 and not table.concat(order, ","):find("prefer", 1, true), "owned module with replaced methods keeps call order")
+print("Recuperate water qualification: " .. disabledReads .. " native spell searches / 100 default-off probes across both consumers; migration and five client models pass")
+
+-- The loaded attachment must register its real owners. Direct integrations
+-- keep the public callback contract. Predicates may inspect state but cannot
+-- select a best item or enqueue UI work.
+assert(publicBestListeners.food and publicBestListeners.water, "generic attachment uses the public listener")
+local specs = {
+    { "FluxNCFood", "food", true },
+    { "FluxNCWater", "water" },
+    { "FluxCombatHealPotion", "healPotion" },
+    { "FluxCombatManaPotion", "manaPotion" },
+    { "FluxCombatBandage", "bandage" },
+    { "FluxCombatManaGem", "managem", true },
+    { "FluxCombatHealthstone", "healthstone", true },
+}
+swap.foodWater, swap.potions = false, false
+best.GetBest = function() end
+best.GetLadder = function() return {} end
+env.UnitClass = function() return "Warrior", "WARRIOR" end
+local scheduled = 0
+local manager = { ScheduleAllUpdates = function() scheduled = scheduled + 1 end }
+env.FluxCombatManager = manager
+for i, spec in ipairs(specs) do
+    local module = attach(spec[2], spec[1], i > 2)
+    if spec[3] then
+        local baseUpdate = module.Update
+        module.Update = function(force) return baseUpdate(force) end
+    end
+end
+local faces = ownedBestListeners.FluxConsumableFaces
+if baseline then
+    assert(not next(ownedBestListeners) and publicBestListeners.FluxConsumableFaces,
+        "checkpoint registers the shared callback publicly")
+    for _, spec in ipairs(specs) do assert(publicBestListeners[spec[1]], spec[1] .. " registers publicly") end
+else
+    local queries = 0
+    best.GetBest = function() queries = queries + 1 end
+    best.GetLadder = function() queries = queries + 1; return {} end
+    local beforeTimers = #timers
+    assert(faces and faces.wantsPendingRead() == false, "shared Faces has no demand without swap consumers")
+    for _, spec in ipairs(specs) do
+        local record = ownedBestListeners[spec[1]]
+        assert(record and record.wantsPendingRead() == true, spec[1] .. " keeps a definite owned hydration demand")
+    end
+    assert(queries == 0 and #timers == beforeTimers, "demand checks schedule nothing and make no Best reads")
+    swap.foodWater = true
+    assert(faces.wantsPendingRead() == true, "the shared Faces swap owner keeps demand without a Best read")
+    local waterUpdate = env.FluxNCWater.Update
+    env.FluxNCWater.Update = function() error("foreign callback must never be invoked by the predicate") end
+    assert(ownedBestListeners.FluxNCWater.wantsPendingRead() == nil and faces.wantsPendingRead() == nil,
+        "a replaced normal owner preserves normal dispatch")
+    env.FluxNCWater.Update = waterUpdate
+    combat = true
+    assert(ownedBestListeners.FluxCombatBandage.wantsPendingRead() == nil and faces.wantsPendingRead() == nil,
+        "protected combat retains the normal callback route")
+    combat = false
+    env.FluxUIOptionsFrame = { IsShown = function() return true end }
+    assert(ownedBestListeners.FluxNCWater.wantsPendingRead() == nil and faces.wantsPendingRead() == nil,
+        "open options retain the normal callback route")
+    env.FluxUIOptionsFrame = nil
+    local schedule = manager.ScheduleAllUpdates
+    manager.ScheduleAllUpdates = function() end
+    assert(ownedBestListeners.FluxCombatBandage.wantsPendingRead() == nil, "modified manager retains combat grid callback")
+    manager.ScheduleAllUpdates = schedule
+    ownedBestListeners.FluxCombatBandage.callback()
+    assert(scheduled == 1, "normal publication retains actual combat grid scheduling")
+end
+print("Loaded Food, Water, combat buttons and shared Faces retain their listener lifecycle")

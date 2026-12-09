@@ -3,6 +3,7 @@
 local checks = 0
 local source = arg[1] or "Battlezonemap/FluxThreatMeter.lua"
 local skinSource = arg[2] or "Battlezonemap/FluxMeterSkin.lua"
+local rowScanBefore = arg[3] == "--row-scan-before"
 local function check(ok, message) assert(ok, message); checks = checks + 1 end
 local opaque = setmetatable({}, { __add = function() error("opaque arithmetic") end,
     __sub = function() error("opaque arithmetic") end, __lt = function() error("opaque comparison") end,
@@ -13,7 +14,7 @@ local function boot(client, withSkin)
     local s = { frames = {}, textures = 0, fonts = 0, now = 0, combat = false, queries = 0,
         details = false, tab = "Meter", samples = {}, exists = { player = true, target = true },
         attack = { target = true }, group = 0, raid = false, identities = {}, names = {}, targets = {}, classes = {}, draws = 0,
-        registrationCalls = 0, fontSets = 0, fontErrors = 0 }
+        registrationCalls = 0, fontSets = 0, fontErrors = 0, identityReads = 0 }
     local function nativeString(fs, fmt, ...)
         fs.format, fs.args = fmt, { ... }
         for i = 1, select("#", ...) do if select(i, ...) == opaque then fs.text = "opaque native display"; return end end
@@ -140,7 +141,10 @@ local function boot(client, withSkin)
     e.UnitExists = function(unit) return s.exists[unit] or false end
     e.UnitAffectingCombat = function() return s.combat end
     e.InCombatLockdown = function() return s.combat == true end
-    e.UnitIsUnit = function(unit) return s.identities[unit] or unit == "player" end
+    e.UnitIsUnit = function(unit)
+        s.identityReads = s.identityReads + 1
+        return s.identities[unit] or unit == "player"
+    end
     e.UnitClass = function(unit) if s.classes[unit] == false then return end; return "Mage", s.classes[unit] or "MAGE" end
     e.GetUnitName = function(unit) return s.names[unit] or unit end
     e.IsInRaid = function() return s.raid end
@@ -217,9 +221,10 @@ check(visible[1].Name.text == "1. Mario Super" and not visible[1].Name.wordWrap 
     "multiword threat names retain one line without rewriting or measuring their text")
 check(visible[1].Background.fill[1] == .619607 and visible[1].Background.fill[4] == .116164,
     "owned threat rows match the common FluxDetails background fill")
-for _, case in ipairs({ { 1000, "1000" }, { 1001, "1.0k" }, { 10000, "10.0k" }, { 10001, "10k" },
-    { 1000000, "1000k" }, { 1000001, "1.0m" }, { 10000000, "10.0m" }, { 10000001, "10m" },
-    { 1000000000, "1000m" }, { 1000000001, "1.0b" }, { 10000000000, "10.0b" }, { 10000000001, "10b" } }) do
+local oneDecimal, tenDecimal = tostring(1.0), tostring(10.0)
+for _, case in ipairs({ { 1000, "1000" }, { 1001, oneDecimal .. "k" }, { 10000, tenDecimal .. "k" }, { 10001, "10k" },
+    { 1000000, "1000k" }, { 1000001, oneDecimal .. "m" }, { 10000000, tenDecimal .. "m" }, { 10000001, "10m" },
+    { 1000000000, "1000m" }, { 1000000001, oneDecimal .. "b" }, { 10000000000, tenDecimal .. "b" }, { 10000000001, "10b" } }) do
     s.samples.party1.threatVal = case[1]; s.event("UNIT_THREAT_LIST_UPDATE", "target"); s.tick(0)
     check(s.visible()[1].Value.text == case[2] .. "||50%", "existing FluxThreat abbreviation boundary " .. case[2])
 end
@@ -302,10 +307,23 @@ for _, row in ipairs(visible) do foundLast = foundLast or row.unit == "raidpet40
 check(foundLast and pinned, "last fact remains scrollable beside the pinned player")
 raid.identities.raid1, raid.identities.raid40 = nil, true
 raid.samples.raid40.threatVal, raid.samples.raid40.threatPct = 1, 0
-raid.event("GROUP_ROSTER_UPDATE"); raid.tick(0); rp.scripts.OnMouseWheel(rp, -1000)
+local beforeIdentity = raid.identityReads
+raid.event("GROUP_ROSTER_UPDATE"); raid.tick(0)
+local paintReads = raid.identityReads - beforeIdentity
+check(paintReads == (rowScanBefore and 163 or 83), "visible threat paint resolves the player with one roster scan")
+beforeIdentity = raid.identityReads
+rp.scripts.OnMouseWheel(rp, -1000)
+local scrollReads = raid.identityReads - beforeIdentity
+check(scrollReads == (rowScanBefore and 243 or 163), "scroll and paint retain the final page without an extra roster scan")
 visible = raid.visible()
 check(#visible == 3 and visible[3].unit == "raid40" and visible[3].alpha == 1,
     "player in the last page keeps a full page without reserving another pin row")
+beforeIdentity = raid.identityReads
+rp:SetSize(150, 49)
+local compactReads = raid.identityReads - beforeIdentity
+check(compactReads == (rowScanBefore and 161 or 1), "one-row viewport only reads the painted actor's identity")
+rp:SetSize(150, 92)
+print(("THREAT_VIEWPORT paint=%d scroll=%d compact=%d"):format(paintReads, scrollReads, compactReads))
 raid.identities.raid1, raid.identities.raid40 = true, nil
 raid.samples.raid40.threatVal, raid.samples.raid40.threatPct = 10000 - 40, 100 - 40
 raid.event("GROUP_ROSTER_UPDATE"); raid.tick(0)

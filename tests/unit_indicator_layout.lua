@@ -15,6 +15,7 @@ local checks=0
 local function check(x,m) assert(x,m);checks=checks+1 end
 local function widget()
  return {shown=true,Hide=function(s)s.shown=false end,Show=function(s)s.shown=true end,IsShown=function(s)return s.shown end,
+ IsVisible=function(s)return s.shown and (not s.parent or s.parent:IsVisible()) end,
  SetAlpha=function(s,a)s.alpha=a end,SetTexture=function(s,t)s.texture=t end,SetAtlas=function(s,a,natural)s.atlas=a;s.natural=natural end,
  SetTexCoord=function(s,...)s.coords={...}end,SetSize=function(s,w,h)s.width=w;s.height=h end,
  SetDrawLayer=function()end,ClearAllPoints=function(s)s.point=nil end,SetPoint=function(s,...)s.point={...}end,
@@ -41,6 +42,51 @@ state.combat=true;layout(s);check(not s.restIcon.shown and not s.restAnimation.p
 state.combat=false;state.rest=false;layout(s);check(not s.restIcon.shown and not s.combatIcon.shown and s.levelText.alpha==1,'idle reset')
 state.rest=true;state.enabled=false;layout(s);check(not s.restIcon.shown and not s.restAnimation.playing and s.levelText.alpha==1,'option off')
 state.enabled=true;s.restIcon=nil;s.restAnimation=nil;layout(s);check(s.combatIcon.shown and s.levelText.alpha==1,'classic static fallback')
+
+local createRest=assert(load('return function(frame, combatIconFrame)\n'..
+ section('    -- One engine-driven flipbook','    -- Create level text display')..'\nend','rest visibility','t',env))()
+local visibility = widget()
+local hooks = {}
+visibility.HookScript = function(_, event, callback) hooks[event] = callback end
+visibility.CreateTexture = function(parent)
+ local texture = widget()
+ texture.parent = parent
+ texture.CreateAnimationGroup = function()
+  return {
+   plays = 0,
+   Play = function(a) a.playing = true; a.plays = a.plays + 1 end,
+   Stop = function(a) a.playing = false end,
+   IsPlaying = function(a) return a.playing end,
+   SetLooping = function(a, mode) a.looping = mode end,
+   CreateAnimation = function(_, kind)
+    check(kind == 'FlipBook', 'native flipbook retained')
+    return setmetatable({}, {__index = function() return function() end end})
+   end,
+  }
+ end
+ return texture
+end
+state.atlas = true
+s.combatIconFrame = visibility
+createRest(s, visibility)
+local animation = s.restAnimation
+check(animation.looping == 'REPEAT' and not s.restIcon:IsShown(), 'rest flipbook starts hidden')
+layout(s)
+check(animation:IsPlaying() and animation.plays == 1, 'visible rest starts once')
+visibility:Hide(); hooks.OnHide()
+check(not animation:IsPlaying() and s.restIcon:IsShown(), 'ancestor hide parks configured rest')
+layout(s)
+check(not animation:IsPlaying() and animation.plays == 1, 'hidden layout leaves animation parked')
+visibility:Show(); hooks.OnShow()
+check(s.restIcon:IsVisible() and animation:IsPlaying() and animation.plays == 2, 'ancestor show resumes rest')
+layout(s)
+check(animation.plays == 2, 'visible layout retains running loop')
+visibility:Hide(); hooks.OnHide()
+state.combat = true; layout(s)
+visibility:Show(); hooks.OnShow()
+check(not animation:IsPlaying() and animation.plays == 2 and not s.restIcon:IsShown(), 'combat does not resume rest')
+state.combat = false; state.atlas = false
+
 env.CreateFrame=function()local f=widget();f.CreateTexture=function()return widget()end;return f end
 env.ns={};env.SafeBooleanTest=function(x)return x end; env.UnitIsPlayer=function()return true end
 env.IsInGroup=function()return true end;env.IsInRaid=function()return false end

@@ -456,7 +456,7 @@ local function CreateHearthConfigUI()
             C_Timer.After(0.3, function() toggleButton.clickCooldown = false end)
         end)
 
-        local label = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        local label = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY", "GameFontNormalSmall")
         label:SetPoint("TOP", frame, "TOP", 0, -36)
         label:SetText("Hearthstone")
 

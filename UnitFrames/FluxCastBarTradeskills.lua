@@ -1,5 +1,4 @@
--- Native profession rank-bar artwork, driven by the existing cast lifecycle.
--- No profession selection, recipe scan, saved cache, or Lua animation driver.
+-- Crafted-item icons and native profession rank-bar artwork for the cast lifecycle.
 local _, ns = ...
 local Trades = {}
 ns.CastBarTradeskills = Trades
@@ -12,6 +11,73 @@ local function query(fn, ...)
     if ok then return Schools.Plain(value) end
 end
 
+local function positiveID(value)
+    value = Schools.Plain(value)
+    if type(value) == "number" and value > 0 and value % 1 == 0 then return value end
+end
+
+local function isItemLink(link)
+    return type(link) == "string" and link:find("|Hitem:", 1, true) ~= nil
+end
+
+local function itemFileID(icon)
+    icon = positiveID(icon)
+    if icon and icon ~= 134400 and icon ~= 136235 then return icon end
+end
+
+local function lookupItemIcon(item)
+    local itemAPI = ns.Flux and ns.Flux.Item
+    return itemFileID(query(itemAPI and itemAPI.GetIcon, item))
+end
+
+local function modernOutputIcon(getOutput, recipeID)
+    local output = query(getOutput, recipeID)
+    if type(output) == "table" then
+        local item = positiveID(output.itemID)
+        local link = Schools.Plain(output.hyperlink)
+        item = item or (isItemLink(link) and link)
+        if item then return itemFileID(output.icon) or lookupItemIcon(item) end
+    end
+
+    local schematic = query(C_TradeSkillUI.GetRecipeSchematic, recipeID, false)
+    local itemID = type(schematic) == "table" and positiveID(schematic.outputItemID)
+    if itemID then return lookupItemIcon(itemID) end
+end
+
+local function legacyRecipeMatches(index, recipeID)
+    local link = query(GetTradeSkillRecipeLink, index)
+    if type(link) ~= "string" then return false end
+    return tonumber(link:match("|Henchant:(%d+)") or link:match("|Hspell:(%d+)")) == recipeID
+end
+
+local function legacyOutputIcon(index)
+    local link = query(GetTradeSkillItemLink, index)
+    if not isItemLink(link) then return end
+    local icon = query(GetTradeSkillIcon, index)
+    if type(icon) == "string" then return icon end
+    return itemFileID(icon) or lookupItemIcon(link)
+end
+
+function Trades.GetOutputIcon(spellID, eventSpellID)
+    local recipeID = positiveID(spellID) or positiveID(eventSpellID)
+    if not recipeID then return end
+
+    local getOutput = C_TradeSkillUI and C_TradeSkillUI.GetRecipeOutputItemData
+    if getOutput then return modernOutputIcon(getOutput, recipeID) end
+    if not (GetTradeSkillRecipeLink and GetTradeSkillItemLink and GetTradeSkillIcon) then return end
+
+    local selected = positiveID(query(GetTradeSkillSelectionIndex))
+    if selected and legacyRecipeMatches(selected, recipeID) then
+        return legacyOutputIcon(selected)
+    end
+    -- Craft requests can use a recipe index without selecting it first.
+    for index = 1, positiveID(query(GetNumTradeSkills)) or 0 do
+        if index ~= selected and legacyRecipeMatches(index, recipeID) then
+            return legacyOutputIcon(index)
+        end
+    end
+end
+
 local function atlas(name)
     local info = query(C_Texture and C_Texture.GetAtlasInfo, name)
     if type(info) == "table" then
@@ -22,8 +88,8 @@ end
 
 function Trades.Resolve(record)
     if not record or record.trade ~= true or record.tradeUnknown then return end
-    local id = Schools.Plain(record.id)
-    if type(id) ~= "number" or id < 1 or id % 1 ~= 0 then return end
+    local id = positiveID(record.id)
+    if not id then return end
     -- Gate before querying recipes on clients without the animated rank bar.
     if not atlas("Skillbar_Fill_Flipbook_DefaultBlue") then return end
     local info = query(C_TradeSkillUI and C_TradeSkillUI.GetProfessionInfoByRecipeID, id)

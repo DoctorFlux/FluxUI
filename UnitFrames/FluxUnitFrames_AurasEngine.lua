@@ -182,14 +182,14 @@ local function InitializeEngineButton(button, container, width, height)
 
 	local isFocus = container.unit == "focus"
 	local countSize = isFocus and 8 or 12
-	local count = textHost:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+	local count = (_G.FluxThemeText or textHost.CreateFontString)(textHost, nil, "OVERLAY", "NumberFontNormal")
 	count:SetPoint("BOTTOMRIGHT", textHost, "BOTTOMRIGHT", -1, 0)
 	count:SetFont("Fonts\\FRIZQT__.TTF", countSize, "OUTLINE")
 	count:SetTextColor(1, 1, 1, 1)
 	count:SetShadowColor(0, 0, 0, 1)
 	count:SetShadowOffset(1, -1)
 
-	local duration = textHost:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+	local duration = (_G.FluxThemeText or textHost.CreateFontString)(textHost, nil, "OVERLAY", "NumberFontNormal")
 	duration:SetPoint("CENTER", textHost, "CENTER", 0, 0)
 	local durSize = isFocus and 8 or 10
 	duration:SetFont("Fonts\\FRIZQT__.TTF", durSize, "OUTLINE")

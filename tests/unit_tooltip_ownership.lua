@@ -283,7 +283,7 @@ for _, client in ipairs({ "live", "forever", "classic", "classic_era", "classic_
         and env.GameTooltipUnitHealthBarMixin.UpdateUnitHealth == nativeHealth and mixinKeys == 2,
         client .. ": native tooltip and secure health mixin identity never changed")
     check(UF.GetUnitTooltip(true) == tip and not made.FluxUnitTooltip, client .. ": one Blizzard tooltip across all unit owners")
-    check(tip:GetScript("OnUpdate") == env.GameTooltip_OnUpdate and #ownerHooks == 1,
-        client .. ": native updater and single lifetime hook retained")
+    check(tip:GetScript("OnUpdate") == env.GameTooltip_OnUpdate and #ownerHooks == 2,
+        client .. ": native updater and the unit and world hover lifetime hooks retained")
 end
 print("unit_tooltip_ownership: " .. checks .. " checks passed (desktop ownership/lifecycle only)")

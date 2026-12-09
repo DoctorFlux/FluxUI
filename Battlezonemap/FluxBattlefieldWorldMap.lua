@@ -337,6 +337,25 @@ local function OnNativeToggle()
         OpenFull()
     end
 end
+local function IsNativeVisibilityRestore()
+    if type(debugstack) ~= "function" then return false end
+    local ok, stack = pcall(debugstack, 1, 18, 0)
+    if not ok or type(stack) ~= "string" or (issecretvalue and issecretvalue(stack))
+        or (canaccessvalue and not canaccessvalue(stack)) then return false end
+
+    local _, first = stack:find("[C]: in function 'ShowUIPanel'\n", 1, true)
+    if not first then return false end
+    local owner = "%[Interface/AddOns/Blizzard_WorldMap/[%a/]*QuestLogOwnerMixin%.lua%]:%d+: in function "
+    local map = "%[Interface/AddOns/Blizzard_WorldMap/[%a/]*Blizzard_WorldMap%.lua%]:%d+: in function "
+    local template = "%[Interface/AddOns/Blizzard_SharedXML/[%a/]*SharedUIPanelTemplates%.lua%]:%d+: in function "
+    local operation, callback, button, nextFrame = stack:match("^" .. owner .. "'SetDisplayState'\n"
+        .. owner .. "'HandleUserAction(%a+)Self'\n" .. map .. "'(%a+Callback)'\n"
+        .. template .. "'(%a+)'\n" .. map .. "<[^\n>]*Blizzard_WorldMap%.lua:%d+>\n()", first + 1)
+    if operation ~= button or not ((operation == "Minimize" and callback == "minimizedCallback")
+        or (operation == "Maximize" and callback == "maximizedCallback")) then return false end
+    while stack:sub(nextFrame, nextFrame + 6) == "[C]: ?\n" do nextFrame = nextFrame + 7 end
+    return stack:match("^%[C%]: in function 'SetUIVisibility'", nextFrame) ~= nil
+end
 local function InstallHooks(world)
     -- Native toggles see an embedded map as already open and close it. The
     -- posthook returns it to its normal window, then opens it through Blizzard.
@@ -348,6 +367,10 @@ local function InstallHooks(world)
     end)
     InstallGlobalHook("ShowUIPanel", function(frame)
         if frame == state.world and not state.changing and (state.embedded or state.preparation) then
+            -- Inherited OnShow reapplies the native map display state when
+            -- the HUD is restored. The resulting ShowUIPanel is a native
+            -- no-op on our already shown root, not a full-map request.
+            if frame:IsShown() and frame:IsVisible() and IsNativeVisibilityRestore() then return end
             -- Do not change ownership from inside the native toggle. Its
             -- posthook must still distinguish opening from closing a full map.
             state.pendingFull = true
@@ -377,22 +400,16 @@ local function InstallHooks(world)
         world:HookScript("OnHide", function()
             if state.world == world and not state.changing and state.requested then QueueSync() end
         end)
-        local function GeometryChanged()
-            if state.world == world and state.requested and not state.changing and state.embedded then
-                state.geometryDirty = true
+        local function PlacementChanged()
+            if state.world == world and state.requested and state.embedded and not state.changing then
                 QueueSync()
             end
         end
-        world:HookScript("OnSizeChanged", GeometryChanged)
+        world:HookScript("OnSizeChanged", PlacementChanged)
         if world.ScrollContainer.HookScript then
-            world.ScrollContainer:HookScript("OnSizeChanged", GeometryChanged)
+            world.ScrollContainer:HookScript("OnSizeChanged", PlacementChanged)
         end
         if hooksecurefunc then
-            local function PlacementChanged()
-                if state.world == world and state.requested and state.embedded and not state.changing then
-                    QueueSync()
-                end
-            end
             -- UIPanel positioning can rewrite these anchors without changing
             -- the root's size or parent. Repair after the native operation has
             -- finished; a pending full-map handoff takes priority in Sync.
@@ -608,14 +625,9 @@ Sync = function()
             state.viewport:Show()
             world:Show()
             state.changing = false
-            state.geometryDirty = true
         end
         ApplyBattlefieldPresentation(world)
         HideNativeBlackout(world)
-        if state.geometryDirty then
-            state.geometryDirty = false
-            state.geometry = Geometry(world) or state.geometry
-        end
         SetMapID(world, ReadMapID(state.target))
         Fit()
         RefreshCanvasSize()
@@ -693,7 +705,7 @@ Sync = function()
     end
     local viewport = Viewport(state.target)
     if not viewport then CancelPreparation(true); ResumeFallback(); return end
-    state.saved, state.geometry = Snapshot(world), geometry
+    state.saved = Snapshot(world)
     state.saved.alpha = preparation.alpha
     -- Capture once before map-only mounting. Never derive this reference from
     -- our own already-scaled viewport on later resizes or source notifications.
@@ -806,7 +818,6 @@ events:SetScript("OnEvent", function(_, event, name, status)
     elseif state.questHold and state.questHold.events[event] then
         state.questHold.dirty = true
     elseif state.requested and (event ~= "ADDON_LOADED" or name == "Blizzard_WorldMap") then
-        if event == "DISPLAY_SIZE_CHANGED" or event == "UI_SCALE_CHANGED" then state.geometryDirty = true end
         QueueSync()
     end
 end)

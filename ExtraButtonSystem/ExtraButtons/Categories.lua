@@ -236,7 +236,7 @@ function C:CreateCategoryWindow()
     frame.actionsFrame = actionsFrame
     
     -- Label (enhanced window title style - clickable for editing)
-    local label = headerFrame:CreateFontString(nil, "ARTWORK", "GameFontNormalMed2")
+    local label = (_G.FluxThemeText or headerFrame.CreateFontString)(headerFrame, nil, "ARTWORK", "GameFontNormalMed2")
     label:SetPoint("LEFT", collapseBtn, "RIGHT", 8, 0) -- Good spacing from collapse button
     label:SetPoint("RIGHT", actionsFrame, "LEFT", -6, 0) -- Proper spacing before action buttons
     label:SetText("Category")
@@ -1027,7 +1027,7 @@ function C:CreateScopeDropdown()
         row.check = check
         
         -- Label
-        local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        local label = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontNormalSmall")
         label:SetPoint("LEFT", row, "LEFT", 18, 0)
         label:SetText(scopeLabels[scope])
         row.label = label

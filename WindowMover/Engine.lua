@@ -14,24 +14,45 @@ local hookedShow = {}
 local session = {} -- name -> { x, y, scale } live layout even when save is off
 local started = false
 local panelWatch
-local panelFrames={}
 
-local function ObserveNativePanel(name,frame)
-	panelFrames[name]={frame=frame,shown=false}
-	if panelWatch then return end
-	panelWatch=CreateFrame("Frame")
-	local elapsed=0
-	panelWatch:SetScript("OnUpdate",function(_,dt)
-		elapsed=elapsed+dt
-		if elapsed<0.1 then return end
-		elapsed=0
-		for key,record in pairs(panelFrames) do
-			local shown=record.frame:IsShown() and true or false
-			if shown~=record.shown then
-				record.shown=shown
-				if shown then WindowMover.Apply(key,record.frame) end
-			end
+local function ObservePlayerSpellsPanel(frame)
+	local wasShown = false
+	local function SamplePanel(openNotification)
+		local shown = frame:IsShown() and true or false
+		local needsPlacement = shown and (openNotification or not wasShown)
+		wasShown = shown
+		if needsPlacement then WindowMover.Apply("PlayerSpellsFrame", frame) end
+	end
+	local registry, timer = EventRegistry, Flux.Timer or C_Timer
+	if registry and registry.RegisterCallback and timer and timer.After and timer.NewTicker
+		and timer.HasNativeAfter ~= false and timer.HasNativeTicker ~= false then
+		local queued = false
+		local function AfterPanelChange()
+			queued = false
+			if WindowMover.Settings().enabled then SamplePanel(true) end
 		end
+		local function QueuePanelSample()
+			if queued then return end
+			queued = true
+			-- The native show/hide stack still owns its protected UI work.
+			timer.After(0.1, AfterPanelChange)
+		end
+		registry:RegisterCallback("PlayerSpellsFrame.OpenFrame", QueuePanelSample, WindowMover)
+		registry:RegisterCallback("PlayerSpellsFrame.CloseFrame", function() wasShown = false end, WindowMover)
+		-- Catch visibility changes that complete without the native notification.
+		timer.NewTicker(1, function()
+			if not queued and WindowMover.Settings().enabled then SamplePanel(false) end
+		end)
+		QueuePanelSample()
+		return
+	end
+	panelWatch = CreateFrame("Frame")
+	local elapsed = 0
+	panelWatch:SetScript("OnUpdate", function(_, dt)
+		elapsed = elapsed + dt
+		if elapsed < 0.1 then return end
+		elapsed = 0
+		SamplePanel(false)
 	end)
 end
 
@@ -818,7 +839,8 @@ local function HookHandle(handle, name, frame, enableMouse)
 	end
 end
 
-function WindowMover.Attach(entry)
+local checkedByScan = {}
+function WindowMover.Attach(entry, eligibility)
 	if not entry or not entry.name then
 		return false
 	end
@@ -826,7 +848,7 @@ function WindowMover.Attach(entry)
 	if suppressed[name] or attached[name] then
 		return attached[name] and true or false
 	end
-	if WindowMover.ShouldSkip(entry) then
+	if eligibility ~= checkedByScan and WindowMover.ShouldSkip(entry) then
 		suppressed[name] = true
 		return false
 	end
@@ -889,7 +911,7 @@ function WindowMover.Attach(entry)
 		end
 	elseif name=="PlayerSpellsFrame" then
 		hookedShow[frame]=true
-		ObserveNativePanel(name,frame)
+		ObservePlayerSpellsPanel(frame)
 	elseif frame.HookScript and not hookedShow[frame] then
 		hookedShow[frame] = true
 		pcall(function()
@@ -931,7 +953,7 @@ function WindowMover.Scan()
 				end
 			else
 				suppressed[entry.name] = nil
-				if WindowMover.Attach(entry) then
+				if WindowMover.Attach(entry, checkedByScan) then
 					n = n + 1
 				end
 			end

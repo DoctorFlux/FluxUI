@@ -28,6 +28,24 @@ CATALOG = ROOT / "Inventory/Restock/Auction/FluxAuctionRestockVendorCatalog.lua"
 RETAIL_CATALOG = CATALOG.with_name("FluxAuctionRestockVendorCatalogRetail.lua")
 LICENSE = ROOT / "licenses/LibItemDB-MIT.txt"
 RETAIL_NOTICE = ROOT / "licenses/TrinityCore-VendorData.txt"
+PRICE_DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
+PRICE_DECODER = [
+    "-- Each record contains a four-digit item ID and a six-digit raw price in base 36.",
+    "-- Decode only the selected profile during load. Vendor queries keep the original maps.",
+    "local function Digit(byte)",
+    "    return byte <= 57 and byte - 48 or byte - 87",
+    "end",
+    "local function DecodePrices(rows)",
+    "    local result = {}",
+    "    for first = 1, #rows, 10 do",
+    "        local a, b, c, d, e, f, g, h, i, j = rows:byte(first, first + 9)",
+    "        local id = ((Digit(a) * 36 + Digit(b)) * 36 + Digit(c)) * 36 + Digit(d)",
+    "        local price = ((((Digit(e) * 36 + Digit(f)) * 36 + Digit(g)) * 36 + Digit(h)) * 36 + Digit(i)) * 36 + Digit(j)",
+    "        result[id] = price",
+    "    end",
+    "    return result",
+    "end",
+]
 
 
 def sha(raw):
@@ -51,6 +69,26 @@ def lua(value):
 
 def map_lines(name, rows, indent="    "):
     return [indent + name + " = {"] + [f"{indent}    [{item}]={price}," for item, price in sorted(rows.items())] + [indent + "}"]
+
+
+def encode_price_field(value, width, field):
+    base = len(PRICE_DIGITS)
+    require(type(value) is int and 0 < value < base ** width,
+            f"{field} {value!r} does not fit in {width} base-{base} digits")
+    digits = []
+    for _ in range(width):
+        value, digit = divmod(value, base)
+        digits.append(PRICE_DIGITS[digit])
+    return "".join(reversed(digits))
+
+
+def price_lines(rows, indent="    "):
+    encoded = []
+    for item, price in sorted(rows.items()):
+        item_digits = encode_price_field(item, 4, "Item ID")
+        price_digits = encode_price_field(price, 6, f"Raw price for item {item}")
+        encoded.append(item_digits + price_digits)
+    return [f'{indent}prices = DecodePrices("{"".join(encoded)}")']
 
 
 def validate_retail(data, source_dir=None):
@@ -157,8 +195,9 @@ def build(archive, retail_source_dir=None):
         'elseif client.isWrath then profile = "Wrath"',
         'elseif client.isTBC or client.isAnniversary then profile = "TBC"',
         'elseif client.isEra or client.isClassicEra then profile = "Vanilla" end',
-        "local prices, buyCounts, stockOnly, metadata", "",
+        "local prices, buyCounts, stockOnly, metadata",
     ]
+    lines += PRICE_DECODER + [""]
     for index, profile in enumerate(PROFILES):
         info, rows = metadata[profile], maps[profile]
         unit = info["unit"]
@@ -170,7 +209,7 @@ def build(archive, retail_source_dir=None):
                   f'        unitSourceSHA256 = {lua(unit["itemSparseSHA256"])}, source = {lua(RELEASE)},',
                   f'        releaseURL = {lua(URL)}, archiveSHA256 = {lua(ARCHIVE_SHA)},',
                   f'        stockCount = {len(rows)}, pricedCount = {len(rows)}, maxItemID = {max(rows)},', "    }"]
-        lines += map_lines("prices", rows) + map_lines("buyCounts", buy_counts[profile])
+        lines += price_lines(rows) + map_lines("buyCounts", buy_counts[profile])
     lines += ['elseif profile == "Retail" then', "    local retail = FluxAuctionRestock._VendorCatalogRetail", "    if retail then",
               "        prices, buyCounts, stockOnly, metadata = retail.prices, retail.buyCounts, retail.stockOnly, retail.metadata", "    end", "end",
               "FluxAuctionRestock._VendorCatalogRetail = nil", "", "local catalog = {",
@@ -213,7 +252,8 @@ def build(archive, retail_source_dir=None):
         "if not client.isRetail or client.isForever or client.isCamelot then return end",
         "FluxAuctionRestock = FluxAuctionRestock or {}", "local prices, buyCounts, stockOnly",
     ]
-    retail_lines += map_lines("prices", retail_prices, "") + map_lines("buyCounts", retail_counts, "") + map_lines("stockOnly", stock_only, "")
+    retail_lines += PRICE_DECODER
+    retail_lines += price_lines(retail_prices, "") + map_lines("buyCounts", retail_counts, "") + map_lines("stockOnly", stock_only, "")
     retail_lines += ["FluxAuctionRestock._VendorCatalogRetail = {", "    prices = prices, buyCounts = buyCounts, stockOnly = stockOnly,", "    metadata = {",
                      '        clientBuild = "12.1.5.70783", source = "TrinityCore-TDB1210.26091",',
                      f'        sourceSHA256 = "{RETAIL_SHA}", unitSourceSHA256 = "{m["itemsparse_source"]["sha256_raw"]}",',

@@ -394,9 +394,14 @@ end
 local function RegisterHiddenAuraEvents()
     if hiddenAuraEventsRegistered or module.isRetail then return end
     HiddenAuraEventFrame:SetScript("OnEvent", OnHiddenAuraEvent)
-    pcall(function()
-        HiddenAuraEventFrame:RegisterEvent("UNIT_AURA")
+    local auraRegistered, unitScoped = pcall(function()
+        return HiddenAuraEventFrame:RegisterUnitEvent("UNIT_AURA", "player")
     end)
+    if not auraRegistered or unitScoped ~= true then
+        pcall(function()
+            HiddenAuraEventFrame:RegisterEvent("UNIT_AURA")
+        end)
+    end
     pcall(function()
         HiddenAuraEventFrame:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
     end)

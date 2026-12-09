@@ -1,5 +1,6 @@
 --[[ ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua — Inventory-backed ]]
 
+local _, ns = ...
 FluxNCWater = FluxNCWater or {}
 local Module = FluxNCWater
 
@@ -83,9 +84,13 @@ local function ShouldShow()
         smart = B.IsManaKindRelevant("water") and true or false
     end
     local Food = _G.FluxNCFood
-    local allowCombo = Food
-        and Food.HasRecuperate and Food.HasRecuperate()
-        and Food.GetPreferRecuperate and Food.GetPreferRecuperate()
+    local query = type(ns) == "table" and ns.QueryOwnedRecuperatePreference
+    local allowCombo
+    if query then allowCombo = query(Food) end
+    if allowCombo == nil then
+        allowCombo = Food and Food.HasRecuperate and Food.HasRecuperate()
+            and Food.GetPreferRecuperate and Food.GetPreferRecuperate()
+    end
     -- Hide until pure water is owned (combo food stays on the food button only),
     -- unless Recuperate is preferred — then combo drinks may fill this button.
     -- While portal bags are unreliable, keep showing if we still have a latched/tracked ID.

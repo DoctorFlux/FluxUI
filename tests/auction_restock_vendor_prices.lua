@@ -119,6 +119,27 @@ for _, client in ipairs({ "Retail", "Forever", "MoP", "Era", "Anniversary" }) do
         check(A.IsVendorItem(100), "future-dated book cannot admit this target")
         A.PublishPriceBook({ itemID = 100, commodity = false, at = st.time, offers = {} })
         check(A.IsVendorItem(100), "new empty native result retires a previous discount")
+        local merchant = { itemID = 100, bundlePrice = 6, bundleSize = 2 }
+        A.PublishPriceBook({ itemID = 100, commodity = false, at = st.time, offers = { listings[1] } })
+        check(A.IsAuctionCheaperForVendor(merchant, 2) and not A.IsAuctionCheaperForVendor(merchant, 3),
+            "merchant uses the whole basket and published quantity")
+        local total, observed = A.GetVendorAuctionCost(100, 2)
+        local unavailable, sawOffers = A.GetVendorAuctionCost(100, 3)
+        check(total == 5 and observed and not unavailable and sawOffers,
+            "native book API carries strong prices and observed shortages separately")
+        A.houseOpen = false
+        A.InvalidateVendorAuctionBooks(true)
+        check(A.IsAuctionCheaperForVendor(merchant, 2) and A.IsVendorItem(100),
+            "closed auction books can defer a merchant buy without authorizing an auction purchase")
+        A.PublishPriceBook({ itemID = 100, commodity = false, at = st.time, offers = { listings[2], listings[4] } })
+        check(not A.IsAuctionCheaperForVendor(merchant, 2), "ties and owned listings never defer vendor")
+        local previousAge = auctionator and env.Auctionator.API.v1.GetAuctionAgeByItemID
+        if auctionator then env.Auctionator.API.v1.GetAuctionAgeByItemID = function() return 0 end end
+        check(not A.IsAuctionCheaperForVendor(merchant, 2), "the live basket overrides a cheaper historical quote")
+        st.time = st.time + 120
+        check(A.IsAuctionCheaperForVendor(merchant, 2) == auctionator,
+            "only a current age-qualified historical estimate may defer vendor after the live book expires")
+        if auctionator then env.Auctionator.API.v1.GetAuctionAgeByItemID = previousAge end
 
         -- A vendor-chosen recipe input stays out of the AH even when its unit
         -- price is lower there: buying the whole stack costs more than one vial.

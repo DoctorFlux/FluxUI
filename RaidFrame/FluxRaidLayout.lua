@@ -294,7 +294,18 @@ local function PositionFocusAfterRoster()
     if _G.FluxUIPositionFocusFrameDefault then _G.FluxUIPositionFocusFrameDefault(true) end
 end
 
-PositionContainer = function(rosterOnly)
+local pendingDisplayFocusPosition
+local function FlushDisplayFocusPosition()
+    local position = pendingDisplayFocusPosition
+    pendingDisplayFocusPosition = nil
+    if InCombatLockdown() then
+        Queue(PositionContainer)
+    else
+        position()
+    end
+end
+
+PositionContainer = function(rosterOnly, displayChange)
     if not FluxRaid_IsFluxRaidEnabled() then return end
     if InCombatLockdown() then
         Queue(PositionContainer)
@@ -318,7 +329,17 @@ PositionContainer = function(rosterOnly)
     end
     if _G.FluxUIPositionFocusFrameDefault and _G.FluxUnitFrames_GetPlayerTargetPlacement
         and _G.FluxUnitFrames_GetPlayerTargetPlacement() == 2 then
-        C_Timer.After(0, not Secret(rosterOnly) and rosterOnly==true and PositionFocusAfterRoster or _G.FluxUIPositionFocusFrameDefault)
+        local position = not Secret(rosterOnly) and rosterOnly == true and PositionFocusAfterRoster
+            or _G.FluxUIPositionFocusFrameDefault
+        if displayChange then
+            -- Size and scale events share the next-turn focus layout. The
+            -- raid container and native manager above still respond immediately.
+            local pending = pendingDisplayFocusPosition ~= nil
+            pendingDisplayFocusPosition = position
+            if not pending then C_Timer.After(0, FlushDisplayFocusPosition) end
+        else
+            C_Timer.After(0, position)
+        end
     end
 end
 
@@ -405,7 +426,7 @@ local function EnsureGroupColumnLabels()
     if containerFrame and containerFrame._fluxGroupLabelsReady then return end
     local function makeLabel(header, text)
         if not header or header._fluxGroupLabel then return end
-        local fs = header:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        local fs = (_G.FluxThemeText or header.CreateFontString)(header, nil, "OVERLAY", "GameFontNormalSmall")
         fs:SetPoint("BOTTOM", header, "TOP", 0, 4)
         fs:SetShadowOffset(1, -1)
         fs:SetText(text)
@@ -1252,7 +1273,7 @@ DisableBlizzardRaidFrames = function()
 end
 
 function FluxRaid_RunPendingCombatWork()
-    if InCombatLockdown() then return end
+    if InCombatLockdown() or not next(pendingCombatWork) then return end
     local work = pendingCombatWork
     State.pendingCombatWork = {}
     pendingCombatWork = State.pendingCombatWork
@@ -1408,6 +1429,7 @@ function FluxRaid_PositionContainer()
 end
 
 if ns then
+    ns.FluxRaid_PositionContainerAfterDisplay = function() PositionContainer(false, true) end
     ns.FluxRaid_GetColumnHeight = FluxRaid_GetColumnHeight
     ns.FluxRaid_GetMTMAChildStep = FluxRaid_GetMTMAChildStep
     ns.FluxRaid_GROUP_COUNT = GROUP_COUNT

@@ -12,7 +12,7 @@ local body="local addonName,ns=...;local UF,API=ns.UnitFrames,ns.API\n"
     ..cut('local ATLAS_RAID_SHIELD_FILL =','--- HP/power text layout')
     ..cut('local function AtlasExists(name)','local function PlayerDeadOrGhost(unit)')
     ..cut('local function ApplyHealthBarArt(health)','-- Blizzard raid-frame absorb assets')
-    ..cut('local function StatusBarSetMinMaxImmediate(','local function FormatValue(')
+    ..cut('local function SetStatusBarMinMaxInterpolated(','local function FormatValue(')
     ..cut('local MAX_INCOMING_HEAL_OVERFLOW','-- AFK: safe boolean + display rules')
     ..cut('function UF.CreateHealthBar(frame)','-- Health bar tint.')
     ..cut('function UF.GetFluxStylePartitionHealthHeight','-- Event Handling')

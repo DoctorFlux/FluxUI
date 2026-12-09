@@ -11,7 +11,40 @@ local checks = 0
 local function check(v,why) checks=checks+1;assert(v,why) end
 local scenarios = {}
 local sourcePaths = {'NamePlates/Core.lua','NamePlates/Level.lua','NamePlates/Threat.lua','NamePlates/Countdown.lua'}
-local function run(branch, count, fps, topology, churn, rankCase)
+local function SetupPointClassifiers(env, ns, hit, mode)
+    local values = { opaque = {}, denied = {} }
+    env.issecretvalue = function(value) return value == values.opaque end
+    env.canaccessvalue = function(value) return value ~= values.denied end
+    env.issecurevariable = function(name) return name ~= mode end
+    env.hasanysecretvalues = function(...)
+        hit('GroupedSecret')
+        if values.bad == 'throws' then error('bulk secret predicate failed') end
+        if values.bad == 'unknown' then return end
+        for i = 1, select('#', ...) do
+            local value = select(i, ...)
+            assert(value ~= nil, 'the grouped API requires non-nil fields')
+            if value == values.opaque then return true end
+        end
+        return false
+    end
+    if mode ~= 'missing' then
+        env.canaccessallvalues = function(...)
+            hit('GroupedAccess')
+            if values.bad == 'access' then error('bulk accessibility predicate failed') end
+            for i = 1, select('#', ...) do
+                local value = select(i, ...)
+                assert(value ~= nil, 'the grouped API requires non-nil fields')
+                if value == values.denied then return false end
+            end
+            return true
+        end
+    end
+    assert(loadfile(base..'/Core/API/Secrets.lua','t',env))('_FluxUI',ns)
+    assert(loadfile(base..'/Core/API/Secrets_Midnight.lua','t',env))('_FluxUI',ns)
+    return values
+end
+
+local function run(branch, count, fps, topology, churn, rankCase, pointMode)
     local calls, objects, native, now = {}, {}, {}, 0
     local function hit(name) calls[name] = (calls[name] or 0) + 1 end
     local function widget(parent, kind)
@@ -106,6 +139,7 @@ local function run(branch, count, fps, topology, churn, rankCase)
         native[plate.unitToken]=plate
     end
     local ns={Flux=Flux}
+    local pointValues = pointMode and SetupPointClassifiers(env, ns, hit, pointMode)
     local groupSize, tasks = 0, {}
     if rankCase then
         local function identity(unit)
@@ -148,6 +182,67 @@ local function run(branch, count, fps, topology, churn, rankCase)
     end
     assert(eventFrame and driver,'actual Core driver/event frame found')
     local function event(name,unit) eventFrame.scripts.OnEvent(eventFrame,name,unit) end
+    if pointMode then
+        event('NAME_PLATE_UNIT_ADDED','nameplate1')
+        local health = native.nameplate1.UnitFrame.HealthBarsContainer
+        local function paint()
+            calls = {}
+            driver.scripts.OnUpdate(driver,0)
+            for _,fn in ipairs(driver.hooks and driver.hooks.OnUpdate or {}) do fn(driver,0) end
+        end
+        paint()
+        paint()
+        check(not calls.SetPoint, 'settled native point remains untouched')
+        if pointMode ~= 'public' then
+            check(not calls.GroupedSecret and not calls.GroupedAccess, pointMode..' retains the scalar policy')
+            return
+        end
+        check(calls.GroupedSecret == calls.GetPoint and calls.GroupedAccess == calls.GetPoint,
+            'each readable native point uses exactly two grouped predicates')
+        local originalPoint = health.GetPoint
+        for _,kind in ipairs({'opaque','denied','nil'}) do
+            health.GetPoint = function(self, index)
+                local p, r, rp, _, y = originalPoint(self, index)
+                return p, r, rp, pointValues[kind], y
+            end
+            paint()
+            check(calls.SetPoint == 1, kind..' takes the original write path')
+        end
+        health.GetPoint = originalPoint
+        for _,kind in ipairs({'throws','unknown','access'}) do
+            pointValues.bad = kind
+            paint()
+            check(not calls.SetPoint, kind..' in grouped classifier keeps the readable scalar policy')
+        end
+        pointValues.bad = nil
+        local function CheckGetterOverride(owner, name, replacement)
+            local original = owner[name]
+            health.GetPoint = function(self, index)
+                owner[name] = replacement
+                return originalPoint(self, index)
+            end
+            paint()
+            owner[name] = original
+            check(not calls.GroupedSecret and not calls.GroupedAccess and not calls.SetPoint,
+                name..' replaced from GetPoint keeps the readable scalar policy')
+        end
+        local function Public() return false end
+        local function Accessible() return true end
+        CheckGetterOverride(env, 'hasanysecretvalues', Public)
+        CheckGetterOverride(env, 'canaccessallvalues', Accessible)
+        CheckGetterOverride(env, 'issecretvalue', Public)
+        CheckGetterOverride(env, 'canaccessvalue', Accessible)
+        CheckGetterOverride(Flux.NamePlates, 'IsSecret', Public)
+        CheckGetterOverride(Flux.NamePlates, 'IsUsable', Accessible)
+        CheckGetterOverride(Flux.Secrets, 'IsSecretValue', Public)
+        CheckGetterOverride(ns._secretsBackend, 'CanAccessValue', Accessible)
+        health.GetPoint = originalPoint
+        health.points.BOTTOMRIGHT[4] = 90
+        paint()
+        check(health.points.BOTTOMRIGHT[4] == 0 and calls.SetPoint == 1 and calls.GroupedAccess,
+            'readable native point drift is still repaired with grouped checks')
+        return
+    end
     if rankCase then
         for i=1,count do event('NAME_PLATE_UNIT_ADDED','nameplate'..i) end
         local function membership(size)
@@ -309,6 +404,11 @@ if roster then
     end
     print('Roster threat replay: '..checks..' checks; actual Core and NamePlates handlers.')
     return
+end
+if not measure then
+    for _,mode in ipairs({'public','missing','hasanysecretvalues','canaccessallvalues','issecretvalue','canaccessvalue'}) do
+        run('forever',1,60,'pool-only',false,nil,mode)
+    end
 end
 for _,branch in ipairs({'retail','forever'}) do
     if full then

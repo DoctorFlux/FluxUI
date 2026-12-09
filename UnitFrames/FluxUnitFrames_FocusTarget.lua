@@ -76,6 +76,13 @@ local function AnchorFocusTarget(frame, focus)
     else frame:SetPoint("TOPLEFT", focus, "BOTTOMLEFT", 0, FOCUS_TARGET_ANCHOR_Y) end
 end
 
+local function RegisterFocusTargetUnitEvent(frame, event, unit)
+    local ok, registered = pcall(frame.RegisterUnitEvent, frame, event, unit)
+    if not ok or registered ~= true then
+        frame:RegisterEvent(event)
+    end
+end
+
 local ftInitialized = false
 
 local function InitializeFocusTargetFrame()
@@ -174,8 +181,8 @@ local function InitializeFocusTargetFrame()
     frame:RegisterUnitEvent("UNIT_CONNECTION", "focustarget")
     frame:RegisterUnitEvent("UNIT_FLAGS", "focustarget")
     frame:RegisterEvent("PLAYER_FOCUS_CHANGED")
-    frame:RegisterEvent("UNIT_TARGET")
-    frame:RegisterEvent("UNIT_NAME_UPDATE")
+    RegisterFocusTargetUnitEvent(frame, "UNIT_TARGET", "focus")
+    RegisterFocusTargetUnitEvent(frame, "UNIT_NAME_UPDATE", "focustarget")
 
     frame:SetScript("OnEvent", function(self, event, unit)
         if event == "PLAYER_FOCUS_CHANGED"

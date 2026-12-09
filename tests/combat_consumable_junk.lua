@@ -21,6 +21,7 @@ local fixtureEnv = setmetatable({ arg = { [0] = "Inventory/Restock/Junk/_tmp_jun
     loadfile = function(path, ...) return loadfile(replacement(path), ...) end }, { __index = _G })
 local boot = assert(load(fixture:sub(1, stop - 1) .. "return Boot", "@combat-junk-fixture", "t", fixtureEnv))()
 local checks, failures = 0, 0
+local scheduledRefreshes, scheduledSweeps = 0, 0
 local function check(ok, message)
     checks = checks + 1
     if not ok then failures = failures + 1; print("FAIL " .. message) end
@@ -190,10 +191,98 @@ for _, family in ipairs({ "forever", "live", "era", "anniversary", "mists" }) do
             t.sj.Start("all"); t.advance(2)
             check(#t.calls == 1 and t.calls[1].itemID == 710001 and t.bags[0][2], label .. " Sell All sells lower tier and retains actual upgrade")
             check(#t.errors == 0, label .. " seller remains bounded and avoids duplicate use")
+
+            local sweeps = 0
+            local remember, getJunkOwner = tiers.RememberOwnedTiers, p.FJ
+            local referenceRefreshes = 0
+            tiers.NotifyTierReferenceUIRefresh = function() referenceRefreshes = referenceRefreshes + 1 end
+            tiers.RememberOwnedTiers = function()
+                sweeps = sweeps + 1
+                return remember()
+            end
+            for _, scope in ipairs({ "inferior", "structure" }) do
+                local before = sweeps
+                local beforeRefreshes = referenceRefreshes
+                tiers.RequestRecompute({ scope = scope, notify = true })
+                t.advance(1)
+                scheduledRefreshes = scheduledRefreshes + 1
+                scheduledSweeps = scheduledSweeps + sweeps - before
+                check(sweeps == before + 1, label .. " scheduled " .. scope .. " remembers owned tiers once")
+                if scope == "structure" then
+                    check(referenceRefreshes == beforeRefreshes + 1, label .. " scheduled structure still refreshes reference UI")
+                end
+            end
+            local before = sweeps
+            p.FJ = function() return nil end
+            tiers.RequestRecompute({ scope = "inferior", notify = true })
+            t.advance(1)
+            check(sweeps == before + 1, label .. " scheduled refresh remembers even without a junk owner")
+            p.FJ = getJunkOwner
+            before = sweeps
+            tiers.RecomputeInferior(nil, { sync = true, bagsOnly = true })
+            check(sweeps == before + 1, label .. " direct inferior recompute still remembers tiers")
+            tiers.RememberOwnedTiers = remember
+
             print(("SAMPLE %s %s %s bagWalks=%d liveQueries=%d sells=%d warmWalks=%d warmLiveQueries=%d"):format(
                 family, timing, kind, walks, liveQueries, #t.calls, warmWalks, warmQueries))
         end
     end
+end
+for _, family in ipairs({ "forever", "live", "era", "anniversary", "mists" }) do
+    local t = boot(family)
+    local fj = t.fj
+    local elixir, flask, food, gray = 247754, 710030, 710031, 710032
+    t.env.UnitLevel = function() return 50 end
+    t.settings.junkFilters.consumable = true
+    t.settings.junkFilters.consumableLvl = 0.15
+    t.add(1, elixir, { name = "Minor Arcane Elixir", classID = 0, subClassID = 2, quality = 1, itemLevel = 5 })
+    t.add(2, flask, { name = "Fläschchen der Stärke", classID = 0, subClassID = 3, quality = 1, itemLevel = 5 })
+    t.add(3, food, { name = "Low-level food", classID = 0, subClassID = 5, quality = 1, itemLevel = 5 })
+    t.add(4, gray, { name = "Gray consumable", classID = 0, subClassID = 2, quality = 0, itemLevel = 5 })
+
+    t.hidden[elixir] = true
+    fj.MarkUpgradeInferior(elixir)
+    t.hidden[elixir] = nil
+    fj.OnItemDataLoaded(elixir)
+    check(not fj.IsUpgradeInferior(elixir), family .. " resolved elixir ignores an earlier inferior mark")
+
+    local staticReads = 0
+    t.env.FluxItemClass.GetStatic = function(id)
+        staticReads = staticReads + 1
+        return t.facts[id]
+    end
+    t.hidden[flask] = true
+    check(not fj.MarkUpgradeInferior(flask) and staticReads == 1,
+        family .. " flask subclass from static data protects before full item data arrives")
+    t.hidden[flask] = nil
+    fj.OnItemDataLoaded(flask)
+    fj.SetInferiorSet({ [elixir] = true, [flask] = true })
+    local tab = {}
+    for _, id in ipairs(fj.GetJunkTabList()) do tab[id] = true end
+    for slot, id in ipairs({ elixir, flask }) do
+        local slotInfo = t.inv.GetContainerItemInfo(0, slot)
+        check(not fj.IsFiltered(id), family .. " low-level buff consumable is exempt from automatic rules")
+        check(not fj.IsJunk(id, slotInfo) and not fj.IsJunkForDisplay(id, slotInfo),
+            family .. " buff consumable is exempt in both sale and overlay verdicts")
+        check(not fj.IsAutoJunk(id) and not tab[id], family .. " buff consumable stays out of automatic Junk list")
+        check(not fj.IsUpgradeInferior(id) and not fj.MarkUpgradeInferior(id),
+            family .. " bulk and direct inferior marks reject buff consumable")
+    end
+    check(tab[food] and tab[gray], family .. " low-level food and gray rules still apply")
+    check(staticReads == 1, family .. " warmed verdicts use their existing facts without a static lookup")
+    t.sj.Start("all"); t.advance(2)
+    check(#t.calls == 2 and t.bags[0][1] and t.bags[0][2] and not t.bags[0][3] and not t.bags[0][4],
+        family .. " Sell All preserves both buff consumables and sells ordinary junk")
+
+    t.settings.junkList[tostring(elixir)] = true
+    t.settings.junkList[flask] = false
+    fj.FireListChanged()
+    check(fj.IsExplicitJunk(elixir) and fj.IsJunk(elixir) and fj.IsJunkForDisplay(elixir) and not fj.IsAutoJunk(elixir),
+        family .. " existing manual Junk keeps precedence for elixirs")
+    check(fj.IsExplicitUseful(flask) and not fj.IsJunk(flask), family .. " existing manual Useful keeps precedence for flasks")
+    t.sj.Start("all"); t.advance(2)
+    check(#t.calls == 3 and t.calls[3].itemID == elixir and t.bags[0][2] and #t.errors == 0,
+        family .. " Sell All respects manual buff consumable marks")
 end
 do
     local t = boot("forever")
@@ -223,5 +312,6 @@ do
     t.fj.InvalidateItemRules(pending)
     check(not t.fj.IsConjuredConsumable(pending) and reads == settledReads + 1, "item invalidation re-reads current facts")
 end
+print(("Scheduled tier refreshes: %d, owned-tier sweeps: %d"):format(scheduledRefreshes, scheduledSweeps))
 print(("Combat consumable junk: %d checks, %d failures; native acceptance pending"):format(checks, failures))
 assert(failures == 0, "combat consumable junk regression")

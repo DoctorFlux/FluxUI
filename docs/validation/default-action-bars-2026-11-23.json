@@ -1,0 +1,425 @@
+{
+  "change": "DEFAULT-ACTION-BARS-RESTORE-20261123",
+  "head": "920d0d8c4fb203673190bf532b38d744084f2534",
+  "source_checkpoint": "button-appearance-before-20261123T110712Z",
+  "source_checkpoint_sha256": "225ad2178a716ee0d7ce4280da763bea0a195b90aa0f16dd3b30e121163c0062",
+  "restore_recovery_sha256": "aebdfe9a13ef63a640d7a0900f0db8ee318859d260220c6a2a80864ec3ac624d",
+  "runtime_paths": {
+    "AddonOptions/FluxOptions.lua": {
+      "installed_sha256": "1ccf39aee278f4ecb086d6ac3b544259f7c12f5954b3a4c97986fa8015193052",
+      "default_sha256": "67cdda20cec231e257a18e1fd31accc7ff8d8f9d2062b2cfc664d7d397820e0c"
+    },
+    "AddonOptions/FluxOptionsActionBars.lua": {
+      "installed_sha256": "45ce1f967a149ff9533d748292301a03b8a4f1172fecc8a8e484d514979dd2b0",
+      "default_sha256": "0cec8a382ae97f9b5719089f7b418449bcd4f5b92dd31ae8d83b02663cce83ed"
+    },
+    "AddonOptions/FluxOptionsActionBars_Appearance.lua": {
+      "installed_sha256": "39a69eb4c5757abb786e351bf66ee4bdddc12a6c29df9b39681a72ab3f97f836",
+      "default_sha256": null
+    },
+    "AddonOptions/FluxOptionsButtonAppearancePreview.lua": {
+      "installed_sha256": "d2aa6b7d619b97799d5894c50fcebe0d739481b62228a4d744a1d95f64563e96",
+      "default_sha256": null
+    },
+    "AddonOptions/FluxOptionsCatalog.lua": {
+      "installed_sha256": "ac5ea49f4f4ed4ea9c9a5eccea166784919fa7a8f6467ad051d54bc54cfc231a",
+      "default_sha256": "1fb51d2beb29b556eb72869b8bb88f727f05ad012fa22d7b1ff5fcb3cafdf0e1"
+    },
+    "AddonOptions/FluxOptionsRender.lua": {
+      "installed_sha256": "157973732a649b7c6e81999958e7d0fa0b6981b75578b027ee47da780bdf77e2",
+      "default_sha256": "36a5d6b3797200fa0e588b142c4d298d3efb4db563d008d60ce36d5988311c45"
+    },
+    "AddonOptions/FluxOptionsShell.lua": {
+      "installed_sha256": "3d979fc500b3e15f96033cf5b946f2230f1b9b3549d3135ba824393af92f7472",
+      "default_sha256": "e42d1da28faf16e7c6ff56b46454b9ab64c2ce800a9a89cb14b37915f798581e"
+    },
+    "Bars/BadgeHost.lua": {
+      "installed_sha256": "75dc7660b883dde104ef35562da8d0d1e17ef4e0c3025058d75abf6c2e812d1c",
+      "default_sha256": "76409cbedcff2415b7ab75bef72a5c792979306e1ec3e648d687e47d2614e360"
+    },
+    "Bars/Blizzard.lua": {
+      "installed_sha256": "61995bd73da70d014a596eea149fa274a854e5b00c856116a913921550cf1cff",
+      "default_sha256": "8ae9c4e7ca9e0cc0b6c1879ae6590b64877c98ef5f3bfee9e14e6ed142426746"
+    },
+    "Bars/Hosts.lua": {
+      "installed_sha256": "cee62413cda353cda19a74bf328d88e13ec1ab41b302d9a2f3289767f70759b4",
+      "default_sha256": "adf2b7d34f779cafdd5be9ab3c5a4524845aff762e574dbf97bb83d43eff5047"
+    },
+    "Bars/Layout.lua": {
+      "installed_sha256": "339c21138e79ce8e48d8395525aa89ab7daca585d5a552394f982a36ef61aa38",
+      "default_sha256": "888aa6d273d2feada3f7ea071b8fb37c25b81124cf5f82aa8d60c442b4bbf2a0"
+    },
+    "Bars/Paint.lua": {
+      "installed_sha256": "8890030975bd0ed9b7cf27dbf7df775bd607499c464d2c2ae78dd48f78f70d01",
+      "default_sha256": "d30b8c025a1da87c6b3b177ec68a9e496df433ebda7dc5160350d8ace88ae64f"
+    },
+    "Bars/Pet/Init.lua": {
+      "installed_sha256": "fc1cff02f2f2ff63751b6ce1c4185a49409b63779f2d7f5eb4593757d201cc5e",
+      "default_sha256": "b4cf96cdc52d01ea44576650d138cf38903314c52bf9f411aac1912c4f5d0296"
+    },
+    "Bars/Portrait.lua": {
+      "installed_sha256": "11b15fa6731cdccd05e7c61284f9de36439da9a8b524557ab40151e6cca993eb",
+      "default_sha256": null
+    },
+    "Bars/Stance/Forms.lua": {
+      "installed_sha256": "25bf4ce71b639b9221bd11b6b0cfe149620a1982df2c5d949c9f92ce6bb8a47f",
+      "default_sha256": "5d567f4faf5f9424e480e1e58ad66b1264c782a7ec7deac701273aaecb0cf0bc"
+    },
+    "Bars/Strip.lua": {
+      "installed_sha256": "494293fdbb68fe509cde4f31c06af0293e9ac3c211bcc326572fbeaf80074e67",
+      "default_sha256": "f4e4aaa550f7de628cc099eee569742d52c76b345eba178a026b0c3359cb59ee"
+    },
+    "Core/ButtonAppearance.lua": {
+      "installed_sha256": "1999fad95e3d6dc85000c3e88af1beb4192b4ccb518266bbec6367e5684ac957",
+      "default_sha256": null
+    },
+    "Core/ButtonAppearanceCooldowns.lua": {
+      "installed_sha256": "deca2a42871d38c53e397a7e36f584f2b106144856d18f72959c45fb618ee465",
+      "default_sha256": null
+    },
+    "Core/ButtonAppearanceParts.lua": {
+      "installed_sha256": "bd6d4ae11a8b2241169e81679811cfce8082afc5cf26790dac0c1b9cfca4f8c0",
+      "default_sha256": null
+    },
+    "Core/ButtonFX/Flash.lua": {
+      "installed_sha256": "73139081157a6366f3d009a499bbabc4f700e6538f04612ae3c56906802bf569",
+      "default_sha256": "6f8a64cddc732c0b7a4459744c8ee507dcf0b2b15c6b4ad7bf8624abe9c277a4"
+    },
+    "Core/ButtonFX/Overlay.lua": {
+      "installed_sha256": "4c8329b46bc7a8eed18c80a90cec7c16beaf2ba0a29e9190cf938222a7debd44",
+      "default_sha256": "dd918d614df76084f2b6d6b2cf35c8f083b99529b654337a8a77b51b480c4901"
+    },
+    "Core/Theme.lua": {
+      "installed_sha256": "763a1c7461237ccd64cc909ba8b0635be45739fd6f1d8e471ced0f46deebb0bb",
+      "default_sha256": "3351f37b173b27b934ee8a542245c9616d1ab798cd34f65a84f70b24e6adaa69"
+    },
+    "ExtraButtonSystem/CombatGrid/Grid.lua": {
+      "installed_sha256": "4059723e1a14b1eae0819502ac448ff8491cae07c76bb879fe8b18939d4d3afb",
+      "default_sha256": "d3d5bd31775a4425b421a5ea0e03706bcc48d06d28675302612c53c1f0af050a"
+    },
+    "ExtraButtonSystem/Engine/Badge.lua": {
+      "installed_sha256": "e1b0916d07066094baef0e1e6ffd403e8b95ff5b86c13cf010c39eec0304a7f5",
+      "default_sha256": "7a0b7ab54ed39b35268eaa1dd2a2dec4f0bacc766f6c31a637a47f42f422f1d6"
+    },
+    "ExtraButtonSystem/Engine/Paint.lua": {
+      "installed_sha256": "e647762e7715cf7299e9fbd73458cb0863eeb1843ce5bd558a605a445c4c5fc1",
+      "default_sha256": "9b5241e6890a18e13b98d8bc95f77a5995050f6b0b90084e363035c615aca3c4"
+    },
+    "ExtraButtonSystem/Engine/Style.lua": {
+      "installed_sha256": "67404dbd94f1f6c0dfc8bc077e394a2b7f3578974085791f17b170986a77cb18",
+      "default_sha256": "06e83d020afdf60f6fcf54c1d7ab0bc769c0bff8e311b3038d599192f0bbccc1"
+    },
+    "ExtraButtonSystem/Engine/Widget.lua": {
+      "installed_sha256": "3c8e1ba9561143472363b963c6d0d8de55ca8d708eb34d52401755f796c4e56c",
+      "default_sha256": "c4b3c26879b55f4e0b34a7a5e154f38937e96e12c86909cafc733d34cfa35025"
+    },
+    "ExtraButtonSystem/FlyoutEngine/Popup.lua": {
+      "installed_sha256": "322117f97302c45d3ed017cf4c57fbfe661fa2c6c9a9dcf25efecba5ea749fa2",
+      "default_sha256": "e0c415078ec4f31b289e36ad3c342353ae0b0fd0135e8698ea2b917384043bf7"
+    },
+    "ExtraButtonSystem/NonCombatGrid/Grid.lua": {
+      "installed_sha256": "2d5f0c536021953fc904cc63a9d54275a79ef05fc9012bc8c4d616f813cc8ef5",
+      "default_sha256": "273635d95899a58adfece53c5f3e0739694b3479754063091e58877dad7414e1"
+    },
+    "ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua": {
+      "installed_sha256": "9a9748d2f34201950513733426e14e4d9ef19b69fb70f0404e3296190daa786c",
+      "default_sha256": "bf53644626a7b6e00629d719908518e02dda2c4c06a8b3d933305ea9a1ebb69c"
+    },
+    "_FluxUI.toc": {
+      "installed_sha256": "42675129da297113702e6b421814d249944aa3a276b9a195f38ee88f534efc3e",
+      "default_sha256": "f87a1f93a6d1ef71ed6334a803ccb4976c74b5d306833f3bed8389781f911864"
+    }
+  },
+  "feature_loads_removed": [
+    "Core\\ButtonAppearance.lua",
+    "Core\\ButtonAppearanceParts.lua",
+    "Core\\ButtonAppearanceCooldowns.lua",
+    "Bars\\Portrait.lua",
+    "AddonOptions\\FluxOptionsActionBars_Appearance.lua",
+    "AddonOptions\\FluxOptionsButtonAppearancePreview.lua"
+  ],
+  "protected_configuration": "Interface and SavedVariables declarations match. No binding or account saved files were opened for writing.",
+  "settings_metadata_presence": {
+    "_retail_": {
+      "known": 6,
+      "available": 6
+    },
+    "_forever_": {
+      "known": 8,
+      "available": 8
+    },
+    "_classic_era_": {
+      "known": 13,
+      "available": 13
+    },
+    "_anniversary_": {
+      "known": 24,
+      "available": 24
+    },
+    "_classic_": {
+      "known": 5,
+      "available": 5
+    }
+  },
+  "newer_unrelated_source_preserved": [
+    "Inventory/Restock/Auction/FluxAuctionRestock.lua",
+    "Inventory/Restock/Auction/FluxAuctionRestockCraft.lua",
+    "Inventory/Restock/Auction/FluxAuctionRestockData.lua",
+    "Inventory/Restock/Auction/FluxAuctionRestockPotions.lua",
+    "Inventory/Restock/Auction/FluxAuctionRestockPrices.lua",
+    "Inventory/Restock/Auction/FluxAuctionRestockUI.lua",
+    "NEXT_SESSION.md",
+    "docs/CLIENT_MATRIX.csv",
+    "docs/CLIENT_VALIDATION.md",
+    "docs/DECISIONS.md",
+    "docs/FEATURE_PARITY.csv",
+    "docs/PERFORMANCE_AUDIT.csv",
+    "docs/STATUS.md",
+    "docs/WORK_LOG.md",
+    "docs/validation/auction-vendor-price-eligibility-2026-11-23.json",
+    "tests/auction_restock_potion_confirmation.lua",
+    "tests/auction_restock_vendor_queue.lua",
+    "tests/flux_logistics_auction_rows.lua"
+  ],
+  "focused_tests": {
+    "tests/badge_cooldown_secrets.lua": {
+      "exit": 0,
+      "output": "Badge cooldown secrets: 80 checks passed (desktop boundary only)\n"
+    },
+    "tests/badge_page_owners.lua": {
+      "exit": 0,
+      "output": "Badge page ownership: 494 checks PASS; shared slot <=2 columns/6 stacks/18 faces; no new polling\nSTRIP_BADGE_PLACEMENT|retail|72|7488|0\nSTRIP_BADGE_PLACEMENT|forever|72|7488|0\nSTRIP_BADGE_PLACEMENT|classic|72|7488|0\nSTRIP_BADGE_PLACEMENT|era|72|7488|0\nSTRIP_BADGE_PLACEMENT|anniversary|72|7488|0\n"
+    },
+    "tests/bars_contract_regression.lua": {
+      "exit": 0,
+      "output": "bars contract regression: 469 production checks across five clients; 13 mutations rejected\n"
+    },
+    "tests/bars_explicit_modifier_keys.lua": {
+      "exit": 0,
+      "output": "Explicit bar modifier bindings: 1050 checks PASS across wrapped and proxy click policies\n"
+    },
+    "tests/bars_hotkey_range.lua": {
+      "exit": 0,
+      "output": "Bar hotkey range: 951 checks PASS; actual range/event/hotkey Lua owners, FontString sink modeled; native glyph pixels pending\n"
+    },
+    "tests/bars_modifier_matrix.lua": {
+      "exit": 0,
+      "output": "Modifier work: initial=188w/12info/12empower; steady8masks=118w/7info/7empower; ordinary-page=177w/10info/10empower\nBar modifier matrix: 363885 checks PASS; eight modifier masks, pages, promotion, delegates, held combat entry and release (modeled transport only)\n"
+    },
+    "tests/bars_native_click_route.lua": {
+      "exit": 0,
+      "output": "Native bar click route: 864 checks PASS; full native OnClick/handlers from ../__AddonsForRef/wow-ui-source-forever/Interface/AddOns/Blizzard_FrameXML/SecureTemplates.lua; C frame/hardware arbitration and actual casts remain unverified\n"
+    },
+    "tests/bars_refresh_regression.lua": {
+      "exit": 0,
+      "output": "ROSTER_MACROS order=bars-first case=join callbacks=1 snapshots=1 evalRequests=1 parses=2\nROSTER_MACROS order=bars-first case=convert callbacks=1 snapshots=1 evalRequests=1 parses=2\nROSTER_MACROS order=bars-first case=unchanged callbacks=1 snapshots=1 evalRequests=1 parses=0\nROSTER_MACROS order=bars-first case=return-to-party callbacks=1 snapshots=1 evalRequests=1 parses=2\nROSTER_MACROS order=bars-first case=leave callbacks=1 snapshots=1 evalRequests=1 parses=2\nROSTER_MACROS order=extra-first case=join callbacks=1 snapshots=1 evalRequests=1 parses=2\nROSTER_MACROS order=extra-first case=convert callbacks=1 snapshots=1 evalRequests=1 parses=2\nROSTER_MACROS order=extra-first case=unchanged callbacks=1 snapshots=1 evalRequests=1 parses=0\nROSTER_MACROS order=extra-first case=return-to-party callbacks=1 snapshots=1 evalRequests=1 parses=2\nROSTER_MACROS order=extra-first case=leave callbacks=1 snapshots=1 evalRequests=1 parses=2\nROSTER_MACROS order=extra-only case=join callbacks=1 snapshots=1 evalRequests=1 parses=2\nROSTER_MACROS order=extra-only case=convert callbacks=1 snapshots=1 evalRequests=1 parses=2\nROSTER_MACROS order=extra-only case=unchanged callbacks=1 snapshots=1 evalRequests=1 parses=0\nROSTER_MACROS order=extra-only case=return-to-party callbacks=1 snapshots=1 evalRequests=1 parses=2\nROSTER_MACROS order=extra-only case=leave callbacks=1 snapshots=1 evalRequests=1 parses=2\nROSTER_MACROS order=bars-only case=join callbacks=1 snapshots=1 evalRequests=1 parses=2\nROSTER_MACROS order=bars-only case=convert callbacks=1 snapshots=1 evalRequests=1 parses=2\nROSTER_MACROS order=bars-only case=unchanged callbacks=1 snapshots=1 evalRequests=1 parses=0\nROSTER_MACROS order=bars-only case=return-to-party callbacks=1 snapshots=1 evalRequests=1 parses=2\nROSTER_MACROS order=bars-only case=leave callbacks=1 snapshots=1 evalRequests=1 parses=2\nbars refresh: 17599 checks passed; 19 production mutations rejected\n"
+    },
+    "tests/bars_strip_layout_work.lua": {
+      "exit": 0,
+      "output": "STRIP_INTERNAL clears 45 -> 2; points 45 -> 2; player layout 1 -> 1\nBars same-occupancy decorative controls: 157 PASS; exact geometry/slots/mappings; real growth and expansion; current public/private/denied reads; forced direct calls; combat deferral\n"
+    },
+    "tests/binding_roadmap_regression.lua": {
+      "exit": 0,
+      "output": "binding roadmap: 3214 checks passed (BIND-01..07; native acceptance pending)\n"
+    },
+    "tests/block_theme.lua": {
+      "exit": 0,
+      "output": "Block typography: native cooldown digits, late creation, CVar, combat deferral, reversible text and CJK fallback passed\n"
+    },
+    "tests/border_types.lua": {
+      "exit": 0,
+      "output": "Border types: 939 checks PASS; atlas/legacy/partial families; native pixels/controller pending\n"
+    },
+    "tests/buttonfx_paint_recovery.lua": {
+      "exit": 0,
+      "output": "METRIC setter classic=false attempts=1 failedSignature=false shows=0\nMETRIC setter classic=true attempts=1 failedSignature=false shows=0\nMETRIC reticle client=classic ticks=600 extraFaces=60 spellReads=0 alphaReads=0\nMETRIC reticle client=classic_era ticks=600 extraFaces=60 spellReads=0 alphaReads=0\nMETRIC reticle client=classic_anniversary ticks=600 extraFaces=60 spellReads=0 alphaReads=0\nReticle option budget: 805 complete-fixture checks; Classic optional rendering, modern policy PASS\nButtonFX paint recovery / dormant macro: 1032 checks; no native taint/pixel/timing claim PASS\n"
+    },
+    "tests/ebs_glow_startup.lua": {
+      "exit": 0,
+      "output": "EBS Paint/Glow startup: 253 checks passed\n"
+    },
+    "tests/ebs_item_applied_bundle.lua": {
+      "exit": 0,
+      "output": "CLEAN|retail|actions=60|attributes=120|attributeReads=720|clearBindings=60|binds=120\nFAILURE_RECOVERY|retail|actions=6|attributes=27|attributeReads=72|clearBindings=6|binds=12\nMATRIX|retail|public-native-repair/private/denial/new-widget/keys/mods/click/conjure/craft/mouseover/depletion/new-best/reentrant-drain PASS\nCLEAN|forever|actions=60|attributes=120|attributeReads=720|clearBindings=60|binds=120\nFAILURE_RECOVERY|forever|actions=6|attributes=27|attributeReads=72|clearBindings=6|binds=12\nMATRIX|forever|public-native-repair/private/denial/new-widget/keys/mods/click/conjure/craft/mouseover/depletion/new-best/reentrant-drain PASS\nCLEAN|mists|actions=60|attributes=120|attributeReads=720|clearBindings=60|binds=120\nFAILURE_RECOVERY|mists|actions=6|attributes=27|attributeReads=72|clearBindings=6|binds=12\nMATRIX|mists|public-native-repair/private/denial/new-widget/keys/mods/click/conjure/craft/mouseover/depletion/new-best/reentrant-drain PASS\nCLEAN|era|actions=60|attributes=120|attributeReads=720|clearBindings=60|binds=120\nFAILURE_RECOVERY|era|actions=6|attributes=27|attributeReads=72|clearBindings=6|binds=12\nMATRIX|era|public-native-repair/private/denial/new-widget/keys/mods/click/conjure/craft/mouseover/depletion/new-best/reentrant-drain PASS\nCLEAN|anniversary|actions=60|attributes=120|attributeReads=720|clearBindings=60|binds=120\nFAILURE_RECOVERY|anniversary|actions=6|attributes=27|attributeReads=72|clearBindings=6|binds=12\nMATRIX|anniversary|public-native-repair/private/denial/new-widget/keys/mods/click/conjure/craft/mouseover/depletion/new-best/reentrant-drain PASS\nEBS applied item bundle: 525 checks PASS; actual Module/Action/native-boundary work; no native FPS/pixels/taint claim\n"
+    },
+    "tests/ebs_proc_refresh.lua": {
+      "exit": 0,
+      "output": "EBS combat proc refresh: 10 checks passed\n"
+    },
+    "tests/forever_sao_auracontainer.lua": {
+      "exit": 0,
+      "output": "Forever SAO AuraContainer: 32 checks passed\n"
+    },
+    "tests/forever_sao_badge_preparation.lua": {
+      "exit": 0,
+      "output": "Forever SAO badge preparation: 35 checks passed\n"
+    },
+    "tests/forever_sao_combat_signal.lua": {
+      "exit": 0,
+      "output": "Forever SAO combat signal: 37 checks passed\n"
+    },
+    "tests/forever_sao_face_paging.lua": {
+      "exit": 0,
+      "output": "Forever SAO face paging: 14 checks passed\n"
+    },
+    "tests/forever_sao_glow.lua": {
+      "exit": 0,
+      "output": "Forever SAO glow: 107 checks passed\n"
+    },
+    "tests/forever_sao_immediate_bars.lua": {
+      "exit": 0,
+      "output": "Forever immediate bar glow: 7 checks passed\n"
+    },
+    "tests/grid_hotkey_refresh.lua": {
+      "exit": 0,
+      "output": "grid hotkey refresh: 7 checks passed\n"
+    },
+    "tests/hotkey_range_glyphs.lua": {
+      "exit": 0,
+      "output": "Hotkey range glyphs: 1144 checks PASS; four actual consumers; native GPU tint pending\n"
+    },
+    "tests/mouseover_native.lua": {
+      "exit": 0,
+      "output": "native mouseover: 4984 checks passed; native taint/visual/input/FPS pending\n"
+    },
+    "tests/options_navigation.lua": {
+      "exit": 0,
+      "output": "Options navigation: 8018 checks; actual builders mapped across five client contracts; native rendering pending\n"
+    },
+    "tests/options_rework.lua": {
+      "exit": 0,
+      "output": "Options rework: 1343 checks; complete shell/renderer/widgets and menu lifecycle across five client models; native acceptance pending\n"
+    },
+    "tests/pet_strip_packing.lua": {
+      "exit": 0,
+      "output": "PET_STRIP_PACKING|post-DF|size=0/0|point=0/0|parent=0/0|clip=0/0|chrome=0/0|autocast=0/0\nPET_STRIP_PACKING|classic|size=0/0|point=0/0|parent=0/0|clip=0/0|chrome=0/0|autocast=0/0\nPet packing remains aligned through fast strip crossings, native drift, real squeeze and combat deferral.\n"
+    },
+    "tests/possession_layout.lua": {
+      "exit": 0,
+      "output": "possession layout: 100 checks passed; Retail/Forever native controller, stance, Edit Mode and LayoutFrame; original policy rejected\n"
+    },
+    "tests/rapid_strip_drops.lua": {
+      "exit": 0,
+      "output": "RAPID_STRIP actions=12 mappingWrites=108/108 fullStock=0/0 fullPaint=0/0\nRAPID_BORDER style=1 changes=8 solve=8/2 plan=8/2 prepared=6\nRAPID_BORDER style=2 changes=8 solve=8/2 plan=8/2 prepared=6\nRapid strip replay passes slots, shared mappings, grid transition, lockdown, prepared side joins and bounded reuse.\n"
+    },
+    "tests/stance_regen_geometry_work.lua": {
+      "exit": 0,
+      "output": "STANCE_STRIP_LAYOUT|player|catalogs=0/0|paints=0/0|binds=0/0|commits=8/8\nSTANCE_STRIP_LAYOUT|pet|catalogs=0/0|paints=0/0|binds=0/0|commits=8/8\nstance regen geometry work: 709 checks PASS; native latency/geometry/taint pending\n"
+    },
+    "tests/strip_drag_button_chrome.lua": {
+      "exit": 0,
+      "output": "STRIP_PARKED_CHROME retail first=5/5 steps=60 sizes=0/0 writes=0/0\nSTRIP_PARKED_CHROME forever first=5/5 steps=60 sizes=0/0 writes=0/0\nSTRIP_PARKED_CHROME classic first=5/5 steps=60 sizes=0/0 writes=0/0\nSTRIP_BUTTON_CHROME|retail|1|sizing=57/5|writes=3135/275\nSTRIP_BUTTON_CHROME|retail|2|sizing=57/0|writes=3135/0\nSTRIP_BUTTON_CHROME|retail|3|sizing=57/0|writes=3135/0\nSTRIP_BUTTON_CHROME|retail|4|sizing=57/0|writes=3135/0\nSTRIP_BUTTON_CHROME|forever|1|sizing=57/5|writes=3135/275\nSTRIP_BUTTON_CHROME|forever|2|sizing=57/0|writes=3135/0\nSTRIP_BUTTON_CHROME|forever|3|sizing=57/0|writes=3135/0\nSTRIP_BUTTON_CHROME|forever|4|sizing=57/0|writes=3135/0\nSTRIP_BUTTON_CHROME|classic|1|sizing=57/5|writes=3192/280\nSTRIP_BUTTON_CHROME|classic|2|sizing=57/0|writes=3192/0\nSTRIP_BUTTON_CHROME|classic|3|sizing=57/0|writes=3192/0\nSTRIP_BUTTON_CHROME|classic|4|sizing=57/0|writes=3192/0\nStrip button chrome: exact layout, visible art, squeeze, native repair and accent controls pass.\n"
+    },
+    "tests/strip_drag_hover_edges.lua": {
+      "exit": 0,
+      "output": "Strip drag hover edges: 163 checks; enter/leave while holding the same action. Native timing and seams pending.\n"
+    },
+    "tests/strip_grid_packing.lua": {
+      "exit": 0,
+      "output": "Action-strip root anchors pass relative ownership, repair, gamepad and lockdown.\nStrip grid packing passes both client shapes, changed squeeze and occupancy, repair, binding, batch and lockdown.\n"
+    },
+    "tests/trinket_appearance.lua": {
+      "exit": 0,
+      "output": "Trinket appearance: 33 checks PASS; live ring/backplate, four accents, usability restore; native rendering pending\n"
+    },
+    "tests/trinket_squeeze_geometry_work.lua": {
+      "exit": 0,
+      "output": "TRINKET_SQUEEZE_WORK|10notifications|20sourceCalls|geometry=0|nativeReads=380|clipWrites=40|styleCalls=40|arrowLayers=20\nTrinket squeeze geometry: 628 checks PASS; original calls/cadence/recovery retained; native timing pending\n"
+    },
+    "tests/utility_modifier_vfx.lua": {
+      "exit": 0,
+      "output": "Utility modifier VFX: 1473 checks; five clients; cast/channel/empower/reticle/burst/interrupt/proc lifecycle PASS\n"
+    },
+    "tests/utility_pet_faces.lua": {
+      "exit": 0,
+      "output": "Utility pet faces: 2584 checks, 0 failures\n"
+    }
+  },
+  "github_main_at_verification": {
+    "head": "920d0d8c4fb203673190bf532b38d744084f2534",
+    "url": "https://github.com/DoctorFlux/FluxUI/tree/920d0d8c4fb203673190bf532b38d744084f2534",
+    "state": "Published pre-feature source. The inspected feature modules and TOC entries are absent."
+  },
+  "broader_desktop_evidence": {
+    "report_sha256": "69fdd8a1153c6413b6e7660865e14fadd423757f86ee7220312d639476d37d1f",
+    "syntax_files": 1282,
+    "syntax_failures": [],
+    "passed": 522,
+    "failed": 62,
+    "source": "docs/reference/verification.json"
+  },
+  "syntax_checked_on_lua_51_and_54": [
+    "AddonOptions/FluxOptions.lua",
+    "AddonOptions/FluxOptionsActionBars.lua",
+    "AddonOptions/FluxOptionsCatalog.lua",
+    "AddonOptions/FluxOptionsRender.lua",
+    "AddonOptions/FluxOptionsShell.lua",
+    "Bars/BadgeHost.lua",
+    "Bars/Blizzard.lua",
+    "Bars/Hosts.lua",
+    "Bars/Layout.lua",
+    "Bars/Paint.lua",
+    "Bars/Pet/Init.lua",
+    "Bars/Stance/Forms.lua",
+    "Bars/Strip.lua",
+    "Core/ButtonFX/Flash.lua",
+    "Core/ButtonFX/Overlay.lua",
+    "Core/Theme.lua",
+    "ExtraButtonSystem/CombatGrid/Grid.lua",
+    "ExtraButtonSystem/Engine/Badge.lua",
+    "ExtraButtonSystem/Engine/Paint.lua",
+    "ExtraButtonSystem/Engine/Style.lua",
+    "ExtraButtonSystem/Engine/Widget.lua",
+    "ExtraButtonSystem/FlyoutEngine/Popup.lua",
+    "ExtraButtonSystem/NonCombatGrid/Grid.lua",
+    "ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua",
+    "tests/bars_strip_layout_work.lua",
+    "tests/options_navigation.lua"
+  ],
+  "native": "Pending normal reload in each open client",
+  "deployment": {
+    "verified_utc": "2026-11-23T21:52:23.889131+00:00",
+    "native_reload": "Pending",
+    "clients": {
+      "_retail_": {
+        "matched": 57,
+        "mismatches": [],
+        "bindings_xml_matches": true,
+        "toc_declarations_match": true,
+        "settings_paths_present": 6
+      },
+      "_forever_": {
+        "matched": 57,
+        "mismatches": [],
+        "bindings_xml_matches": true,
+        "toc_declarations_match": true,
+        "settings_paths_present": 8
+      },
+      "_classic_era_": {
+        "matched": 57,
+        "mismatches": [],
+        "bindings_xml_matches": true,
+        "toc_declarations_match": true,
+        "settings_paths_present": 13
+      },
+      "_anniversary_": {
+        "matched": 57,
+        "mismatches": [],
+        "bindings_xml_matches": true,
+        "toc_declarations_match": true,
+        "settings_paths_present": 24
+      },
+      "_classic_": {
+        "matched": 57,
+        "mismatches": [],
+        "bindings_xml_matches": true,
+        "toc_declarations_match": true,
+        "settings_paths_present": 5
+      }
+    }
+  },
+  "retired_feature_guides": [
+    "docs/BUTTON_APPEARANCE.md",
+    "docs/BUTTON_APPEARANCE_CLIENTS.md"
+  ]
+}

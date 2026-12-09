@@ -1004,8 +1004,10 @@ local function ClausesToText(clauses, prefixLines, petAttackLines)
     local forceNopet = #petClauses > 0
     local otherSegs = SegsFromClauses(otherClauses, forceNopet)
     local petSegs = SegsFromClauses(petClauses, false)
+    local castLine
     if #otherSegs > 0 then
-        out[#out + 1] = castVerb .. table.concat(otherSegs, "; ")
+        castLine = #out + 1
+        out[castLine] = castVerb .. table.concat(otherSegs, "; ")
     end
     if #petSegs > 0 then
         local petLine = castVerb .. table.concat(petSegs, "; ")
@@ -1025,26 +1027,17 @@ local function ClausesToText(clauses, prefixLines, petAttackLines)
 
     local text = table.concat(out, "\n")
     local maxLen = MacrotextMax()
-    if #text > maxLen then
-        while #text > maxLen and #otherSegs > 1 do
-            table.remove(otherSegs, #otherSegs - 1)
-            out = { "#showtooltip" }
-            if prefixLines then
-                for i = 1, #prefixLines do out[#out + 1] = prefixLines[i] end
-            end
-            if #otherSegs > 0 then
-                out[#out + 1] = castVerb .. table.concat(otherSegs, "; ")
-            end
-            if #petSegs > 0 then
-                local petLine = castVerb .. table.concat(petSegs, "; ")
-                petLine = petLine:gsub("%] ", "]")
-                out[#out + 1] = petLine
-            end
-            if petAttackLines then
-                for i = 1, #petAttackLines do out[#out + 1] = petAttackLines[i] end
-            end
-            text = table.concat(out, "\n")
+    local last = #otherSegs
+    if #text > maxLen and last > 1 then
+        -- Drop the same penultimate segments by byte length, keeping the final fallback.
+        local textLength, keep = #text, last
+        while textLength > maxLen and keep > 1 do
+            keep = keep - 1
+            textLength = textLength - #otherSegs[keep] - #"; "
         end
+        otherSegs[keep] = otherSegs[last]
+        out[castLine] = castVerb .. table.concat(otherSegs, "; ", 1, keep)
+        text = table.concat(out, "\n")
     end
     return text
 end

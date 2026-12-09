@@ -83,6 +83,15 @@ for _,client in ipairs({"live","forever","classic","classic_era","classic_annive
             check(rawequal(engine.Time.text,s.secret),"full engine path forwards opaque countdown without inspecting it")
             e.FluxUnitFrames_ShouldShowCastTime=function()return false end;s.Tick(.1)
             check(not engine.Time.shown,"timer setting hides engine-driven text")
+            local classify=ns.API.IsSecretValue
+            local classifications=0
+            ns.API.IsSecretValue=function(value)
+                if rawequal(value,s.secret) then classifications=classifications+1 end
+                return classify(value)
+            end
+            engine.scripts.OnUpdate(engine,.016)
+            ns.API.IsSecretValue=classify
+            check(classifications==1,"one classification per engine sample when timer text is hidden")
         end
     end
 end

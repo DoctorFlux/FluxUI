@@ -24,33 +24,39 @@ Timer.HasNativeTicker = type(_NewTicker) == "function"
 
 -- Local polyfill only when C_Timer is missing. Self-disarming; never touches _G.C_Timer.
 local waits = {}
-local waitFrame = CreateFrame("Frame")
-waitFrame:Hide()
-waitFrame:SetScript("OnUpdate", function(self, elapsed)
-	local i = 1
-	while i <= #waits do
-		local w = waits[i]
-		w[1] = w[1] - elapsed
-		if w[1] <= 0 then
-			tremove(waits, i)
-			local fn = w[2]
-			if fn then
-				local ok, err = pcall(fn)
-				if not ok then
-					local geh = geterrorhandler
-					if geh then
-						geh()(tostring(err))
+local waitFrame
+if not _After or not _NewTicker then
+	waitFrame = CreateFrame("Frame")
+	waitFrame:Hide()
+	waitFrame:SetScript("OnUpdate", function(self, elapsed)
+		-- A callback can enqueue another wait. Its clock starts on the next update.
+		local remaining = #waits
+		local i = 1
+		while i <= remaining do
+			local w = waits[i]
+			w[1] = w[1] - elapsed
+			if w[1] <= 0 then
+				tremove(waits, i)
+				remaining = remaining - 1
+				local fn = w[2]
+				if fn then
+					local ok, err = pcall(fn)
+					if not ok then
+						local geh = geterrorhandler
+						if geh then
+							geh()(tostring(err))
+						end
 					end
 				end
+			else
+				i = i + 1
 			end
-		else
-			i = i + 1
 		end
-	end
-	if #waits == 0 then
-		self:Hide()
-	end
-end)
+		if #waits == 0 then
+			self:Hide()
+		end
+	end)
+end
 
 local function PolyAfter(duration, callback)
 	if type(callback) ~= "function" then

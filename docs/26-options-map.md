@@ -256,7 +256,7 @@ Visibility defaults are listed in [literal defaults](reference/defaults.md). The
 |---|---|
 | Scope, gold strip, hide non-XP strip, height | Independent Status scope; gold shown; hide-exp false; height 18 with range 10–40. Reset restores owned strip options. |
 | Honor / Arena | Both false, true character `PVPTracking`; availability follows the PvP feature gate. Setter synchronizes status-bar tracking. |
-| Account gold ledger | Dynamic stored-character select and confirmed delete; operates on the ledger, not an Ace profile reset. |
+| Account gold ledger | Select a stored character to hide its balance or restore a hidden balance. Visibility applies to that character across inventory providers. |
 | Inventory tooltip (now inside Loot & Items > Loot) | Items, currencies, equipped, guild, blank line and race icons enabled; Shift-only, connected-realms-only and same-faction-only disabled. Retains effective Status settings storage. |
 | Item currency | Ace `char.itemCurrency.enabled=true`; cursor-assigned item rows and reorder/clear embed. Current owner caps total rows at 40 and appends a trailing empty row while capacity remains, not the stale six-item introductory text. Row visibility is normalized from item ID. |
 

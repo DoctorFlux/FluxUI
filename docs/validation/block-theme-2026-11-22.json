@@ -1,0 +1,874 @@
+{
+  "changeId": "BLOCK-THEME-20261122",
+  "capturedAtUTC": "2026-11-22T18:18:38.9057572Z",
+  "head": "920d0d8c4fb203673190bf532b38d744084f2534",
+  "checkpoint": {
+    "createdUTC": "2026-11-22T17:59:48.5994623Z",
+    "head": "920d0d8c4fb203673190bf532b38d744084f2534",
+    "branch": "main",
+    "history": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\22\\01a20449-eb6c-7c23-8659-3a6ad147c180\\forever-sao-freeze-before-20261122T174935Z\\main-history.bundle",
+    "historySha256": "8480750a88b66db83d931c139766eb201911d0727c61e8503d68549666223fd8",
+    "settingsCounts": {
+      "_retail_": 2,
+      "_forever_": 3,
+      "_classic_": 2,
+      "_classic_era_": 4,
+      "_anniversary_": 10
+    },
+    "files": {
+      "_FluxUI.toc": "4116ef27cbea2de92c7d088996779f2b17d05d3bfc2db751c4c4063a60251a52",
+      "AddonOptions/AceGUIWidget-FluxBattlezone.lua": "45ed43aa6568f81b90b5cdb9f9ee141580b8568a3d765641eae1539ebbf8c95f",
+      "AddonOptions/AceGUIWidget-FluxExtraButtonVisibility.lua": "f0094be606fc37a3cee69db7e456f8c28ce7ec768959d54c0b736e2506cf637a",
+      "AddonOptions/AceGUIWidget-FluxInfoStatOrder.lua": "4454864187120175c70c49786c45a7c41c25b9923f1e93da72b85e9674f9939b",
+      "AddonOptions/AceGUIWidget-FluxNCFlyoutPanel.lua": "2137f42f261665121b31bbb8752322b44fd340fd42a06a371e23f36396da0a89",
+      "AddonOptions/AceGUIWidget-FluxOptionsToggleGrid.lua": "bba344393dd259a607ff4d83be4c1c644a984ccfc10b5e4c536f47c61ef78e77",
+      "AddonOptions/AceGUIWidget-FluxRestockPanel.lua": "a21217b48b11f3866df64ed19bcbaf0f3922821bb32fad7af3e0b11ca7978baf",
+      "AddonOptions/AceGUIWidget-FluxSpellBlacklistPanel.lua": "5145a3bb7d63fb5a29e977b426fbb2aae6213cc1d98c5be958824d4508ff0bfe",
+      "AddonOptions/AceGUIWidget-FluxSpellBookSlotsPanel.lua": "af47feda5c3ecc3e983409f9875eeec24834663653e7fbff187c10a2f79a8f0d",
+      "AddonOptions/AceGUIWidget-FluxStanceBarOrderPanel.lua": "cdf66bec82c3ebb41d25bc478232b45b3769572570140e3078e66614ea08c0a8",
+      "AddonOptions/FluxLayoutPreviewUI.lua": "2f7a39b3df3b964f8efd012aea33d9a3a75e576077199f423074aa4c1dccf3fd",
+      "AddonOptions/FluxOptions.lua": "0e00ce1e300f94b70dd50218fb85995c55a9937b28aaf08c849750cb645a3537",
+      "AddonOptions/FluxOptionsFramePreview.lua": "c06e6be4f61c7d6b6f80f04a0769f4673e2255902636933051204e698e5c2345",
+      "AddonOptions/FluxOptionsNameplatePreview.lua": "57ecc706a71740ee252accce933b487d4deaac10249516ca92179504c54d13a0",
+      "AddonOptions/FluxOptionsShell.lua": "4eb179bbf9143d0c461e56a8aa76b009845b5c64353da7520661f861dcaa5656",
+      "AddonOptions/FluxOptionsSkin.lua": "fcf6b5350dd992445618e36e7a1f868629869d19d5abd1d48e717e3e98871af2",
+      "AddonOptions/FluxOptionsWidgets.lua": "345f57192045b8427ffe5aa8fc1fb5e26c7b018b64be2750624e2c6b7b9663b7",
+      "Bars/Blizzard.lua": "8ae9c4e7ca9e0cc0b6c1879ae6590b64877c98ef5f3bfee9e14e6ed142426746",
+      "Bars/Hosts.lua": "8355a4d632ecb5ef4217ea2f3f49e49d621c59b8914c84253fdfb5e00d7b217c",
+      "Bars/Paint.lua": "8bb52991b7ef84df30136e67c7fbeac5d62bc54511d0203a7256daafcd620501",
+      "Bars/SpellRank.lua": "ba4de45e63d4bc6fd3aec2f459b9fbc8aaf53fd735300022ff623525601ae46a",
+      "Bars/Stance/Extras.lua": "d92d2d67466c96a9d0c46129c2d7b78724c12a003282c0e1c3e9231e3a43ab47",
+      "Bars/Strip.lua": "aace75c3e67537ac5057276d5c0c20772427bee76ed6a760d6daa3b238099309",
+      "Battlezonemap/FluxBattlefieldMapWorldFeatures.lua": "2219d2080cf266a6000dfb244b939615c7bd353b2e9c0fab3a7aa85c6be162f0",
+      "Battlezonemap/FluxBlizzardMeter.lua": "2bf871ab9bd267f1cd459502057cb78eeb9080a42f754e536b61fa6148206f6a",
+      "Battlezonemap/FluxMeterLayout.lua": "ecc705c49dc0695d77ec4617ef4c90fb39fe494af75aeb9f127ab1aaf1acc7b9",
+      "Battlezonemap/FluxMeterSkin.lua": "0f2640441dd3fd027bace5afab7d3d0d02f4e28bab3fea1befeefdfc4bace781",
+      "Battlezonemap/FluxThreatMeter.lua": "59ab268c114db5be4026f9c498d9e5217990d5b320945ced81785af5db9734af",
+      "Battlezonemap/FluxWindowFrame.lua": "251f0f879cf883b568cefb5c2afcc6048dbfe5010b78d0a13808ee6f98329543",
+      "Binding/UI/Browser/Core.lua": "61f5b0e24c750e600d6eed11e60f9b5b512d326def71375e5c481b409e08ec67",
+      "Binding/UI/Editor/Widgets/AceGUIWidget-FluxBlizzardDropdown.lua": "e09a978e5cdeca2022952f255e1a4cf2524e374a988e96ba18b1e5bde872748d",
+      "Binding/UI/Editor/Widgets/AceGUIWidget-FluxMultiCastOrderPanel.lua": "112c517cb39a027b24068fded2db6c29b14d3de726c70ccca48b17950af23f98",
+      "Binding/UI/Editor/Widgets/FluxSectionHeading.lua": "46592e5df1707f8158e4e74bb9fa10e35627769090a8bc9a884ac384f12a6126",
+      "Binding/UI/KeyVisualizer/AceGUIWidget-FluxKeyVisualizerButton.lua": "8873a1c8317bb37162411741e9879ffb608409eb9ae073a05d82be8d43b13aa0",
+      "CharacterInfo/ItemLevel.lua": "e8990f3fc889cb14c87d8155b9f6fdf92a7019798ad564388ef5096ef834a7b5",
+      "CharacterInfo/PaperDollSecondaryName.lua": "0f54aa973c8f17017d09bce4872fc23f719563a0ff9d96d3a2da049049056a41",
+      "CharacterInfo/PaperDollVisibility.lua": "4e769d22aefbdd3bde5bad11962ed0b4659b9f6808411d2b9bb76bd9fe6eb307",
+      "CharacterInfo/RetailPane.lua": "2ab62f0846edc5e7c52ea216e87497b2f9002c43f54dc06fe2707bee41bfae8d",
+      "CharacterInfo/StatsProgression.lua": "83cb1d1418e2ae5266ef7e3671763867906cd76a2d795ec164c9597e6f29a22e",
+      "Core/BorderJunctions.lua": "5e19f3cb84d44429c82e4b25f8898440d903e76291ebdb0956b29988353a694f",
+      "Core/ButtonFX/Overlay.lua": "f7892b3afba11a21ec1f6652e41e97b3da1b8253150070d374d17fcb00417e07",
+      "Core/Engine/HopLag.lua": "4671d5ae0dec97cf24bed4ab10578095720cfe16fb9946ec8dfe560aa4ed4b16",
+      "Core/Engine/MouseoverCast.lua": "f9bde360ac51f1a69e2f8e2332d3adba2f3be18c1795fda2a4c32c93fdfbc0b6",
+      "Core/Hotkey.lua": "855d1714c4f965ea1878dfab526b05dcdd2c8dd02b785da0616b260ec1bb8843",
+      "docs/reference/verification.json": "b010fa458c19065b4c04150af9fd59cde932644bf0ba086d0af33386f012c4c2",
+      "ExtraButtonSystem/Engine/Paint.lua": "ef47a6185644d71778bf952d9ad743c979ca138c402f985c0621a27e7d58c0f0",
+      "ExtraButtonSystem/Engine/Style.lua": "918e54b41713aff235d264bd65c3c55ebddbb58919b23a1491ae5237852b3dd1",
+      "ExtraButtonSystem/Engine/Widget.lua": "0e6450f7f684821895df353b07f4167bb740bdaef2982df4466326c665f72536",
+      "ExtraButtonSystem/ExtraButtons/Categories.lua": "1e6053c5bfd7350628747cbbec1a735ed37d72d7cf66f654bc2bf8ddfb7f34e2",
+      "ExtraButtonSystem/ExtraButtons/UI.lua": "839e769dfec007dcb0594637a9c3614134345bd6d8df1d127d0ed067781b5073",
+      "ExtraButtonSystem/Flyout/FluxFlyoutFrame.lua": "fc777bafbbdb2660d2dca69fa30ab2c9f276cc9de2887b6f4907b5ba67b6d3e7",
+      "ExtraButtonSystem/NonCombatGrid/Buttons/ConsumablesConfig.lua": "8e99f0c84dd8b1dd176fdb20bcd20ea440f5eb3835aea07ef21743ff6da74b00",
+      "ExtraButtonSystem/NonCombatGrid/FluxSmartHearthConfig.lua": "f00f16ff9428b78ef9e57056c12047d6fcb948718471d34d4035f21f30e9582c",
+      "ExtraButtonSystem/NonCombatGrid/FluxSmartMountConfig.lua": "d1e534b96d0f34abf5b37b66c2b0b54b8a25cd68cb4b05940f41caa75e8ffc0d",
+      "ExtraButtonSystem/Shared/FluxConsumablesGridUI.lua": "07c71407e3475f76c5e94b56529dca1b1ff87caed08224c78a30a2347128a827",
+      "ExtraButtonSystem/Shared/QtyPopover.lua": "4ba76898b77a60f488cc255396432df5652cea0b60a27be1b4922bfdbc2bf432",
+      "FluxBorder.lua": "d2db655e76c1d1116ed52434e8b7448110c969a055edf253793998301cc0450a",
+      "Inventory/Builtin/FluxClassicCombinedBag.lua": "e089ec5f49667e5451139403618f0d91e8ae7f1c2dd955431c0857318311936c",
+      "Inventory/Builtin/FluxClassicCombinedBank.lua": "8f8b8b97673d69d6302d7675774d4ad7b0f13067959bca7555acfbf2a6ca61e2",
+      "Inventory/Restock/Auction/FluxAuctionRestockFollowupUI.lua": "6322b4e01b481e4124522edf844f200802270898a508e848a952a8c57831de95",
+      "Inventory/Restock/Auction/FluxAuctionRestockUI.lua": "895c8b67974c951c7c05e96d61812cc21b219ce120fd784f226c1ac2febf5913",
+      "Inventory/Restock/Bank/FluxBankRestockButton.lua": "1152f740edfdbe38b23459ecd090921d23bccc4a914c6e1b9965dabaf15d3155",
+      "Inventory/Restock/Junk/FluxVendorJunkPanel.lua": "240ffcc8f1c5a6155b6038aec5d2e2f45596cd80282600b7fe1d09929f8721ad",
+      "Inventory/Restock/Vendor/FluxVendorRestockPanel.lua": "b6cd3e053d9f551f8baa6c5258dc22957bcd47d6af80b75f4e2c669a1d32ef4d",
+      "Mail/Conveniences.lua": "fa1b36b1ce2f2fdcec5a8f880ff1a1a3786a08c44a8e91a6eb54462ab9310f61",
+      "Mail/Select.lua": "a35d7e7b82fd340e400e475b24eb5799a57682aff6b3cdd69d53f09aa4f3ba0f",
+      "MicroMenu/FluxBagMicroButton.lua": "c2f695e67c25188af3bc47e5c35548155f60fc9c939f867c7443071c132d4884",
+      "MicroMenu/FluxCombinedBagHeader.lua": "3b21d5882ec78c7591a86f0f2dcb92b5ae28c9b0994c4f8ccdff1262af835223",
+      "MicroMenu/FluxMicroMenuConfigUI.lua": "7d9508babe12a20866a647ab5ddae84d7ea11c6100d29d5f23d2bac662941c91",
+      "Minimap/FluxMinimap.lua": "9df48160ab3cb83e729c61e494b406c8b5dbb604db6fc74a8e71c6f5cc6a40a3",
+      "NamePlates/Core.lua": "774092d1dc0024f11c95aff773521019a7a4fe2f8dd895a678b8abd89c7349cf",
+      "NamePlates/Countdown.lua": "0f9dfff7718343789359c7e42a6fa8e2d56b7f1ff6df8deb7dc1e4056f437a44",
+      "NamePlates/Level.lua": "d051df80b887b3ec77d17ff5b1d6aebe15d6c9cf9550016813c346ef9fa5be66",
+      "NamePlates/SecureAuras.lua": "fe73f782e08ed95533619e06ac3cfacf34989363a2e35e0ec9b251b20bc1754a",
+      "NamePlates/Threat.lua": "bf6ccf51553210f617cfee5e122a9cfae2e2108a6c6c00a0db00c68e0b8488ab",
+      "Other/FluxCharacterStats/CharacterStatsItemLevel.lua": "343e8351767957865e7ba2305f7ae1eba209f910d33f6842ddbce28173f0ac08",
+      "Other/FluxCharacterStats/CharacterStatsPaperDollVisibility.lua": "f256604402a26fc3e2aeaae53d2ae664d74d10812ac0afd8f45d0f88cdaec04b",
+      "Other/FluxCharacterStats/CharacterStatsProgression.lua": "4ffd8f26fe4091cbb9baf9e6a48c536375b8a28018dcb195bb546616d99c6c4c",
+      "Other/FluxChatColumnMicros.lua": "daa47b18396b6a293e610f0e9a78bd38c57ef77b48fc644f5b58a767f875a2f0",
+      "Other/FluxChatCopyPaste.lua": "11a619bb94789b6a224c73437fb68f7524f0d895ed051493b57c9b548f285a2c",
+      "Other/FluxLoot.lua": "65a87f00f57fd3a4bf03139d314e7f362aed012422a9351a90fa3e401d0f2bd1",
+      "RaidFrame/FluxRaidAuras.lua": "0686d7fd9970ad3292bc81035975de54dbc766269b34e2f3395f280adc2de00d",
+      "RaidFrame/FluxRaidLayout.lua": "7da01eea9bfa315020ae1249a0ff54cf9ca5a7c89b16310b72246f74597fd21e",
+      "RaidFrame/FluxRaidPreview.lua": "ec373be553f4dd62e0f56ed035c60f7be6b61c82d284c6ff7c0672095ed6407a",
+      "RaidFrame/FluxRaidVisuals.lua": "a5e62cf12ff7ff7d7b06ac5e7378dce459b4057bad14d66866c81e6301e01219",
+      "Respec/FluxRespec_IconPicker.lua": "12bc437e99daec2e2aceccac2ad0685130cb0185823c44067cbb001a191044d6",
+      "Respec/FluxRespec_Register.lua": "51ef835c4343570c1f90df9d4ee440f68b9109ecaa9997f55cf557a0b010fc16",
+      "Respec/FluxRespec_UI.lua": "d43d5a06f199316a4d8eea02a13c6fdf935460069d095806503c18f3a3b80505",
+      "StatusBars/FluxInfoFrame.lua": "f4840a3b24d9c794daff30e4d4ce4bb80ad7daf1a3347534fe00bbae31063c79",
+      "StatusBars/FluxItemCurrencyTracking.lua": "325aaddbb4c2665901d757e4b923974785122f31edfe5d904a1aced39a182174",
+      "StatusBars/FluxPVPTracking.lua": "78ae6807da78db89effe452672eefd6225047b7321828385a4ad26e128a8415d",
+      "StatusBars/FluxStatusBar.lua": "a9be538df08a18b907b2d9546f8544cfde24d5c48e0edbd3c6d250c299d4fde4",
+      "tests/border_types.lua": "14facbdc23c9bc6e5f708c70c20648b0808725203f4865aa494c75fe2e350c66",
+      "Texture/borders/README.md": "fa4aa25320b94a401b4860e7e005dc39a676112ef4e0d6171729c01feeaaf568",
+      "UnitFrames/FluxCastBar.lua": "38c24532285d178d1ccb0e689d07780ee756caeaf807737e5dfcc15971d000d9",
+      "UnitFrames/FluxPortraitCombatFeedback.lua": "3f9e255f90f02655947236d01b3539275b876c1f80c66fc06a0cc30cc14ad274",
+      "UnitFrames/FluxSwingTimer.lua": "4e77dd134808979fd5773e497b58e16c28c99336af00f9a9e3ee666b62682eb9",
+      "UnitFrames/FluxUnitFrames_Auras.lua": "d9dfb034e77f57c915432263bf590c77f0f99ca0939f0152db099efc0e2e273d",
+      "UnitFrames/FluxUnitFrames_AurasEngine.lua": "095ec0fb88da7140dfd406a55abb80052735614a81c991cfbe05eb0b39fa3bc2",
+      "UnitFrames/FluxUnitFrames_PetAuraTooltip.lua": "82ed0abcf2fa22e1fb1f235aa09875da274a03ae4d906851ee6593c96610529a",
+      "UnitFrames/FluxUnitFrames_Shared.lua": "4f32bd961f6338a79239ea30b308618daa361463b8da4900133a157a79319de2",
+      "ExtraButtonSystem/Engine/Util.lua": "f9532fbd2cb96f4fb1f58ec1efd53bbc3b91915bd83da1ee92fcc43283f29eac",
+      "Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua": "1fa9f4fca8f2d9b461d6c0d1ba82c98e40c63d54960be1c479204909c771fd65",
+      "tests/castbar_border_junctions.lua": "ad7d91ebc4aec8bd36e4f9d1418c71cf23134b0c",
+      "tests/border_junction_shadows.lua": "94c7756584a522d4e07608411b114b3b1d1fef8c",
+      "tests/strip_drag_button_chrome.lua": "713d53697c4e1caf5e6aa1cf403eafb6834513e7"
+    }
+  },
+  "paths": {
+    "_FluxUI.toc": "b8f4b321d659be6dda9701204acff1a9535e2a6dbfb52703e63b30e511033147",
+    "AddonOptions/AceGUIWidget-FluxBattlezone.lua": "a9df243ad810e8025cfeb5a0d2d7a1f483e7764f6d3af8e1c4ca91ed8e738179",
+    "AddonOptions/AceGUIWidget-FluxExtraButtonVisibility.lua": "a723ab1cf409a961606167959eb446713c506fef5183c761b203853eea55ab2c",
+    "AddonOptions/AceGUIWidget-FluxInfoStatOrder.lua": "3c0a9f70976ce132a184edf11cba731727d3906f2fde0816012e24c15c6c0105",
+    "AddonOptions/AceGUIWidget-FluxNCFlyoutPanel.lua": "d618b54cb69d46fd93d9c5b249986e9624a68ab35f1857aa5023e6908f33b67a",
+    "AddonOptions/AceGUIWidget-FluxOptionsToggleGrid.lua": "db35ecdbd8acfb972dd4c28c12f5dd15ed0b38cd4b0c47cc4a549b3392f43189",
+    "AddonOptions/AceGUIWidget-FluxRestockPanel.lua": "22647d6aaf22d1b28b7da9a9816a23e6728ae580bc8efd6da15d5c62599ea960",
+    "AddonOptions/AceGUIWidget-FluxSpellBlacklistPanel.lua": "8f2c571bf6a1d2619f3cecd340c05bec3710a48c8e81faa938b2f32ba1cdfefa",
+    "AddonOptions/AceGUIWidget-FluxSpellBookSlotsPanel.lua": "1f746aa89acc0d72045b84ac2409185b733a1ebba794a0ef9dcbe7dfa220ce38",
+    "AddonOptions/AceGUIWidget-FluxStanceBarOrderPanel.lua": "24b69a4f7b3926b91830b9d2c38a8221f873a7d36c9b9317f4c795c1923a5dd6",
+    "AddonOptions/FluxLayoutPreviewUI.lua": "688807bd893fe643f6964b8bee73f8dddef9c9d3c112b66cf66c5315e0948712",
+    "AddonOptions/FluxOptions.lua": "67cdda20cec231e257a18e1fd31accc7ff8d8f9d2062b2cfc664d7d397820e0c",
+    "AddonOptions/FluxOptionsFramePreview.lua": "929e0530f8ab6589770019917cad2080afcfe8e1c2778110a5bb69a8d985ba15",
+    "AddonOptions/FluxOptionsNameplatePreview.lua": "2e2c7a0a54dca3d22e8282b229f6e296401dfd45a603c35c8e5493db5fc7954a",
+    "AddonOptions/FluxOptionsShell.lua": "e42d1da28faf16e7c6ff56b46454b9ab64c2ce800a9a89cb14b37915f798581e",
+    "AddonOptions/FluxOptionsWidgets.lua": "cc12edd7fecd3b25259218628acfb6756c2d4d95fbb42c48052d8652fddf755f",
+    "Bars/_tmp_barsmoke.lua": "1e1a88e81c70c9d0baaed486703645e995e3dc5ba433c1789866ccfa9c3c71d4",
+    "Bars/_tmp_forevercontrolsmoke.lua": "e1721186df1c95f6e8e6e5b04d6cba70dd89fcdcddabe6a21e4f912544841e2a",
+    "Bars/Hosts.lua": "744dec3ed82e305f2d2ccb5f5dd404f910dce4e63b3f5948941cbaab09710c86",
+    "Bars/Paint.lua": "d30b8c025a1da87c6b3b177ec68a9e496df433ebda7dc5160350d8ace88ae64f",
+    "Bars/SpellRank.lua": "ee2ebb533f4333fc3878ae9ee1676261b57c8936bc75ee598832806d562b99d4",
+    "Bars/Stance/Extras.lua": "2085e965b89cacb016cacfe2233caf92ba0cad88824c723404aa899e5814a205",
+    "Battlezonemap/FluxBattlefieldMapWorldFeatures.lua": "872c89f0a68252310d9c850ea811c09ae0ef733b5595162ee015022de09a170a",
+    "Battlezonemap/FluxBlizzardMeter.lua": "9afb02786f7dc4e44978fc71e1683dfa6fca0a374dfed047547c9ed00100602e",
+    "Battlezonemap/FluxMeterLayout.lua": "5c974b080bbfcdc6c318502cee507aaf386e1c0ce1dd183c1c91211c0e55a87c",
+    "Battlezonemap/FluxMeterSkin.lua": "4a7af98fc448fb5d16fd8eb9a3539c686692c25874042902653e6b6435c401d4",
+    "Battlezonemap/FluxThreatMeter.lua": "3ac3c98b4d4daa2a00d6ccec94d988a1b99de746a7f79659bbe648b3757a6452",
+    "Battlezonemap/FluxWindowFrame.lua": "3377ed724dbab7968afba394860db681e534ae8579f665d6329a777fadcbb197",
+    "Binding/UI/Browser/Core.lua": "bee75c6bc8fa26fbf2c95048ec77b78e3b2aa193f329c6096e8e382b702af0e5",
+    "Binding/UI/Editor/Widgets/AceGUIWidget-FluxBlizzardDropdown.lua": "53f15136ba1f907e99c58aac0457d8d72db244e4593ee4c6473560f9c1c5a3cf",
+    "Binding/UI/Editor/Widgets/AceGUIWidget-FluxMultiCastOrderPanel.lua": "a2a3f5b075bd105984d46d35b84e839a2070a3c8f03bc5b25aa83108b450d2aa",
+    "Binding/UI/Editor/Widgets/FluxSectionHeading.lua": "2ae59667b25d2bbbcc878257610e3f516f4f274c201f2ee735dbf5552d1753b5",
+    "Binding/UI/KeyVisualizer/AceGUIWidget-FluxKeyVisualizerButton.lua": "2ee2f9310212c96010b2684df064c208d3a76ebe7e83bb1bf19ed91e27ab8610",
+    "CharacterInfo/ItemLevel.lua": "b765530275d48daa80db7c177265f2e8dac0ae2343d074b4fd55b25b3e85fb16",
+    "CharacterInfo/PaperDollSecondaryName.lua": "f4572f017cd7db5cadb67e8b7b38616e4657bf77cb72608a25e5f219e1da706a",
+    "CharacterInfo/PaperDollVisibility.lua": "376ff4295ab91db8fa09a51ad76b01d015dae74830513f9950b309e68d49a3bb",
+    "CharacterInfo/RetailPane.lua": "5bf8a63af04825a1da4f8ed2e622d0cdd66ba25e4a13f95c304a91b204914a3a",
+    "CharacterInfo/StatsProgression.lua": "fe717580f7e468df74e85031db99f7f50480c3a889b61ed6d6fadf8df72b1b07",
+    "Core/ButtonFX/Overlay.lua": "dd918d614df76084f2b6d6b2cf35c8f083b99529b654337a8a77b51b480c4901",
+    "Core/Engine/HopLag.lua": "2f86346f122eb70021396b091f442e3e7fb69b9cf567ab2c49422bf59990013d",
+    "Core/Engine/MouseoverCast.lua": "d86e9241020d73482b65818a82b7323db97182408e18b122b3d47a96d814ad12",
+    "Core/Theme.lua": "5e0609632468af7d27b759059cbfbfd60d181bbdfdb29a77241a996a39591736",
+    "ExtraButtonSystem/Engine/Paint.lua": "e256f947f661b7cad4fe0f236721456d77492a2191a2935d5c8b50c50b164b91",
+    "ExtraButtonSystem/Engine/Style.lua": "06e83d020afdf60f6fcf54c1d7ab0bc769c0bff8e311b3038d599192f0bbccc1",
+    "ExtraButtonSystem/Engine/Util.lua": "4fbd956bf4bd62389a7cc737f4ebc1aa726f9f17d3de9326bab15ccaa2492f50",
+    "ExtraButtonSystem/Engine/Widget.lua": "8098976270f86599eb74e6c78f364d4b7df570e10789f200216b1d529d25b241",
+    "ExtraButtonSystem/ExtraButtons/Categories.lua": "37bed5d7485516524dc0cb1b3707c4e6dbc55d1a824c0265de860a50295e3c7d",
+    "ExtraButtonSystem/ExtraButtons/UI.lua": "6ccace50ba3308e17d1b5628bc4b17bf1487407d0f1cb73c02ee000f46297006",
+    "ExtraButtonSystem/NonCombatGrid/Buttons/ConsumablesConfig.lua": "21f6f1f7beef00f3755cec4df56b082c69d9a2138eb500c256f564cec86beb1a",
+    "ExtraButtonSystem/NonCombatGrid/FluxSmartHearthConfig.lua": "28f64ee0c047116d61a83af7a190cd9e70bc4e4a801123b684a454ca0840648c",
+    "ExtraButtonSystem/NonCombatGrid/FluxSmartMountConfig.lua": "d5c7dff0774b25f5cc69aef2359dbe480c60a21a006ed5ae8d1b23a2a9ed4a70",
+    "ExtraButtonSystem/Shared/FluxConsumablesGridUI.lua": "66dbc6dd958d4af68ae002c729f8189d3241e4290c0cab683df1ef2cc6c8ba22",
+    "FluxBorder.lua": "504de4f6fa2b54e22d9b7d18de22860381fb02924c946ca8fbce8e1165797c8a",
+    "Inventory/Builtin/FluxClassicCombinedBag.lua": "bc9e4f9aceb8950ddb8636941e77d9ac0ff8f71844438357f4cf0e09081664d8",
+    "Inventory/Builtin/FluxClassicCombinedBank.lua": "6508302b5f7cdd64243eeca991cc658e9452e30659dfaa743298f095b3a5f2fc",
+    "Inventory/Restock/Auction/FluxAuctionRestockFollowupUI.lua": "24d8917b3cfb23dc4d9f39c24f2bd22cf562ac881c607320667d90f2be1c246f",
+    "Inventory/Restock/Auction/FluxAuctionRestockUI.lua": "fcdeaa9a999babfae4e26676f84733fb308d2369babb2565acb2f4dd05381ed2",
+    "Inventory/Restock/Bank/FluxBankRestockButton.lua": "c09047792108ad805b6ea67f37f89658b0d5bbb66ec7f1e6b17466d867804bff",
+    "Inventory/Restock/Junk/FluxVendorJunkPanel.lua": "937955de3f3582e46bae604476d42d3fbfd516d1c2c6d3cc003e3d606647bc85",
+    "Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua": "c6215c6c687a36ca6f9bc3499b681af8b8358cda4f6c59ca2b5a8d7e7fc950de",
+    "Inventory/Restock/Vendor/FluxVendorRestockPanel.lua": "de736a23070c7a669b1249067ea3def5921438adef817a056cca74e09fa99d50",
+    "Mail/Conveniences.lua": "e5af0d19ab6848ee9efede2139803678eee9a1072cadeab3d85324e104aa13f9",
+    "Mail/Select.lua": "0d33b8b90eedde7b473f7f78dde844c05e647994e6229619f7032d09d5d299f9",
+    "MicroMenu/FluxBagMicroButton.lua": "0eb0e9635d685acebe96ad00f9938d91db3de19ca1564812ce65411fa11d43b3",
+    "MicroMenu/FluxCombinedBagHeader.lua": "833847089ceaf5da8e2d813b1a85ff88ac3bdbb8032fb311b55f8989bd0724b5",
+    "MicroMenu/FluxMicroMenuConfigUI.lua": "3a2bf1f935661aa4846739663f0e8384b43b6071af241e8eac0a61150fa7aadf",
+    "Minimap/FluxMinimap.lua": "d97997b0c08526fce4ba492813540fab032541d90c442d6145217725cb3f5265",
+    "NamePlates/Core.lua": "060e4e856dd666f906a0f9f1d60f2412818bd1acc4daaa11a009f27381973ea3",
+    "NamePlates/Countdown.lua": "bd4f302bfff5154a952c93251ee7a73dc0de30634e93644b96e071048f552e56",
+    "NamePlates/Level.lua": "4856ee49646c416feff8292aef14f5c4d1cbed7d619c5ca9bc57de2cd7f3043d",
+    "NamePlates/SecureAuras.lua": "e643cb2c35e5970866fd2313426c6cd1c8fc7c44976151ac2e836a6f22efacc5",
+    "NamePlates/Threat.lua": "ede2f865bd4e558bae6df4548c1812d061d190c95f6e43c5f022812f60481791",
+    "Other/FluxChatColumnMicros.lua": "6fba34012fb7965284bf439b679a136a8bb4c5075c8cd855ac1621097c1d6501",
+    "Other/FluxChatCopyPaste.lua": "9cdbe43ebff2378eed712214b65828ee675973ca0f63e7bfdb60377d16028802",
+    "Other/FluxLoot.lua": "516118e058b7f62dc35bfb7dcda82c3f30469ae98a738176ef8061902877cd5f",
+    "RaidFrame/FluxRaidAuras.lua": "e5481cc2072dc122ae5b65971a7c057ccc33ca0a11cd5a043c92a7ffc2430dc4",
+    "RaidFrame/FluxRaidLayout.lua": "d4c0100f1e7f20742e9ccdc15460c7108d640f8e0b5a4ee17f44d6a51a69472b",
+    "RaidFrame/FluxRaidPreview.lua": "08634be48c57e2e09f30cd3cb567e8454a7501c65a9eca926b01f6b03b70cebd",
+    "RaidFrame/FluxRaidVisuals.lua": "5545d4804077dcf10543a08df60d8ca3ee17298ad452e744e19400905f65a98a",
+    "Respec/FluxRespec_IconPicker.lua": "64d718e39a8628f8d01c07b5a6a3da15338186264d1667be76182105a7e793f7",
+    "Respec/FluxRespec_Register.lua": "51c629fdfde95916370b8e2aaf8bdb46f232f01ba3f12e6f7f437c905dc29992",
+    "Respec/FluxRespec_UI.lua": "bba7b1946f82db293bed145d25683eb1bc6d028003a9458928080775f7b91ebd",
+    "StatusBars/FluxInfoFrame.lua": "9aeab68eddc1009a798b7fbbf0111f46fe9235528cbf4b2f3d260faab41caa68",
+    "StatusBars/FluxItemCurrencyTracking.lua": "7d4069bcc249fe58b8c9502f5518c30a01d0cbe8ffb210f2e8fb823a662febc2",
+    "StatusBars/FluxPVPTracking.lua": "191012cd55b5e723f7077c4ff50fd06ce1c764aa2b3f557201a0a7eddc330ad4",
+    "StatusBars/FluxStatusBar.lua": "47479f13abee7d8a481e63f3ba510277d7c536cb57bc131361c663e08028cc78",
+    "tests/auction_restock_followup_ui.lua": "c0b09267b7533e29878be141cc1ff74d69763ca9c8044f1322af6425b57df2a8",
+    "tests/badge_page_owners.lua": "7666a7b2e9223279649f62fded456549c722003d5028224d403b8ebf7258bd65",
+    "tests/bag_free_slots.lua": "ff50453bd47f7c41c899d04deef9cd7c8ad9f137bf981ca15da932bd5005bd6c",
+    "tests/bank_restock_icon.lua": "6d6c5ee1bb0f0554296616b75874e1d03b3a2339429c0ad5351342876d6dae39",
+    "tests/bars_hotkey_range.lua": "725d5986bc8b2dc744017370125883d9612938f3eac201d0c219861d244f9cf7",
+    "tests/bars_modifier_matrix.lua": "fb9294dd3664d2a6f8a67679e7d6b6ed8aebb34de8c561e2f6c07ab0ffecae27",
+    "tests/bars_native_click_route.lua": "4d7f80eb02e3e48f795aeb1ccb68a4e97ccccdea78455216e8020476ebe82068",
+    "tests/block_theme.lua": "07cf610dfa6d43b562f788efc62aad37ab9a2b57bcb6272bda8e34ef1d56d4bb",
+    "tests/border_combat_transitions.lua": "5ac38655a546f782d1c6eda1616c1f9382c56753abbc00a527078408b88a0018",
+    "tests/border_dropdown.lua": "777525c6c2306bf618b62e6f13ea988cf296b63c58ac8a2f0a407771dc78e8ff",
+    "tests/border_junction_shadows.lua": "58e48ef27d15ea57c2b224e56fba30aa24d6068a6ade2f40278b5840f82ff568",
+    "tests/border_lua_upvalues.lua": "8fab8d288b2e8b70c2261a84412e2e80273c89225fc6ffd78994310b99bc1fab",
+    "tests/border_nearby_panels.lua": "572c6620f37f4d8470f5334fe26f68062668c9a41fb040ae7dd4ab9107de6bdf",
+    "tests/border_owner_visibility.lua": "92b4da65a30feedbb3f0a6c8a7e27196e380f1f82db56c466b190efaf6635cee",
+    "tests/border_private_paint.lua": "1f504140590d442cb554b37c4c70b16d842bbfa9211ff0a0b4a786ed698675d0",
+    "tests/border_region_routing.lua": "804980c586875965771366a9f52a698c960ceb1598740353a24bb4e160975a30",
+    "tests/border_static_geometry.lua": "dd72a1a01d874b43df7803165c20730f010ae88c003601d4f51c16c4b35c633f",
+    "tests/border_strip_envelope.lua": "7afe935b4405c2e7dcd2c1e2df35a0b77e84563fe7b714de04f10a4ae8dd8af9",
+    "tests/border_types.lua": "1ec4446706574357f2b53951169b5ef0e089a146fc6738784564154f99855f70",
+    "tests/buttonfx_paint_recovery.lua": "e733ba91ae67cc7d242dbcac5b6ab414ac410ea6608e1c9304e7c58d0b002fd7",
+    "tests/castbar_active_crafting.lua": "5550d10146b3368b1526bb87777e7be5ccf60bd81d006eaccd500e3b66a7fb36",
+    "tests/castbar_border_junctions.lua": "2b970288521245e5c20bb994a7276878005269466ebace541d770c74a91260a5",
+    "tests/castbar_border_layout.lua": "0b8b809cf4f233025c00a4784fa346b1b69d12c7dd4f946b16c09d7bf683165e",
+    "tests/castbar_completion_visual.lua": "ffa3405d6df7051c5f8c9c04f79e103bff62c1bdad6510672b17605b3fa6a1d0",
+    "tests/castbar_school_themes.lua": "4b3c764d9a4ccfa048d0e48a5afe05f7ef5b19b725fd8daf193b73243958b613",
+    "tests/ebs_glow_startup.lua": "937e26d2171bb2ea6b2d778e7158cc16ae9bc549105eca68c89c5ba683be4158",
+    "tests/forever_mount_config.lua": "6ef7d3dc10f8711a9a4032231c8178c0283a689c5d6d3bf68ccdad2b96d7ee03",
+    "tests/forever_sao_glow.lua": "1f3a5246f4b259b4eaa9d6ff172afc9b25c9df8e3f9af4acef8944f914576e2a",
+    "tests/grid_hotkey_refresh.lua": "a717ab2cccca9f7e5d596fde869a339cfca2f540811aef78761f9cc7831573eb",
+    "tests/hotkey_range_glyphs.lua": "bff6ccd7d284c06839022d26140271a7369873ef7a6d8f439a074c61e6a65c31",
+    "tests/mail_restock.lua": "2caea6f12473ded17aefd62c32d81049cc76a38867c82e79e110fc9446a5f131",
+    "tests/micro_border_screen_fit.lua": "5ba8492a3dcb0683ac531b0775fb09c7914a64c7fd1831ae7e0d0d8b147e3f07",
+    "tests/mini_unit_border_fit.lua": "66080da47473fe1d27a9983c88db3db5fa447a6bb274d471c08538460a2c1002",
+    "tests/minimap_extra_layout.lua": "1f9225a39347a5f8278e752702a9e43b45476ec8abdd6fc1d313ae3557869aef",
+    "tests/minimap_flyout_visibility.lua": "6fbf933e993c68547ace539f95e846ca83ab43ba8622948392d909a2178bb643",
+    "tests/minimap_mail_lifecycle.lua": "1dbb6382a4337407b912a269c931003cb3e73e724a25a485c17a92ca29dd7862",
+    "tests/minimap_side_border.lua": "ddbeb5d2a51ed8b19f945ba6425341603d0d5267f40387dfa990a523b66ce6ee",
+    "tests/minimap_window_layout.lua": "f4875698c45cd6b96f9ee08cb962f157237e3efb9dddd8bc7ef6fd4fa296a762",
+    "tests/nameplate_appearance.lua": "1bd789e01fc0fb1fe9803796cdc0238476a14ad3a0d2f55bf44c7c5f7ac1386e",
+    "tests/nameplate_castbar_schools.lua": "786234c7b4325a06ddfdf5f4385b9294ce81bf53f1c86db530474f53ac1c2f53",
+    "tests/nameplate_client_compat.lua": "19aa339cf70f003544e4d91d1fc8fe92481c2d6804547aeecba2d21ac712ac7d",
+    "tests/nameplate_secure_auras.lua": "693475d87b8a5beb50e9d50e811d0bd0454310c41d62eb2cdb4be67ad7023524",
+    "tests/native_meter_controls.lua": "e24506f22960c51da006a936d5ce0bda3f57e8ac08f5226c4d9f6c81d40db914",
+    "tests/options_navigation.lua": "e6fd9fa03eb7060976586a20dbe74641fc36a4f0c530c6b75cab2c9224399675",
+    "tests/options_rework.lua": "1dc26ce3d49c2a5155c5c9a7be1e27095cfcbefb548f85513ec4cd1a0694169a",
+    "tests/party_cast_border_layout.lua": "826e0b40d992b683b939d29fab3c547f1be270dfba8bc474322190d3fc94f5ba",
+    "tests/raid_aura_live_options.lua": "fd198903fbe3d6c3f67d977ed00296734c36913025ac86b5d6cff6e15761faab",
+    "tests/raid_healer_auras.lua": "200687b4e77b2414d28202e685f6d72bc7d5e62ab6771878407d5f114679a529",
+    "tests/raid_healer_visuals.lua": "c461e435057bd7017fca06e5c20883d71b20f3fb728250f00af51a40510f6554",
+    "tests/raid_nameplate_defaults.lua": "23949fd0547a981fbfbff5437762e4e15d5433618cdb79df7e4b17b389c1b057",
+    "tests/raid_party_frames.lua": "f91d50d3a1cf946b9f8156d7e1ee2f2fcb0cd7870e4874723f753bae365083be",
+    "tests/strip_drag_button_chrome.lua": "521c545ecd6c862adf369299f869f2a1dc019971a8e96fd27dc0cf7700a29e38",
+    "tests/target_chrome_shell.lua": "89c24dda41d236ec6f204cc7d9dafe580fe2fd55e78ab7613b628220652e9aaf",
+    "tests/timer_header_layout.lua": "a944a2178fc9aa1a25eab6fcfe4d26c51ef07d55dbd619efb6f05f3e231cdb30",
+    "tests/trinket_appearance.lua": "ebb44e5b3408cfd07d5bd5932992917b088634c9a181db504a1ca73eaab867b7",
+    "tests/unit_aura_group_layout_work.lua": "57da106bb40a941ce1677f67c52099cfed8a06e27e7aef850ea2f858ac209de9",
+    "tests/unit_class_border_canvas.lua": "cb6cda12e1e8a319ff51fd80187fdc6796fbfa14c6df89ba3578c1ed387f0bf5",
+    "tests/unit_group_chrome_batch.lua": "aa88cabe4f1eda192493e98744df7618f24264358a3cec577efb3ed6143db476",
+    "tests/unit_overlay_secret_identity.lua": "8650633fbd8e3cf8b128bb47570bcd2c011a39820a98a2987545660af3b1a0b6",
+    "tests/unit_portrait_border_fit.lua": "948afff44f7be8e1d40fc4aabe0f036ac112300b4b13166c1fab56ec25805e73",
+    "tests/vendor_logistics_button.lua": "c7c7f0f198ae465daaedf612aeeeb164391c0ec5c491193d70ba85ec1e838594",
+    "tests/window_runtime_spec.lua": "56ada17374e9edac7fb840a740fae91106723bb248fa59699dd7b54d398bedae",
+    "Texture/borders/Preview3.tga": "57a51783bf5d80b8601601636e2faa15bdbf77ed837b6e492044cc2f8a4370f0",
+    "Texture/borders/Preview3Tint.tga": "c3fd3cf788c0fe0bcb0e6e0477d133a1c75afe724a1d3d41fc6316c3e6376ab9",
+    "Texture/borders/Voxel.tga": "f2d02aac43d4f074450fef82aacfb6b1415e8651574d611ad951450b373bbd96",
+    "Texture/borders/VoxelHover.tga": "e5371105fcc00eae12224eca7277fa2ca64ccb0b1b68f3069d55b63669f5cd99",
+    "Texture/borders/VoxelPlate.tga": "9944cb6fc7ec1970b9088d092a5fa6d91770fefa5b32bda79626d6651861d463",
+    "Texture/borders/VoxelPressed.tga": "b9797b86c14a33f8829d1ae3951825d450fa3aef80e6fdd2e02d52b9a1889a2c",
+    "Texture/borders/VoxelSlot.tga": "d2da3652ee31f9f5b3a37847ee466f0ea2c3ccccd56a0db4afea9421fa37d155",
+    "Texture/borders/VoxelTint.tga": "0a8e217087ce5249ea5cceb70408cea0a654c25abdd841fac54d217cf51118ed",
+    "Texture/Fonts/PixelifySans-OFL.txt": "b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7",
+    "Texture/Fonts/PixelifySans-Regular.ttf": "5436d485d1713afa376e1744911cbbcc0849eae1eb55ec9bc34c0753993ffef9",
+    "tools/build_voxel_art.py": "f38f3554549ccb98c62cafebd0db28d7a2420838499e6472e0331c0a3e462f27",
+    "UnitFrames/FluxCastBar.lua": "54855db0a025cb3e2c6cafe3aee284d8543cf1d8c874d99ed464102b319cfdea",
+    "UnitFrames/FluxPortraitCombatFeedback.lua": "8f8717f8554919b69e67bc11a61ab2ff543eaf6fd1ed53a64106b23f94874ba7",
+    "UnitFrames/FluxSwingTimer.lua": "750c0700c837a220d44796061768734c8245da909a592344d1015805c064e364",
+    "UnitFrames/FluxUnitFrames_Auras.lua": "85139a0eab959cd6cc974fe26dcc1aac9d4b109aa49080b29fe17bb8c9c53ab2",
+    "UnitFrames/FluxUnitFrames_AurasEngine.lua": "e01fc0d26e67abe9cbe625a6061494e9b164c771835bfd234f42d1fcb650b8ee",
+    "UnitFrames/FluxUnitFrames_PetAuraTooltip.lua": "aa9b6496d616fab85cb1ecaa1f59b7a091289c3af0943f280bca8e682a4c1a00",
+    "UnitFrames/FluxUnitFrames_Shared.lua": "b02ad882483b9594200593534a1ee9b84f1641571de3948204d2479281637a48"
+  },
+  "installed": [
+    {
+      "client": "_retail_",
+      "version": "12.1.5.70961",
+      "verified": 101,
+      "mismatches": []
+    },
+    {
+      "client": "_forever_",
+      "version": "1.60.1.71037",
+      "verified": 101,
+      "mismatches": []
+    },
+    {
+      "client": "_classic_",
+      "version": "5.5.4.70631",
+      "verified": 101,
+      "mismatches": []
+    },
+    {
+      "client": "_classic_era_",
+      "version": "1.15.9.70576",
+      "verified": 101,
+      "mismatches": []
+    },
+    {
+      "client": "_anniversary_",
+      "version": "2.5.6.70577",
+      "verified": 101,
+      "mismatches": []
+    }
+  ],
+  "sources": {
+    "minecraftReference": "https://github.com/Mojang/bedrock-samples/blob/main/resource_pack/ui/hud_screen.json",
+    "minecraftReferenceBlob": "e2037b2d0d789a1431610a8f639ccd16e63686c3",
+    "minecraftSampleLicense": "https://github.com/Mojang/bedrock-samples/blob/main/LICENSE.md",
+    "minecraftAssetUse": "Reference only. All block-style textures are generated from original FluxUI art.",
+    "pixelifySans": "https://github.com/eifetx/Pixelify-Sans/blob/main/fonts/ttf/PixelifySans-Regular.ttf",
+    "fontGitBlob": "20bc53449492a8eaa038132c7bb8b499c03a6e01",
+    "fontLicenseGitBlob": "6aa5bfbae9e8654b83e5fff942b9540830403022",
+    "clientSourcePins": "docs/BUTTON_SHAPES_CLIENT_EVIDENCE.md"
+  },
+  "art": {
+    "Preview3.tga": {
+      "sha256": "57a51783bf5d80b8601601636e2faa15bdbf77ed837b6e492044cc2f8a4370f0",
+      "size": [
+        256,
+        64
+      ]
+    },
+    "Preview3Tint.tga": {
+      "sha256": "c3fd3cf788c0fe0bcb0e6e0477d133a1c75afe724a1d3d41fc6316c3e6376ab9",
+      "size": [
+        256,
+        64
+      ]
+    },
+    "Voxel.tga": {
+      "sha256": "f2d02aac43d4f074450fef82aacfb6b1415e8651574d611ad951450b373bbd96",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "VoxelHover.tga": {
+      "sha256": "e5371105fcc00eae12224eca7277fa2ca64ccb0b1b68f3069d55b63669f5cd99",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "VoxelPlate.tga": {
+      "sha256": "9944cb6fc7ec1970b9088d092a5fa6d91770fefa5b32bda79626d6651861d463",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "VoxelPressed.tga": {
+      "sha256": "b9797b86c14a33f8829d1ae3951825d450fa3aef80e6fdd2e02d52b9a1889a2c",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "VoxelSlot.tga": {
+      "sha256": "d2da3652ee31f9f5b3a37847ee466f0ea2c3ccccd56a0db4afea9421fa37d155",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "VoxelTint.tga": {
+      "sha256": "0a8e217087ce5249ea5cceb70408cea0a654c25abdd841fac54d217cf51118ed",
+      "size": [
+        256,
+        256
+      ]
+    }
+  },
+  "themedFontCreationSites": {
+    "AddonOptions/AceGUIWidget-FluxBattlezone.lua": 3,
+    "AddonOptions/AceGUIWidget-FluxExtraButtonVisibility.lua": 1,
+    "AddonOptions/AceGUIWidget-FluxInfoStatOrder.lua": 3,
+    "AddonOptions/AceGUIWidget-FluxNCFlyoutPanel.lua": 9,
+    "AddonOptions/AceGUIWidget-FluxOptionsToggleGrid.lua": 2,
+    "AddonOptions/AceGUIWidget-FluxRestockPanel.lua": 8,
+    "AddonOptions/AceGUIWidget-FluxSpellBlacklistPanel.lua": 2,
+    "AddonOptions/AceGUIWidget-FluxSpellBookSlotsPanel.lua": 1,
+    "AddonOptions/AceGUIWidget-FluxStanceBarOrderPanel.lua": 4,
+    "AddonOptions/FluxLayoutPreviewUI.lua": 3,
+    "AddonOptions/FluxOptions.lua": 2,
+    "AddonOptions/FluxOptionsFramePreview.lua": 1,
+    "AddonOptions/FluxOptionsNameplatePreview.lua": 1,
+    "AddonOptions/FluxOptionsShell.lua": 9,
+    "AddonOptions/FluxOptionsWidgets.lua": 13,
+    "Bars/Paint.lua": 1,
+    "Bars/SpellRank.lua": 2,
+    "Bars/Stance/Extras.lua": 2,
+    "Battlezonemap/FluxBattlefieldMapWorldFeatures.lua": 1,
+    "Battlezonemap/FluxBlizzardMeter.lua": 1,
+    "Battlezonemap/FluxMeterLayout.lua": 13,
+    "Battlezonemap/FluxMeterSkin.lua": 2,
+    "Battlezonemap/FluxThreatMeter.lua": 3,
+    "Battlezonemap/FluxWindowFrame.lua": 3,
+    "Binding/UI/Browser/Core.lua": 8,
+    "Binding/UI/Editor/Widgets/AceGUIWidget-FluxBlizzardDropdown.lua": 1,
+    "Binding/UI/Editor/Widgets/AceGUIWidget-FluxMultiCastOrderPanel.lua": 2,
+    "Binding/UI/Editor/Widgets/FluxSectionHeading.lua": 1,
+    "Binding/UI/KeyVisualizer/AceGUIWidget-FluxKeyVisualizerButton.lua": 2,
+    "CharacterInfo/ItemLevel.lua": 4,
+    "CharacterInfo/PaperDollSecondaryName.lua": 1,
+    "CharacterInfo/PaperDollVisibility.lua": 1,
+    "CharacterInfo/RetailPane.lua": 2,
+    "CharacterInfo/StatsProgression.lua": 6,
+    "Core/Engine/HopLag.lua": 1,
+    "Core/Engine/MouseoverCast.lua": 1,
+    "ExtraButtonSystem/ExtraButtons/Categories.lua": 2,
+    "ExtraButtonSystem/ExtraButtons/UI.lua": 3,
+    "ExtraButtonSystem/NonCombatGrid/Buttons/ConsumablesConfig.lua": 7,
+    "ExtraButtonSystem/NonCombatGrid/FluxSmartHearthConfig.lua": 1,
+    "ExtraButtonSystem/NonCombatGrid/FluxSmartMountConfig.lua": 1,
+    "ExtraButtonSystem/Shared/FluxConsumablesGridUI.lua": 5,
+    "Inventory/Builtin/FluxClassicCombinedBag.lua": 2,
+    "Inventory/Builtin/FluxClassicCombinedBank.lua": 1,
+    "Inventory/Restock/Auction/FluxAuctionRestockFollowupUI.lua": 2,
+    "Inventory/Restock/Auction/FluxAuctionRestockUI.lua": 4,
+    "Inventory/Restock/Bank/FluxBankRestockButton.lua": 1,
+    "Inventory/Restock/Junk/FluxVendorJunkPanel.lua": 2,
+    "Inventory/Restock/Vendor/FluxVendorRestockPanel.lua": 4,
+    "Mail/Conveniences.lua": 1,
+    "Mail/Select.lua": 1,
+    "MicroMenu/FluxBagMicroButton.lua": 1,
+    "MicroMenu/FluxCombinedBagHeader.lua": 1,
+    "MicroMenu/FluxMicroMenuConfigUI.lua": 2,
+    "Minimap/FluxMinimap.lua": 2,
+    "NamePlates/Core.lua": 1,
+    "NamePlates/Countdown.lua": 1,
+    "NamePlates/Level.lua": 1,
+    "NamePlates/SecureAuras.lua": 2,
+    "NamePlates/Threat.lua": 1,
+    "Other/FluxChatColumnMicros.lua": 2,
+    "Other/FluxChatCopyPaste.lua": 2,
+    "Other/FluxLoot.lua": 1,
+    "RaidFrame/FluxRaidAuras.lua": 1,
+    "RaidFrame/FluxRaidLayout.lua": 1,
+    "RaidFrame/FluxRaidPreview.lua": 3,
+    "RaidFrame/FluxRaidVisuals.lua": 1,
+    "Respec/FluxRespec_IconPicker.lua": 2,
+    "Respec/FluxRespec_Register.lua": 1,
+    "Respec/FluxRespec_UI.lua": 10,
+    "StatusBars/FluxInfoFrame.lua": 2,
+    "StatusBars/FluxItemCurrencyTracking.lua": 1,
+    "StatusBars/FluxPVPTracking.lua": 2,
+    "StatusBars/FluxStatusBar.lua": 4,
+    "UnitFrames/FluxCastBar.lua": 2,
+    "UnitFrames/FluxPortraitCombatFeedback.lua": 1,
+    "UnitFrames/FluxSwingTimer.lua": 2,
+    "UnitFrames/FluxUnitFrames_Auras.lua": 3,
+    "UnitFrames/FluxUnitFrames_AurasEngine.lua": 2,
+    "UnitFrames/FluxUnitFrames_PetAuraTooltip.lua": 3,
+    "UnitFrames/FluxUnitFrames_Shared.lua": 14
+  },
+  "desktop": {
+    "passed": 63,
+    "failed": 1,
+    "results": [
+      {
+        "path": "tests/block_theme.lua",
+        "exitCode": 0,
+        "output": "Block typography: late setters, native template fonts, reversible styles and CJK fallback passed",
+        "wallSeconds": 0.0462842
+      },
+      {
+        "path": "tests/border_types.lua",
+        "exitCode": 0,
+        "output": "Border types: 794 checks PASS; atlas/legacy/partial families; native pixels/controller pending",
+        "wallSeconds": 0.1485253
+      },
+      {
+        "path": "tests/border_dropdown.lua",
+        "exitCode": 0,
+        "output": "Border dropdown: 6 checks PASS; native font/render/controller acceptance pending",
+        "wallSeconds": 0.0216168
+      },
+      {
+        "path": "tests/border_strip_envelope.lua",
+        "exitCode": 0,
+        "output": "Strip/envelope border: 7757 checks PASS; 144 strip scenes; 30 side/window dock scenes; 1080 one-source crest samples; static warm checks; native pixels/FPS/taint pending",
+        "wallSeconds": 7.7353845
+      },
+      {
+        "path": "tests/border_junction_shadows.lua",
+        "exitCode": 0,
+        "output": "border junction shadows: 799158 checks PASS; 84 scenes, 395368 source-footprint samples; actual factory/Core/TGA; native testing deferred",
+        "wallSeconds": 23.2087047
+      },
+      {
+        "path": "tests/castbar_border_junctions.lua",
+        "exitCode": 0,
+        "output": "PASS tradeskill cast themes: 455 checks; native rendering/input/taint pending\r\nCast border junctions: 29173 checks PASS; three styles and a simulated new profile; scales .75..3/headers20,25,36/both alignments; continuous rim and divider; rounded outside caps; static cast visibility/color including combat. Native pixels/taint/FPS pending",
+        "wallSeconds": 7.5537579
+      },
+      {
+        "path": "tests/border_nearby_panels.lua",
+        "exitCode": 0,
+        "output": "Nearby panel borders: 1704 checks PASS; both styles; fractional mixed scales; module/frame exports; grids/Info/strip/menu/window/envelope T contacts; transitive floors; detach/hide/reattach; static work; combat deferral; untouched content/input geometry. Native pixels/FPS pending",
+        "wallSeconds": 3.3971918
+      },
+      {
+        "path": "tests/border_static_geometry.lua",
+        "exitCode": 0,
+        "output": "Static border geometry: 22 checks PASS; native float precision;100 no-op layout rounds with500 unrelated pieces; real pixel moves and immediate paint; no native FPS claim",
+        "wallSeconds": 0.4567517
+      },
+      {
+        "path": "tests/border_private_paint.lua",
+        "exitCode": 0,
+        "output": "Private border paint: 2428 checks PASS; alpha/RGBA retirement once; repeated focus-style sinks0reads/solves/full requests; original opaque source preserved; no opaque value copied; combat deferral; native taint/FPS pending",
+        "wallSeconds": 0.1556404
+      },
+      {
+        "path": "tests/border_owner_visibility.lua",
+        "exitCode": 0,
+        "output": "Border owner visibility: 2641 checks PASS; own source/host hide and public alpha-zero; whole/partial overlap; both styles/scales; one source per interval; zero solves/reads/allocations including combat; native pixels/taint pending",
+        "wallSeconds": 0.2791274
+      },
+      {
+        "path": "tests/border_region_routing.lua",
+        "exitCode": 0,
+        "output": "REGION_ROUTE after query=272 rect=144 owners=4 outputFields=144\r\nBorder region routing: source and operation binning, boundary/cast scope and foreign texture references PASS",
+        "wallSeconds": 0.0544252
+      },
+      {
+        "path": "tests/border_combat_transitions.lua",
+        "exitCode": 0,
+        "output": "Border combat transitions: 20 checks PASS; actual clean10exits0reads/solves/full requests/resources; pending native geometry/material/UV/style retained once; unchanged dirty preflight; coalesced wakes; no native FPS/taint claim",
+        "wallSeconds": 0.0515272
+      },
+      {
+        "path": "tests/border_lua_upvalues.lua",
+        "exitCode": 0,
+        "output": "Border Lua upvalues: 168 functions PASS; maximum=52, conservative desktop limit60 including_ENV; native reload still required",
+        "wallSeconds": 0.0425824
+      },
+      {
+        "path": "tests/castbar_border_layout.lua",
+        "exitCode": 0,
+        "output": "PASS tradeskill cast themes: 455 checks; native rendering/input/taint pending\r\nCast border layout: 2425 checks PASS; five client API shapes; canonical icon/body touch; cached unchanged rows; real reflow; combat defer; restricted width; pet icon ownership; party class/global chrome; custom labels; isolated options samples and bounded preview animation. Native pixels/taint/FPS pending",
+        "wallSeconds": 0.4096735
+      },
+      {
+        "path": "tests/castbar_active_crafting.lua",
+        "exitCode": 0,
+        "output": "PASS tradeskill cast themes: 455 checks; native rendering/input/taint pending\r\nactive crafting cast bar: 826 checks PASS; actual producers/known-private states/icon fallback/sampling; native fit pending",
+        "wallSeconds": 0.2397748
+      },
+      {
+        "path": "tests/castbar_completion_visual.lua",
+        "exitCode": 0,
+        "output": "Cast completion visual: 12571 checks; actual producer in five client models; native appearance/performance deferred",
+        "wallSeconds": 0.9728491
+      },
+      {
+        "path": "tests/castbar_school_themes.lua",
+        "exitCode": 0,
+        "output": "PASS tradeskill cast themes: 455 checks; native rendering/input/taint pending\r\nParticle Lua texture writes over 2s: native=300, fallback=6197 (mock call counts, not native FPS)\r\nValidated 116 fills against original base-school palette compositing\r\nPASS cast-bar school themes: 14411 checks across five client families (native rendering/taint unverified)",
+        "wallSeconds": 4.0462788
+      },
+      {
+        "path": "tests/party_cast_border_layout.lua",
+        "exitCode": 0,
+        "output": "PASS tradeskill cast themes: 455 checks; native rendering/input/taint pending\r\nParty cast border layout: 835 checks PASS; actual shared layout plus real Party wrapper/direct overlay; cold and live combat guards; one deferred job; unchanged100calls zero native geometry/level/script writes; real shared/header/anchor changes; exact name/level alpha restoration. Native pixels/taint/FPS pending",
+        "wallSeconds": 0.1201671
+      },
+      {
+        "path": "tests/timer_header_layout.lua",
+        "exitCode": 0,
+        "output": "PASS tradeskill cast themes: 455 checks; native rendering/input/taint pending\r\nTimer header layout: 2230 checks PASS; actual cast/Fire/swing/Shoot; fitted native clip bounds; both styles/alignments; shared source geometry; static unchanged hooks; cold/combat defer. Native pixels/taint/FPS pending",
+        "wallSeconds": 0.1878926
+      },
+      {
+        "path": "tests/unit_class_border_canvas.lua",
+        "exitCode": 0,
+        "output": "Class border canvas: 24 checks PASS; actual factory; atlas/file/Forever/other clients; two styles; canonical width16; hidden registration",
+        "wallSeconds": 0.0319808
+      },
+      {
+        "path": "tests/unit_portrait_border_fit.lua",
+        "exitCode": 0,
+        "output": "Portrait border fit: 30816 checks PASS; actual constructors/partition/outer/tint and shared factory; both types/atlas-file clients/mirrors/alignments/scales; exterior cores match; content/model/background/padding retained; cached paint and combat/private guards. Native pixels/taint pending",
+        "wallSeconds": 0.6654665
+      },
+      {
+        "path": "tests/mini_unit_border_fit.lua",
+        "exitCode": 0,
+        "output": "mini_unit_border_fit: 3634 passed; 24 scenes; 464 raw-art cap samples; 25904 raw contour samples",
+        "wallSeconds": 1.0753376
+      },
+      {
+        "path": "tests/unit_group_chrome_batch.lua",
+        "exitCode": 0,
+        "output": "Group chrome replay: join, leave, conversion, raid subgroup, error and reentrant recovery pass.",
+        "wallSeconds": 0.0519993
+      },
+      {
+        "path": "tests/unit_aura_group_layout_work.lua",
+        "exitCode": 0,
+        "output": "AURA_GROUP_LAYOUT_WORK|forever|unchangedNativeDirty=60->0|fullAuraRefreshes=40|groupCountReads=60|groupFrameReads=480|buttonSizeWrites=480\r\nAURA_GROUP_LAYOUT_WORK|live|unchangedNativeDirty=60->0|fullAuraRefreshes=40|groupCountReads=60|groupFrameReads=480|buttonSizeWrites=480\r\nUnit aura group layout: 1709 checks PASS; exact native setters, complete descriptors, unchanged paint/membership cadence, real engine/group lifetime, failure/private/hot-load recovery. Native FPS/taint pending",
+        "wallSeconds": 0.0946378
+      },
+      {
+        "path": "tests/target_chrome_shell.lua",
+        "exitCode": 0,
+        "output": "Shared target chrome: 2420 checks PASS; actual target/ToT initializers; original geometry/backdrop ownership; both styles/all accents; portrait and no-target lifecycle; native pixels pending",
+        "wallSeconds": 0.0505924
+      },
+      {
+        "path": "tests/unit_overlay_secret_identity.lua",
+        "exitCode": 0,
+        "output": "Unit overlay secret identity: 46 checks passed (native taint/rendering unverified)",
+        "wallSeconds": 0.0540342
+      },
+      {
+        "path": "tests/raid_party_frames.lua",
+        "exitCode": 0,
+        "output": "PARTY_INDICATOR_WORK|live|4|4|0\r\nPARTY_EDIT_WORK|live|0|0|0|0|0|0|0|0|0|96\r\nPARTY_INDICATOR_WORK|forever|4|4|0\r\nPARTY_EDIT_WORK|forever|0|0|0|0|0|0|0|0|0|96\r\nPARTY_INDICATOR_WORK|classic|4|4|0\r\nPARTY_EDIT_WORK|classic|0|0|0|0|0|0|0|0|0|96\r\nPARTY_INDICATOR_WORK|classic_era|4|4|0\r\nPARTY_EDIT_WORK|classic_era|0|0|0|0|0|0|0|0|0|96\r\nPARTY_INDICATOR_WORK|classic_anniversary|4|4|0\r\nPARTY_EDIT_WORK|classic_anniversary|0|0|0|0|0|0|0|0|0|96\r\nParty player-style frames: 1480 checks; five pinned secure handler models, combat roster/pet/anchor transitions; native visuals/input pending",
+        "wallSeconds": 0.6751066
+      },
+      {
+        "path": "tests/raid_nameplate_defaults.lua",
+        "exitCode": 0,
+        "output": "raid and nameplate defaults: 20 checks passed",
+        "wallSeconds": 0.0224051
+      },
+      {
+        "path": "tests/raid_aura_live_options.lua",
+        "exitCode": 0,
+        "output": "Raid aura live options: 1701 checks; actual scoped options/orchestrator/unit/aura/queue bridge on five modeled clients; native pixels pending",
+        "wallSeconds": 0.609723
+      },
+      {
+        "path": "tests/raid_healer_auras.lua",
+        "exitCode": 0,
+        "output": "Raid healer auras: 11487 checks; actual native owner/flow projection, global one-to-six limits, native-relative sizing, strict filters and cooldown sinks; eleven rejected negative controls; client visuals/scheduling pending",
+        "wallSeconds": 0.5837518
+      },
+      {
+        "path": "tests/raid_healer_visuals.lua",
+        "exitCode": 0,
+        "output": "raid healer visuals: 744 checks passed (desktop only)",
+        "wallSeconds": 0.1856404
+      },
+      {
+        "path": "tests/nameplate_appearance.lua",
+        "exitCode": 0,
+        "output": "PASS nameplate appearance: 297 checks across five client models; native rendering pending",
+        "wallSeconds": 0.0821894
+      },
+      {
+        "path": "tests/nameplate_client_compat.lua",
+        "exitCode": 0,
+        "output": "PASS nameplate client compatibility: 40 desktop checks",
+        "wallSeconds": 0.031169
+      },
+      {
+        "path": "tests/nameplate_castbar_schools.lua",
+        "exitCode": 0,
+        "output": "PASS nameplate cast-bar themes: 56 checks; native taint/pixels pending",
+        "wallSeconds": 0.0235315
+      },
+      {
+        "path": "tests/nameplate_secure_auras.lua",
+        "exitCode": 0,
+        "output": "Secure nameplate auras: 101 desktop checks; native assignment, rendering and taint pending",
+        "wallSeconds": 0.0624577
+      },
+      {
+        "path": "tests/strip_drag_button_chrome.lua",
+        "exitCode": 0,
+        "output": "STRIP_PARKED_CHROME retail first=5/5 steps=60 sizes=0/0 writes=0/0\r\nSTRIP_PARKED_CHROME forever first=5/5 steps=60 sizes=0/0 writes=0/0\r\nSTRIP_PARKED_CHROME classic first=5/5 steps=60 sizes=0/0 writes=0/0\r\nSTRIP_BUTTON_CHROME|retail|1|sizing=57/5|writes=3135/275\r\nSTRIP_BUTTON_CHROME|retail|2|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|retail|3|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|retail|4|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|forever|1|sizing=57/5|writes=3135/275\r\nSTRIP_BUTTON_CHROME|forever|2|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|forever|3|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|forever|4|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|classic|1|sizing=57/5|writes=3192/280\r\nSTRIP_BUTTON_CHROME|classic|2|sizing=57/0|writes=3192/0\r\nSTRIP_BUTTON_CHROME|classic|3|sizing=57/0|writes=3192/0\r\nSTRIP_BUTTON_CHROME|classic|4|sizing=57/0|writes=3192/0\r\nStrip button chrome: exact layout, visible art, squeeze, native repair and accent controls pass.",
+        "wallSeconds": 0.574813
+      },
+      {
+        "path": "tests/bars_hotkey_range.lua",
+        "exitCode": 0,
+        "output": "Bar hotkey range: 951 checks PASS; actual range/event/hotkey Lua owners, FontString sink modeled; native glyph pixels pending",
+        "wallSeconds": 0.0514006
+      },
+      {
+        "path": "tests/hotkey_range_glyphs.lua",
+        "exitCode": 0,
+        "output": "Hotkey range glyphs: 1144 checks PASS; four actual consumers; native GPU tint pending",
+        "wallSeconds": 0.6965068
+      },
+      {
+        "path": "tests/grid_hotkey_refresh.lua",
+        "exitCode": 0,
+        "output": "grid hotkey refresh: 7 checks passed",
+        "wallSeconds": 0.0199151
+      },
+      {
+        "path": "tests/bars_modifier_matrix.lua",
+        "exitCode": 0,
+        "output": "Modifier work: initial=188w/12info/12empower; steady8masks=118w/7info/7empower; ordinary-page=177w/10info/10empower\r\nBar modifier matrix: 363885 checks PASS; eight modifier masks, pages, promotion, delegates, held combat entry and release (modeled transport only)",
+        "wallSeconds": 5.1123026
+      },
+      {
+        "path": "tests/bars_native_click_route.lua",
+        "exitCode": 0,
+        "output": "Native bar click route: 864 checks PASS; full native OnClick/handlers from ../__AddonsForRef/wow-ui-source-forever/Interface/AddOns/Blizzard_FrameXML/SecureTemplates.lua; C frame/hardware arbitration and actual casts remain unverified",
+        "wallSeconds": 0.1972083
+      },
+      {
+        "path": "tests/buttonfx_paint_recovery.lua",
+        "exitCode": 0,
+        "output": "METRIC setter classic=false attempts=1 failedSignature=false shows=0\r\nMETRIC setter classic=true attempts=1 failedSignature=false shows=0\r\nMETRIC reticle client=classic ticks=600 extraFaces=60 spellReads=0 alphaReads=0\r\nMETRIC reticle client=classic_era ticks=600 extraFaces=60 spellReads=0 alphaReads=0\r\nMETRIC reticle client=classic_anniversary ticks=600 extraFaces=60 spellReads=0 alphaReads=0\r\nReticle option budget: 805 complete-fixture checks; Classic optional rendering, modern policy PASS\r\nButtonFX paint recovery / dormant macro: 1032 checks; no native taint/pixel/timing claim PASS",
+        "wallSeconds": 0.0848857
+      },
+      {
+        "path": "tests/ebs_glow_startup.lua",
+        "exitCode": 0,
+        "output": "EBS Paint/Glow startup: 237 checks passed",
+        "wallSeconds": 0.0689578
+      },
+      {
+        "path": "tests/forever_sao_glow.lua",
+        "exitCode": 0,
+        "output": "Forever SAO glow: 107 checks passed",
+        "wallSeconds": 0.0262124
+      },
+      {
+        "path": "tests/trinket_appearance.lua",
+        "exitCode": 0,
+        "output": "Trinket appearance: 33 checks PASS; live ring/backplate, four accents, usability restore; native rendering pending",
+        "wallSeconds": 0.0294798
+      },
+      {
+        "path": "tests/badge_page_owners.lua",
+        "exitCode": 0,
+        "output": "Badge page ownership: 494 checks PASS; shared slot <=2 columns/6 stacks/18 faces; no new polling\r\nSTRIP_BADGE_PLACEMENT|retail|72|7488|0\r\nSTRIP_BADGE_PLACEMENT|forever|72|7488|0\r\nSTRIP_BADGE_PLACEMENT|classic|72|7488|0\r\nSTRIP_BADGE_PLACEMENT|era|72|7488|0\r\nSTRIP_BADGE_PLACEMENT|anniversary|72|7488|0",
+        "wallSeconds": 0.1805619
+      },
+      {
+        "path": "tests/options_rework.lua",
+        "exitCode": 0,
+        "output": "Options rework: 1343 checks; complete shell/renderer/widgets and menu lifecycle across five client models; native acceptance pending",
+        "wallSeconds": 0.6234516
+      },
+      {
+        "path": "tests/options_navigation.lua",
+        "exitCode": 0,
+        "output": "Options navigation: 8011 checks; actual builders mapped across five client contracts; native rendering pending",
+        "wallSeconds": 0.1131984
+      },
+      {
+        "path": "tests/native_meter_controls.lua",
+        "exitCode": 0,
+        "output": "native_meter_controls: 216 checks passed; pinned Pick=false; native taint/controller/pixels pending",
+        "wallSeconds": 0.0548736
+      },
+      {
+        "path": "tests/minimap_extra_layout.lua",
+        "exitCode": 0,
+        "output": "minimap extra layout: 50035 checks PASS (runtime geometry, saved actions, reuse, deferred combat writes and state-driver model; native acceptance pending)",
+        "wallSeconds": 0.292437
+      },
+      {
+        "path": "tests/minimap_window_layout.lua",
+        "exitCode": 0,
+        "output": "Minimap window integration: 185 checks; real map/window/tracker/Questie paths and four harmful controls passed",
+        "wallSeconds": 0.0738139
+      },
+      {
+        "path": "tests/minimap_side_border.lua",
+        "exitCode": 0,
+        "output": "Minimap side border: 2985 checks;actual FluxBorder/arrow layers;5 client models;30 art/scale cases;7 harmful controls PASS",
+        "wallSeconds": 0.2179047
+      },
+      {
+        "path": "tests/minimap_flyout_visibility.lua",
+        "exitCode": 0,
+        "output": "PASS minimap flyout visibility: 366 checks; 4 client models; 9 harmful controls",
+        "wallSeconds": 0.040497
+      },
+      {
+        "path": "tests/minimap_mail_lifecycle.lua",
+        "exitCode": 0,
+        "output": "CURVE provider=false shape=cluster layout n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=10 deliveries=0 listeners=1\r\nCURVE provider=false shape=cluster unchanged n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=11 deliveries=10 listeners=1\r\nCURVE provider=false shape=cluster toggle n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=21 deliveries=10 listeners=1\r\nCURVE provider=false shape=cluster layout n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=100 deliveries=0 listeners=1\r\nCURVE provider=false shape=cluster unchanged n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=101 deliveries=100 listeners=1\r\nCURVE provider=false shape=cluster toggle n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=201 deliveries=100 listeners=1\r\nCURVE provider=false shape=cluster layout n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=500 deliveries=0 listeners=1\r\nCURVE provider=false shape=cluster unchanged n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=501 deliveries=500 listeners=1\r\nCURVE provider=false shape=cluster toggle n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=1001 deliveries=500 listeners=1\r\nCURVE provider=false shape=global layout n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=10 deliveries=0 listeners=1\r\nCURVE provider=false shape=global unchanged n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=11 deliveries=10 listeners=1\r\nCURVE provider=false shape=global toggle n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=21 deliveries=10 listeners=1\r\nCURVE provider=false shape=global layout n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=100 deliveries=0 listeners=1\r\nCURVE provider=false shape=global unchanged n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=101 deliveries=100 listeners=1\r\nCURVE provider=false shape=global toggle n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=201 deliveries=100 listeners=1\r\nCURVE provider=false shape=global layout n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=500 deliveries=0 listeners=1\r\nCURVE provider=false shape=global unchanged n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=501 deliveries=500 listeners=1\r\nCURVE provider=false shape=global toggle n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=1001 deliveries=500 listeners=1\r\nCURVE provider=false shape=minimap layout n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=10 deliveries=0 listeners=1\r\nCURVE provider=false shape=minimap unchanged n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=11 deliveries=10 listeners=1\r\nCURVE provider=false shape=minimap toggle n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=21 deliveries=10 listeners=1\r\nCURVE provider=false shape=minimap layout n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=100 deliveries=0 listeners=1\r\nCURVE provider=false shape=minimap unchanged n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=101 deliveries=100 listeners=1\r\nCURVE provider=false shape=minimap toggle n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=201 deliveries=100 listeners=1\r\nCURVE provider=false shape=minimap layout n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=500 deliveries=0 listeners=1\r\nCURVE provider=false shape=minimap unchanged n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=501 deliveries=500 listeners=1\r\nCURVE provider=false shape=minimap toggle n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=1001 deliveries=500 listeners=1\r\nCURVE provider=false shape=missing layout n=10 completed=10 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=10 deliveries=0 listeners=1\r\nCURVE provider=false shape=missing unchanged n=10 completed=10 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=11 deliveries=10 listeners=1\r\nCURVE provider=false shape=missing toggle n=10 completed=10 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=21 deliveries=10 listeners=1\r\nCURVE provider=false shape=missing layout n=100 completed=100 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=100 deliveries=0 listeners=1\r\nCURVE provider=false shape=missing unchanged n=100 completed=100 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=101 deliveries=100 listeners=1\r\nCURVE provider=false shape=missing toggle n=100 completed=100 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=201 deliveries=100 listeners=1\r\nCURVE provider=false shape=missing layout n=500 completed=500 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=500 deliveries=0 listeners=1\r\nCURVE provider=false shape=missing unchanged n=500 completed=500 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=501 deliveries=500 listeners=1\r\nCURVE provider=false shape=missing toggle n=500 completed=500 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=1001 deliveries=500 listeners=1\r\nCURVE provider=true shape=cluster layout n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=10 deliveries=0 listeners=1\r\nCURVE provider=true shape=cluster unchanged n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=11 deliveries=10 listeners=1\r\nCURVE provider=true shape=cluster toggle n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=21 deliveries=10 listeners=1\r\nCURVE provider=true shape=cluster layout n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=100 deliveries=0 listeners=1\r\nCURVE provider=true shape=cluster unchanged n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=101 deliveries=100 listeners=1\r\nCURVE provider=true shape=cluster toggle n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=201 deliveries=100 listeners=1\r\nCURVE provider=true shape=cluster layout n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=500 deliveries=0 listeners=1\r\nCURVE provider=true shape=cluster unchanged n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=501 deliveries=500 listeners=1\r\nCURVE provider=true shape=cluster toggle n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=1001 deliveries=500 listeners=1\r\nCURVE provider=true shape=global layout n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=10 deliveries=0 listeners=1\r\nCURVE provider=true shape=global unchanged n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=11 deliveries=10 listeners=1\r\nCURVE provider=true shape=global toggle n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=21 deliveries=10 listeners=1\r\nCURVE provider=true shape=global layout n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=100 deliveries=0 listeners=1\r\nCURVE provider=true shape=global unchanged n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=101 deliveries=100 listeners=1\r\nCURVE provider=true shape=global toggle n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=201 deliveries=100 listeners=1\r\nCURVE provider=true shape=global layout n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=500 deliveries=0 listeners=1\r\nCURVE provider=true shape=global unchanged n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=501 deliveries=500 listeners=1\r\nCURVE provider=true shape=global toggle n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=1001 deliveries=500 listeners=1\r\nCURVE provider=true shape=minimap layout n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=10 deliveries=0 listeners=1\r\nCURVE provider=true shape=minimap unchanged n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=11 deliveries=10 listeners=1\r\nCURVE provider=true shape=minimap toggle n=10 completed=10 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=21 deliveries=10 listeners=1\r\nCURVE provider=true shape=minimap layout n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=100 deliveries=0 listeners=1\r\nCURVE provider=true shape=minimap unchanged n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=101 deliveries=100 listeners=1\r\nCURVE provider=true shape=minimap toggle n=100 completed=100 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=201 deliveries=100 listeners=1\r\nCURVE provider=true shape=minimap layout n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=500 deliveries=0 listeners=1\r\nCURVE provider=true shape=minimap unchanged n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=501 deliveries=500 listeners=1\r\nCURVE provider=true shape=minimap toggle n=500 completed=500 status=complete frames=0 textures=0 registrations=2 hooks=2 calls=1001 deliveries=500 listeners=1\r\nCURVE provider=true shape=missing layout n=10 completed=10 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=10 deliveries=0 listeners=1\r\nCURVE provider=true shape=missing unchanged n=10 completed=10 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=11 deliveries=10 listeners=1\r\nCURVE provider=true shape=missing toggle n=10 completed=10 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=21 deliveries=10 listeners=1\r\nCURVE provider=true shape=missing layout n=100 completed=100 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=100 deliveries=0 listeners=1\r\nCURVE provider=true shape=missing unchanged n=100 completed=100 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=101 deliveries=100 listeners=1\r\nCURVE provider=true shape=missing toggle n=100 completed=100 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=201 deliveries=100 listeners=1\r\nCURVE provider=true shape=missing layout n=500 completed=500 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=500 deliveries=0 listeners=1\r\nCURVE provider=true shape=missing unchanged n=500 completed=500 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=501 deliveries=500 listeners=1\r\nCURVE provider=true shape=missing toggle n=500 completed=500 status=complete frames=1 textures=1 registrations=2 hooks=2 calls=1001 deliveries=500 listeners=1\r\nminimap mail lifecycle: 728 checks, 0 failures; desktop production-function replay only",
+        "wallSeconds": 0.1358477
+      },
+      {
+        "path": "tests/window_runtime_spec.lua",
+        "exitCode": 0,
+        "output": "Mirror repositions after 3 lifecycle events: show=1, event=1\r\nMeter retry extra FontStrings=0; tab-switch detached objects=0\r\nWindow/runtime checks: 36, failures: 0",
+        "wallSeconds": 0.0314039
+      },
+      {
+        "path": "tests/auction_restock_followup_ui.lua",
+        "exitCode": 0,
+        "output": "Auction restock per-item follow-up UI: 63801 checks PASS; 5 client profiles plus193/500/1000 overflow; native pixels/clipping/input/controller/taint NOT RUN",
+        "wallSeconds": 0.8124513
+      },
+      {
+        "path": "tests/vendor_logistics_button.lua",
+        "exitCode": 0,
+        "output": "Vendor Restock button, merged temporary rows and common click path passed",
+        "wallSeconds": 0.0227524
+      },
+      {
+        "path": "tests/bank_restock_icon.lua",
+        "exitCode": 0,
+        "output": "bank restock icon: 2100 checks passed (five clients; native/Baganator; cold/warm merchant)",
+        "wallSeconds": 0.1794754
+      },
+      {
+        "path": "tests/mail_restock.lua",
+        "exitCode": 0,
+        "output": "Mail restock: 4500 checks PASS /20 client-provider-timer profiles",
+        "wallSeconds": 2.0496459
+      },
+      {
+        "path": "tests/forever_mount_config.lua",
+        "exitCode": 0,
+        "output": "Forever mount config: 317 checks PASS",
+        "wallSeconds": 0.0408848
+      },
+      {
+        "path": "tests/bag_free_slots.lua",
+        "exitCode": 0,
+        "output": "shared bag counts: 1102 checks across five branches, native/legacy/timerless APIs; 4 regressions rejected",
+        "wallSeconds": 0.027671
+      },
+      {
+        "path": "tests/micro_border_screen_fit.lua",
+        "exitCode": 0,
+        "output": "MicroMenu screen border: 6480 checks PASS; actual factory/fitter; both styles; screen/menu scales; left/right/bottom clipping; matched backdrop; unchanged content; static cache; combat guard; native pixels/controller pending",
+        "wallSeconds": 0.1820918
+      },
+      {
+        "path": "Bars/_tmp_barsmoke.lua",
+        "exitCode": 1,
+        "output": "ROSTER_MACROS order=bars-first case=join callbacks=1 snapshots=1 evalRequests=1 parses=2\r\nROSTER_MACROS order=bars-first case=convert callbacks=1 snapshots=1 evalRequests=1 parses=2\r\nROSTER_MACROS order=bars-first case=unchanged callbacks=1 snapshots=1 evalRequests=1 parses=0\r\nROSTER_MACROS order=bars-first case=return-to-party callbacks=1 snapshots=1 evalRequests=1 parses=2\r\nROSTER_MACROS order=bars-first case=leave callbacks=1 snapshots=1 evalRequests=1 parses=2\r\nROSTER_MACROS order=extra-first case=join callbacks=1 snapshots=1 evalRequests=1 parses=2\r\nROSTER_MACROS order=extra-first case=convert callbacks=1 snapshots=1 evalRequests=1 parses=2\r\nROSTER_MACROS order=extra-first case=unchanged callbacks=1 snapshots=1 evalRequests=1 parses=0\r\nROSTER_MACROS order=extra-first case=return-to-party callbacks=1 snapshots=1 evalRequests=1 parses=2\r\nROSTER_MACROS order=extra-first case=leave callbacks=1 snapshots=1 evalRequests=1 parses=2\r\nROSTER_MACROS order=extra-only case=join callbacks=1 snapshots=1 evalRequests=1 parses=2\r\nROSTER_MACROS order=extra-only case=convert callbacks=1 snapshots=1 evalRequests=1 parses=2\r\nROSTER_MACROS order=extra-only case=unchanged callbacks=1 snapshots=1 evalRequests=1 parses=0\r\nROSTER_MACROS order=extra-only case=return-to-party callbacks=1 snapshots=1 evalRequests=1 parses=2\r\nROSTER_MACROS order=extra-only case=leave callbacks=1 snapshots=1 evalRequests=1 parses=2\r\nROSTER_MACROS order=bars-only case=join callbacks=1 snapshots=1 evalRequests=1 parses=2\r\nROSTER_MACROS order=bars-only case=convert callbacks=1 snapshots=1 evalRequests=1 parses=2\r\nROSTER_MACROS order=bars-only case=unchanged callbacks=1 snapshots=1 evalRequests=1 parses=0\r\nROSTER_MACROS order=bars-only case=return-to-party callbacks=1 snapshots=1 evalRequests=1 parses=2\r\nROSTER_MACROS order=bars-only case=leave callbacks=1 snapshots=1 evalRequests=1 parses=2\r\nbars refresh: 17599 checks passed; 19 production mutations rejected\r\nbars contract regression: 469 production checks across five clients; 13 mutations rejected\r\nBlizzard script ownership: 26 checks passed; 6 native-owner mutations rejected\r\nCombat grid depletion transitions: 672 checks, 0 failures\r\nsource contract FAILED (2)\r\n  NamePlates/ must not contain NamePlateAurasMixin.\r\n  NamePlates/ must not contain NamePlateAuraItemMixin",
+        "wallSeconds": 2.5567926
+      },
+      {
+        "path": "Bars/_tmp_forevercontrolsmoke.lua",
+        "exitCode": 0,
+        "output": "Forever held hover page=1 attribute setters=20151/5742\r\nHOVER_OCCUPANCY|1|20151|5742|0|0\r\nForever held hover page=2 attribute setters=20151/5742\r\nHOVER_OCCUPANCY|2|20151|5742|0|0\r\nForever control smoke passed: 25920 native mouse/key/mini actions; consumed keyboard globals, combat entry/exit, empty columns, modifiers, promotion, overlay restoration, v8 input, native collectors and failed-engine probe",
+        "wallSeconds": 8.1319515
+      }
+    ],
+    "syntaxPassed": 1281,
+    "upvalueMax": 52,
+    "scope": "Canonical UV and native art restoration, directional T/X shadows, cast divider fit, strip and slot art, action geometry, font lifecycle and locale fallback.",
+    "baselineFailure": "The general bars smoke rejects pre-existing nameplate observer references present in the archived Countdown.lua."
+  },
+  "nativeResult": "Pending",
+  "nativeScope": "In-game visuals, controller focus, combat taint and input remain pending."
+}

@@ -141,9 +141,14 @@ for _, client in ipairs({ "Retail", "Forever", "MoP", "Era", "Anniversary" }) do
                 "the later mana purchase reuses its own fresh catalogue rather than rescanning")
 
             A, st, env, best = potions(legacy, auctionator, syndicator)
-            st.uncached[201] = true; Open(A, st)
-            check(A.offer and A.offer.itemID == 300 and A.PotionRowBlocked({ tierKind = "healPotion", itemID = 100 }),
-                "an unresolved healing kind stays blocked while its metadata cannot poison a mana-only job")
+            st.uncached[201], st.upgradeChoice = true, nil
+            Open(A, st)
+            local choices = {}
+            for _, choice in ipairs(A.GetUpgradeProposals()) do choices[choice.kind] = choice.candidate.itemID end
+            check(choices.healPotion == 200 and choices.manaPotion == 300
+                and not A.PotionRowBlocked({ tierKind = "healPotion", itemID = 100 })
+                and A.PotionRowBlocked({ tierKind = "healPotion", itemID = 201 }),
+                "one unresolved healing SKU stays blocked while verified healing and mana choices remain available")
 
             A, st, env, best = potions(legacy, auctionator, syndicator)
             best.Persist.GetRoot().refs = {}; Open(A, st)

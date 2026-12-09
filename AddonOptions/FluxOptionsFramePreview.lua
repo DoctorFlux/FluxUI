@@ -119,7 +119,7 @@ local function Fill(parent, layer)
 end
 
 local function Text(parent, font)
-    local text = parent:CreateFontString(nil, "OVERLAY", font or "GameFontHighlightSmall")
+    local text = (_G.FluxThemeText or parent.CreateFontString)(parent, nil, "OVERLAY", font or "GameFontHighlightSmall")
     text:SetWordWrap(false)
     return text
 end
@@ -467,9 +467,11 @@ function Preview.Create(parent, onPart, onUnit)
         local group = ui.activeGroup
         if group then
             local play = ns.UnitFrames.PlayOptionsGroupAnimation
-            if play and play(group.frame, group.members, group.count, group.compact, function()
+            local compact = group.compact
+            -- Compact playback changes values without exposing a new cast hotspot.
+            if play and play(group.frame, group.members, group.count, compact, function()
                 if group == ui.activeGroup and group.frame:IsVisible() then BindGroupHits(ui, group) end
-            end) then
+            end) and not compact then
                 BindGroupHits(ui, group)
             end
             return

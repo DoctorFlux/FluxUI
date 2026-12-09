@@ -1,4 +1,4 @@
--- Focused Forever SAO 2.8.9 bridge and renderer regression.
+-- Focused Forever SAO bridge and renderer regression.
 local source = assert(loadfile((arg and arg[1]) or "Core/ButtonFX/Glow.lua"))
 local checks = 0
 local function check(value, label)
@@ -62,21 +62,30 @@ _G.hooksecurefunc = function(tbl, key, hook)
 	end
 end
 _G.C_SpellActivationOverlay = { IsSpellOverlayed = function() return nativeResult end }
-local barrageAura
-_G.C_UnitAuras = { GetPlayerAuraBySpellID = function(id)
-	check(id == 400589, "Forever aura fallback queries Missile Barrage")
-	return barrageAura
-end }
+local auraReads = 0
+_G.C_UnitAuras = setmetatable({}, { __index = function()
+	return function()
+		auraReads = auraReads + 1
+		return { spellId = 400589 }
+	end
+end })
 _G.SpellActivationOverlayLABBinder = {}
-_G.SpellActivationOverlayDB = { glow = { enabled = true } }
+_G.SpellActivationOverlayDB = { glow = { enabled = true }, alert = { enabled = true } }
 local sao = {
 	AddGlow = function() end,
 	AddGlowNumber = function() end,
 	RemoveGlow = function() end,
 	ShowAllOverlays = function() end,
 	HideOverlays = function() end,
+	ApplyGlowingButtonsToggle = function(self)
+		self.appliedGlowSetting = SpellActivationOverlayDB.glow.enabled
+	end,
+	ApplySpellAlertOpacity = function(self)
+		self.appliedAlertSetting = SpellActivationOverlayDB.alert.enabled
+	end,
 }
 _G.SpellActivationOverlayAddonFrame = {
+	GetEffectiveAlpha = function() return 1 end,
 	GetScript = function()
 		local privateSAO = sao
 		return function()
@@ -87,12 +96,19 @@ _G.SpellActivationOverlayAddonFrame = {
 }
 local handlers = {}
 local rankReady = false
+local spellNames = {
+	[400640] = "Eislanze", [30455] = "Eislanze", [1240047] = "Eislanze",
+	[686] = "Shadow Bolt", [6353] = "Soul Fire", [635] = "Holy Light", [15237] = "Holy Nova",
+	[11366] = "Pyroblast", [403] = "Lightning Bolt", [2912] = "Starfire", [1752] = "Sinister Strike",
+	[19434] = "Aimed Shot", [3044] = "Arcane Shot", [1978] = "Serpent Sting",
+}
 local ns = { Flux = {
 	Client = { isForever = true, isPreDF = false, isAnyClassic = false },
 	Events = { Register = function(event, fn) handlers[event] = fn end },
 	ButtonFX = {},
 	Spell = { GetName = function(id)
 		if id == 5143 or (id == 5144 and rankReady) then return "Arcane Missiles" end
+		return spellNames[id]
 	end, GetTexture = function(id)
 		if id == 5143 then return secret end
 		if id == 1337 then return 111 end
@@ -102,40 +118,28 @@ source("_FluxUI", ns)
 local glow = ns.Flux.ButtonFX.Glow
 glow.OnChange(function() calls.notify = calls.notify + 1 end)
 glow.Start()
+local readiness = {}
+glow.OnChange(function(reason)
+	if reason == "sao.ready" then readiness[#readiness + 1] = sao.appliedGlowSetting end
+end)
+SpellActivationOverlayDB.glow.enabled = false
+sao:ApplyGlowingButtonsToggle()
+SpellActivationOverlayDB.glow.enabled = true
+sao:ApplyGlowingButtonsToggle()
+check(#readiness == 2 and readiness[1] == false and readiness[2] == true,
+	"global SAO toggle refreshes readiness after applying either option state")
 check(not glow.Want(1337), "inactive Forever spell stays dark")
 check(not glow.Want(5143), "inactive Missile Barrage stays dark")
-barrageAura = { spellId = 400589 }
-check(glow.Want(5143), "Forever Missile Barrage lights Arcane Missiles")
-check(not glow.Want(5144), "unknown rank waits for spell-name data")
 rankReady = true
-check(glow.Want(5144), "ranked Arcane Missiles also lights")
 check(glow.FaceShowsSpell(12345, 5143) == nil,
 	"unreadable combat spell texture is unknown, not a mismatched icon")
 check(glow.FaceShowsSpell(222, 1337) == false, "known different icon still rejects a stale face")
-SpellActivationOverlayDB.glow.enabled = false
-check(not glow.Want(5143), "disabled SAO glow setting stays dark")
-SpellActivationOverlayDB.glow.enabled = true
-handlers.UNIT_AURA("UNIT_AURA", "player")
-check(calls.notify > 0, "player aura change refreshes every Flux surface")
-barrageAura = nil
-check(not glow.Want(5143), "Missile Barrage expiration clears the glow")
+nativeResult = true
+sao:AddGlowNumber(400589, 5143)
+handlers.SPELL_ACTIVATION_OVERLAY_GLOW_SHOW(nil, 5143)
+check(not glow.Want(5143) and not glow.Want(5144),
+	"neither the native nor the ordinary SAO button path paints a mapped Forever spell or its rank")
 inCombat = true
-barrageAura = secret
-sao.ShowAllOverlays({}, 400589)
-check(glow.Want(5143), "SAO screen activation drives glow with restricted combat aura")
-check(glow.Want(5144), "combat activation covers Arcane Missiles ranks")
-local screen = { out = false }
-function screen:IsShown() return true end
-screen.animOut = { IsPlaying = function() return screen.out end }
-sao.Frame = { overlaysInUse = { [400589] = { screen } } }
-check(glow.Want(5143), "live SAO overlay confirms the combat proc")
-screen.out = true
-check(not glow.Want(5143), "fading SAO overlay cannot pin a stale button glow")
-sao.HideOverlays({}, 400589)
-check(not glow.Want(5143), "SAO combat deactivation clears the button glow")
-sao.Frame = nil
-barrageAura = nil
-inCombat = false
 nativeResult = secret
 check(not glow.Want(1337), "secret native result cannot create a false glow")
 handlers.SPELL_ACTIVATION_OVERLAY_GLOW_SHOW(nil, secret)
@@ -148,7 +152,7 @@ nativeResult = false
 inCombat = true
 sao:AddGlowNumber(9001, 1337)
 check(glow.Want(1337), "private Forever SAO AddGlowNumber reaches Flux")
-check(calls.notify > 0, "SAO activation requests shared bar/EBS refresh")
+check(calls.notify > 0, "unmapped SAO activation requests shared bar/EBS refresh")
 inCombat = false
 
 inCombat = true
@@ -206,6 +210,22 @@ sao:RemoveGlow(9001)
 -- This fixture's SAO stub does not maintain its private table; the hook still
 -- proves notification, while production's RemoveGlow supplies the paired state.
 check(calls.notify > 1, "SAO deactivation requests shared refresh")
+
+local stockSpell = 111
+local stock = { __sao = { GetGlowID = function() return stockSpell end } }
+local sameSpell = { __sao = { GetGlowID = function() return 111 end } }
+lbg.ShowOverlayGlow(stock)
+check(glow.SaoMembership(111) and stock._fluxLbgGlowSpell == nil,
+	"native button glow membership is tracked without writing a field to the button")
+lbg.ShowOverlayGlow(stock)
+lbg.ShowOverlayGlow(sameSpell)
+stockSpell = 222
+lbg.HideOverlayGlow(stock)
+check(glow.SaoMembership(111) and not glow.SaoMembership(222) and stock._fluxLbgGlowSpell == nil,
+	"hiding a changed face releases only its previously shown spell")
+lbg.HideOverlayGlow(sameSpell)
+check(not glow.SaoMembership(111), "duplicate shows do not leave a stale glow after both buttons hide")
+
 local modernStarts = 0
 _G.C_Texture = { GetAtlasInfo = function() return {} end }
 local modernLib = { ProcGlow_Start = function(widget)
@@ -254,109 +274,157 @@ check(modernStarts == 1 and calls.show == oldClassicShows,
 check(not glow.Transfer(modernWidget, {}), "prepared Retail frame stays on its secure button")
 check(type(glow.Diagnostics()) == "string", "combat diagnostic reads plain counters")
 
--- The Forever secret-aura bridge must let AuraContainer own both animation
--- edges. Flux cannot inspect the secret aura or call Show in combat.
+-- The ordinary display path uses one prewarmed frame for the visible spell face.
 inCombat = false
-_G.C_Secrets = { GetSpellAuraSecrecy = function() return 1 end }
-_G.C_AddOns = { IsAddOnLoaded = function() return true end }
-local secureButton
-_G.CreateFrame = function(kind, _, parent)
-	if kind == "AuraContainer" then
-		local box = { parent = parent }
-		function box:SetAllPoints() end
-		function box:EnableMouse() end
-		function box:SetEditModePreviewEnabled() end
-		function box:AddAuraSlot(key, filter, options)
-			check(key == "missileBarrage" and filter == "HELPFUL"
-				and options.candidateFilters.includeSpellIDs[400589],
-				"secure slot filters the SAO Missile Barrage aura")
-			secureButton = {
-				SetAllPoints = function() end,
-				EnableMouse = function() end,
-				AddAuraShownAnimation = function(self, animation) self.animation = animation end,
-			}
-			options.initializeFrame(secureButton)
-		end
-		function box:SetUnit(unit)
-			if inCombat then error("protected unit change in combat") end
-			self.unit = unit
-		end
-		function box:SetEnabled(enabled) self.enabled = enabled end
-		function box:SetShown(shown)
-			if inCombat then error("protected show in combat") end
-			self.shown = shown
-		end
-		function box:SetAlpha(alpha) self.alpha = alpha end
-		function box:Hide() self.shown = false end
-		return box
-	end
-	local alert = {
-		ProcLoop = {
+local driver
+local screenBirths = 0
+_G.C_CurveUtil = {
+	EvaluateColorValueFromBoolean = function(value, whenTrue, whenFalse)
+		return value and whenTrue or whenFalse
+	end,
+}
+_G.CreateFrame = function(kind, _, parent, template)
+	check(kind ~= "AuraContainer", "ordinary fixture has no registered native display rule")
+	local frame = { scripts = {}, alpha = 1 }
+	function frame:SetScript(key, handler) self.scripts[key] = handler end
+	function frame:Show() self.shown = true end
+	function frame:Hide() self.shown = false end
+	function frame:IsShown() return self.shown end
+	function frame:IsVisible() return self.shown end
+	function frame:SetAlpha(alpha) self.alpha = alpha end
+	function frame:SetPoint() end
+	function frame:SetAllPoints() end
+	function frame:SetSize() end
+	function frame:EnableMouse() end
+	if template == "ActionButtonSpellAlertTemplate" then
+		assert(parent and not inCombat, "button alert is prepared on its widget outside combat")
+		screenBirths = screenBirths + 1
+		frame.ProcLoop = {
 			Play = function(self) self.playing = true end,
 			Stop = function(self) self.playing = false end,
-		},
-		SetSize = function() end, SetPoint = function() end,
-		Show = function(self) self.shown = true end,
-	}
-	return alert
+			IsPlaying = function(self) return self.playing or false end,
+		}
+	elseif kind == "Frame" and not parent then
+		driver = frame
+	end
+	return frame
 end
-local missileWidget = { FluxButton = { SpellId = 5143 }, GetSize = function() return 36, 36 end }
-glow.InstallSAO(missileWidget)
-check(missileWidget._fluxSecureMissileGlow and secureButton.animation
-	and missileWidget._fluxSecureMissileGlow.unit == "player"
-	and missileWidget._fluxSecureMissileGlow.alpha == 1,
-	"matching button gets an active secure aura slot before combat")
-barrageAura = { spellId = 400589 }
-check(not glow.Want(5143), "old readable fallback cannot paint a second stale glow")
+
+local function spellWidget(id)
+	return { FluxButton = { SpellId = id }, GetSize = function() return 36, 36 end }
+end
+local function expectAuras(spellID, ...)
+	local auras = {}
+	glow.CollectSecureAuraSpell(spellID, auras)
+	local matches = true
+	for _, auraID in ipairs({ ... }) do
+		matches = matches and auras[auraID] == true
+		auras[auraID] = nil
+	end
+	check(matches and not next(auras), ("action %d selects its exact SAO effect set"):format(spellID))
+end
+expectAuras(2912, 408255)
+for _, shot in ipairs({ 19434, 3044, 409433, 1293020, 1218240, 409593, 2643, 19503, 1310687, 437123 }) do
+	expectAuras(shot, 415407)
+end
+expectAuras(5143, 400589)
+expectAuras(5144, 400589)
+for _, rank in ipairs({ 30455, 400640, 1312002, 1240044, 1240045, 1240046, 1240047 }) do
+	expectAuras(rank, 400670, 5276)
+end
+expectAuras(11366, 400625)
+expectAuras(635, 53672)
+expectAuras(15237, 1284536)
+for _, skill in ipairs({ 1752, 53, 8676, 399960, 14278 }) do
+	expectAuras(skill, 14143)
+end
+expectAuras(403, 16246, 408505)
+for _, spell in ipairs({ 421, 8042, 8050, 8056, 408341, 408490 }) do
+	expectAuras(spell, 16246)
+end
+expectAuras(686, 17941)
+expectAuras(6353, 440873)
+for _, counter in ipairs({ 1495, 14251, 7384, 6572, 402927 }) do
+	expectAuras(counter, counter)
+end
+expectAuras(1337)
+expectAuras(1978)
+
+local macroAuras = {}
+glow.CollectSecureAuraText("/cast [mod:ctrl] ARCANE MISSILES; [mod:shift] eislanze; Frostbolt", macroAuras)
+check(macroAuras[400589] and macroAuras[400670] and macroAuras[5276] and not macroAuras[17941],
+	"both inactive localized macro branches are recognized before combat")
+local numericAuras = {}
+glow.CollectSecureAuraText("/cast [mod] 400640; Frostbolt", numericAuras)
+check(numericAuras[400670] and numericAuras[5276] and not numericAuras[400589],
+	"numeric spell branch prepares only its own effects")
+local slotAuras = {}
+ns.Flux.ButtonFX.SpellIdFromAction = function(slot) if slot == 1 then return 30455 end end
+ns.Flux.Bars = { SlotProgram = {
+	GetIdle = function(slot) if slot == 1 then return "/cast [mod:ctrl] Arcane Missiles" end end,
+	GetHover = function(slot) if slot == 1 then return "/cast Shadow Bolt" end end,
+} }
+glow.CollectSecureAuraSlot(1, slotAuras)
+check(slotAuras[400670] and slotAuras[5276] and slotAuras[400589] and slotAuras[17941] and not slotAuras[440873],
+	"slot preparation combines plain action, idle and hover macro identities")
+
+local mini = spellWidget(1337)
+glow.EnsureSecureAura(mini, macroAuras)
+local art = assert(mini._fluxSaoScreenGlow and mini._fluxSaoScreenGlow.frame)
+check(screenBirths == 1 and art.alpha == 0 and not (driver and driver.shown),
+	"prewarming several overlay effects prepares one dark frame without active sampling")
+local badge = spellWidget(1337)
+glow.EnsureSecureAura(badge, numericAuras)
+local badgeArt = assert(badge._fluxSaoScreenGlow and badge._fluxSaoScreenGlow.frame)
+glow.EnsureSecureAura(badge, numericAuras)
+check(screenBirths == 2 and badgeArt.alpha == 0, "each reachable face reuses its single prepared frame")
+
+local function overlay()
+	return { IsVisible = function() return true end, GetEffectiveAlpha = function() return 1 end }
+end
+SpellActivationOverlayAddonFrame.overlaysInUse = {
+	[400589] = { overlay() },
+	[400670] = { overlay() },
+	[5276] = { overlay() },
+}
+local function tick()
+	if driver and driver.shown and driver.scripts.OnUpdate then
+		driver.scripts.OnUpdate(driver, 0.016)
+	end
+end
 inCombat = true
-secureButton.animation:Play()
-check(secureButton.animation.playing, "secure aura assignment starts Retail proc loop in combat")
-secureButton.animation:Stop()
-check(not secureButton.animation.playing, "secure aura removal stops Retail proc loop in combat")
-inCombat = false
-missileWidget.FluxButton.SpellId = 1337
-glow.InstallSAO(missileWidget)
-check(missileWidget._fluxSecureMissileGlow.unit == "player"
-	and missileWidget._fluxSecureMissileGlow.alpha == 0,
-	"out of combat action change masks the prepared aura slot")
-missileWidget.FluxButton.SpellId = 5143
-glow.InstallSAO(missileWidget)
-check(missileWidget._fluxSecureMissileGlow.unit == "player"
-	and missileWidget._fluxSecureMissileGlow.alpha == 1,
-	"returning to Arcane Missiles restores its secure slot")
+glow.SyncSecureAura(mini, 400640, true)
+tick()
+check(art.alpha == 1 and badgeArt.alpha == 0 and screenBirths == 2,
+	"combat shows the selected mapped spell using its prepared frame")
+glow.SyncSecureAura(mini, 1337, true)
+glow.SyncSecureAura(badge, 1240047, true)
+tick()
+check(art.alpha == 0 and badgeArt.alpha == 1,
+	"ranked Ice Lance follows a reverse badge in combat")
+glow.SyncSecureAura(badge, 1240047, false)
+tick()
+check(badgeArt.alpha == 0 and not driver.shown, "hiding the final mapped face parks the shared sampler")
+
+glow.SyncSecureAura(mini, 5144, true)
+tick()
+check(art.alpha == 1, "prepared frame can switch to another mapped ranked spell")
 SpellActivationOverlayDB.glow.enabled = false
-glow.InstallSAO(missileWidget)
-check(missileWidget._fluxSecureMissileGlow.unit == "none"
-	and missileWidget._fluxSecureMissileGlow.alpha == 0,
-	"disabling SAO glow disables the prepared secure slot")
+glow.SyncSecureAura(mini, 5144, true)
+tick()
+check(art.alpha == 0, "the SAO button glow toggle masks the prepared frame")
 SpellActivationOverlayDB.glow.enabled = true
-glow.InstallSAO(missileWidget)
-check(missileWidget._fluxSecureMissileGlow.unit == "player"
-	and missileWidget._fluxSecureMissileGlow.alpha == 1,
-	"reenabling SAO glow restores the prepared secure slot")
-check(glow.MayShowSecureAuraText("/cast [mod:shift] Arcane Missiles; Frostbolt"),
-	"inactive modifier branch is recognized before combat")
-local miniWidget = { FluxButton = { SpellId = 1337 }, GetSize = function() return 36, 36 end }
-glow.EnsureSecureAura(miniWidget, true)
-check(miniWidget._fluxSecureMissileGlow and miniWidget._fluxSecureMissileGlow.alpha == 0,
-	"mini destination is prewarmed while it shows another spell")
-local badgeWidget = { FluxButton = { SpellId = 1337 }, GetSize = function() return 36, 36 end }
-glow.EnsureSecureAura(badgeWidget, true)
-check(badgeWidget._fluxSecureMissileGlow and badgeWidget._fluxSecureMissileGlow.alpha == 0,
-	"hidden badge destination is prewarmed before combat")
-inCombat = true
-glow.SyncSecureAura(missileWidget, 1337, true)
-glow.SyncSecureAura(miniWidget, 5143, true)
-check(missileWidget._fluxSecureMissileGlow.alpha == 0
-	and miniWidget._fluxSecureMissileGlow.alpha == 1,
-	"combat modifier swap moves visible Retail glow to the mini face")
-glow.SyncSecureAura(miniWidget, 1337, true)
-glow.SyncSecureAura(badgeWidget, 5143, true)
-check(miniWidget._fluxSecureMissileGlow.alpha == 0
-	and badgeWidget._fluxSecureMissileGlow.alpha == 1,
-	"combat reverse badge swap moves visible glow to the badge")
-glow.SyncSecureAura(badgeWidget, 5143, false)
-check(badgeWidget._fluxSecureMissileGlow.alpha == 0,
-	"hidden badge cannot retain the proc glow")
+glow.SyncSecureAura(mini, secret, true)
+tick()
+check(art.alpha == 0, "an opaque action spell cannot reveal a mapped glow")
+check(auraReads == 0, "mapped glow neither reads player auras nor asks for native aura state")
+check(screenBirths == 2, "combat handoffs create no additional frame")
+
 inCombat = false
+local retail = { Flux = { Client = {}, ButtonFX = {} } }
+source("_FluxUI", retail)
+local unrelatedWidget = spellWidget(400640)
+retail.Flux.ButtonFX.Glow.EnsureSecureAura(unrelatedWidget, numericAuras)
+check(not unrelatedWidget._fluxSaoScreenGlow and screenBirths == 2,
+	"other clients do not prepare the Forever SAO screen bridge")
 print("Forever SAO glow: " .. checks .. " checks passed")

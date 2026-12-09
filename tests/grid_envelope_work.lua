@@ -66,6 +66,31 @@ local function fixture(baseline)
     local ui = frame("info")
     local trinket = frame("trinket")
     local envelope = frame("envelope")
+    local pointNames, relatives = {}, {}
+    local anchorCalls = { writes = 0, reads = 0 }
+    local setPoint, clearAllPoints = envelope.SetPoint, envelope.ClearAllPoints
+    function envelope:ClearAllPoints()
+        anchorCalls.writes = anchorCalls.writes + 1
+        pointNames, relatives = {}, {}
+        clearAllPoints(self)
+    end
+    function envelope:SetPoint(point, relative, ...)
+        anchorCalls.writes = anchorCalls.writes + 1
+        if not relatives[point] then pointNames[#pointNames + 1] = point end
+        relatives[point] = relative
+        setPoint(self, point, relative, ...)
+    end
+    function envelope:GetNumPoints()
+        anchorCalls.reads = anchorCalls.reads + 1
+        return #pointNames
+    end
+    function envelope:GetPoint(index)
+        anchorCalls.reads = anchorCalls.reads + 1
+        local point = pointNames[index]
+        local data = self.points[point]
+        if data then return point, relatives[point], data[2], data[3] or 0, data[4] or 0 end
+    end
+    state.anchorCalls = anchorCalls
     local function run(path)
         assert(load(read(path, baseline), "@" .. path, "t", env))("_FluxUI", { Flux = env.Flux })
     end
@@ -98,11 +123,12 @@ local function fixture(baseline)
     env.modelInfo, env.modelEnvelope, env.modelUpdateInfo = ui, envelope, updateInfo
 
     local border = read("Layout/UnifiedBorder.lua", baseline)
+    local pointHelpers = slice(border, "local function GapPointMatches(", "local function GapAnchorsMatch(")
     local body = slice(border, "local lastBorderLayoutHash", "--- Unified micro+status chrome")
     local arrowCode = border:find("local function RefreshBorderArrows()", 1, true)
         and slice(border, "local function RefreshBorderArrows()", "local function CreateBorderFrame()") or ""
     env.FluxUnifiedBorder = assert(load("local UnifiedBorder = {}; local borderFrame = modelEnvelope\n"
-        .. arrowCode .. body .. "\nUnifiedBorder.UpdateBorder = UpdateBorder; return UnifiedBorder", "@actual-envelope", "t", env))()
+        .. arrowCode .. pointHelpers .. body .. "\nUnifiedBorder.UpdateBorder = UpdateBorder; return UnifiedBorder", "@actual-envelope", "t", env))()
     local writeBorder = env.FluxUnifiedBorder.UpdateBorder
     env.FluxUnifiedBorder.UpdateBorder = function()
         if not state.locked then state.envelope = state.envelope + 1; record("envelope") end
@@ -222,5 +248,54 @@ fallback.env.FluxUnifiedBorder = nil
 fallback.combat:Relayout()
 fallback.drain()
 check(fallback.info == 2, "standalone Info size notification and grid refresh remain available")
+-- A size-only change moves the attached content without changing its native points.
+local resize = fixture()
+resize.apply()
+resize.drain()
+resize.env.FluxTrinketMenuManager.UpdateAnchor = function() end
+local invalidations = 0
+resize.env.FluxBorder.Junctions.Invalidate = function(_, _, owner)
+    check(owner == resize.env.modelEnvelope, "ordinary envelope invalidation stays local")
+    invalidations = invalidations + 1
+end
+local function moveResizeContent(delta)
+    resize.trinket.x = resize.trinket.x + delta
+    resize.ui.x = resize.trinket.x
+end
+local calls, frame = resize.anchorCalls, resize.env.modelEnvelope
+local writes, reads, commits = calls.writes, calls.reads, resize.commits
+for i = 1, 40 do
+    moveResizeContent(0.5)
+    resize.apply()
+    resize.drain()
+end
+check(calls.writes == writes and calls.reads - reads == 200 and resize.commits - commits == 40 and invalidations == 40,
+    "ordinary display squeeze keeps matching envelope anchors and its existing border commit")
+reads = calls.reads
+resize.border.UpdateAfterGridLayout()
+check(calls.reads == reads, "an unchanged ordinary layout keeps its cheap early return")
+frame.points.RIGHT[3] = 27
+moveResizeContent(1)
+resize.apply()
+resize.drain()
+check(calls.writes - writes == 5 and frame.points.RIGHT[3] == 0,
+    "a moved native point uses the ordinary clear and four anchor writes")
+writes = calls.writes
+local getPoint = frame.GetPoint
+frame.GetPoint = function() error("unreadable native point") end
+moveResizeContent(1)
+resize.apply()
+resize.drain()
+check(calls.writes - writes == 5, "a throwing native point getter preserves the ordinary writer")
+writes = calls.writes
+frame.GetPoint = getPoint
+local opaque = {}
+resize.env.issecretvalue = function(value) return value == opaque end
+frame.points.RIGHT[3] = opaque
+moveResizeContent(1)
+resize.apply()
+resize.drain()
+check(calls.writes - writes == 5 and frame.points.RIGHT[3] == 0,
+    "unreadable native point values retain the ordinary repair")
 print(("Grid envelope work: %d checks; actual grid, Info hook, envelope and strip paths. Native latency and pixels pending.")
     :format(checks))

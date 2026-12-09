@@ -23,10 +23,16 @@ local function fixture(legacy, requested)
     function result.prepare()
         return A.PrepareLogistics(entry, entry.quantity, authorize, observe, true)
     end
-    function result.press()
+    function result.press(selected)
         st.hardware = true
-        A.ClickPrimary()
+        A.ClickPrimary(selected)
         st.hardware = false
+    end
+    function result.execute()
+        st.hardware = true
+        local ok, status = A.ExecuteLogistics(entry, entry.quantity, authorize, observe)
+        st.hardware = false
+        return ok, status
     end
     return A, st, env, entry, result
 end
@@ -163,6 +169,66 @@ do
     local phase, reason = A.GetLogisticsState(entry, 2)
     check(not phase and reason == "noOffer" and not st.calls.buyItem,
         "a group of single noncommodity listings cannot satisfy the minimum")
+end
+
+local function vendorCommodity()
+    local A, st, _, entry, result = fixture(false)
+    -- An accepted two-item order can beat the merchant's compulsory five-item
+    -- bundle even when its per-item auction price matches the vendor's.
+    st.settings.merchantSources = { [100] = { unlimited = true, unitPrice = 10,
+        priceNumerator = 50, priceDenominator = 5 } }
+    entry.minQuantity, entry.maxUnitPrice, entry.maxTotalPrice = 2, 49, 49
+    st.offers = { { itemID = 100, quantity = 2, unitPrice = 8, numOwnerItems = 0 } }
+    return A, st, entry, result
+end
+
+for _, quote in ipairs({
+    { unitPrice = 10, total = 20 },
+    { unitPrice = 11, total = 19 },
+    { unitPrice = 8, total = 16, cheaper = true },
+}) do
+    local A, st, entry, result = vendorCommodity()
+    check(result.prepare(), "a queued vendor commodity prepares a native search")
+    st.result()
+    check(A.IsLogisticsPrimaryReady(entry) and not st.calls.quote,
+        "the tab recognizes a verified per-item discount without starting a quote")
+    result.press(entry)
+    check(st.calls.quote == 1 and A.state == "quoting" and not st.calls.confirm,
+        "one tab press requests an exact quote for the accepted order")
+    st.emit("COMMODITY_PRICE_UPDATED", quote.unitPrice, quote.total)
+    if quote.cheaper then
+        check(st.calls.confirm == 1 and result.receipt and result.receipt.quantity == 2
+            and result.receipt.totalCopper == quote.total,
+            "the retained per-item discount confirms the exact queued order")
+    else
+        check(not st.calls.confirm and not result.receipt and A.status == "overCap" and not A.transaction,
+            "a tab quote reaching the vendor unit price is rejected even within accepted bundle limits")
+    end
+end
+
+do
+    local A, st, entry, result = vendorCommodity()
+    check(result.prepare(), "a lower native offer prepares before the merchant benchmark changes")
+    st.result()
+    check(A.IsLogisticsPrimaryReady(entry), "the original benchmark makes the tab order actionable")
+    st.settings.merchantSources[100] = { unlimited = true, unitPrice = 8 }
+    result.press(entry)
+    check(not A.IsLogisticsPrimaryReady(entry) and not st.calls.quote and not result.receipt,
+        "a newly equal vendor unit price prevents even opening a quote from the tab")
+end
+
+do
+    local A, st, _, result = vendorCommodity()
+    A.frame:Hide()
+    check(not A.active and result.prepare(), "companion shopping can prepare with the Restock tab closed")
+    st.result()
+    local ok, status = result.execute()
+    check(ok and status == "quoting" and st.calls.quote == 1,
+        "the direct companion press opens its accepted bundle comparison")
+    st.emit("COMMODITY_PRICE_UPDATED", 11, 19)
+    check(st.calls.confirm == 1 and result.receipt and result.receipt.quantity == 2
+        and result.receipt.totalCopper == 19,
+        "the direct companion confirms an accepted invoice that beats the full merchant bundle")
 end
 
 print(("Auction logistics exact stack approvals: %d focused checks passed."):format(checks))

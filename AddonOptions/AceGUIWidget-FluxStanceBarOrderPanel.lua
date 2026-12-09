@@ -465,13 +465,13 @@ local function EnsureAddSlot(widget, content)
         end
         slot._iconBtn = iconBtn
 
-        local plus = iconBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        local plus = (_G.FluxThemeText or iconBtn.CreateFontString)(iconBtn, nil, "OVERLAY", "GameFontNormalLarge")
         plus:SetPoint("CENTER", iconBtn, "CENTER", 0, 0)
         plus:SetText("+")
         plus:SetTextColor(0.95, 0.86, 0.45)
         slot._plus = plus
 
-        local bindLabel = slot:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        local bindLabel = (_G.FluxThemeText or slot.CreateFontString)(slot, nil, "OVERLAY", "GameFontNormalSmall")
         bindLabel:SetPoint("TOP", iconBtn, "BOTTOM", 0, -2)
         bindLabel:SetWidth(SLOT_W)
         bindLabel:SetJustifyH("CENTER")
@@ -592,7 +592,7 @@ RefreshPanel = function(widget)
             hl:SetColorTexture(1, 1, 1, 0.15)
             slot._iconHL = hl
 
-            local bindLabel = slot:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            local bindLabel = (_G.FluxThemeText or slot.CreateFontString)(slot, nil, "OVERLAY", "GameFontNormalSmall")
             bindLabel:SetPoint("TOP", iconBtn, "BOTTOM", 0, -2)
             bindLabel:SetWidth(SLOT_W)
             bindLabel:SetJustifyH("CENTER")
@@ -753,7 +753,7 @@ local methods = {
             child:SetWidth(400)
             self._scrollChild = child
 
-            local emptyFS = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            local emptyFS = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY", "GameFontHighlightSmall")
             emptyFS:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -4)
             emptyFS:SetWidth(360)
             emptyFS:SetJustifyH("LEFT")

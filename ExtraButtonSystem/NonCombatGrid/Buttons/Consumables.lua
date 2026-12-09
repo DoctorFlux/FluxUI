@@ -343,7 +343,20 @@ end
 -- SAVED VARIABLES (Mirror FluxMinimapButtons.lua pattern)
 -- ============================================================================
 
-local function LoadSavedVars()
+-- Reuse a target map only for the preset that owns its normalized copy.
+local normalizedRestockTargetOwners = setmetatable({}, { __mode = "kv" })
+
+local function HasCanonicalRestockTargets(targets)
+    if getmetatable(targets) ~= nil then return false end
+    for itemID, quantity in pairs(targets) do
+        if type(itemID) ~= "number" or type(quantity) ~= "number" or not (quantity > 0) then
+            return false
+        end
+    end
+    return true
+end
+
+local function LoadSavedVars(publishTargets)
     if not _FluxUI_CharSavedVars then
         _FluxUI_CharSavedVars = {}
     end
@@ -400,7 +413,10 @@ local function LoadSavedVars()
 
     -- SavedVariables may deserialize restockTargets keys as strings.
     for _, preset in pairs(_FluxUI_CharSavedVars.consumables.presets or {}) do
-        if type(preset.restockTargets) == "table" then
+        local targets = preset.restockTargets
+        local plainPreset = getmetatable(preset) == nil
+        if type(targets) == "table" and (publishTargets or not plainPreset
+            or normalizedRestockTargetOwners[targets] ~= preset or not HasCanonicalRestockTargets(targets)) then
             local normalized = {}
             for key, qty in pairs(preset.restockTargets) do
                 local id = tonumber(key)
@@ -410,6 +426,12 @@ local function LoadSavedVars()
                 end
             end
             preset.restockTargets = normalized
+            if plainPreset then
+                if normalizedRestockTargetOwners[targets] == preset then
+                    normalizedRestockTargetOwners[targets] = nil
+                end
+                if not publishTargets then normalizedRestockTargetOwners[normalized] = preset end
+            end
         end
     end
     
@@ -435,7 +457,7 @@ end
 
 -- Get the current consumables data
 function Module.GetData()
-    return LoadSavedVars()
+    return LoadSavedVars(true)
 end
 
 -- Get the active preset
@@ -628,8 +650,17 @@ function Module.EnsureChronoboonPresetEntry(canonicalID)
     return true
 end
 
-local function GetSuperChronoboonItemIDInBags()
-    if not Module.HasSuperchargedChronoboonInBags() then
+local StockHasSuperchargedChronoboonInBags
+local function GetSuperChronoboonItemIDInBags(recheck)
+    local hasSupercharged = Module.HasSuperchargedChronoboonInBags
+    if not hasSupercharged() then
+        return nil
+    end
+    -- The stock reader just scanned the bags and registered detected variants.
+    -- A replaced reader still controls both checks when the callers used two.
+    if recheck and (hasSupercharged ~= StockHasSuperchargedChronoboonInBags
+        or Module.HasSuperchargedChronoboonInBags ~= hasSupercharged)
+        and not Module.HasSuperchargedChronoboonInBags() then
         return nil
     end
     local collected = Module.CollectChronoboonIDs(false)
@@ -675,10 +706,7 @@ local function SelectSuperChronoboonForButton()
     if not Module.IsChronoboonFeatureEnabled() then
         return nil
     end
-    if not Module.HasSuperchargedChronoboonBuff() and not Module.HasSuperchargedChronoboonInBags() then
-        return nil
-    end
-    return GetSuperChronoboonItemIDInBags()
+    return GetSuperChronoboonItemIDInBags(not Module.HasSuperchargedChronoboonBuff())
 end
 
 -- Search through saved presets to find a regular Chronoboon item ID.
@@ -1064,15 +1092,12 @@ SyncChronoboonPresetStorage = function(items, regularItems)
         or FindChronoboonIDFromSavedItems()
         or GetCanonicalChronoboonID()
         or Module.GetDefaultChronoboonItemID()
-    local updatedItems = {}
-    for _, itemID in ipairs(regularItems) do
-        updatedItems[#updatedItems + 1] = itemID
-    end
+    -- GetItems already copied the display list, so this list belongs to storage.
     if preservedChronoboonID then
-        updatedItems[#updatedItems + 1] = preservedChronoboonID
+        regularItems[#regularItems + 1] = preservedChronoboonID
     end
-    if not ItemsListEqual(items, updatedItems) then
-        Module.SetItems(updatedItems)
+    if not ItemsListEqual(items, regularItems) then
+        Module.SetItems(regularItems)
     end
 end
 
@@ -2324,9 +2349,10 @@ function Module.HasSuperchargedChronoboonBuff()
 end
 
 -- Check if player has SuperCharged Chronoboon Displacer in bags
-function Module.HasSuperchargedChronoboonInBags()
+StockHasSuperchargedChronoboonInBags = function()
     return CountChronoboonStacksInBagSlots("super") > 0
 end
+Module.HasSuperchargedChronoboonInBags = StockHasSuperchargedChronoboonInBags
 
 -- World buff names that Chronoboon can pack
 local WORLD_BUFF_NAMES = {
@@ -3915,71 +3941,80 @@ end
 -- Check if item buff is eligible for refresh (missing or <= 5 min remaining)
 -- Get item cooldown remaining time in seconds
 -- Returns: remaining time in seconds, or 0 if not on cooldown
-local function GetItemCooldownRemaining(itemID)
-    if not itemID then return 0 end
-    
-    local startTime, duration, isEnabled = 0, 0, 0
-    
-    -- Try modern API first
-    if C_Item and C_Item.GetItemCooldown then
-        local cooldownInfo = C_Item.GetItemCooldown(itemID)
-        if cooldownInfo and type(cooldownInfo) == "table" then
-            startTime = cooldownInfo.startTime or 0
-            duration = cooldownInfo.duration or 0
-            isEnabled = (cooldownInfo.isEnabled and 1) or 0
-        else
-            startTime, duration, isEnabled = C_Item.GetItemCooldown(itemID)
+local GetItemCooldownRemaining
+do
+    local function SecureCooldownReader(api)
+        if type(api) == "table" and issecurevariable
+            and issecurevariable(api, "GetItemCooldown") == true then
+            local reader = api.GetItemCooldown
+            if type(reader) == "function" then return reader end
+        end
+    end
+
+    local itemAPI, containerAPI = C_Item, C_Container
+    local stockItemCooldown = SecureCooldownReader(itemAPI)
+    local stockContainerCooldown = SecureCooldownReader(containerAPI)
+
+    GetItemCooldownRemaining = function(itemID)
+        if not itemID then return 0 end
+
+        local startTime, duration, isEnabled = 0, 0, 0
+        if C_Item and C_Item.GetItemCooldown then
+            local api = C_Item
+            local reader = api.GetItemCooldown
+            local cooldownInfo
+            cooldownInfo, duration, isEnabled = reader(itemID)
+            if cooldownInfo and type(cooldownInfo) == "table" then
+                startTime = cooldownInfo.startTime or 0
+                duration = cooldownInfo.duration or 0
+                isEnabled = cooldownInfo.isEnabled and 1 or 0
+            else
+                startTime = cooldownInfo
+                -- A replaced or reentrant reader keeps the compatibility requery.
+                if reader ~= stockItemCooldown or api ~= itemAPI or C_Item ~= api
+                    or api.GetItemCooldown ~= reader then
+                    startTime, duration, isEnabled = C_Item.GetItemCooldown(itemID)
+                end
+                startTime = startTime or 0
+                duration = duration or 0
+                isEnabled = isEnabled and 1 or 0
+            end
+        elseif C_Container and C_Container.GetItemCooldown then
+            local api = C_Container
+            local reader = api.GetItemCooldown
+            local cooldownInfo
+            cooldownInfo, duration = reader(itemID)
+            if cooldownInfo and type(cooldownInfo) == "table" then
+                startTime = cooldownInfo.startTime or 0
+                duration = cooldownInfo.duration or 0
+            else
+                startTime = cooldownInfo
+                if reader ~= stockContainerCooldown or api ~= containerAPI or C_Container ~= api
+                    or api.GetItemCooldown ~= reader then
+                    startTime, duration = C_Container.GetItemCooldown(itemID)
+                end
+                startTime = startTime or 0
+                duration = duration or 0
+            end
+            isEnabled = 1
+        elseif GetItemCooldown then
+            startTime, duration, isEnabled = GetItemCooldown(itemID)
             startTime = startTime or 0
             duration = duration or 0
             isEnabled = isEnabled and 1 or 0
         end
-    elseif C_Container and C_Container.GetItemCooldown then
-        local cooldownInfo = C_Container.GetItemCooldown(itemID)
-        if cooldownInfo and type(cooldownInfo) == "table" then
-            startTime = cooldownInfo.startTime or 0
-            duration = cooldownInfo.duration or 0
-            isEnabled = 1
-        else
-            startTime, duration = C_Container.GetItemCooldown(itemID)
-            startTime = startTime or 0
-            duration = duration or 0
-            isEnabled = 1
+
+        if isEnabled == 1 and duration > 0 then
+            local remaining = (startTime + duration) - GetTime()
+            if remaining > 0 then
+                return remaining
+            end
         end
-    elseif GetItemCooldown then
-        startTime, duration, isEnabled = GetItemCooldown(itemID)
-        startTime = startTime or 0
-        duration = duration or 0
-        isEnabled = isEnabled and 1 or 0
+        return 0
     end
-    
-    -- Check if item is on cooldown
-    if isEnabled == 1 and duration > 0 then
-        local remaining = (startTime + duration) - GetTime()
-        if remaining > 0 then
-            return remaining
-        end
-    end
-    
-    return 0
 end
 
-function Module.IsItemEligible(itemID, ignoreCooldown)
-    if not itemID then return false, nil end
-    
-    -- Must be in bags
-    local count = Module.GetItemCount(itemID)
-    if count <= 0 then
-        return false, nil
-    end
-    
-    -- Check item cooldown - skip if on cooldown for more than 10 seconds (unless ignoreCooldown is true)
-    if not ignoreCooldown then
-        local cooldownRemaining = GetItemCooldownRemaining(itemID)
-        if cooldownRemaining > 10 then
-            return false, nil  -- Item is on cooldown, skip it
-        end
-    end
-    
+local function CheckCarriedConsumable(itemID)
     -- For Chronoboon items, check world buff and SuperCharged buff status
     if Module.IsChronoboonItem(itemID) then
         local hasSuperchargedBuff = Module.HasSuperchargedChronoboonBuff()
@@ -4049,6 +4084,23 @@ function Module.IsItemEligible(itemID, ignoreCooldown)
     return false, buff -- Buff active with >threshold = not eligible
 end
 
+local function CheckItemEligibility(itemID, ignoreCooldown, allowCooldownFallback)
+    if not itemID or Module.GetItemCount(itemID) <= 0 then
+        return false, nil
+    end
+    local onCooldown = not ignoreCooldown and GetItemCooldownRemaining(itemID) > 10
+    if onCooldown and not allowCooldownFallback then
+        return false, nil
+    end
+    local eligible, buff = CheckCarriedConsumable(itemID)
+    return eligible, buff, onCooldown
+end
+
+function Module.IsItemEligible(itemID, ignoreCooldown)
+    local eligible, buff = CheckItemEligibility(itemID, ignoreCooldown)
+    return eligible, buff
+end
+
 -- Get the first eligible item from the list
 function Module.GetFirstEligibleItem()
     local items = Module.GetItems()
@@ -4058,18 +4110,10 @@ function Module.GetFirstEligibleItem()
     local firstEligibleBuff = nil
     
     for _, itemID in ipairs(items) do
-        local eligible, buff = Module.IsItemEligible(itemID, false)  -- Check cooldown
+        local eligible, buff, onCooldown = CheckItemEligibility(itemID, false, not firstEligibleWithCooldown)
         if eligible then
-            return itemID, buff  -- Found one without cooldown, return it
-        end
-        
-        -- Also check if it would be eligible ignoring cooldown (for fallback)
-        if not firstEligibleWithCooldown then
-            local eligibleIgnoreCooldown, buffIgnoreCooldown = Module.IsItemEligible(itemID, true)
-            if eligibleIgnoreCooldown then
-                firstEligibleWithCooldown = itemID
-                firstEligibleBuff = buffIgnoreCooldown
-            end
+            if not onCooldown then return itemID, buff end
+            firstEligibleWithCooldown, firstEligibleBuff = itemID, buff
         end
     end
     
@@ -4080,14 +4124,7 @@ function Module.GetFirstEligibleItem()
     end
     
     -- Supercharged Chronoboon in bags: show on button when no higher-priority item is ready.
-    if Module.HasSuperchargedChronoboonInBags() then
-        local superID = GetSuperChronoboonItemIDInBags()
-        if superID then
-            return superID, nil
-        end
-    end
-    
-    return nil, nil
+    return GetSuperChronoboonItemIDInBags(true) or nil, nil
 end
 
 -- Regular (non-Supercharged) Chronoboon in bags while world buffs exist
@@ -6132,45 +6169,8 @@ function Module.ShowTooltip()
                     statusColor = {1, 1, 1}  -- White
                 elseif isChronoboon and not isSupercharged then
                     -- Regular Chronoboon - check item cooldown first
-                    local startTime, duration, isEnabled = 0, 0, 0
-                    local cooldownRemaining = 0
-                    
-                    -- Try modern API first
-                    if C_Item and C_Item.GetItemCooldown then
-                        local cooldownInfo = C_Item.GetItemCooldown(itemID)
-                        if cooldownInfo and type(cooldownInfo) == "table" then
-                            startTime = cooldownInfo.startTime or 0
-                            duration = cooldownInfo.duration or 0
-                            isEnabled = (cooldownInfo.isEnabled and 1) or 0
-                        else
-                            startTime, duration, isEnabled = C_Item.GetItemCooldown(itemID)
-                            startTime = startTime or 0
-                            duration = duration or 0
-                            isEnabled = isEnabled and 1 or 0
-                        end
-                    elseif C_Container and C_Container.GetItemCooldown then
-                        local cooldownInfo = C_Container.GetItemCooldown(itemID)
-                        if cooldownInfo and type(cooldownInfo) == "table" then
-                            startTime = cooldownInfo.startTime or 0
-                            duration = cooldownInfo.duration or 0
-                            isEnabled = 1
-                        else
-                            startTime, duration = C_Container.GetItemCooldown(itemID)
-                            startTime = startTime or 0
-                            duration = duration or 0
-                            isEnabled = 1
-                        end
-                    elseif GetItemCooldown then
-                        startTime, duration, isEnabled = GetItemCooldown(itemID)
-                        startTime = startTime or 0
-                        duration = duration or 0
-                        isEnabled = isEnabled and 1 or 0
-                    end
-                    
-                    if isEnabled == 1 and duration > 0 then
-                        cooldownRemaining = (startTime + duration) - GetTime()
-                    end
-                    
+                    local cooldownRemaining = GetItemCooldownRemaining(itemID)
+
                     -- Show world buff count or cooldown status
                     if cooldownRemaining > 0 then
                         -- Item is on cooldown

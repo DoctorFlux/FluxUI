@@ -6,6 +6,8 @@ local open = false
 local pending
 
 local function Index(row)
+	local nativeButton = _G["MailItem" .. row .. "Button"]
+	if nativeButton then return nativeButton:IsShown() and nativeButton.index or nil end
 	return ((tonumber(InboxFrame and InboxFrame.pageNum) or 1) - 1)
 		* (INBOXITEMS_TO_DISPLAY or 7) + row
 end
@@ -16,7 +18,8 @@ local function Refresh()
 	for row = 1, #icons do
 		local icon = icons[row]
 		local index = Index(row)
-		local visible = enabled and index <= count
+		local visible = enabled and index ~= nil and index <= count
+			and not (Mail.IsStorageMail and Mail.IsStorageMail(index))
 		icon:SetShown(visible)
 		if visible and InboxItemCanDelete then
 			local canDelete = InboxItemCanDelete(index)
@@ -26,6 +29,8 @@ local function Refresh()
 		end
 	end
 end
+
+_G.FluxUI_RefreshMailDoNotWantRows = Refresh
 
 if StaticPopupDialogs then
 	StaticPopupDialogs.FLUX_MAIL_DELETE_CONFIRM = {
@@ -49,7 +54,7 @@ end
 local function Activate(row)
 	if not open then return end
 	local index = Index(row)
-	if not GetInboxHeaderInfo then return end
+	if not index or not GetInboxHeaderInfo or Mail.IsStorageMail and Mail.IsStorageMail(index) then return end
 	local _, _, sender, subject = GetInboxHeaderInfo(index)
 	if not sender and not subject then return end
 	if InboxItemCanDelete and InboxItemCanDelete(index) then

@@ -283,6 +283,18 @@ function Compat.SyncConsumablesCategories()
     end
 
     local owners = BuildItemOwnerMap(data, orderedNames)
+    local addedByPreset
+    if #orderedNames > 1 then
+        addedByPreset = {}
+        for itemID, presetName in pairs(owners) do
+            local added = addedByPreset[presetName]
+            if not added then
+                added = {}
+                addedByPreset[presetName] = added
+            end
+            added["i:" .. itemID] = true
+        end
+    end
     local wantedSources = {}
     local sourceOrder = {}
     local changed = false
@@ -300,7 +312,8 @@ function Compat.SyncConsumablesCategories()
         wantedSources[source] = presetName
         sourceOrder[#sourceOrder + 1] = source
 
-        local added = BuildAddedItemsForPreset(owners, presetName)
+        local added = addedByPreset and (addedByPreset[presetName] or {})
+            or BuildAddedItemsForPreset(owners, presetName)
         local displayName = DisplayNameForPreset(presetName)
         local cat = custom[source]
         if not cat or cat.name ~= displayName or cat.search ~= "" then

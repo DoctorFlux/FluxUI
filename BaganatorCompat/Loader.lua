@@ -21,6 +21,9 @@ function Compat.Init()
     if Compat.InitBankRestock then
         Compat.InitBankRestock()
     end
+    if Compat.InitGoldTooltip then
+        Compat.InitGoldTooltip()
+    end
     if Compat._initialized then
         return
     end

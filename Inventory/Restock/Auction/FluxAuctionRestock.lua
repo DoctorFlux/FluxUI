@@ -72,15 +72,38 @@ end
 local function PositiveInteger(value)
     return Number(value) and value > 0 and value % 1 == 0
 end
+local function BelowLogisticsVendorPrice(entry, quantity, total)
+    return not entry.vendorBundlePrice or PositiveInteger(quantity) and PositiveInteger(total)
+        and total * entry.vendorBundleSize < entry.vendorBundlePrice * quantity
+end
+local function IsCraftingOrder(request)
+    return request and request.entry.craftingOrder == true
+end
+local function CanReviewLegacySurplus(request)
+    local entry = request and request.entry
+    return A.legacy and entry and (IsCraftingOrder(request)
+        or request.manual and entry.allowSurplus == true
+            and not entry.exactItemLink and not entry.stackSize and not entry.stackMaxTotalPrice)
+end
+local function IsLogisticsSurplus(request, offer)
+    return CanReviewLegacySurplus(request) and offer and offer.allowSurplus == true
+        and PositiveInteger(offer.index) and PositiveInteger(offer.quantity) and offer.quantity > request.quantity
+end
 local function SameLogistics(request, entry, quantity)
     return request and type(entry) == "table" and request.quantity == quantity
         and request.entry.itemID == entry.itemID and request.entry.jobId == entry.jobId
         and request.entry.id == entry.id and request.entry.planRevision == entry.planRevision
         and request.entry.groupRevision == entry.groupRevision
         and request.entry.kind == entry.kind and request.entry.quantity == entry.quantity
-        and request.entry.actorKey == entry.actorKey and request.entry.minQuantity == entry.minQuantity
-        and request.entry.maxUnitPrice == entry.maxUnitPrice and request.entry.maxTotalPrice == entry.maxTotalPrice
-        and request.entry.stackSize == entry.stackSize and request.entry.stackMaxTotalPrice == entry.stackMaxTotalPrice
+        and request.entry.actorKey == entry.actorKey and request.entry.craftingOrder == entry.craftingOrder
+        and request.entry.allowSurplus == entry.allowSurplus
+        and (IsCraftingOrder(request) or request.entry.minQuantity == entry.minQuantity
+            and request.entry.maxUnitPrice == entry.maxUnitPrice and request.entry.maxTotalPrice == entry.maxTotalPrice
+            and request.entry.vendorBundlePrice == entry.vendorBundlePrice
+            and request.entry.vendorBundleSize == entry.vendorBundleSize
+            and request.entry.stackSize == entry.stackSize and request.entry.stackMaxTotalPrice == entry.stackMaxTotalPrice)
+        and request.entry.exactItemLink == entry.exactItemLink and request.entry.exactAuctionID == entry.exactAuctionID
+        and request.entry.exactSeller == entry.exactSeller
 end
 function A.GetLogisticsState(entry, quantity)
     if SameLogistics(logistics, entry, quantity) then
@@ -88,7 +111,9 @@ function A.GetLogisticsState(entry, quantity)
         local offer = A.offer
         local age = offer and Now() - offer.at
         if age and age >= 0 and age < 30 then
-            return "ready", nil, { quantity = offer.quantity, totalCopper = offer.total }
+            return "ready", nil, { quantity = offer.quantity, totalCopper = offer.total,
+                itemLink = offer.link, auctionID = offer.auctionID, seller = offer.owner,
+                allowSurplus = IsLogisticsSurplus(logistics, offer) and true or nil }
         end
         return nil, "expired"
     end
@@ -122,15 +147,33 @@ local function FinishBookScan(reason)
     local ok, err = pcall(scan.callback, scan.books, reason or scan.reason)
     if not ok and geterrorhandler then geterrorhandler()(err) end
 end
-local function Authorized(request, quantity, total)
-    if not request or not PositiveInteger(quantity) or quantity > request.quantity then return false end
+local function MatchesExactOffer(entry, offer)
+    if not entry.exactItemLink then return true end
+    return offer ~= nil and offer.link == entry.exactItemLink and not offer.owned and not offer.commodity
+        and (not entry.exactAuctionID or offer.auctionID == entry.exactAuctionID)
+        and (not entry.exactSeller or offer.owner == entry.exactSeller)
+end
+
+local function Authorized(request, quantity, total, offer, preview)
+    if not request or not PositiveInteger(quantity) then return false end
+    local surplus = quantity > request.quantity
+    if surplus and (not IsLogisticsSurplus(request, offer) or quantity ~= offer.quantity or total ~= offer.total) then
+        return false
+    end
     local entry = request.entry
     if entry.minQuantity and quantity < entry.minQuantity then return false end
-    if total and (not PositiveInteger(total) or total > entry.maxUnitPrice * quantity
+    local crafting = IsCraftingOrder(request)
+    if total and (not PositiveInteger(total) or not crafting and (total > entry.maxUnitPrice * quantity
         or entry.maxTotalPrice and total > entry.maxTotalPrice
+        or not BelowLogisticsVendorPrice(entry, quantity, total)
         or entry.stackSize and quantity ~= entry.stackSize
-        or entry.stackMaxTotalPrice and total > entry.stackMaxTotalPrice) then return false end
-    return request.authorize(request.entry, quantity, total) == true
+        or entry.stackMaxTotalPrice and total > entry.stackMaxTotalPrice)) then return false end
+    if total and not MatchesExactOffer(entry, offer) then return false end
+    -- Only a purchase click can authorize the offer shown to the player.
+    if (surplus or crafting) and preview then return request.authorize(entry, request.quantity) == true end
+    local exact = (entry.exactItemLink or surplus or crafting) and offer and { itemLink = offer.link, auctionID = offer.auctionID,
+        seller = offer.owner, ownAuction = not not offer.owned, allowSurplus = surplus or nil } or nil
+    return request.authorize(request.entry, quantity, total, exact) == true
 end
 local function CancelTimer()
     if timer then timer:Cancel(); timer = nil end
@@ -169,6 +212,7 @@ local function CancelQuote()
     end
 end
 
+local exactReprice
 function A.Invalidate(reason, paintMode)
     if A.transaction then
         -- A submitted purchase must retain its reservation until its outcome is known.
@@ -183,6 +227,7 @@ function A.Invalidate(reason, paintMode)
     end
     issuing = false
     if reason ~= "searching" then
+        exactReprice = nil
         A.queue, A.intent = nil, nil
         if A.CancelCraftPricing then A.CancelCraftPricing() end
         if A.CancelPotionDiscovery then A.CancelPotionDiscovery() end
@@ -270,6 +315,7 @@ end
 local function ForeignCall(purchase)
     if issuing or not A.houseOpen then return end
     nativeBooks, lastNative = {}, nil
+    if A.InvalidateVendorAuctionBooks then A.InvalidateVendorAuctionBooks() end
     rejectedQuotes = {}
     if purchase == "cancel" then A.foreign = nil end
     if A.transaction then
@@ -335,21 +381,31 @@ local function Eligible(id)
 end
 
 local function SearchLimit(id)
-    if logistics and logistics.entry.itemID == id then return logistics.entry.maxUnitPrice end
+    if logistics and logistics.entry.itemID == id then
+        return IsCraftingOrder(logistics) and math.huge or logistics.entry.maxUnitPrice
+    end
     return A.PurchaseLimit(id)
 end
 local function AllowExcess(row)
     return not logistics and A.AllowExcessStacks(row)
 end
 local function OffersFor(id, offers, commodity)
-    -- An accepted craft already compared the required quantity against the
-    -- full vendor bundle. Keep the exact accepted purchase limits.
-    local useAcceptedLimits = logistics and logistics.entry.itemID == id
-    return A.FilterVendorOffers and A.FilterVendorOffers(id, offers, commodity, useAcceptedLimits) or offers
+    local entry = logistics and logistics.entry.itemID == id and logistics.entry
+    if entry and IsCraftingOrder(logistics) then return offers end
+    offers = A.FilterVendorOffers and A.FilterVendorOffers(id, offers, commodity, not not entry) or offers
+    if not entry or not entry.vendorBundlePrice then return offers end
+    local eligible = {}
+    for _, offer in ipairs(offers or {}) do
+        local quantity, total = offer.quantity, offer.total
+        if commodity then quantity, total = 1, offer.unitPrice end
+        if BelowLogisticsVendorPrice(entry, quantity, total) then eligible[#eligible + 1] = offer end
+    end
+    return eligible
 end
 local function CommodityFor(id, offers, need, cap)
     local entry = logistics and logistics.entry
     local minimum = entry and entry.minQuantity
+    if IsCraftingOrder(logistics) then minimum = need end
     return A.CommodityOffer(OffersFor(id, offers, true), need, cap, minimum,
         minimum and entry.maxTotalPrice)
 end
@@ -358,31 +414,48 @@ local function ListingsFor(id, offers)
     local entry = logistics and logistics.entry
     if not entry then return offers end
     local cap = math.min(entry.maxTotalPrice or math.huge, entry.stackMaxTotalPrice or math.huge)
-    if not entry.stackSize and not entry.minQuantity and cap == math.huge then return offers end
+    if not entry.exactItemLink and not entry.stackSize and not entry.minQuantity and cap == math.huge then return offers end
     local eligible = {}
     for _, offer in ipairs(offers) do
         if (not entry.minQuantity or PositiveInteger(offer.quantity) and offer.quantity >= entry.minQuantity)
             and (not entry.stackSize or offer.quantity == entry.stackSize)
-            and PositiveInteger(offer.total) and offer.total <= cap then
+            and PositiveInteger(offer.total) and offer.total <= cap and MatchesExactOffer(entry, offer) then
             eligible[#eligible + 1] = offer
         end
     end
     return eligible
 end
-local function VendorAllowed(id, offer)
-    return logistics and logistics.entry.itemID == id or not A.VendorOfferAllowed or A.VendorOfferAllowed(id, offer)
+local function VendorAllowed(id, offer, requireVendorDiscount)
+    return logistics and logistics.entry.itemID == id and (IsCraftingOrder(logistics) or not requireVendorDiscount)
+        or not A.VendorOfferAllowed or A.VendorOfferAllowed(id, offer)
+end
+
+local function ForgetPriceBook(id)
+    nativeBooks[id], A.priceBooks[id] = nil, nil
+    if A.vendorRowsExpiry and A.HasUnlimitedVendor(id) then A.vendorRowsExpiry = 0 end
+end
+
+local function NoOffer(row)
+    if A.HasUnlimitedVendor(row.itemID) then ForgetPriceBook(row.itemID) end
+    A.Invalidate("noOffer")
 end
 
 local function Ready(offer)
     CancelTimer()
     local row, reason, need = Eligible(A.selectedID)
     if not row then A.Invalidate(reason); return end
-    if offer.quantity > need and not AllowExcess(row) then A.Invalidate("changed"); return end
+    if offer.quantity > need and not (AllowExcess(row) or IsLogisticsSurplus(logistics, offer)) then
+        A.Invalidate("changed"); return
+    end
     if offer.total > SearchLimit(row.itemID) * offer.quantity then A.Invalidate("overCap"); return end
-    if logistics and not Authorized(logistics, offer.quantity, offer.total) then A.Invalidate("overCap"); return end
+    if logistics and not Authorized(logistics, offer.quantity, offer.total, offer, true) then A.Invalidate("overCap"); return end
     if not VendorAllowed(row.itemID, offer) then A.Invalidate("overCap"); return end
     A.offer, A.state, A.status = offer, "ready", "offer"
     offer.at, offer.itemID = Now(), row.itemID
+    if logistics and A.HasUnlimitedVendor(row.itemID) and A.PublishPriceBook then
+        A.PublishPriceBook({ itemID = row.itemID, commodity = offer.commodity, at = offer.at,
+            offers = { { itemID = row.itemID, quantity = offer.quantity, total = offer.total, unitPrice = offer.unitPrice } } }, true)
+    end
     if A.Followup and A.Followup.Refresh and A.GetFollowupOffer() then
         Later(30, function() if A.offer == offer then Paint() end end)
     end
@@ -415,6 +488,9 @@ local function FinishProbe(offers, commodity, complete, reason)
     A.search, A.offer, A.state = nil, nil, "idle"
     local book = { itemID = search.itemID, offers = offers, commodity = commodity, at = Now() }
     if search.bookScan then
+        if complete ~= false and A.HasUnlimitedVendor(book.itemID) and A.PublishPriceBook then
+            A.PublishPriceBook(book, true)
+        end
         search.probe(book, complete ~= false, reason)
         return
     end
@@ -422,6 +498,17 @@ local function FinishProbe(offers, commodity, complete, reason)
     nativeBooks[search.itemID] = { book = book, generation = search.nativeGeneration, page = search.page, key = search.key }
     search.probe(book)
 end
+local function BetterCraftingStack(candidate, best, need)
+    if not best then return true end
+    local candidateRate = candidate.total * best.quantity
+    local bestRate = best.total * candidate.quantity
+    if candidateRate ~= bestRate then return candidateRate < bestRate end
+    local candidateExcess = math.max(0, candidate.quantity - need)
+    local bestExcess = math.max(0, best.quantity - need)
+    if candidateExcess ~= bestExcess then return candidateExcess < bestExcess end
+    return candidate.quantity > best.quantity
+end
+
 local function ReadLegacy()
     local search = A.search
     if not search or A.state ~= "searching" then return end
@@ -431,9 +518,15 @@ local function ReadLegacy()
     local row, reason, need = SearchRow(search)
     if not row then A.Invalidate(reason); return end
     local count, total = GetNumAuctionItems("list")
-    if search.bookScan and (not Number(count) or not Number(total) or count % 1 ~= 0 or total % 1 ~= 0) then
+    local reviewSurplus = CanReviewLegacySurplus(logistics)
+    local completeCounts = Number(count) and Number(total) and count >= 0 and total >= 0
+        and count % 1 == 0 and total % 1 == 0
+    if search.bookScan and not completeCounts then
         FinishProbe(search.book or {}, false, false, "incomplete")
         return
+    end
+    if reviewSurplus and (not completeCounts or count < math.min(50, math.max(0, total - search.page * 50))) then
+        search.missingRows = true
     end
     count, total = Number(count) or 0, Number(total) or 0
     local offers = {}
@@ -441,7 +534,7 @@ local function ReadLegacy()
     for index = 1, rows do
         local offer = LegacyOffer(index)
         if offer and offer.itemID == search.itemID then offer.page = search.page; offers[#offers + 1] = offer end
-        if search.bookScan and not offer then search.missingRows = true end
+        if (search.bookScan or reviewSurplus) and not offer then search.missingRows = true end
     end
     if search.probe then
         search.book = search.book or {}
@@ -461,28 +554,67 @@ local function ReadLegacy()
         return
     end
     offers = ListingsFor(row.itemID, offers)
+    if IsCraftingOrder(logistics) then
+        local funds = Number(GetMoney())
+        local candidate
+        for _, offer in ipairs(offers) do
+            if funds and PositiveInteger(offer.quantity) and PositiveInteger(offer.total) and offer.total <= funds
+                and not offer.owned and BetterCraftingStack(offer, candidate, need) then
+                candidate = offer
+            end
+        end
+        if candidate then
+            candidate.page = search.page
+            candidate.allowSurplus = candidate.quantity > need or nil
+        end
+        if search.returning then
+            if candidate and not search.missingRows and not BetterCraftingStack(search.craftingStack, candidate, need) then
+                Ready(candidate)
+            else
+                NoOffer(row)
+            end
+            return
+        end
+        if candidate and BetterCraftingStack(candidate, search.craftingStack, need) then search.craftingStack = candidate end
+        if (search.page + 1) * 50 < total then
+            search.page = search.page + 1
+        elseif search.missingRows or not search.craftingStack then
+            NoOffer(row)
+            return
+        elseif search.page == search.craftingStack.page then
+            Ready(search.craftingStack)
+            return
+        else
+            search.page, search.returning = search.craftingStack.page, true
+        end
+        search.deadline = Now() + 15
+        SendSearch()
+        return
+    end
     local fit = A.SelectStack(offers, need, SearchLimit(row.itemID), false)
     if fit then Ready(fit); return end
-    local excess = AllowExcess(row) and A.SelectStack(offers, need, SearchLimit(row.itemID), true)
+    local excess = (AllowExcess(row) or reviewSurplus and not search.missingRows)
+        and A.SelectStack(offers, need, SearchLimit(row.itemID), true)
+    if excess and reviewSurplus then excess.allowSurplus = true end
     if excess and (not search.excess or excess.quantity < search.excess.quantity
         or (excess.quantity == search.excess.quantity and excess.total < search.excess.total)) then
         excess.page = search.page
         search.excess = excess
     end
     if search.returning then
-        if excess then Ready(excess) else A.Invalidate("noOffer") end
+        if excess then Ready(excess) else NoOffer(row) end
     elseif (search.page + 1) * 50 < total then
         search.page = search.page + 1
         search.deadline = Now() + 15
         SendSearch()
-    elseif search.excess then
+    elseif search.excess and (not reviewSurplus or not search.missingRows) then
         if search.page == search.excess.page then Ready(search.excess)
         else
             search.page, search.returning = search.excess.page, true
             search.deadline = Now() + 15
             SendSearch()
         end
-    else A.Invalidate("noOffer") end
+    else NoOffer(row) end
 end
 
 local function SameKey(a, b)
@@ -583,7 +715,7 @@ local function ReadModern(event, key)
         if (not offer or offer.quantity < need) and full == false and ah.RequestMoreCommoditySearchResults then
             More(count); return
         end
-        if offer then Ready(offer) else A.Invalidate("noOffer") end
+        if offer then Ready(offer) else NoOffer(row) end
     else
         local count = ah.GetNumItemSearchResults(search.key)
         local rows = count
@@ -614,7 +746,7 @@ local function ReadModern(event, key)
         local offer = A.SelectStack(ListingsFor(row.itemID, offers), need, SearchLimit(row.itemID), AllowExcess(row))
         if not offer and full == false
             and ah.RequestMoreItemSearchResults then More(count); return end
-        if offer then Ready(offer) else A.Invalidate("noOffer") end
+        if offer then Ready(offer) else NoOffer(row) end
     end
 end
 
@@ -741,7 +873,7 @@ SendSearch = function()
     if not ok then A.Invalidate("unavailable") end
 end
 
-local function BeginSearch(row, probe)
+local function BeginSearch(row, probe, restockTarget)
     InvalidateForSearch()
     A.selectedID, A.state = row.itemID, "searching"
     local name = FluxItemClass and FluxItemClass.GetName and FluxItemClass.GetName(row.itemID)
@@ -752,7 +884,7 @@ local function BeginSearch(row, probe)
         return
     end
     A.search = { itemID = row.itemID, name = name, page = 0, deadline = Now() + 15, probe = probe, row = row,
-        key = not A.legacy and C_AuctionHouse.MakeItemKey(row.itemID) or nil }
+        key = not A.legacy and C_AuctionHouse.MakeItemKey(row.itemID) or nil, restockTarget = restockTarget == true }
     if bookScan then A.search.bookScan, A.search.requests = bookScan, 0 end
     Paint()
     SendSearch()
@@ -892,13 +1024,13 @@ local function PrepareNext(resume, startup)
                 if A.PurchaseLimit(row.itemID) == 0 then job.attempted[row.itemID] = true; return Advance() end
                 local book = A.priceBooks[row.itemID]
                 if not FreshBook(book) then
-                    A.BeginSearch({ itemID = row.itemID, target = need, unitsPerItem = 1 }, Advance)
+                    A.BeginSearch({ itemID = row.itemID, target = need, unitsPerItem = 1 }, Advance, true)
                     return
                 end
                 local offer = Preview(row, book, need)
                 if offer then
                     A.queue = nil; Planned()
-                    if not ReadyFromBook(row, book, offer) then BeginSearch(row) end
+                    if not ReadyFromBook(row, book, offer) then BeginSearch(row, nil, true) end
                     return
                 end
                 job.attempted[row.itemID] = true
@@ -930,7 +1062,8 @@ local function PrepareNext(resume, startup)
             elseif need > 0 and not job.hidden[row.itemID]
                 and (not A.legacy or (FluxItemClass and FluxItemClass.GetName and FluxItemClass.GetName(row.itemID))) then
                 job.hidden[row.itemID] = true
-                if not FreshBook(A.priceBooks[row.itemID]) then
+                if not FreshBook(A.priceBooks[row.itemID])
+                    or A.HasFreshVendorAuctionBook and not A.HasFreshVendorAuctionBook(row.itemID) then
                     A.BeginSearch({ itemID = row.itemID, target = 1, unitsPerItem = 1 }, Advance)
                     return
                 end
@@ -1070,7 +1203,7 @@ local function NotifyPurchase(t, state, reason)
     request.observe(state, {
         attemptID = t.attemptID, jobId = entry.jobId, id = entry.id, planRevision = entry.planRevision,
         groupRevision = entry.groupRevision, itemID = t.itemID, quantity = t.quantity, totalCopper = t.total, kind = t.kind,
-        auctionID = t.auctionID, reason = reason,
+        auctionID = t.auctionID, itemLink = t.itemLink, seller = t.seller, reason = reason,
     })
 end
 
@@ -1110,9 +1243,10 @@ local function EndTransaction(status, release)
 end
 
 local function Submit(row, offer, kind)
-    local t = { itemID = row.itemID, quantity = offer.quantity, auctionID = offer.auctionID, kind = kind }
+    local t = { itemID = row.itemID, quantity = offer.quantity, auctionID = offer.auctionID, kind = kind,
+        itemLink = offer.link, seller = offer.owner }
     if logistics then
-        if not Authorized(logistics, offer.quantity, offer.total) then A.Invalidate("changed"); return end
+        if not Authorized(logistics, offer.quantity, offer.total, offer) then A.Invalidate("changed"); return end
         attemptID = attemptID + 1
         t.logistics, t.attemptID, t.total, t.dispatching = logistics, attemptID, offer.total, true
     else
@@ -1120,7 +1254,7 @@ local function Submit(row, offer, kind)
         if A.RecordCraftSpend then t.craftSpend = A.RecordCraftSpend(row, offer.total, offer.quantity) end
         t.units = A.Reserve(row, offer.quantity)
     end
-    nativeBooks[row.itemID], A.priceBooks[row.itemID] = nil, nil
+    ForgetPriceBook(row.itemID)
     A.transaction, A.state, A.status = t, "buying", "buying"
     Later(15, function() EndTransaction("uncertain") end)
     -- Bids retain the physical OnClick stack. Commodity confirmation consumes
@@ -1158,13 +1292,72 @@ local function CheckItem(offer)
             return SameKey(info.itemKey, search.key) and offer.quantity == 1
                 and available and available >= 1 and available % 1 == 0
                 and info.buyoutAmount == offer.total and not info.containsOwnerItem and not info.containsAccountItem
+                and (not logistics or not logistics.entry.exactItemLink or info.itemLink == offer.link)
         end
     end
     return false
 end
 
-function A.Primary(logisticsPress)
+local function StaleCraftParent(row)
+    if not row.craftParents then return end
+    local now = Now()
+    for parent in pairs(row.craftParents) do
+        local plan = A.craftPlans[parent]
+        local at = plan and Number(plan.at)
+        if not at or at > now or now - at >= 30 then return parent end
+    end
+end
+
+local function CraftParentToRefresh(row, refreshed)
+    local stale = StaleCraftParent(row)
+    if stale or not row.craftParents or A.PurchaseLimit(row.itemID) > 0 then return stale end
+    for parent in pairs(row.craftParents) do
+        if not refreshed or not refreshed[parent] then return parent end
+    end
+end
+
+local function PrepareRestockTarget(row, parentToRefresh, refreshed)
+    local itemID = row.itemID
+    if A.PriceLimit(itemID) <= 0 then A.Invalidate("overCap"); return end
+    if parentToRefresh and refreshed and refreshed[parentToRefresh] then A.Invalidate("craftBudget"); return end
+    if not parentToRefresh and A.PurchaseLimit(itemID) <= 0 then
+        A.Invalidate(row.craftParents and "craftBudget" or "overCap")
+        return
+    end
+    if A.legacy then
+        local itemClass = _G.FluxItemClass
+        if not itemClass or not itemClass.GetName or not itemClass.GetName(itemID) then
+            if itemClass and itemClass.RequestLoad then itemClass.RequestLoad(itemID) end
+            return
+        end
+    end
+    -- End any ordinary queue continuation before starting the exact query.
+    A.restockRequested, A.yielded = false, nil
+    A.Invalidate("changed", skipTransientPaint)
+    if parentToRefresh then
+        refreshed = refreshed or {}
+        refreshed[parentToRefresh] = true
+        local parent = A.FindRow(parentToRefresh)
+        local token = {}
+        exactReprice = token
+        local started = parent and A.StartCraftPricing and A.StartCraftPricing(parent, true, function()
+            if exactReprice ~= token then return end
+            exactReprice = nil
+            if not A.active or not A.houseOpen or A.search or A.transaction or A.foreign
+                or InCombatLockdown() or not A.IsReliable() then return end
+            local latest = Eligible(itemID)
+            if latest then PrepareRestockTarget(latest, CraftParentToRefresh(latest, refreshed), refreshed)
+            else A.Invalidate("craftBudget") end
+        end)
+        if not started and exactReprice == token then A.Invalidate("craftBudget") end
+        return
+    end
+    BeginSearch(row, nil, true)
+end
+
+local function Primary(logisticsPress, requireVendorDiscount, exactID)
     if bookScan then return end
+    if exactID and (logistics or A.ownsQuote) then return end
     if logistics and logistics.preparedOnly and logisticsPress ~= logistics then return end
     local policy = _G.Flux and _G.Flux.RestockPolicy
     if policy and policy.IsPlannerRegistered() and policy.IsWorkflowBusy(logistics and "planner" or "auction") then
@@ -1173,23 +1366,40 @@ function A.Primary(logisticsPress)
     end
     if not Active() or not A.houseOpen then A.status = "openAH"; Paint(); return end
     if InCombatLockdown() then A.Invalidate("combat"); return end
-    if A.transaction or A.state == "searching" or A.state == "quoting" or A.state == "classifying" or A.state == "upgrade" then return end
+    if A.transaction or A.state == "quoting" or A.state == "classifying" or A.state == "upgrade" then return end
+    if A.state == "searching" then
+        local search = A.search
+        local ownTarget = search and (search.restockTarget or A.queue and A.queue.focus == search.itemID)
+        -- Modern updates carry the item key. A legacy list update cannot be
+        -- tied to one of two overlapping queries.
+        if not exactID or A.legacy or not ownTarget or search.potionBrowse or search.itemID == exactID then return end
+    end
     ReleaseFinishedForeignQuote()
     local nativeDialog = _G.AuctionHouseFrame and _G.AuctionHouseFrame.BuyDialog
     if A.foreign or (nativeDialog and nativeDialog:IsShown())
         or (StaticPopup_Visible and (StaticPopup_Visible("BUYOUT_AUCTION") or StaticPopup_Visible("BID_AUCTION"))) then
         A.Invalidate("otherSearch"); return
     end
-    if not logistics then A.restockRequested = true end
-    if not A.IsReliable() then A.Invalidate("loading"); return end
-    local row, reason, need = Eligible(A.selectedID)
+    if not logistics and not exactID then A.restockRequested = true end
+    if not A.IsReliable() then
+        if not exactID then A.Invalidate("loading") end
+        return
+    end
+    local row, reason, need = Eligible(exactID or A.selectedID)
     if not logistics and row and A.PotionRowBlocked and A.PotionRowBlocked(row) then
         A.Invalidate(A.IsUpgradeBlacklisted(row.itemID) and "excluded" or "potionData"); return
     end
     local offer = A.offer
-    if not row or not logistics and A.IsCraftOutput(row.itemID) or not offer
+    local unavailable = not row or not logistics and A.IsCraftOutput(row.itemID)
+    local parentToRefresh = exactID and not unavailable and CraftParentToRefresh(row)
+    local selected = not exactID or A.state == "ready" and A.selectedID == exactID
+        and A.search and A.search.itemID == exactID
+    if unavailable or parentToRefresh or not selected or not offer
         or offer.itemID ~= row.itemID or Now() - offer.at >= 30 then
-        if logistics then A.Invalidate(reason or "expired") else A.PrepareNext(true) end
+        if exactID then
+            if not unavailable then PrepareRestockTarget(row, parentToRefresh) end
+        elseif logistics then A.Invalidate(reason or "expired")
+        else A.PrepareNext(true) end
         return
     end
     local cap = SearchLimit(row.itemID)
@@ -1203,20 +1413,28 @@ function A.Primary(logisticsPress)
             if not revised then A.Invalidate("changed"); return end
             revised.itemID, revised.at = row.itemID, Now()
             A.offer, offer = revised, revised
-        elseif not AllowExcess(row) then A.Invalidate("changed"); return end
+        elseif not (AllowExcess(row) or IsLogisticsSurplus(logistics, offer)) then
+            A.Invalidate("changed"); return
+        end
     end
     if offer.total > cap * offer.quantity or (offer.unitPrice and offer.unitPrice > cap) then
         A.Invalidate("overCap"); return
     end
-    if not VendorAllowed(row.itemID, offer) then A.Invalidate("overCap"); return end
+    if not VendorAllowed(row.itemID, offer, requireVendorDiscount) then
+        ForgetPriceBook(row.itemID)
+        A.Invalidate("overCap")
+        return
+    end
     if GetMoney() < offer.total then A.Invalidate("money"); return end
     if logistics then
-        if not Authorized(logistics, offer.quantity, offer.total) then A.Invalidate("changed"); return end
+        if not Authorized(logistics, offer.quantity, offer.total, offer) then A.Invalidate("changed"); return end
     elseif A.CheckCraftSpend and not A.CheckCraftSpend(row, offer) then A.Invalidate("craftBudget"); return end
     if offer.commodity then
         -- Exactly one intent, created only by this button press. Quote callbacks
         -- can confirm this item/quantity once; they cannot start another purchase.
-        A.intent = { itemID = row.itemID, quantity = offer.quantity, cap = cap, at = Now() }
+        A.intent = { craftingTotal = IsCraftingOrder(logistics) and offer.total or nil, itemID = row.itemID, quantity = offer.quantity, cap = cap, at = Now(),
+            requireVendorDiscount = requireVendorDiscount, exactRestock = exactID ~= nil }
+        if exactID then A.restockRequested = false end
         A.state, A.status, A.ownsQuote = "quoting", "quoting", true
         Later(15, function() A.Invalidate("timeout") end)
         RememberAttempt("quote", row, offer)
@@ -1226,25 +1444,32 @@ function A.Primary(logisticsPress)
         C_AuctionHouse.StartCommoditiesPurchase(row.itemID, offer.quantity, offer.unitPrice)
         issuing = false
         Paint()
-    elseif A.legacy then
-        if not SameLegacy(offer, LegacyOffer(offer.index)) then
-            nativeBooks[row.itemID], A.priceBooks[row.itemID] = nil, nil
-            local wasLogistics = logistics ~= nil
-            A.Invalidate("changed")
-            if not wasLogistics then A.PrepareNext() end
-            return
-        end
-        Submit(row, offer, "legacy")
     else
-        if not CheckItem(offer) then
-            nativeBooks[row.itemID], A.priceBooks[row.itemID] = nil, nil
-            local wasLogistics = logistics ~= nil
-            A.Invalidate("changed")
-            if not wasLogistics then A.PrepareNext() end
+        local sameListing
+        if A.legacy then sameListing = SameLegacy(offer, LegacyOffer(offer.index))
+        else sameListing = CheckItem(offer) end
+        if not sameListing then
+            ForgetPriceBook(row.itemID)
+            if exactID then PrepareRestockTarget(row)
+            else
+                local wasLogistics = logistics ~= nil
+                A.Invalidate("changed")
+                if not wasLogistics then A.PrepareNext() end
+            end
             return
         end
-        Submit(row, offer, "item")
+        if exactID then A.restockRequested = true end
+        Submit(row, offer, A.legacy and "legacy" or "item")
     end
+end
+
+function A.Primary(logisticsPress, requireVendorDiscount)
+    return Primary(logisticsPress, requireVendorDiscount)
+end
+
+function A.BuyRestockTarget(row)
+    if type(row) ~= "table" or row.logistics or row.upgradeOnly or not PositiveInteger(row.itemID) then return end
+    return Primary(nil, nil, row.itemID)
 end
 
 local function RefreshInventory()
@@ -1303,7 +1528,7 @@ Listen = function(enabled)
     elseif not enabled and inv and inv.Unregister then inv.Unregister("AuctionRestock.Incoming") end
 end
 
-local function CopyBookDepth(book, complete, reason)
+local function CopyBookDepth(book, complete, reason, exactOffers)
     local offers = {}
     for _, offer in ipairs(book.offers) do
         if book.commodity then
@@ -1316,16 +1541,22 @@ local function CopyBookDepth(book, complete, reason)
             end
         elseif not offer.owned and PositiveInteger(offer.quantity) and PositiveInteger(offer.total) then
             local count = PositiveInteger(offer.availableQuantity) and offer.availableQuantity or 1
-            offers[#offers + 1] = {quantity = offer.quantity, total = offer.total, count = count}
+            local row = {quantity = offer.quantity, total = offer.total, count = count}
+            if exactOffers and (not issecretvalue or not issecretvalue(offer.link))
+                and type(offer.link) == "string" and offer.link ~= "" then
+                row.itemLink, row.auctionID = offer.link, Number(offer.auctionID)
+                if (not issecretvalue or not issecretvalue(offer.owner)) and type(offer.owner) == "string" then
+                    row.seller = offer.owner
+                end
+            end
+            offers[#offers + 1] = row
         end
     end
     return { itemID = book.itemID, commodity = book.commodity, offers = offers, at = book.at,
         complete = complete, reason = reason }
 end
 
--- One explicit information-only lease through the existing query handlers.
--- Depth contains no listing handles and never enters the purchase path.
-function A.ScanLogisticsBooks(itemIDs, callback)
+local function ScanLogisticsBooks(itemIDs, callback, exactOffers)
     if type(itemIDs) ~= "table" or #itemIDs == 0 or type(callback) ~= "function" then return false, "invalid" end
     if #itemIDs > BOOK_ITEM_LIMIT then return false, "limit" end
     local legacy = A.IsLegacy()
@@ -1356,7 +1587,7 @@ function A.ScanLogisticsBooks(itemIDs, callback)
     local index = 0
     local function Advance(book, complete, reason)
         if bookScan ~= scan then return end
-        if book then scan.books[book.itemID] = CopyBookDepth(book, complete, reason) end
+        if book then scan.books[book.itemID] = CopyBookDepth(book, complete, reason, exactOffers) end
         scan.reason = scan.reason or reason
         index = index + 1
         local id = ids[index]
@@ -1370,18 +1601,36 @@ function A.ScanLogisticsBooks(itemIDs, callback)
     return true, "searching"
 end
 
+-- Generic depth contains no native listing identity. Equipment review can copy
+-- exact listing fields through the same information-only lease.
+function A.ScanLogisticsBooks(itemIDs, callback)
+    return ScanLogisticsBooks(itemIDs, callback)
+end
+
+function A.ScanLogisticsEquipmentBooks(itemIDs, callback)
+    return ScanLogisticsBooks(itemIDs, callback, true)
+end
+
 local function RunLogistics(entry, quantity, authorize, observe, execute, explicit)
     if type(entry) ~= "table" or (entry.kind ~= "auction" and entry.kind ~= "buy")
         or not PositiveInteger(entry.itemID) or not entry.jobId or not entry.id or not entry.planRevision
         or (issecretvalue and issecretvalue(entry.groupRevision))
         or entry.groupRevision ~= nil and (type(entry.groupRevision) ~= "string" or entry.groupRevision == "")
         or not PositiveInteger(entry.quantity) or not PositiveInteger(quantity) or quantity > entry.quantity
-        or not PositiveInteger(entry.maxUnitPrice)
-        or entry.maxTotalPrice ~= nil and not PositiveInteger(entry.maxTotalPrice)
-        or entry.minQuantity ~= nil and (not PositiveInteger(entry.minQuantity) or entry.minQuantity > quantity)
-        or entry.stackSize ~= nil and (not PositiveInteger(entry.stackSize) or entry.stackSize > quantity
-            or entry.minQuantity and entry.stackSize < entry.minQuantity)
-        or entry.stackMaxTotalPrice ~= nil and not PositiveInteger(entry.stackMaxTotalPrice)
+        or (issecretvalue and (issecretvalue(entry.allowSurplus) or issecretvalue(entry.craftingOrder)))
+        or entry.allowSurplus ~= nil and type(entry.allowSurplus) ~= "boolean"
+        or entry.craftingOrder ~= nil and type(entry.craftingOrder) ~= "boolean"
+        or entry.craftingOrder ~= true and (not PositiveInteger(entry.maxUnitPrice)
+            or (entry.vendorBundlePrice ~= nil or entry.vendorBundleSize ~= nil)
+                and (not PositiveInteger(entry.vendorBundlePrice) or not PositiveInteger(entry.vendorBundleSize))
+            or entry.maxTotalPrice ~= nil and not PositiveInteger(entry.maxTotalPrice)
+            or entry.minQuantity ~= nil and (not PositiveInteger(entry.minQuantity) or entry.minQuantity > quantity)
+            or entry.stackSize ~= nil and (not PositiveInteger(entry.stackSize) or entry.stackSize > quantity
+                or entry.minQuantity and entry.stackSize < entry.minQuantity)
+            or entry.stackMaxTotalPrice ~= nil and not PositiveInteger(entry.stackMaxTotalPrice))
+        or (issecretvalue and (issecretvalue(entry.exactItemLink) or issecretvalue(entry.exactAuctionID) or issecretvalue(entry.exactSeller)))
+        or entry.exactItemLink ~= nil and (type(entry.exactItemLink) ~= "string"
+            or (not PositiveInteger(entry.exactAuctionID) and (type(entry.exactSeller) ~= "string" or entry.exactSeller == "")))
         or type(authorize) ~= "function" or type(observe) ~= "function" then return false, "invalid" end
     local legacy = A.IsLegacy()
     local owner = legacy and _G.AuctionFrame or not legacy and _G.AuctionHouseFrame
@@ -1425,9 +1674,15 @@ local function RunLogistics(entry, quantity, authorize, observe, execute, explic
     end
     A.Invalidate("changed")
     local accepted = {}
-    for _, key in ipairs({"itemID", "quantity", "jobId", "id", "kind", "planRevision", "groupRevision", "actorKey", "maxUnitPrice",
-        "maxTotalPrice", "minQuantity", "stackSize", "stackMaxTotalPrice"}) do
+    for _, key in ipairs({"itemID", "quantity", "jobId", "id", "kind", "planRevision", "groupRevision", "actorKey",
+        "exactItemLink", "exactAuctionID", "exactSeller", "allowSurplus", "craftingOrder"}) do
         accepted[key] = entry[key]
+    end
+    if not accepted.craftingOrder then
+        for _, key in ipairs({"maxUnitPrice", "maxTotalPrice", "minQuantity", "stackSize", "stackMaxTotalPrice",
+            "vendorBundlePrice", "vendorBundleSize"}) do
+            accepted[key] = entry[key]
+        end
     end
     logistics = { entry = accepted, quantity = quantity, authorize = authorize, observe = observe,
         preparedOnly = not execute, manual = explicit == true,
@@ -1441,6 +1696,10 @@ local function RunLogistics(entry, quantity, authorize, observe, execute, explic
 end
 
 -- Explicit preparation may use the open Restock tab. No preparation submits a purchase.
+A.SupportsExactLogisticsOffer = true
+A.SupportsLogisticsVendorTerms = true
+A.SupportsLogisticsSurplusQuote = true
+A.SupportsLogisticsCraftingOrder = true
 function A.PrepareLogistics(entry, quantity, authorize, observe, explicit)
     return RunLogistics(entry, quantity, authorize, observe, false, explicit)
 end
@@ -1461,18 +1720,19 @@ function A.IsLogisticsPrimaryReady(selected)
         and selected.jobId == order.entry.jobId and selected.id == order.entry.id
         and selected.itemID == order.entry.itemID and selected.planRevision == order.entry.planRevision
         and selected.groupRevision == order.entry.groupRevision
-        and A.offer.quantity <= selected.quantity or false
+        and (A.offer.quantity <= selected.quantity or selected.quantity == order.quantity and IsLogisticsSurplus(order, A.offer))
+        and VendorAllowed(selected.itemID, A.offer, true) or false
 end
 
 function A.ClickPrimary(selected)
     local order = logistics
     if selected ~= nil then
-        if A.IsLogisticsPrimaryReady(selected) then return A.Primary(order) end
+        if A.IsLogisticsPrimaryReady(selected) then return A.Primary(order, true) end
         return
     end
     if order and order.preparedOnly then
         if not ReadyPrimaryOrder(order) then return end
-        return A.Primary(order)
+        return A.Primary(order, true)
     end
     return A.Primary()
 end
@@ -1567,12 +1827,12 @@ local function RejectQuote(reason, unitPrice, totalPrice)
     local intent = A.intent
     if intent then
         rejectedQuotes[intent.itemID] = { quantity = intent.quantity, at = Now(), reason = reason }
-        nativeBooks[intent.itemID], A.priceBooks[intent.itemID] = nil, nil
+        ForgetPriceBook(intent.itemID)
     end
     if Number(unitPrice) and Number(totalPrice) then A.completedQuote = { at = Now(), unitPrice = unitPrice, total = totalPrice } end
     local wasLogistics = logistics ~= nil
     A.Invalidate(reason)
-    if not wasLogistics then A.PrepareNext() end -- information only
+    if not wasLogistics and not (intent and intent.exactRestock) then A.PrepareNext() end -- information only
 end
 
 local function QuoteEvent(event, unitPrice, totalPrice)
@@ -1606,15 +1866,25 @@ local function QuoteEvent(event, unitPrice, totalPrice)
         or unitPrice > cap or totalPrice > cap * offer.quantity
         or offer.quantity > need then RejectQuote("overCap", unitPrice, totalPrice); return end
     if not VendorAllowed(row.itemID, { commodity = true, quantity = offer.quantity,
-        total = totalPrice, unitPrice = unitPrice }) then RejectQuote("overCap", unitPrice, totalPrice); return end
+        total = totalPrice, unitPrice = unitPrice }, intent.requireVendorDiscount) then
+        RejectQuote("overCap", unitPrice, totalPrice); return
+    end
+    if intent.craftingTotal and intent.craftingTotal ~= totalPrice then
+        RejectQuote("changed", unitPrice, totalPrice)
+        return
+    end
     if GetMoney() < totalPrice then A.Invalidate("money"); return end
     CancelTimer()
     offer.total, offer.unitPrice, offer.at = totalPrice, unitPrice, Now()
     if logistics then
         local policy = _G.Flux and _G.Flux.RestockPolicy
         if not A.IsReliable() or policy and policy.IsWorkflowBusy("planner")
-            or not Authorized(logistics, offer.quantity, offer.total) then A.Invalidate("changed"); return end
+            or not Authorized(logistics, offer.quantity, offer.total, offer) then A.Invalidate("changed"); return end
+    elseif intent.exactRestock and StaleCraftParent(row) then
+        RejectQuote("craftBudget", unitPrice, totalPrice)
+        return
     elseif not A.CheckCraftSpend(row, offer) then A.Invalidate("craftBudget"); return end
+    if intent.exactRestock then A.restockRequested = true end
     A.intent = nil -- consume BEFORE the native call, including synchronous events
     A.completedQuote = { at = Now(), unitPrice = unitPrice, total = totalPrice }
     Submit(row, offer, "commodity")
@@ -1658,6 +1928,7 @@ Events.Register("AUCTION_HOUSE_SHOW", function()
 end)
 Events.Register("AUCTION_HOUSE_CLOSED", function()
     A.houseOpen = false
+    if A.InvalidateVendorAuctionBooks then A.InvalidateVendorAuctionBooks(true) end
     A.foreign = nil
     if A.frame then A.frame:Hide() end
     A.HideSession()
@@ -1675,6 +1946,8 @@ Events.Register("COMMODITY_PRICE_UNAVAILABLE", QuoteEvent)
 local function ActionBlocked(_, addon, action)
     local matching = type(action) == "string" and (action:find("CommoditiesPurchase", 1, true) or action:find("PlaceBid", 1, true) or action:find("PlaceAuctionBid", 1, true))
     if addon ~= "_FluxUI" and addon ~= "UNKNOWN" and addon ~= nil and not matching then return end
+    if type(action) == "string" and action ~= "" and action ~= "UNKNOWN"
+        and not matching and not A.transaction and A.state ~= "quoting" then return end
     if A.lastAttempt and (A.transaction or A.state == "quoting") then A.lastAttempt.blocked = true end
     local purchases = Flux.Inventory.Builtin and Flux.Inventory.Builtin.AuctionPurchases
     if purchases then purchases.AbortRestock(A.transaction) end

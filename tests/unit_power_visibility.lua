@@ -175,7 +175,7 @@ local healthEnv = setmetatable({
         fs.point, fs.relative = point, relative
     end,
 }, { __index = _G })
-assert(load(slice(shared, "function UF.PaintHealthLabels(self, unit", "function UF.CreateHealthBar(frame)"),
+assert(load(slice(shared, "function UF.UpdateVerticalTargetHealth(frame, unit, rosterRefresh)", "function UF.CreateHealthBar(frame)"),
     "@shared:health", "t", healthEnv))()
 local hp = region()
 hp._fluxTextAnchor = region()

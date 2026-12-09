@@ -135,6 +135,50 @@ mapScenario()
 
 do
     local t = boot()
+    t:event("PLAYER_LOGIN")
+    t:embed()
+    local map, bar = t.map, t.m.InfoBar
+    local writes = 0
+    for _, frame in ipairs({map, bar}) do
+        local clear, point = frame.ClearAllPoints, frame.SetPoint
+        frame.ClearAllPoints = function(self, ...)
+            writes = writes + 1
+            return clear(self, ...)
+        end
+        frame.SetPoint = function(self, ...)
+            writes = writes + 1
+            return point(self, ...)
+        end
+    end
+    t.env.UIParent:SetSize(1872, 984)
+    t:event("DISPLAY_SIZE_CHANGED")
+    t:event("UI_SCALE_CHANGED")
+    check(writes == 0, "matching map and header anchors survive a viewport resize")
+    t.env.FluxWindowFrame:SetSize(610, 350)
+    check(writes == 0 and map:GetWidth() == 328 and bar:GetWidth() == 328,
+        "a real host resize still applies the fitted dimensions")
+
+    map:SetPoint("TOPLEFT", t.window, "TOPLEFT", 0, 0)
+    local beforeRepair = writes
+    t.combat = true
+    t.m:RefreshEmbeddedLayout()
+    check(writes == beforeRepair and map:GetNumPoints() == 2, "combat defers anchor repair")
+    t.combat = false
+    t:flush()
+    check(writes == beforeRepair + 2 and map:GetNumPoints() == 1
+        and select(2, map:GetPoint()) == t.window, "combat release restores the map's actual anchor")
+
+    local getPoint = bar.GetPoint
+    bar.GetPoint = function() error("native point unavailable") end
+    beforeRepair = writes
+    t.m:RefreshEmbeddedLayout()
+    bar.GetPoint = getPoint
+    check(writes == beforeRepair + 2 and select(2, bar:GetPoint()) == map,
+        "an unavailable header point uses the native setter path")
+end
+
+do
+    local t = boot()
     local e = t.env
     local api = e.FluxWindowFrame
     e.UnitClass = function() return "Mage", "MAGE" end

@@ -148,7 +148,7 @@ local function DressMicroShell(btn, withPress)
             icon:AddMaskTexture(mask)
             btn._fluxPortraitMask = mask
         end
-        if AtlasOK("UI-HUD-MicroMenu-Portrait-Down") then
+        if withPress == false and AtlasOK("UI-HUD-MicroMenu-Portrait-Down") then
             local shadow = btn:CreateTexture(nil, "OVERLAY", nil, 2)
             shadow:SetAtlas("UI-HUD-MicroMenu-Portrait-Down", true)
             shadow:SetPoint("CENTER", btn, "CENTER", 1, -4)
@@ -160,14 +160,15 @@ local function DressMicroShell(btn, withPress)
         end
         btn._fluxBg = bg
         btn._fluxPushedBg = pushedBg
-        -- Not a button-state texture. The state machine hides the pushed
-        -- texture whenever this button is not the one under the cursor.
-        local latch = btn:CreateTexture(nil, "BACKGROUND", nil, 2)
-        latch:SetAtlas("UI-HUD-MicroMenu-ButtonBG-Down", false)
-        latch:SetAllPoints(btn)
-        latch:SetAlpha(0)
-        btn._fluxDownLatch = latch
-        if withPress ~= false then
+        if withPress == false then
+            -- Not a button-state texture. The state machine hides the pushed
+            -- texture whenever this button is not the one under the cursor.
+            local latch = btn:CreateTexture(nil, "BACKGROUND", nil, 2)
+            latch:SetAtlas("UI-HUD-MicroMenu-ButtonBG-Down", false)
+            latch:SetAllPoints(btn)
+            latch:SetAlpha(0)
+            btn._fluxDownLatch = latch
+        else
             btn:SetScript("OnMouseDown", function()
                 icon:SetPoint("TOPLEFT", btn, "TOPLEFT", 8, -8)
                 icon:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -6, 6)
@@ -215,7 +216,7 @@ local function DressMicroShell(btn, withPress)
 end
 
 local function AddUnderLabel(btn)
-    local fs = btn:CreateFontString(nil, "OVERLAY")
+    local fs = (_G.FluxThemeText or btn.CreateFontString)(btn, nil, "OVERLAY")
     fs:SetFontObject("NumberFontNormal")
     local font, size, flags = fs:GetFont()
     if font and size and size > 2 then
@@ -773,7 +774,7 @@ local function CreateBagButton(parent)
         btn.icon:SetTexture("Interface\\ICONS\\INV_Misc_Bag_08")
         btn.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     end
-    local count = btn:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+    local count = (_G.FluxThemeText or btn.CreateFontString)(btn, nil, "OVERLAY", "NumberFontNormal")
     count:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -1, 1)
     count:SetJustifyH("RIGHT")
     btn:SetScript("OnClick", function(self, button)
@@ -881,6 +882,7 @@ local function ApplyPortrait(btn)
     if FluxApplyCharacterPortraitMouseover then
         FluxApplyCharacterPortraitMouseover(btn, btn.icon)
     end
+    if btn._fluxPressWatchRefresh then btn._fluxPressWatchRefresh() end
 end
 
 local function CharacterPanelShown()
@@ -969,20 +971,92 @@ local function TrackCharacterPress(btn)
         return
     end
     btn._fluxPressTrack = true
-    -- This owned button controls the watch's native visibility. Hidden chat
-    -- columns receive no OnUpdate, without hooking CharacterFrame's secure
-    -- show/close path or delaying the visible button's press-state mirror.
     local watch = CreateFrame("Frame", "FluxChatCharacterPressDriver", btn)
-    watch:SetScript("OnUpdate", function()
-        if not btn:IsShown() then
-            return
-        end
-        local holding = IsMouseButtonDown and IsMouseButtonDown("LeftButton") and btn:IsMouseOver()
-        local pushed = holding or CharacterPanelShown()
+    local function Sample()
+        if not btn:IsShown() then return end
+        local held = IsMouseButtonDown and IsMouseButtonDown("LeftButton")
+        local pushed = (held and btn:IsMouseOver()) or CharacterPanelShown()
         if btn._fluxPlatePushed ~= pushed then
             ApplyCharacterPlate(btn, pushed and true or false)
         end
+        return held
+    end
+
+    local registry, timer, rules = EventRegistry, C_Timer, C_GameRules
+    -- WoWHack has a separate character window and toggle, without the
+    -- CharacterFrame registry notifications. Keep its original cadence.
+    if _G.WoWHackCharacterUI or (rules and rules.IsWoWHack and rules.IsWoWHack())
+        or not (registry and registry.RegisterCallback and timer and timer.After and timer.NewTicker
+            and btn.IsVisible and btn.HookScript) then
+        watch:SetScript("OnUpdate", Sample)
+        return
+    end
+    local function RegisterMouseEvent(event)
+        local ok, registered = pcall(watch.RegisterEvent, watch, event)
+        return ok and registered ~= false
+    end
+    if not RegisterMouseEvent("GLOBAL_MOUSE_DOWN") or not RegisterMouseEvent("GLOBAL_MOUSE_UP") then
+        watch:UnregisterAllEvents()
+        watch:SetScript("OnUpdate", Sample)
+        return
+    end
+
+    local holding = false
+    local function StopHolding()
+        if not holding then return end
+        holding = false
+        watch:SetScript("OnUpdate", nil)
+    end
+    local function OnHoldUpdate()
+        if not Sample() then StopHolding() end
+    end
+    local function SampleVisible()
+        if not btn:IsVisible() or not Sample() then
+            StopHolding()
+        elseif not holding then
+            holding = true
+            watch:SetScript("OnUpdate", OnHoldUpdate)
+        end
+    end
+
+    local queued, retryAfterRegen = false, false
+    local function RunQueuedSample()
+        local retry = retryAfterRegen
+        queued, retryAfterRegen = false, false
+        SampleVisible()
+        if retry and InCombatLockdown() then
+            queued = true
+            timer.After(0, RunQueuedSample)
+        end
+    end
+    local function QueueSample()
+        if queued then return end
+        queued = true
+        timer.After(0, RunQueuedSample)
+    end
+
+    watch:RegisterEvent("PLAYER_REGEN_ENABLED")
+    watch:SetScript("OnEvent", function(_, event, button)
+        -- Global mouse-up precedes the secure child's up-click. Only queue
+        -- here. A down anywhere must allow a drag into the button later.
+        if event == "PLAYER_REGEN_ENABLED" then
+            retryAfterRegen = true
+            QueueSample()
+        elseif button == "LeftButton" then
+            QueueSample()
+        end
     end)
+    registry:RegisterCallback("CharacterFrame.Show", QueueSample, watch)
+    registry:RegisterCallback("CharacterFrame.Hide", QueueSample, watch)
+    btn:HookScript("OnShow", QueueSample)
+    btn:HookScript("OnEnter", QueueSample)
+    btn:HookScript("OnLeave", QueueSample)
+    btn._fluxPressWatchRefresh = QueueSample
+    -- Recover if a native panel transition stops before sending its callback.
+    timer.NewTicker(1, function()
+        if not queued then SampleVisible() end
+    end)
+    QueueSample()
 end
 
 local function WatchCharacterFrame(btn)
@@ -1215,9 +1289,13 @@ local function CreateCharacterButton(parent)
         local lowest = 100
         local hasDurability = false
         if GetInventoryItemDurability then
+            local singleSecret = issecretvalue
+            local tupleSecret = singleSecret and hasanysecretvalues
+            if tupleSecret then singleSecret = nil end
             for slot = 1, 18 do
                 local cur, mx = GetInventoryItemDurability(slot)
-                if issecretvalue and (issecretvalue(cur) or issecretvalue(mx)) then
+                if (tupleSecret and tupleSecret(cur, mx))
+                    or (singleSecret and (singleSecret(cur) or singleSecret(mx))) then
                     cur, mx = nil, nil
                 end
                 if cur and mx and mx > 0 then
@@ -1271,9 +1349,15 @@ local function CreateCharacterButton(parent)
     events:RegisterEvent("UPDATE_INVENTORY_DURABILITY")
     events:RegisterEvent("UPDATE_INVENTORY_ALERTS")
     events:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-    events:RegisterEvent("UNIT_INVENTORY_CHANGED")
+    local function RegisterPlayerEvent(event)
+        local ok, registered = pcall(events.RegisterUnitEvent, events, event, "player")
+        if not ok or (issecretvalue and issecretvalue(registered)) or registered ~= true then
+            events:RegisterEvent(event)
+        end
+    end
+    RegisterPlayerEvent("UNIT_INVENTORY_CHANGED")
     events:RegisterEvent("PLAYER_ENTERING_WORLD")
-    events:RegisterEvent("UNIT_PORTRAIT_UPDATE")
+    RegisterPlayerEvent("UNIT_PORTRAIT_UPDATE")
     events:RegisterEvent("PORTRAITS_UPDATED")
     events:SetScript("OnEvent", function(_, event, unit)
         if event == "UNIT_PORTRAIT_UPDATE" then

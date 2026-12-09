@@ -1,5 +1,967 @@
 # Decisions
 
+
+## 7 December 2026 - Forever action bar cooldown and protected calls
+
+Keep Blizzard's numerical cooldown, gamepad updates and Edit Mode layout under native ownership. Trace the first tainted read or write using the optional metadata capture and a fresh Forever taint log. [Client evidence](CLIENT_VALIDATION.md#7-december-2026---forever-action-bar-cooldown-and-protected-calls)
+
+
+## 7 December 2026 - Binding Browser engraving lookup
+
+Skip the inactive engraving lookup only for the exact stock resolver under a proven absent API. Keep custom and dynamic resolution in their existing owner. [Browser results](PERFORMANCE_REVIEW_2026-12-05.md#binding-browser-and-inactive-engraving)
+
+
+## 7 December 2026 - Profession observer and Workbench row trial
+
+Require one matching native profession visit with exact open-window evidence. Preserve the existing Workbench repair path until an alternative has a measured benefit. [Profession observer](PERFORMANCE_REVIEW_2026-12-05.md#installed-native-profession-observer) · [Workbench trial](PERFORMANCE_REVIEW_2026-12-05.md#workbench-row-layout-readback-trial)
+
+
+## 7 December 2026 - Native graphics resize pair
+
+Keep presentation intervals, GPU busy time and Lua callback evidence distinct. Establish a clear game scene before diagnostic chat. [Graphics evidence](PERFORMANCE_REVIEW_2026-12-05.md#forever-graphics-intervals-at-resize-and-restoration)
+
+
+## 7 December 2026 - Baganator, Classic Catalog and resize boundary checks
+
+Keep single-preset Baganator refresh on its existing route and preserve full Classic projection for location-owned rows. Admit a resize boundary peak only when its temporal window and host geometry are witnessed. [Baganator](PERFORMANCE_REVIEW_2026-12-05.md#baganator-consumable-category-refresh) · [Catalog](PERFORMANCE_REVIEW_2026-12-05.md#classic-catalog-availability-watcher) · [Resize probe](PERFORMANCE_REVIEW_2026-12-05.md#background-resize-boundary-evidence)
+
+
+## 7 December 2026 - Native v6 resize, Respec and mailbox procurement
+
+Keep the longest native frame separate from the measured border groups. Preserve live binding normalization and perform carried baseline reads on authoritative pickup observations. [Native v6 resize](PERFORMANCE_REVIEW_2026-12-05.md#forever-v6-resize-and-fixed-size-control) · [Respec](PERFORMANCE_REVIEW_2026-12-05.md#respec-saved-binding-summary) · [Mailbox procurement](PERFORMANCE_REVIEW_2026-12-05.md#mailbox-procurement-preview-counts)
+
+
+## 7 December 2026 - Button System recheck and background observations
+
+Preserve the exact branch order and live reads on the selected Button System paths. Tie matched Character samples to the same scene. Require both observers to witness the exact viewport sequence for a resize comparison. [Source and desktop evidence](PERFORMANCE_REVIEW_2026-12-05.md#reverified-trinket-and-mount-paths) · [Native follow-up](PERFORMANCE_REVIEW_2026-12-05.md#forever-outdoor-character-and-observer-preflight)
+
+
+## 7 December 2026 - Character panel and Workbench
+
+Bind Character measurements to the visible equipment tab and a known closed parent. Retain the sparse stat-label fallback and create Workbench accounting maps only on their original branches. [Forever Character panel](PERFORMANCE_REVIEW_2026-12-05.md#forever-character-panel-visit-and-closed-control) · [Paper Doll labels](PERFORMANCE_REVIEW_2026-12-05.md#paper-doll-stat-label-allocations) · [Workbench output](PERFORMANCE_REVIEW_2026-12-05.md#workbench-outstanding-output-allocations)
+
+
+## 7 December 2026 - Crowded idle and nameplate threat
+
+Treat the crowded idle comparison as descriptive for this scene. The nameplate helper keeps native call order and was installed after the comparison. [Idle matrix](PERFORMANCE_REVIEW_2026-12-05.md#crowded-forever-idle-across-three-addon-states) · [Nameplate threat](PERFORMANCE_REVIEW_2026-12-05.md#nameplate-threat-selection-allocations)
+
+
+## 7 December 2026 - Background capture intake
+
+Bind new background comparisons to one epoch and full sampled intervals, and verify continuous foreground ownership independently. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#strict-background-native-intake).
+
+
+## 7 December 2026 - Probe timing and tooltip and mailbox allocations
+
+Use a separate capture mode when measuring frame timing without a probe memory refresh, and retain full mode for exact in-game memory. Preserve tooltip order and the exact attachment grouping partition. [Optional probe nomemory capture](PERFORMANCE_REVIEW_2026-12-05.md#probe-timing-without-the-addon-memory-refresh) · [Binding tooltip lookup reuse](PERFORMANCE_REVIEW_2026-12-05.md#binding-tooltip-label-allocations) · [Mailbox attachment grouping](PERFORMANCE_REVIEW_2026-12-05.md#mail-storage-attachment-group-allocations)
+
+
+## 7 December 2026 - Forever backpack addon-state comparison
+
+Treat the accepted Forever backpack cohort as nine visits in one native background scene. Only admit runs with both the strict game/host join and the independent foreground witness, and record probe arming cost apart from the action interval. The [matrix receipt and interpretation](PERFORMANCE_REVIEW_2026-12-05.md#forever-backpack-visits-across-three-addon-states) document the exact limits.
+
+7 December observer and owner work. Keep the arming interval distinct from the user action. Preserve native aura tuple ordering and the full detached order view for non-grouping callers. [Probe startup](PERFORMANCE_REVIEW_2026-12-05.md#native-probe-start-cost) · [Nameplates](PERFORMANCE_REVIEW_2026-12-05.md#nameplate-aura-lane-child-results) · [Workbench](PERFORMANCE_REVIEW_2026-12-05.md#workbench-linked-order-grouping)
+
+7 December Planner and native capture. Keep caller-supplied zero representations and ordinary source ordering. Certify the action, its foreground interval, and its own closed endpoint independently. [Planner](PERFORMANCE_REVIEW_2026-12-05.md#workbench-planner-inventory-zero-counts) · [Foreground witness](PERFORMANCE_REVIEW_2026-12-05.md#foreground-witness-during-matrix-rehearsal)
+
+7 December performance evidence. Keep the backpack pair tied to one client epoch and the later foreground witness tied to its separate passive capture. Preserve the full typography walk for late-created text. [Backpack pair](PERFORMANCE_REVIEW_2026-12-05.md#forever-matched-background-backpack-pair) · [Typography](PERFORMANCE_REVIEW_2026-12-05.md#settings-typography-tree-allocations)
+
+7 December bank and auction work. Reuse an empty bank host only for the same physical button. Build an Auction Shopping revision only when an existing failure must be compared. [Bank](PERFORMANCE_REVIEW_2026-12-05.md#classic-combined-bank-host-reuse) · [Shopping](PERFORMANCE_REVIEW_2026-12-05.md#auction-shopping-failed-offer-revision) · [Forever rehearsal](PERFORMANCE_REVIEW_2026-12-05.md#forever-background-backpack-rehearsal)
+
+7 December gear and reagent reuse. Preserve claims by earlier gear slots, and reuse only validated private reagent rows for native recipe reads. [Respec](PERFORMANCE_REVIEW_2026-12-05.md#respec-gear-slot-tooltips) · [Classic reagents](PERFORMANCE_REVIEW_2026-12-05.md#classic-profession-reagent-allocation)
+
+7 December backpack capture. Match the precise Baganator provider and inventory. Keep native action frames and whole-process snapshots tied to their specific visit or control. [Backpack pilot](PERFORMANCE_REVIEW_2026-12-05.md#forever-backpack-visit-and-closed-control)
+
+6 December merchant tint and backpack observer. Re-read settings after each native painter and pin one public backpack frame for an action capture. Keep observed price text on reentrant Shopping viewport changes. [Merchant tint](PERFORMANCE_REVIEW_2026-12-05.md#alreadyknown-merchant-tint-settings-reads) · [Backpack observer](PERFORMANCE_REVIEW_2026-12-05.md#named-backpack-visit-measurement)
+
+6 December Spellbook placement and linked profession search. Capture opening and settled layouts before interpreting the panel's position or controls. Keep the existing footer writes given the guarded trial's desktop regression. Reuse section-name search results only within their current plain-text query. [Spellbook placement](PERFORMANCE_REVIEW_2026-12-05.md#forever-spellbook-placement-after-open) · [Linked profession search](PERFORMANCE_REVIEW_2026-12-05.md#classic-linked-profession-search-section-labels)
+
+6 December Forever Spellbook matrix. Keep the Class page and timing fixed, record native panel layout differences, and use the addon profiler for per-addon Lua memory and CPU. [Forever Spellbook evidence](PERFORMANCE_REVIEW_2026-12-05.md#forever-spellbook-visits-across-three-addon-states)
+
+6 December Retail source readback and raid health text. Preserve the observed mount and Trinket Menu source while the reason for its prior versions is unverified. Reuse the live health text formatter and keep opaque values in the native formatting path. [Installation readback](PERFORMANCE_REVIEW_2026-12-05.md#retail-addon-installation-readback) · [Raid health text](PERFORMANCE_REVIEW_2026-12-05.md#raid-health-text-formatter-allocations)
+
+6 December Settings visibility and passive host sample. Require known closed Settings endpoints and compare only complete observed visits at frame resolution. [Settings visibility matching in native captures](PERFORMANCE_REVIEW_2026-12-05.md#settings-visibility-matching-in-native-captures) · [Passive Forever host capture verification](PERFORMANCE_REVIEW_2026-12-05.md#passive-forever-host-capture-verification)
+
+6 December Mail Storage packing patterns during retries. Reuse the fixed packing arithmetic within a single mailbox processing pass. [Mail Storage packing patterns during retries](PERFORMANCE_REVIEW_2026-12-05.md#mail-storage-packing-patterns-during-retries)
+
+6 December Respec icon grid refresh. Reuse the row offset within its visible group and preserve the original icon ordering and click targets. [Respec icon grid refresh](PERFORMANCE_REVIEW_2026-12-05.md#respec-icon-grid-refresh)
+
+6 December installed syntax refresh. Keep the installed byte identities by client and scope syntactic evidence to the exact snapshot. [Current installed addon syntax across five clients](PERFORMANCE_REVIEW_2026-12-05.md#current-installed-addon-syntax-across-five-clients)
+
+6 December merchant visit matching. Use the independently observed open and close sequence when qualifying merchant timing comparisons. [Merchant visit matching in native captures](PERFORMANCE_REVIEW_2026-12-05.md#merchant-visit-matching-in-native-captures)
+
+6 December mana overlays and storage pickup identity. Reuse the two owned mana overlays and fetch only verified actor identity for the internal pickup gate. [MP5 overlay frame list during mana updates](PERFORMANCE_REVIEW_2026-12-05.md#mp5-overlay-frame-list-during-mana-updates) · [Storage pickup actor identity reads](PERFORMANCE_REVIEW_2026-12-05.md#storage-pickup-actor-identity-reads)
+
+6 December Forever probe frame-cap readback. Retain cap activation alongside the numeric caps when comparing new native capture windows. [Forever probe frame-cap readback](PERFORMANCE_REVIEW_2026-12-05.md#forever-probe-frame-cap-readback)
+
+6 December Restock scrolling and compact preview Play. Reuse stable Restock sort and edit values within a repaint and keep compact preview targets during animation startup. [Restock scrolling and edit keys](PERFORMANCE_REVIEW_2026-12-05.md#restock-scrolling-and-edit-keys) · [Compact Party and Raid preview Play targets](PERFORMANCE_REVIEW_2026-12-05.md#compact-party-and-raid-preview-play-targets)
+
+6 December native CPU evidence completeness. Keep modern periodic and legacy endpoint CPU requirements explicit for new evidence. [Native addon CPU evidence completeness](PERFORMANCE_REVIEW_2026-12-05.md#native-addon-cpu-evidence-completeness)
+
+6 December Account Stock observed coverage lookups. Keep the current stock totals source after checking explicit and missing coverage timing. [Account Stock observed coverage lookups](PERFORMANCE_REVIEW_2026-12-05.md#account-stock-observed-coverage-lookups)
+
+6 December Account Stock search, routes and merchant trials. Reuse the read-only sorted Account Stock index for blank queries. Keep the rich-route table and protected merchant trial in scratch after their timing regressions. [Account Stock recipe route table trial](PERFORMANCE_REVIEW_2026-12-05.md#account-stock-recipe-route-table-trial) · [BuyEmAll token cost tuple trials](PERFORMANCE_REVIEW_2026-12-05.md#buyemall-token-cost-tuple-trials) · [Account Stock with a blank search](PERFORMANCE_REVIEW_2026-12-05.md#account-stock-with-a-blank-search)
+
+6 December standalone probe readiness. Keep the observer independent of both measured addons and preserve exact probe identity with new records. [Standalone native probe readiness across five clients](PERFORMANCE_REVIEW_2026-12-05.md#standalone-native-probe-readiness-across-five-clients)
+
+6 December gear-set bag tooltip posthook. Pass the original posthook arguments directly to the existing protected tooltip decorator. [Gear-set bag tooltip posthook](PERFORMANCE_REVIEW_2026-12-05.md#gear-set-bag-tooltip-posthook)
+
+6 December native memory completeness. Use the optional analyzer check when accepting a matched capture as memory evidence. Retain descriptive analysis of older archives. [Native addon memory completeness](PERFORMANCE_REVIEW_2026-12-05.md#native-addon-memory-completeness)
+
+6 December Account Stock craft receipt routes. Trace cross-refresh recipe data and expiry before introducing persistent route reuse. [Account Stock after craft receipt publication](PERFORMANCE_REVIEW_2026-12-05.md#account-stock-after-craft-receipt-publication)
+
+6 December nameplate skull level colors. Look up difficulty and fallback colors only for visible nameplate level text. [Nameplate skull level color lookup](PERFORMANCE_REVIEW_2026-12-05.md#nameplate-skull-level-color-lookup)
+
+6 December Account Stock container projection trials. Keep the current inventory source after evaluating the stack-key memo and inline slot projection. [Account Stock container projection trials](PERFORMANCE_REVIEW_2026-12-05.md#account-stock-container-projection-trials)
+
+6 December chat markup scan trials. Keep current chat markup handling after the mixed URL timings and slower rich transcript tapes. [Chat URL markup guard trial](PERFORMANCE_REVIEW_2026-12-05.md#chat-url-markup-guard-trial) · [Chat transcript color reset scan trial](PERFORMANCE_REVIEW_2026-12-05.md#chat-transcript-color-reset-scan-trial)
+
+6 December Retail cold item metadata and native receipt scope. Record the early cold-slot index, the visible tile transition and the repeated refresh causes separately. Distinguish the archived native both-loaded state from matched desktop load-state samples. [Retail cold item metadata and visible Account Stock](PERFORMANCE_REVIEW_2026-12-05.md#retail-cold-item-metadata-and-visible-account-stock)
+
+6 December scheduler callback lists and scratch trials. Keep scheduler timer reservation order and shared private empty callbacks. Retain the Settings renderer boundary after the mixed scratch trial. [Scheduler buckets without direct callbacks](PERFORMANCE_REVIEW_2026-12-05.md#scheduler-buckets-without-direct-callbacks) · [Scheduler follow-up timer ordering trial](PERFORMANCE_REVIEW_2026-12-05.md#scheduler-follow-up-timer-ordering-trial) · [Settings inactive-page guard trial](PERFORMANCE_REVIEW_2026-12-05.md#settings-inactive-page-guard-trial)
+
+6 December linked-supply order admission. Admit ordinary linked-supply rows by identity before checking their state. Preserve provider reentry and order for Warband availability. [Linked-supply quote admission for saved orders](PERFORMANCE_REVIEW_2026-12-05.md#linked-supply-quote-admission-for-saved-orders)
+
+6 December Anniversary quest reward and equipment. Record the isolated duplicate equipment notification separately from the two actual swaps and preserve the original event behavior. [Anniversary quest reward, equipment and Account Stock](PERFORMANCE_REVIEW_2026-12-05.md#anniversary-quest-reward-equipment-and-account-stock)
+
+6 December raid aura snapshots and loot attribution trial. Keep scan order, the reused readable snapshots and the existing icon cap. Preserve Loot alert cadence after the scratch slot-claim trial shifted a legitimate alert. [Classic raid aura refresh snapshot allocation](PERFORMANCE_REVIEW_2026-12-05.md#classic-raid-aura-refresh-snapshot-allocation) · [Mists loot slot-claim attribution trial](PERFORMANCE_REVIEW_2026-12-05.md#mists-loot-slot-claim-attribution-trial)
+
+6 December personal-bank Pickup Queue. Keep quote and acquisition order. Run queued job validation once only when an acquisition matches and omit private zero reservations. [Personal-bank Pickup Queue job validation](PERFORMANCE_REVIEW_2026-12-05.md#personal-bank-pickup-queue-job-validation)
+
+6 December Mists partial loot and Account Stock. Record the repeated Mists loot alert and the earlier legitimate delayed receipt as separate observed cases with exact origins. [Mists partial corpse loot and visible Account Stock](PERFORMANCE_REVIEW_2026-12-05.md#mists-partial-corpse-loot-and-visible-account-stock)
+
+6 December display context refresh verification. Use the shared empty request options and compare only owner-built readable fingerprints directly. Retain the public comparison guard. [Display context refresh allocation and comparisons](PERFORMANCE_REVIEW_2026-12-05.md#display-context-refresh-allocation-and-comparisons)
+
+6 December Retail installation audit. Restore the exact accepted archives when installed source matches the earlier bytes. Combine the two prior Classic bag changes with the current Sort metadata change. [Retail installed Lua reconciliation](PERFORMANCE_REVIEW_2026-12-05.md#retail-installed-lua-reconciliation)
+
+6 December Sort, Craft Order, timers and provider handoff. Keep existing item-metadata precedence, admit nested sourcing only with a known recipe, and provision a fallback timer frame only for missing native timer entries. [Classic bag Sort item metadata](PERFORMANCE_REVIEW_2026-12-05.md#classic-bag-sort-item-metadata) · [Craft Order preview with raw-material shortages](PERFORMANCE_REVIEW_2026-12-05.md#craft-order-preview-with-raw-material-shortages) · [Native timer fallback allocation](PERFORMANCE_REVIEW_2026-12-05.md#native-timer-fallback-allocation) · [Classic Era inventory provider readiness handoff](PERFORMANCE_REVIEW_2026-12-05.md#classic-era-inventory-provider-readiness-handoff)
+
+6 December Mail Storage craft browse verification. Read the sorted Account Stock view directly for unfiltered mailbox crafts and keep character-filtered search. [Mail Storage craft browsing and group construction](PERFORMANCE_REVIEW_2026-12-05.md#mail-storage-craft-browsing-and-group-construction)
+
+6 December Baganator protection and Anniversary mail. Remove the unread slot tag from Baganator protection updates. Retain the Open All delayed receipt and COD boundaries. [Baganator protection slot refreshes](PERFORMANCE_REVIEW_2026-12-05.md#baganator-protection-slot-refreshes) · [Anniversary Open All and delayed receipts](PERFORMANCE_REVIEW_2026-12-05.md#anniversary-open-all-and-delayed-receipts)
+
+6 December Account Stock index verification. Collect normalized Account Stock keys in the output lookup while preserving the name and sort paths. [Account Stock index item-key collection](PERFORMANCE_REVIEW_2026-12-05.md#account-stock-index-item-key-collection)
+
+6 December Account Craft price badge verification. Create Account Craft search contexts only for cache misses and fresh comparisons. [Cached Account Craft price badges](PERFORMANCE_REVIEW_2026-12-05.md#cached-account-craft-price-badges)
+
+6 December Micro Menu, chat and shared storage. Use the existing positioned editor sweep to paint mode labels. Keep direct Edit Mode anchor synchronization after the idle guard trial. [Micro Menu editor mode paints](PERFORMANCE_REVIEW_2026-12-05.md#micro-menu-editor-mode-paints) · [Edit Mode chat anchor writes at idle](PERFORMANCE_REVIEW_2026-12-05.md#edit-mode-chat-anchor-writes-at-idle) · [Retail Warband Bank cold open and transfer](PERFORMANCE_REVIEW_2026-12-05.md#retail-warband-bank-cold-open-and-transfer)
+
+6 December Auction and profession optimization. Use the verified commodity order and the owned open-job list on their applicable paths. Retain the merchant token eligibility boundary. [Auction commodity quotes with ordered price levels](PERFORMANCE_REVIEW_2026-12-05.md#auction-commodity-quotes-with-ordered-price-levels) · [Gem cut records at startup and lookup](PERFORMANCE_REVIEW_2026-12-05.md#gem-cut-records-at-startup-and-lookup) · [Recipe revalidation with closed queue history](PERFORMANCE_REVIEW_2026-12-05.md#recipe-revalidation-with-closed-queue-history) · [Anniversary token-cost merchant checkout](PERFORMANCE_REVIEW_2026-12-05.md#anniversary-token-cost-merchant-checkout)
+
+6 December craft queue and profession action replays. Craft readiness can inspect vendor receipts directly while the procurement and display lanes retain sorted acquisition lists. [Craft queue vendor readiness](PERFORMANCE_REVIEW_2026-12-05.md#craft-queue-vendor-readiness) · [Classic Era trained Alchemy cap and reopen](PERFORMANCE_REVIEW_2026-12-05.md#classic-era-trained-alchemy-cap-and-reopen) · [Mists empty bank bag capacity reuse trial](PERFORMANCE_REVIEW_2026-12-05.md#mists-empty-bank-bag-capacity-reuse-trial) · [Action bar spell identifier lookup trials](PERFORMANCE_REVIEW_2026-12-05.md#action-bar-spell-identifier-lookup-trials)
+
+6 December Vendor Junk, personal bank and allocation trials. Keep the existing ranked Cooking and tool caption paths after testing their memory and timing tradeoffs. [Mists personal bank bag replacement by addon load state](PERFORMANCE_REVIEW_2026-12-05.md#mists-personal-bank-bag-replacement-by-addon-load-state) · [Vendor Junk row metadata reuse](PERFORMANCE_REVIEW_2026-12-05.md#vendor-junk-row-metadata-reuse) · [Ranked Cooking output records at startup](PERFORMANCE_REVIEW_2026-12-05.md#ranked-cooking-output-records-at-startup) · [Linked profession requirement formatting at idle](PERFORMANCE_REVIEW_2026-12-05.md#linked-profession-requirement-formatting-at-idle)
+
+6 December Settings sliders, perk startup, inbox and casts. Preserve native slider commits, live perk reads and the current scans that publish mailbox state. [Classic Era player casts by addon load state](PERFORMANCE_REVIEW_2026-12-05.md#classic-era-player-casts-by-addon-load-state) · [Forever Settings slider hidden fill work](PERFORMANCE_REVIEW_2026-12-05.md#forever-settings-slider-hidden-fill-work) · [Profession perk scope lists at startup](PERFORMANCE_REVIEW_2026-12-05.md#profession-perk-scope-lists-at-startup) · [Open mailbox routing plan reuse](PERFORMANCE_REVIEW_2026-12-05.md#open-mailbox-routing-plan-reuse)
+
+6 December cold startup with the full companion manifest. Keep the full companion startup and per-module allocation trace separate from the compilation-only comparison. [Details](PERFORMANCE_REVIEW_2026-12-05.md#full-fluxlogistics-manifest-at-cold-startup-by-addon-state)
+
+6 December status tooltip and action replays. Keep the accepted status tooltip geometry and exact outgoing draft behavior. Keep the existing Catalog after the fixed-slot allocation trials showed mixed CPU. [Status tooltip hover height reads](PERFORMANCE_REVIEW_2026-12-05.md#status-tooltip-hover-height-reads) · [Retail mail attachment editing by addon load state](PERFORMANCE_REVIEW_2026-12-05.md#retail-mail-attachment-editing-by-addon-load-state) · [Forever Catalog fixed reagent slot trials](PERFORMANCE_REVIEW_2026-12-05.md#forever-catalog-fixed-reagent-slot-trials)
+
+6 December package compilation. Keep compiler allocation evidence scoped to the file-backed package. Native startup and initialized addon memory need separate measurements. [Details](PERFORMANCE_REVIEW_2026-12-05.md#file-backed-lua-compilation-by-addon-load-state)
+
+6 December quest badges, Queue paging and profession filters. Keep exact quest parsing and recovery priority. The tracked recipe placement and deferred player GUID trials stay in scratch after mixed or slower results. [Quest tooltip](PERFORMANCE_REVIEW_2026-12-05.md#quest-badges-and-tooltip-text) · [Recipe pane trials](PERFORMANCE_REVIEW_2026-12-05.md#tracked-recipe-pane-placement-trials) · [Queue paging](PERFORMANCE_REVIEW_2026-12-05.md#workbench-paging-and-interrupted-crafts) · [Forever filters](PERFORMANCE_REVIEW_2026-12-05.md#forever-profession-filters-by-addon-load-state)
+
+6 December spellbook, stock and objectives follow-up. Keep the installed bag scanner after mixed full-action timings. Retain the same canonical spellbook signature and the visible stock row's original tooltip facts. [Bag scan trials](PERFORMANCE_REVIEW_2026-12-05.md#carried-slot-record-reuse-trials) · [Spellbook signatures](PERFORMANCE_REVIEW_2026-12-05.md#spellbook-signature-arrays-during-settled-bursts) · [Stock tooltip](PERFORMANCE_REVIEW_2026-12-05.md#character-stock-tooltip-formatting-on-first-hover) · [Anniversary objectives](PERFORMANCE_REVIEW_2026-12-05.md#anniversary-quest-objective-tracking-by-addon-load-state)
+
+6 December bag update and equipment follow-up. Keep pending inventory sets listener-owned and copy on additions. Keep the existing durability fallback and normal active procurement receipt checks. [Deferred inventory sets](PERFORMANCE_REVIEW_2026-12-05.md#deferred-inventory-listener-sets-across-bag-updates) · [Durability pulse](PERFORMANCE_REVIEW_2026-12-05.md#character-durability-refresh-secrecy-checks) · [Procurement hold](PERFORMANCE_REVIEW_2026-12-05.md#populated-queue-procurement-holds-during-carried-updates) · [Mists equipped enchant](PERFORMANCE_REVIEW_2026-12-05.md#mists-same-item-equipped-enchant-by-addon-load-state)
+
+6 December routine callback and salvage follow-up. Keep the installed range service after the sweep controls. Preserve qualified raid names and the normal reconciliation path for any existing or virtual journal. [Range trials](PERFORMANCE_REVIEW_2026-12-05.md#action-bar-range-cache-and-unit-resolution-trials) · [Forever raid HoTs](PERFORMANCE_REVIEW_2026-12-05.md#forever-raid-hot-targets-without-realm-qualifiers) · [Empty order reconciliation](PERFORMANCE_REVIEW_2026-12-05.md#fluxlogistics-reconciliation-with-no-saved-order-journal) · [Forever scroll salvage](PERFORMANCE_REVIEW_2026-12-05.md#forever-manual-scroll-salvage-and-late-receipt-by-addon-load-state)
+
+6 December FluxLogistics startup follow-up. Keep direct lookups on their existing index and account for first-use decoding in the combined measurements. [Classic recipe prerequisites](PERFORMANCE_REVIEW_2026-12-05.md#classic-recipe-prerequisites-at-startup-and-first-lookup)
+
+6 December startup and manual crafting follow-up. Keep visualizer menu metadata at startup and build selected keys on demand. Retain the old alias precedence and saved-key fallback, and keep the three-state timings scoped to the manual receipt model. [Key Visualizer](PERFORMANCE_REVIEW_2026-12-05.md#key-visualizer-geometry-at-startup-and-first-open) · [Character alias startup](PERFORMANCE_REVIEW_2026-12-05.md#current-character-alias-resolution-at-inventory-startup) · [Anniversary Spellcloth](PERFORMANCE_REVIEW_2026-12-05.md#anniversary-manual-spellcloth-receipt-by-addon-load-state)
+
+6 December bag anchors, Workbench supply, and tooltip performance follow-up. Keep native item host ownership and repair geometry from live state. Preserve full dynamic and Warband supply projection. Retain the current shared HUD tooltip owner after both timing trials. [Bag anchors](PERFORMANCE_REVIEW_2026-12-05.md#classic-combined-bag-anchors-on-repeated-refresh) · [Workbench supply](PERFORMANCE_REVIEW_2026-12-05.md#workbench-lookup-for-an-existing-supply-request) · [Retail reagent quality](PERFORMANCE_REVIEW_2026-12-05.md#retail-reagent-allocation-and-output-tooltip-by-addon-load-state) · [HUD tooltip trials](PERFORMANCE_REVIEW_2026-12-05.md#shared-hud-tooltip-anchor-readback-trials)
+
+6 December exact placement, shopping and bag performance follow-up. Keep legacy binding and bag order fallbacks, maintain auction provider observation order, and report phase and whole-bag timings separately. [Binding exact place](PERFORMANCE_REVIEW_2026-12-05.md#binding-lookups-for-an-exact-bar-slot) · [Auction mail match](PERFORMANCE_REVIEW_2026-12-05.md#auction-shopping-mail-matching-by-item-and-character) · [Combined Bag slots](PERFORMANCE_REVIEW_2026-12-05.md#classic-combined-bag-open-and-live-slot-order) · [Era stack split](PERFORMANCE_REVIEW_2026-12-05.md#classic-era-stack-split-and-account-stock-by-addon-load-state)
+
+6 December Binding, personal bank, meter and discovery follow-up. Keep Binding paint live, qualified bank offers on the full quote path, and named meter probes when a Details provider exists. Isolate synthetic Mists notification timing from in-client performance. [Binding sort and search](PERFORMANCE_REVIEW_2026-12-05.md#binding-browser-open-group-key-sorting-and-search) · [Bank quotes](PERFORMANCE_REVIEW_2026-12-05.md#personal-bank-pickup-quote-reuse-for-unavailable-offers) · [Damage meter](PERFORMANCE_REVIEW_2026-12-05.md#stock-damage-meter-entry-details-ownership-probe) · [Mists discovery](PERFORMANCE_REVIEW_2026-12-05.md#mists-jewelcrafting-discovery-by-addon-load-state)
+
+6 December binding, mailbox and client performance follow-up. Keep visible binding order live, shipment identity and cursor order exact, and previously saved noncanonical order rows on the original projection. Keep historical native and isolated child metrics distinct. [Binding browser](PERFORMANCE_REVIEW_2026-12-05.md#binding-browser-collapsed-groups-and-all-filter) · [Mailbox projection](PERFORMANCE_REVIEW_2026-12-05.md#mailbox-reconciliation-order-projection) · [Cold startup](PERFORMANCE_REVIEW_2026-12-05.md#cold-inventory-startup-across-five-client-families) · [Forever seller](PERFORMANCE_REVIEW_2026-12-05.md#forever-auction-sale-and-receipt-by-addon-load-state) · [Archived capture](PERFORMANCE_REVIEW_2026-12-05.md#additional-archived-forever-background-capture)
+
+6 December Workbench, Group Finder and linked idle follow-up. Keep the live reserved-offer and graph actor evidence, along with Forever’s fallback return values. Compare idle watcher counts separately from whole-child CPU. [Offer holds](PERFORMANCE_REVIEW_2026-12-05.md#workbench-quantity-previews-and-reserved-offers) · [Graph actors](PERFORMANCE_REVIEW_2026-12-05.md#workbench-graph-stock-actor-projection) · [Group Finder](PERFORMANCE_REVIEW_2026-12-05.md#forever-group-finder-toggle-readiness) · [Linked idle](PERFORMANCE_REVIEW_2026-12-05.md#anniversary-linked-profession-idle-by-addon-load-state)
+
+6 December Questie, status and Workbench quantity follow-up. Check live Questie frame state and preserve the original status owner reads. Attribute spinner preview builds to the Classic Workbench with the native profession catalogue warmed. [Questie](PERFORMANCE_REVIEW_2026-12-05.md#questie-overlay-and-quest-timer-refreshes) · [Status bars](PERFORMANCE_REVIEW_2026-12-05.md#xp-and-reputation-progress-formatting) · [Workbench quantity](PERFORMANCE_REVIEW_2026-12-05.md#anniversary-workbench-quantity-edits-by-addon-load-state)
+
+6 December Account Stock picker follow-up. Preserve the live provider and Warband availability checks and keep the original ordered submit allocation. [Account Stock quantity](PERFORMANCE_REVIEW_2026-12-05.md#account-stock-quantity-picker-and-order-holds)
+
+6 December paper-doll, health, readiness and trade follow-up. Keep live item-info calls and health-label paint order. Keep the original task map for dependencies and unusual saved keys. Report the two trade workload lengths separately. [Paper doll](PERFORMANCE_REVIEW_2026-12-05.md#classic-paper-doll-item-level-fallback) · [Health labels](PERFORMANCE_REVIEW_2026-12-05.md#health-label-paints-on-unit-events) · [Craft readiness](PERFORMANCE_REVIEW_2026-12-05.md#craft-readiness-for-tasks-without-dependencies) · [Retail trade](PERFORMANCE_REVIEW_2026-12-05.md#retail-trade-target-and-carried-receipt-by-addon-load-state)
+
+6 December proc, trinket, footer and Restock-mode follow-up. Preserve identity order in proc lookup, physical trinket order and capacity, and full recipe reads for planning. Attribute shared settings publications separately from companion coverage notifications. [Proc lookup](PERFORMANCE_REVIEW_2026-12-05.md#proc-glow-lookup-across-exported-spell-sources) · [Trinket scan](PERFORMANCE_REVIEW_2026-12-05.md#trinket-bag-scan-row-reuse) · [Profession footer](PERFORMANCE_REVIEW_2026-12-05.md#native-profession-priority-footer-reads) · [Retail Restock mode](PERFORMANCE_REVIEW_2026-12-05.md#retail-shared-restock-mode-by-addon-load-state)
+
+6 December mount, Workbench and shared Restock follow-up. Keep strict ground priority, the four vendor spell priorities, and the full buyer projection. Compare Restock personal rows and companion queue cells against their corresponding outcomes. [Mount defaults](PERFORMANCE_REVIEW_2026-12-05.md#automatic-mount-defaults-in-journal-order) · [Mount vendor index](PERFORMANCE_REVIEW_2026-12-05.md#vendor-mount-spell-index-during-collection-refresh) · [Workbench hint](PERFORMANCE_REVIEW_2026-12-05.md#first-outstanding-material-in-the-workbench-hint) · [Classic Era Restock](PERFORMANCE_REVIEW_2026-12-05.md#classic-era-shared-auction-restock-by-addon-load-state)
+
+6 December equipment candidate follow-up. Keep the exact equipment metadata fallback and the static item lookup order. Reuse the fixed slot mapping across candidate scans. [Equipment flyout](PERFORMANCE_REVIEW_2026-12-05.md#equipment-flyout-slot-classification)
+
+6 December Workbench and merchant follow-up. Keep the Workbench timing book early checks and the post-recipe store validation. Preserve direct slot ID precedence at merchant settle and keep the current coordinate conversion after the mixed trial. [Workbench ETA](PERFORMANCE_REVIEW_2026-12-05.md#queue-eta-lookups-with-missing-or-stale-timing-books) · [Merchant trial](PERFORMANCE_REVIEW_2026-12-05.md#merchant-slot-identity-and-coordinate-trial)
+
+6 December attachment and Forever observation. Recheck the current free attachment slot and search again if it fills. Keep one-off process observations outside matched addon comparisons when load state is unverified. [Mail attachment](PERFORMANCE_REVIEW_2026-12-05.md#attachment-slot-checks-during-a-mail-category-scan) · [Passive Forever process](PERFORMANCE_REVIEW_2026-12-05.md#passive-forever-process-observation)
+
+6 December chat, crafting, casting and merchant follow-up. Keep the exact URL filter tuple and markup checks, fresh public craft progress snapshots, and the cast timer revision gate. Separate vendor-open facade reads from companion admission when attributing merchant work. [Chat](PERFORMANCE_REVIEW_2026-12-05.md#url-detection-in-incoming-chat) · [Craft status](PERFORMANCE_REVIEW_2026-12-05.md#craft-batch-status-polling) · [Cast timer](PERFORMANCE_REVIEW_2026-12-05.md#cast-duration-checks-during-active-casts) · [Cold merchant](PERFORMANCE_REVIEW_2026-12-05.md#cold-merchant-visits-by-addon-load-state)
+
+6 December seller and personal-bank follow-up. Keep the seller duplicate key and scan ordering. Preserve the legacy open-bank capacity fallback and the untargeted Forever tab refresh. Keep the existing Extra Ability HUD layout handler after the measured readback slowdown. [Seller evidence](PERFORMANCE_REVIEW_2026-12-05.md#seller-receipt-allocation-during-auction-and-mail-updates) · [Tabbed Bank evidence](PERFORMANCE_REVIEW_2026-12-05.md#tabbed-personal-bank-by-addon-load-state) · [Extra Ability review](PERFORMANCE_REVIEW_2026-12-05.md#manifest-reachability-and-extra-ability-layout)
+
+6 December pricing sweep. Keep first and last generation samples and finish the visible row sweep before reacting to repeated revisions. Record bank fallback capacity as a modeled observation pending native evidence. [Recipe pricing evidence](PERFORMANCE_REVIEW_2026-12-05.md#revision-checks-during-visible-recipe-pricing) · [Personal bank load states](PERFORMANCE_REVIEW_2026-12-05.md#personal-bank-visits-by-addon-load-state)
+
+6 December claim and draft selection. Preserve the existing expiry boundary and cleanup triggers. Return the first qualifying live draft with the same stage and leave send authority in its current owner. [Loot evidence](PERFORMANCE_REVIEW_2026-12-05.md#loot-alert-claim-expiry) · [Draft evidence](PERFORMANCE_REVIEW_2026-12-05.md#mailbox-follow-up-with-a-live-outgoing-draft) · [Cooldown idle replay](PERFORMANCE_REVIEW_2026-12-05.md#visible-cooldown-overview-during-idle-by-addon-state)
+
+6 December short-lived source work. Keep account hold deductions and mailbox priority current within each preview. Use a complete modern spellbook miss only during the same classification and while its spell revision matches. [Account crafting evidence](PERFORMANCE_REVIEW_2026-12-05.md#stock-sources-in-account-craft-previews) · [Salvage evidence](PERFORMANCE_REVIEW_2026-12-05.md#spellbook-reads-on-cold-salvage-hovers)
+
+6 December evidence scope. Use exact probe and host run identity for a native load-state comparison. Keep the synthetic registry iteration in its fixture and preserve the original bytes of the bundled UTF-8 files. [Desktop validation](PERFORMANCE_REVIEW_2026-12-05.md#current-desktop-validation-and-fixture-triage) · [Native archive](PERFORMANCE_REVIEW_2026-12-05.md#archived-native-idle-and-load-state-coverage)
+
+6 December equipment-set lookup. Reuse an existing link read for that owner only. Re-read adopted sets and preserve public resolver overrides and the registered event callback. [Equipment-set evidence](PERFORMANCE_REVIEW_2026-12-05.md#equipment-set-reconciliation-metadata)
+
+6 December reservation query and load-state controls. Retain the full-map owner for bulk inventory. Keep single-ingredient reads live. Match draft selection outcomes in the disabled BlackBook arm and attribute memory to its modeled process. [Craft queue evidence](PERFORMANCE_REVIEW_2026-12-05.md#single-reagent-holds-in-craft-readiness) · [BlackBook load states](PERFORMANCE_REVIEW_2026-12-05.md#blackbook-mailbox-visit-by-addon-load-state)
+
+6 December action scope. Prioritize ordinary action hotspots after the user deferred border work. Keep recipient rosters fresh on each refresh. Keep full signature equality as the final check for exact-reagent choices. [Mail evidence](PERFORMANCE_REVIEW_2026-12-05.md#mail-recipient-projection-and-visible-rows) · [Planner evidence](PERFORMANCE_REVIEW_2026-12-05.md#exact-reagent-preview-alternatives)
+
+6 December renderer grouping. Keep ordinary single-source groups within their synchronous call. Skip merging a sole complete quad and retain keyed grouping for aura fields whose triangles arrive in separate calls. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#ordinary-fluxborder-field-grouping)
+
+6 December paint and receipt work. Reuse each formatted tracked-item count in the existing gold-strip geometry calculation. Apply the recipient admission before projecting open network orders and preserve physical-mail checks. Use the same-version fixed collection as the native resize control. [Gold evidence](PERFORMANCE_REVIEW_2026-12-05.md#tracked-counts-on-the-gold-bar) · [Mail evidence](PERFORMANCE_REVIEW_2026-12-05.md#incoming-mail-projection-for-one-recipient) · [Resize evidence](PERFORMANCE_REVIEW_2026-12-05.md#live-forever-v5-resize-and-fixed-size-control)
+
+6 December action bookkeeping. Allocate nameplate caches when a changed visibility state or objective first uses them. Append singleton reagent slots in existing private choices. Allow three seconds after a probe submission before the window changes. [Quest evidence](PERFORMANCE_REVIEW_2026-12-05.md#quest-nameplate-lookup-and-visibility-polls) · [Catalog evidence](PERFORMANCE_REVIEW_2026-12-05.md#single-option-profession-reagent-slots) · [Resize evidence](PERFORMANCE_REVIEW_2026-12-05.md#repeated-forever-resize-on-v3)
+
+6 December branch clipping. Admit only polygons strictly inside one endpoint or body interval. Reuse its proven coordinate extrema for UV sampling and keep the original clips when a polygon touches or spans an endpoint. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#contained-polygon-clipping-in-fluxborder)
+
+5 December auction and Stock ownership. Reuse the outgoing listing list for ordered compaction, with a sort on detected out-of-order keys. For Stock, check the selected owner before mail validity and allocate the location table only for an All Stock row with holdings. [Auction evidence](PERFORMANCE_REVIEW_2026-12-05.md#ordered-listing-publication-after-auction-sales) · [Stock evidence](PERFORMANCE_REVIEW_2026-12-05.md#selected-character-stock-paging)
+
+5 December resize evidence. Use the ordered client areas sampled inside the probe window to verify a resize comparison. Allow different repeat counts at a size, since sampling cadence can vary. Keep exact outer-window restoration in its separate nudge receipt. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#observed-resize-sequences-in-process-captures)
+
+5 December merchant preflight. Reuse the saved automatic-vendor predicate to admit queue lines before projecting purchase coverage. Evaluate settings, current job identity, provider policy, and receipts in the existing paths. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#merchant-opening-and-automatic-purchase-eligibility)
+
+5 December full border solve ownership. Share the existing immutable group and piece samples with the full solver. Allocate mutable segment records and keep visibility cuts in a solve-local map through fallback planning. Replay queued reparent adoption before comparing settled texture output. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#shared-inputs-for-full-fluxborder-solves)
+
+5 December border resize settlement. Use a confirmed physical size change to hold the existing structural wake through display-scale settlement and its 50 ms layout interval. Leave the attached border art visible while the window moves. A forced appearance update takes the immediate refresh path. The opt-in `resizephases` probe records coarse inclusive wall durations with the existing timing lease. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#coalesced-fluxborder-window-resize-rebuilds)
+
+5 December border reflow. Reuse prepared regional native fields through existing ownership reconciliation, retire absent cells, and retain full cleanup when entering the regional path from legacy rendering. Use current public points for the two upstream anchor changes. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#fluxborder-resize-field-reuse-and-anchor-repairs)
+
+5 December resize measurement. Enable the border clock only for an explicitly timed standalone sample and preserve the existing spike watch. Accept full timing coverage only with complete logical-pass accounting. In Mail Storage, verify actual points before skipping anchor replacement. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#resize-timing-and-mail-storage-placement)
+
+5 December window resize. Require a live recording acknowledgement and verify the exact background client before a native resize. The user can continue interacting with other apps. Keep real World Map placement repair and the mount-time scene while removing its unused embedded geometry sample. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#confirmed-background-resize-and-world-map-resize-work)
+
+5 December anchor refreshes, profession details, bag hovers, and live resizing. Keep both trinket squeeze callbacks because they reconcile equipment and frame changes between callbacks. Read the actual trinket and Pet bar root geometry before writing. Retain the recipe metadata path and record a displayed name after its setter succeeds. Treat the live size sweep as a whole-client finding with unverified addon load and source adoption. [Desktop evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-anchor-refreshes-profession-details-and-bag-hovers) · [Live resize observation](PERFORMANCE_REVIEW_2026-12-05.md#native-background-resize-sweep)
+
+5 December visible viewport resizing. Use the resulting icon geometry and keep placement and action eligibility live. Treat linked list capacity as a geometry dependency while retaining explicit search and selection updates. Reuse meter header field lists without changing the order of native reads or writes. [Desktop viewport resize evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-viewport-resizing-for-visible-panels)
+
+5 December panel discovery, recipe search, merchant receipts, and CPU and RAM pairing. Reuse eligibility only within the synchronous pane discovery that just checked it. Retain the recipe search fields and current item data. Pair host samples by explicit run ID and executable build, using measurements inside the probe window. [Desktop discovery, search, and receipt evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-panel-discovery-recipe-search-and-merchant-receipts)
+
+5 December Settings help, spellbook, storage, and equipment switches. Retain the ordered help rewrites and resolve localized text on a match. Keep the spellbook retry for an unanswered passive API. Reuse local pickup candidates by actor and exact journal revision while keeping availability and receipt evidence live. [Desktop Settings, spellbook, storage, and equipment evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-settings-help-spellbook-storage-and-equipment-switches)
+
+5 December mailbox, Settings search, and craft progress. Treat a valid appended or removed provider tail as proof the snapshot changed. Preserve early physical mail and deferred snapshot delivery where the timer exists. Store Settings sort values on the current entries and build search strings from their existing parts. Keep the Classic tracker layout under the list, scroll, and catalog owners. [Desktop mailbox, Settings, and crafting evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-mailbox-settings-search-and-craft-progress)
+
+5 December startup, inventory deadlines, and active effects. Retain the queue's current minimum while tied jobs still own it and rescan after the last owner moves later. Move the owned mana spark's sole center anchor directly. Limit the late purchase confirmation scan to observed mail removals and retain the complete journal for discovery. [Desktop startup and active effects evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-startup-inventory-deadlines-and-active-effects)
+
+5 December resize geometry and visible text. Compare actual minimap and stock window geometry before writing it. Keep flyout preparation and restore externally changed positions. Match literal chat markup before running its existing patterns. Use the same current craft graph and price facts to compare and paint a changed tooltip. [Desktop resize and text evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-resize-geometry-and-visible-text)
+
+5 December quest tracker, action bars, and Account Stock. Repair the first visible quest section during the existing height scan and keep the Forever recovery tied to a dirty tracker. Reuse read-only action-bar input records for the common promotion values. Reuse sorted Account Stock item rows while the published stock, requests, search, and sort stay current. Release them when the window hides. [Desktop quest, action bar, and stock evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-quest-tracker-action-bars-and-account-stock)
+
+5 December combat panels and production graph. Measure the bordered aura box once per fit and re-read it on the next layout. Keep the current Threat reading cadence and derive the visible player row once per paint. Return validated material output evidence directly when there is no forecast work. Keep the graph subtree experiment in scratch after mixed typical-size timings. [Desktop combat and graph evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-combat-panels-and-production-graph)
+
+5 December character and professions. Index resolved binding action keys only for the current catalogue build and recheck pending names. Keep a single next-frame callback for the active embedded map and preserve delayed recovery. Use the related-craft index only in an unfiltered order projection and retain current ledger reads for native mail authority. [Desktop character and profession evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-character-and-profession-activity)
+
+5 December bag, mail, and nameplate activity. Compare the mailbox footer's actual state and retain one parsed value per localized auction template. Reuse an attached combo point token only after confirming the current native plate. Limit the essence absence lookup to the existing queue publication and preserve live stock reads when a pair is pending. [Desktop bag and mail evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-bag-mail-and-nameplate-activity)
+
+5 December action bursts. Use the existing RAID filter for the readable debuff-only display and retain the classifier for ordinary visibility. Preserve the Settings callback’s return positions and failure behavior while eliminating its temporary result table. Keep at most one uncapped Shopping List quote for each fresh native commodity snapshot and retain current purchase and procurement authority. [Desktop action evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-action-bursts)
+
+5 December desktop load states. Keep action elapsed and Windows process CPU as separate measurements. Build the saved inventory alias map when a tooltip can use a noncanonical bucket, and resolve saved guild details only for matching items. Pass the item filter into the stock window’s first render and retain its ordinary empty filter. Scope Classic stat subscriptions to the player and keep broad registration as the per-event fallback. [Desktop load-state evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-load-states-item-tooltips-and-stock-window)
+
+5 December desktop pass. Take the direct border path only when eight distinct keys prove the full outline and use the existing fallback for ambiguous geometry. Retire expired mouseover deadlines while retaining secure actions and probe cadence. Compare each incoming craft job against the display group’s exact recipe assignments and keep orders and receipts on the individual jobs. Keep eager taxi tables in their existing format because compact decoding increased startup time. [Desktop performance evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-border-mouseover-craft-queue-and-flight-replays)
+
+5 December runtime pass. Keep immediate raid geometry maintenance and coalesce the deferred focus pass. Preserve every consumed native getter value and keep the minimap indicator cadence. Preserve localized loot positions without a capture table per attempted pattern. Build the selected skill lookup during startup. Synchronize Retail receipt data at both existing observation points and coalesce one stable HUD repaint only when a full repaint is already queued. Record process and frame timing on the same host clock for matched captures. [Runtime and native evidence](PERFORMANCE_REVIEW_2026-12-05.md#runtime-notifications-and-startup-data)
+
+5 December follow-up. Let the aura update prepare bordered geometry and retain uncached target and focus anchoring paths. Read bag and slot IDs once per sort and clear the borrowed storage after sorting. Cache only the potential stages in the account order journal. Evaluate recipient, vendor hold, and grouped-craft authority from live data, checking vendor holds before grouped scans. Decode compact catalog prices during startup so the first vendor or auction action has immediate lookup access. Keep process memory, native addon metrics, and desktop compilation measurements separate. [Follow-up performance evidence](PERFORMANCE_REVIEW_2026-12-05.md#follow-up-resize-bags-and-background-orders)
+
+5 December. Keep live resize positioning on existing owners. Share portrait paint wakes and settle scale once dimensions pause. Refresh FluxLogistics shopping entries on viewport events when their visible capacity changes. Scope vendor bag updates to the visible Restock panel and leave purchase receipts with the vendor controller. Keep data-triggered refreshes and pending money authority under their existing owners. Compare the three supported load states with a dependency-free optional recorder. [Performance review](PERFORMANCE_REVIEW_2026-12-05.md)
+
+4 December. Keep modern stock keyboard-bar frame visibility and spell cooldown execution under Blizzard ownership. Use the existing restricted presentation methods outside combat and Edit Mode, and retain the native bars when those methods are unavailable. Keep the legacy spell flyout adapter for named popup buttons, and let the pooled flyout own its native lifecycle. [Validation](CLIENT_VALIDATION.md#combat-action-bar-taint-on-4-december)
+
+3 December. Use the existing profession dock for all visible pending steps. Keep the published profession action for the stages that need it and retain the multi-item grid. Material search revalidates the queue selection before preparing Blizzard's search. Blizzard's Game Menu owns the player's Log Out click. [Companion contract](FLUXLOGISTICS_RESTOCK.md#pending-actions-and-character-handoffs)
+
+3 December. Register native Settings reset callbacks independently of player identity and leave initial setup pending until a character key is available. Use the selected category’s registered controls and client-backed settings. Keep modified-click writes within that category and persist them in the active native binding set. [Validation](CLIENT_VALIDATION.md#classic-and-anniversary-first-load-defaults)
+
+2 December follow-up. Use the same native sold-row price order as the installed Auctionator 358 Cancelling summary. Stage Blizzard's cache before the window closes and start the gold listener before deferred inventory startup. Seller invoices supply exact net coin. [Validation](CLIENT_VALIDATION.md#native-sold-auction-snapshot-parity)
+
+2 December. Count native priced sold rows as evidence from either complete or partial owner results. Use the first saved observation for an unavailable ETA and reconcile with the precise seller invoice. Keep auction collection independent of wallet and bag providers. [Validation](CLIENT_VALIDATION.md#pending-auction-gold-and-optional-bag-addons)
+
+1 December. Follow the merchant's native tab template on Classic. Reuse its Merchant and Buyback click scripts when leaving a FluxUI panel. Preserve the existing mainline display path for Forever and Retail. [Validation](CLIENT_VALIDATION.md#classic-merchant-restock-and-junk-tabs)
+
+1 December. Use the secure main row's live action for Classic keyboard dispatch, matching Forever's selection. Preserve the visible Classic button for Blizzard's flyout and timing. Apply the same selection in the click-time mouseover adapter. [Validation](CLIENT_VALIDATION.md#classic-action-bar-modifier-key-presses)
+
+1 December follow-up. Use one compact character amount in gold tooltips and propagate estimates to the FluxUI projected tooltip total. Keep the existing Baganator money widget and apply the calculation to identified Syndicator character rows in its normal hover. [Validation](CLIENT_VALIDATION.md#compact-gold-tooltips-in-fluxui-and-baganator)
+
+1 December. Keep mailbox cash and pending sale facts in the account gold ledger by canonical character identity. Prefer native seller invoices for exact proceeds. Use an explicit estimate when the native owned listing or optional companion cache only supplies gross. Derive the delivery state from saved deadlines and refresh only the open tooltip at its next visible transition. [Validation](CLIENT_VALIDATION.md#mail-and-auction-gold-on-character-tooltips)
+
+1 December. Check the full remaining quantity and any smaller merchant purchase against Auction House cost before issuing a gold restock purchase. Use the existing vendor price terms and preserve the distinction between an auction price comparison and permission to buy. [Validation](CLIENT_VALIDATION.md#vendor-restock-auction-price-precedence)
+
+1 December. Route essence conversions through the existing Restock craft provider. Carry the input identity and recipe ratio in the shown selection. Recheck that selection on the click and leave carried-count reconciliation to FluxLogistics.
+
+1 December follow-up. Prepare the selected native meter layout in Blizzard's per-character settings during UI shutdown. Let Blizzard allocate and initialize the native windows on the next normal load and keep reload timing with the player. Reserve exact matches and keep existing session choices. [Validation](CLIENT_VALIDATION.md#automatic-blizzard-meter-setup-on-reload).
+
+1 December. Use Blizzard session windows for all meter types on this backend and keep Threat as the sole FluxUI pane. Use the native New Window and type controls for first-time setup. Keep saved slots until Blizzard supplies the matching windows. This supersedes the 30 November readout decision. [Validation](CLIENT_VALIDATION.md#native-meter-windows-on-first-login).
+
+30 November. Reserve matching Blizzard meter windows before filling other requested slots through the public Current session API. Use Blizzard's per-second fields for DPS and HPS. Retain the shared combat ticker for visible Dispels and Interrupts. [Source and validation](CLIENT_VALIDATION.md#meter-panes-on-first-login).
+
+30 November. Keep the screenshot Nameplates scalars in their existing owner and use those values when resetting the native registered category. Reset the matching saved health flags on explicit Blizzard defaults and apply the preset through the guarded Settings writer. [Validation](CLIENT_VALIDATION.md#screenshot-nameplate-defaults).
+
+30 November. Derive the recipient address when building each picker row. Use the native surname separator on Forever and a normalized realm token on realm-based clients. Keep the original stored name for identity. Show available ruleset, realm and faction hints and leave delivery validation to Blizzard's Send Mail. [Source and checks](MAIL_INTEGRATION.md#recipient-addresses-and-route-hints-30-november-2026).
+
+30 November. Protect elixirs, flasks and phials by item subclass in the shared automatic junk check. Use the existing instant item facts while full metadata is loading. Keep explicit player marks authoritative. [Validation](CLIENT_VALIDATION.md#buff-consumable-junk-protection).
+
+30 November. Deduplicate recipient identities within each grouped mailbox section. Keep unique rows in the flat popup. Use the existing inventory character details and tooltip formatting for display and submit the validated recipient name to the native edit box. [Source and checks](MAIL_INTEGRATION.md#mail-alt-roster-and-character-labels-30-november-2026).
+
+30 November. Initialize the new Restock launcher with Blizzard's tab deselect helper before showing it. The native tab owner handles later selections. [Validation](CLIENT_VALIDATION.md#restock-tab-on-first-open).
+
+30 November. Give the loaded Blizzard money receipt owner the mailbox payout line on paired MailInfo visits. Keep Rake as the fallback for legacy-only visits and visits without the owner. Resolve the owner through the existing addon loader adapter. [Source and checks](MAIL_INTEGRATION.md#mail-payout-receipt-ownership-30-november-2026).
+
+30 November. Scope a Restock double-click to the current target and route it through the native purchase owner. Use a read-only exact-item search when the offer needs refreshing. [Validation](CLIENT_VALIDATION.md#purchase-an-exact-restock-target).
+
+30 November. Use the existing merchant session to observe readable wallet decreases. Check the final balance on close, report observed debits once, and restart the comparison when a readable balance returns. Preserve explicit expense reports outside a merchant visit. Preserve the detailed manual repair line. [Vendor reporting](20-vendor-restock-junk.md#vendor-spending-summary-30-november-2026).
+
+30 November. Treat one stated restore amount for mana and health as dual-effect evidence. Recheck proposed potions at pricing, display after metadata invalidation, and confirmation. Route the first bandage selection through the verified auction choice. [Validation](CLIENT_VALIDATION.md#auction-hybrid-upgrades-and-bandage-presets).
+
+30 November. Format the existing mailbox gain at its chat output. Use the client coin formatter when exposed and render stock denomination textures as the final fallback. Keep the verified vendor summary under its existing reporting owner. [Source evidence](MAIL_INTEGRATION.md#mail-and-vendor-chat-coin-amounts-30-november-2026).
+
+30 November. Require a dedicated resource in automatic healing and mana tiers. Use verified stock to resolve a missing auction preset item and isolate missing auction metadata to its item. Remove the shared plans menu and its three UI entry points. [Validation](CLIENT_VALIDATION.md#dedicated-potion-restock-and-panel-controls).
+
+30 November. Resolve the cast icon from the output of the active recipe. Retail and Forever can recover the recipe ID from the profession event. Classic checks its current recipe links by spell ID. Itemless crafts use their ordinary cast icon. [Validation](CLIENT_VALIDATION.md#crafted-item-cast-bar-icons).
+
+30 November. Use the stock footer position and keep the recipient arrow outside the edit
+box. Use the available native menu in mouse mode and the legacy menu for
+older clients and Forever gamepad mode. Apply the requested defaults through
+sparse profile lookup so explicit choices survive. Use a whole-message
+request at zero delay only with the native pending gate and bag headroom for
+every attachment. Keep exact Restock, positive cadence and fallback work
+inside the existing command owner.
+[Mail integration](MAIL_INTEGRATION.md#mailbox-controls-and-opening-speed-30-november-2026).
+
+30 November. Keep the first-load bank tier derived from usable bank stock. Food and bandages use health, water uses mana, and potions retain their existing minimum-restore scoring. A positive preset threshold continues to govern matching. Reuse the item-class completion path for bank availability. Preset tooltips use owned bag and bank restore amounts when the current reference is zero. [Validation](CLIENT_VALIDATION.md#first-load-bank-restock-tiers).
+
+30 November, keybinding follow-up. Replay the preset on the frame after Blizzard finishes the reset. Reuse the combat and binding completion paths for pending keyboard work and the Settings writer for CVar work. [Validation](CLIENT_VALIDATION.md#keybindings-refresh-before-closing-options).
+
+30 November. Apply Blizzard's category reset using the settings registered to the selected category. Route backing CVars through the existing safe-write window. Flux-owned commands declare their default keys in Bindings.xml. The Keybindings category, its dedicated reset and All Settings replay the full template in the active native set. First-character initialization continues to use the client's CVar storage scope. [Validation](CLIENT_VALIDATION.md#first-load-defaults-and-blizzard-resets).
+
+27 November. Move world tooltip geometry after Blizzard's render handoff. Use the native world method on Retail and Forever and the world-owner default anchor on Classic. Cancel when ownership changes or the tooltip closes. [Validation](CLIENT_VALIDATION.md#world-hover-tooltips-above-fluxwindow).
+
+27 November, evening. Keep Blizzard's default tooltip attached to its positioned container on Forever. Apply native aura position and keyboard micro-menu presentation through the existing restricted executor. Preserve anchor and cooldown field provenance in the optional first-block capture. [Evidence](CLIENT_VALIDATION.md#forever-evening-tooltip-and-action-bar-taint).
+
+27 November. Account gold uses the inventory store for persisted observations and the native carried balance for the current character. Match complete regional names on Forever and name plus realm on other clients. Keep visibility in FluxUI under the canonical identity and allow recovery of old hides in Status Bars options. [Validation](CLIENT_VALIDATION.md#account-gold-ledger)
+
+27 November, 10:53 follow-up. Use the native artwork template for Flux's strip and preserve the native event owners on Retail and Forever. Apply stock keyboard alpha and mouse suppression through the existing restricted frame methods out of combat where available. Keep the legacy event policy on Classic clients. [Evidence](CLIENT_VALIDATION.md#native-action-bar-cooldown-and-pet-layout).
+
+27 November. Publish Blizzard's native mouseover check with the prepared mouse action and the keyboard proxy's live action. Keep early unit resolution off for macro and delegated actions. Use the restricted string APIs in the Arcane Missiles fallback. [Evidence](CLIENT_VALIDATION.md#forever-native-action-bar-mouseover).
+
+
+26 November. Scope explicit selected-enemy fallback to Forever's native Arcane Missiles family. Use secure click-time targeting, match learned ranks by the base spell's localized name and leave valid mouseover resolution with Blizzard. [Validation](CLIENT_VALIDATION.md#forever-arcane-missiles-selected-target-fallback).
+
+26 November, 19:11 follow-up. The same incident spans stock slot refresh and native pet-bar layout. Capture both owners through a temporary blocked-action listener and defer metadata reads until the following frame. [Evidence](CLIENT_VALIDATION.md#forever-combat-pet-action-bars).
+
+26 November, 08:54:55 follow-up. Cover tame, call, dismiss and swap alongside ordinary controller transitions. Keep native pet visibility delivery while tracing the shared taint source. [Evidence](CLIENT_VALIDATION.md#forever-combat-pet-action-bars).
+
+26 November. Keep Forever's keyboard pet bar subscribed to native pet updates because it forwards visibility to the controller bar. Use the existing regen queue for stock action-bar suppression during lockdown. [Forever combat pet action bars](CLIENT_VALIDATION.md#forever-combat-pet-action-bars).
+
+25 November. Hold mailbox command ownership from the exact native take through its inbox and carried receipt. Treat a native Open All overlap as unverified. Release the owner after applying exact receipt evidence, then wake pending Restock.
+
+25 November. Keep the Disenchant mailbox launcher on Send Mail. Incoming equipment uses the existing exact take, envelope and inventory checks. The generic Restock and selected-mail workers wait during an exact shipment receipt.
+
+25 November. Keep bag delivery armed before the native mail
+take and through receipt verification. Release it on every
+terminal collection route. Keep the original listener behavior
+when the frame lacks `UnregisterEvent`.
+[Paired evidence](PASSIVE_IDLE_2026-11-24.md#mail-receipt-bag-event-lifetime).
+
+25 November. Keep the mailbox launcher limited to navigation. Prepare and collect through the explicit companion actions, with the final mail Send click owned by the player. Treat a located equipment envelope as an observation and permit repeat preparation only after an empty native draft and exact original carried equipment are independently confirmed. [Companion contract](FLUXLOGISTICS_RESTOCK.md#mailbox-worklist-and-draft-recovery).
+
+25 November. Keep generic auction-depth results free of listing identity. Return a link and available auction ID or seller only for an explicitly requested equipment scan. Both scans use the existing query lease and require the owner purchase flow for any execution. [Contract](FLUXLOGISTICS_RESTOCK.md#disenchant-owner-bridge).
+
+25 November. Confirm prepared enchanting material deposits from coherent snapshots at both ends of the move. The player chooses the live character-bank destination through the native bag and bank controls. Stale or mismatched evidence leaves the job in review. [Companion contract](FLUXLOGISTICS_RESTOCK.md#character-bank-receipt).
+
+25 November. Recheck an observer anchor for secrecy after its
+name resolves to a new value. Direct references already pass
+the same check at the start of the function. Keep exact source
+and observed focus coverage as part of each native FPS arm.
+[Validation scope](PASSIVE_IDLE_2026-11-24.md#border-observer-secrecy-checks).
+
+25 November. Register each disenchant unit event for the player
+when its native registration returns a public true result.
+Retain broad fallback per event and keep the manual cast start
+subscription active when the queue is empty.
+[Paired evidence](PASSIVE_IDLE_2026-11-24.md#fluxlogistics-disenchant-player-event-delivery).
+
+25 November. Keep the two accepted rectangle differences as
+separate observations. The admitted row count and area matched,
+and the surrounding registry counts differed.
+[Native timing scope](PASSIVE_IDLE_2026-11-24.md#dun-morogh-ordinary-rectangle-timing).
+
+25 November. Use the current admitted Dun Morogh rectangle
+cohort for its native timing. Compare only timing orders with
+matching cohort counts and complete per-row alpha restoration.
+[Readiness evidence](PASSIVE_IDLE_2026-11-24.md#dun-morogh-background-sample-and-rectangle-readiness).
+
+25 November. Dispatch populated scheduler tiers and keep
+protected pause checks at structural callback boundaries.
+Retain the existing scheduled follow-up slot. Mixed replays
+showed that removing it can reorder later layout work behind a
+callback from another owner.
+[Paired evidence](PASSIVE_IDLE_2026-11-24.md#scheduler-work-for-populated-tiers).
+
+25 November. Compact event listeners when an outer dispatch has
+pending tombstones. Preserve the dirty check after all callbacks
+and keep the existing native unregister operation. Reuse the
+public check for the same border alpha input while retaining
+native opacity forwarding and its separate private-write count.
+[Paired evidence](PASSIVE_IDLE_2026-11-24.md#clean-event-dispatch-and-border-alpha-reads).
+
+25 November. Read the nameplate fallback clock when a cache
+rebuilds or must evaluate its retry deadline. Keep the existing
+recovery intervals and aura, combat, and ownership invalidation.
+Use optical FPS from the current view only as a loaded observation.
+[Paired evidence and FPS scope](PASSIVE_IDLE_2026-11-24.md#nameplate-fallback-clock-reads-and-background-fps).
+
+25 November. Keep matching auction actions and unavailable
+function strings on the existing receipt cleanup path. A known
+unrelated function may skip it when there is no Restock
+transaction or quote. Keep the numeric and opaque absorb
+predicates and the same glow setter.
+[Paired evidence](PASSIVE_IDLE_2026-11-24.md#absorb-prediction-and-auction-receipt-guards).
+
+25 November. Keep the Info tooltip's first line-count read for
+now. Removing it changed the span placement when an external
+getter advanced its line state. Native getter side effects are
+still unverified. Keep the Nameplate child scan until a native
+census identifies its common lane sizes. The packed aura lookup
+needs no change to protected read order.
+[Replays and scope](PASSIVE_IDLE_2026-11-24.md#protected-spell-cost-and-aura-readers).
+
+25 November. Keep the existing Flux Border vertex color delivery
+and both registration-time owner updates. Native color hooks still
+perform source suppression and opacity recovery after equivalent
+writes. Paint callbacks can also reparent between owner updates.
+[Border replay and scope](PASSIVE_IDLE_2026-11-24.md#border-refresh-and-hud-allocation-reductions).
+
+25 November. Keep the current unit aura empty-diff gate. The exact
+fallback replay with three unreadable startup queries repainted
+on the fourth query. Admitting the empty packet to the existing
+skip path suppressed that first successful repaint.
+[Compatibility replay](PASSIVE_IDLE_2026-11-24.md#retail-deferred-cast-argument-copy).
+
+25 November. Retain live anchor repair for the Classic health-loss
+texture. The guarded readback trades three anchor writes for three
+reads and adds 1.29–2.67 µs per modeled tick. The private cache misses
+an external write to the same texture. Native layout cost is open.
+[Animation evidence](PASSIVE_IDLE_2026-11-24.md#health-loss-range-callback-reuse).
+
+25 November. Start newly queued fallback waits on the next frame.
+Use native timers where available. Preserve the horizontal, vertical
+and horizontal owner reads for segment metadata providers while
+keeping the queue allocation improvements.
+[Timer evidence](PASSIVE_IDLE_2026-11-24.md#shared-timer-fallback-frame-boundary)
+and [border evidence](PASSIVE_IDLE_2026-11-24.md#perpendicular-border-metadata-compatibility).
+
+25 November. Reuse the shared protected spell-charge field reader.
+Keep the activity field read, opaque-result return, and compatibility
+fallback at their existing points in the call.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#shared-spell-charge-reader).
+
+25 November. Share the item cooldown reader's stateless helpers.
+Keep the existing order of provider attempts and the longest-timer,
+tie and opaque fallback policies.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#shared-item-cooldown-closures).
+
+25 November. Consume the first native numeric cooldown tuple only
+while the original secure API owner and method still match. Retain
+the existing second read for compatibility providers and share the
+same remaining-time helper with the Chronoboon tooltip.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#consumable-cooldown-tuple-reuse).
+
+25 November. Keep the hover scan's current ordering and early exits.
+Use one child value per fixed-arity geometry call. Keep the private
+full-span border prototype outside production until native coverage,
+seam pixels, and the first redraw after promotion are measured.
+[Hover evidence](PASSIVE_IDLE_2026-11-24.md#hover-child-argument-count)
+and [border evidence](PASSIVE_IDLE_2026-11-24.md#uncut-straight-border-fragments).
+
+25 November. Share the Info row tooltip handlers inside their existing
+private scope. Each handler reads the current row and style through its
+widget. Keep script installation order, width reads, and hover and click
+behavior.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#info-hud-tooltip-callback-reuse).
+
+25 November. Keep all normal tile fields available during partial
+border rebuilds. Verify full-span coverage and sibling draw order
+before considering a single private full-span fragment with dormant
+backing. The original source remains under its existing paint owner.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#uncut-straight-border-fragments).
+
+25 November. Use the Info HUD's existing width and height sample for
+vertical relayout. Preserve both the layout fingerprint's zero fallback
+and the vertical helper's own default dimensions.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#standard-info-dimension-reads).
+
+25 November. Preserve the current texture draws for split junctions.
+The affine determinant comparison accepts rounded mismatches. Use an
+exact eligibility check and verify native paint pixels before adopting
+a merge.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#visible-forever-junction-census).
+
+25 November. Keep the existing paint-ownership resolution order when
+either perpendicular segment has a cut. Keep the minimap helper export
+at the same point in the refresh lifecycle so early combat and external
+overrides retain their existing behavior.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#perpendicular-border-ownership-and-minimap-indicators).
+
+25 November. Let the consumable count-only listener use the existing
+carried snapshot query when the owner and facade identities match.
+Keep the public count signature and fresh options for replaced or
+unavailable providers, and retain zero-count repair for every pulse.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#consumable-count-only-options).
+
+25 November. Preserve border queue replacement after nonempty paints
+and preserve reentrant geometry invalidation. Reuse the existing weak
+key metatable. Reject no-period chat after the existing secret-value
+guard, keeping the URL grammar and output behavior for other lines.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#border-queue-and-chat-url-work).
+
+24 November. Group watched-unit numeric checks only when the native
+predicates are secure and the existing private access policy still
+matches. Keep the scalar fallback for changed wrappers, inaccessible
+values, and cold caches. Preserve paint and cache-write order.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#watched-unit-grouped-health-and-power-checks).
+
+24 November. Leave Info font measurements and native layout writes in
+their existing order. Remove unused width closures and let the existing
+update callback verify its own visibility. Reuse the private vertical
+render list for the hybrid labels and keep the existing horizontal text
+comparison.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#info-hud-recurring-relayout-overhead).
+
+24 November. For the gamepad strip recovery, compare the public authored
+size before skipping writes. Preserve the setter path for uncertain state
+and explicit placement. Pin AFK, camera, focus and live profiler state
+when investigating the reported FPS drop.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#gamepad-info-strip-authored-size-recovery).
+
+24 November. Snapshot each border texture and existing record before
+reindexing a container. Keep the snapshot local to the call so nested
+refreshes cannot overwrite it.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#fluxborder-paint-owner-allocation).
+
+24 November. Keep border geometry and color sinks in their original order.
+Count the connected renderer's visible replacements in any complete border
+comparison. Mask an owned draw layer only after verifying its membership and
+public protection state. [Evidence](PASSIVE_IDLE_2026-11-24.md#fluxborder-paint-overhead-and-visible-draw-coverage).
+
+24 November. Share the native hand-speed tuple only in the active paint
+path. Keep named event reads, hand-specific fallbacks and timer cadence.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#active-swing-timer-attack-speed-reads).
+
+24 November. Allocate fallback bag coin art when the first displayed coin
+requires it. Existing art still reconciles on slot reuse and option changes.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#bag-junk-coin-allocation).
+
+24 November. Keep Map Pins hover acquisition on its existing parent. Hide
+the transparent child only when both widgets' protection and declared
+visibility scripts are readable and allow it. Preserve the alpha path in
+uncertain environments, including missing binding enums.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#idle-map-pins-checkbox-visibility).
+
+24 November. Stop the vacant aura countdown retry only for a public zero
+from the original duration object. The native cooldown still binds and
+shows. Positive or unreadable results retain late-font delivery.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#timeless-aura-cooldown-retry).
+
+24 November. Keep the aura duration lookup's first-font order and its
+native readiness retry. Reuse live Layout Preview rectangles within a single
+draw so placement and tooltips use the same coordinates.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#aura-duration-region-reads-and-layout-preview-geometry).
+
+24 November. Keep objective tracker height settling in the actual Update
+and SyncAfterUpdate paths. Reserve the modern press latch and shadow for
+the durability button that uses them.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#objective-tracker-dispatch-and-chat-bag-textures).
+
+24 November. Skip charge-duration resolution only for an explicit
+false recharge state. Keep the numeric-zero and unknown fallback routes
+and the existing main and orphan cooldown cleanup.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#inactive-charge-duration-probes).
+
+24 November. Use the same guarded player aura registration for the
+Classic Era stats panel as the progression panel. Preserve the original
+broad fallback and read the first event argument directly.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#classic-era-stats-panel-aura-routing).
+
+24 November. Preserve shared writer close observation while any
+Forever key is pending. Park its reusable frame when the queue drains.
+Keep native combat and Edit Mode checks and skip clearing absent keys.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#shared-settings-queue-idle-watcher).
+
+24 November. Use a demand-armed Settings visibility watcher on
+Forever for queued soft-target and cast-bar defaults. Keep native
+close observation and the existing deferred write outside the hide stack.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#forever-idle-settings-watcher).
+
+24 November. Skip the settled Info row walk for an empty plain
+argument table with the built-in renderer. Keep formatting and
+replacement rendering paths for live values and external owners.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#empty-info-formatting-passes).
+
+24 November. Preserve both native mana overlay StatusBars, the
+fill values and moving sparks. Remove their two private background
+regions with permanent zero opacity.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#mana-overlay-transparent-textures).
+
+24 November. Keep late item-data delivery for every pending specific
+item ID and each unresolved unnotified bag. A real scan re-arms an
+unresolved bag after its coalesced notification.
+[Source and evidence](PASSIVE_IDLE_2026-11-24.md#built-in-bag-metadata-listener).
+
+
+24 November. Keep both Info tooltip width reads and retain merged separator
+work and external measurement callbacks. Skip only the base separator
+measurement for a single segment. Use the existing no-tint border path
+for the three status backgrounds that were already transparent. Require
+both camera and floor activity checks for future Forever FPS pairs.
+[Source and evidence](PASSIVE_IDLE_2026-11-24.md#single-info-segments-and-the-status-backdrop).
+
+
+24 November. Use the shown-versus-hidden portrait result
+for cost attribution in the matched Forever room. Retain
+the animated portrait behavior and require a matching
+visual result for any production change.
+[Source and evidence](PASSIVE_IDLE_2026-11-24.md#player-portrait-visibility-timing).
+
+24 November. Share one secret/access classification per power
+sample before Lua comparisons. Format public scalar rows
+directly while retaining the native restricted-value sink,
+fallbacks, provider reads and refresh cadence.
+[Source and evidence](PASSIVE_IDLE_2026-11-24.md#info-power-stat-value-checks).
+
+24 November. For a matching settled or queued watched-unit
+click request, use the existing desired and applied fields
+before reading native lockdown and visibility. Keep the
+original checks before changing the desired state or queue.
+[Source and evidence](PASSIVE_IDLE_2026-11-24.md#settled-target-frame-click-guard-reads).
+
+24 November. Keep the authored direct border background
+layers. Their two native timing orders do not establish a
+repeatable saving, and the fills contribute visible artwork.
+[Source and evidence](PASSIVE_IDLE_2026-11-24.md#direct-border-background-fills).
+
+24 November. Preserve the authored player portrait render
+path. Alpha-only timing varied with the native scene. Source
+review identified one Flux-owned player model and a 2D stock
+player portrait.
+[Source and evidence](PASSIVE_IDLE_2026-11-24.md#player-portrait-model-alpha-timing).
+
+24 November. Use the action host slot already read by the current
+paint call to check occupancy. Keep the existing event cadence,
+page and form ordering, native fallback and icon writes. Attribute
+idle frame time only where the corresponding native lane runs.
+[Source and evidence](PASSIVE_IDLE_2026-11-24.md#shared-action-slot-lookup).
+
+24 November. Use the existing Info anchor matcher for gamepad-strip
+recovery with an independent top owner. Keep authored size writes,
+normal refresh timing, and explicit placement. Physical controller
+and combat tests remain part of native acceptance.
+[Source and evidence](PASSIVE_IDLE_2026-11-24.md#gamepad-info-strip-recovery).
+
+24 November. Require measured frame-time savings before adopting
+visibility parking for dormant fallback rectangles. The native
+first pass showed slower hidden arms. Keep Classic chat metadata
+recovery on its existing path based on the slower candidate replay.
+[Source and evidence](PASSIVE_IDLE_2026-11-24.md#dormant-border-rectangle-timing).
+
+24 November. Check the two PvP widget containers during automatic
+Info action-strip recovery. Skip writes for matching public anchors
+and layers. Preserve the existing writers for opaque or mismatched
+readback, native events and explicit repositioning.
+[Source and evidence](PASSIVE_IDLE_2026-11-24.md#pvp-widget-position-recovery).
+
+24 November. Compare authored Info height on recovery and allow
+native point order with single-precision readback for nonzero
+offsets. Repair mismatched owners, relations and meaningful offsets.
+Keep conservative writes when native geometry cannot be read.
+[Source and evidence](PASSIVE_IDLE_2026-11-24.md#info-layout-and-focus-event-delivery).
+
+24 November. Use a native one-shot timer for the existing Context
+unit-frame hover sample deadline when available. Keep the frame
+fallback and preserve wake, sample and stop behavior.
+[Source and evidence](PASSIVE_IDLE_2026-11-24.md#context-unit-frame-hover-timer).
+
+24 November. Use native player aura registration in the Classic
+character stats handlers whose existing nonplayer events have
+no behavior. Keep the original broad event on registration failure
+and preserve the separate Era LFG visibility handler.
+Read the progression handler's first event argument directly.
+[Source and evidence](PASSIVE_IDLE_2026-11-24.md#classic-character-stat-aura-routing).
+
+24 November. Keep automatic Power Cost recovery on the existing
+unit power and display-power events. Pass the resolved unit to one
+protected cast reader, retaining exact read order and failure handling.
+[Source and verification](PASSIVE_IDLE_2026-11-24.md#power-cost-cast-reader-reuse).
+
+24 November. Let native unit event registration apply the Class
+Power handler's existing exact player-token filter. Keep broad
+registration when native registration does not report success.
+Other class and vehicle notifications retain their original scope.
+[Source and verification](PASSIVE_IDLE_2026-11-24.md#class-power-event-routing-and-map-layer-timing).
+
+24 November. Return from the pending or cached watched-unit mouse
+state before creating the native read helper. Keep the existing
+cache, immediate reads and deferred native writes. Native click
+ownership remains a separate check.
+[Source and verification](PASSIVE_IDLE_2026-11-24.md#settled-watched-frame-mouse-checks).
+
+24 November. Reuse formatted vertical Info labels within one fit.
+Keep every typography write and height probe in its original order.
+Share the resolved tooltip keys only when the original resolver and
+span builder still own the binding. Keep both geometry reads and all
+eager span repair.
+[Exact source and checks](PASSIVE_IDLE_2026-11-24.md#info-hud-text-fitting-and-hover-measurement).
+
+24 November. Pass the existing inactive charge flag for empty action
+slots. Leave active and unknown charge inference on the ordinary route.
+Reuse the first carried Chronoboon scan when the same built-in reader
+still owns the result. A replacement can still make the second decision.
+[Exact source and checks](PASSIVE_IDLE_2026-11-24.md#empty-action-slots-and-chronoboon-bag-reads).
+
+24 November. Use both grouped predicates for a readable nameplate
+anchor only when the original scalar policy and secure globals still
+match after the getter. Fall back through the existing scalar checks
+on uncertain results. Keep the layout and repair cadence while
+reducing the verified recurring work directly in Lua.
+[Source and verification](PASSIVE_IDLE_2026-11-24.md#nameplate-point-checks-and-idle-preflight).
+
+24 November. Treat the verified Blizzard World Map restore call chain
+as layout while the map is already visible and hosted. Keep explicit
+map toggles, direct panel requests and all unrecognized callers on the
+existing handoff route. Inspect the stack only on visible hosted-map
+panel requests, with no recurring driver.
+[Native trace and scope](PASSIVE_IDLE_2026-11-24.md#short-hud-pair-and-world-map-restoration).
+
+24 November. Return approved ordinary numeric poll inputs after both
+existing secret and accessibility classifiers. Keep the protected
+conversion and second classification for nonnumeric inputs or missing
+classifiers. Keep the target placeholder recheck after lifecycle calls
+with synchronous callbacks.
+[Source and native scope](PASSIVE_IDLE_2026-11-24.md#process-timing-and-watched-unit-polling).
+
+24 November. Give each visible legacy aura cooldown one cancellable retry
+at its existing cadence while native countdown text is unavailable. Hide
+pauses the work. Clearing, disabling or recycling retires the owner. Resume
+from the owned cooldown visibility event. Preserve the native font text
+policy and engine-backed path. Keep the chat metadata recovery as written
+because the private-value-safe guard increased modeled runtime.
+[Exact scope](PASSIVE_IDLE_2026-11-24.md#shoreline-repeat-and-legacy-aura-cooldowns).
+
+24 November. Reuse the existing model visibility read for empty portrait
+hides. Keep hover eligibility in numeric scratch for one native focus
+scan and retain native focus order and the later geometry fallback. The
+terrain iteration keeps both render sources available while timing and
+native coverage are unresolved.
+[Exact source and timing records](PASSIVE_IDLE_2026-11-24.md#alternating-terrain-and-hud-work).
+
+24 November. Classify an open full World Map by its existing ownership
+state and visibility. Keep the normal embedded Battlefield Map in the
+enabled timing condition. Defer Character press notifications beyond
+the secure click and keep frame sampling during physical holds. When
+Assisted Combat provides no suggestion, keep highlight cleanup and
+skip action-slot occupancy queries.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#map-ownership-and-the-visible-character-button).
+
+24 November. Keep the existing resting flipbook under its owned widget's
+visibility lifecycle. At readable zero overlay alpha, clear proc glow output
+once and continue native root alpha sampling so the first active frame
+still paints. The macro display ticker keeps its active probes and queued
+display refreshes until their owners release them.
+[Native and fixture evidence](PASSIVE_IDLE_2026-11-24.md#remaining-hud-and-macro-work).
+
+24 November. Settle complete Well Fed food outside normal food selection
+and settle the two utility potions only with their confirmed item
+spells. Keep delayed tooltip recovery for incomplete evidence. Skip
+known Flux listener work only when published items and saved references
+agree and listener and reader ownership still match.
+[Consumable retry replay](PASSIVE_IDLE_2026-11-24.md#consumable-retry-loop).
+
+24 November. Use Forever's deferred Character show and hide notifications
+with visible combat refresh and a one-second recovery read. Poll physical
+trinket binds only while their visibility state provides a route. Keep
+the secure durability click separate from Blizzard's Quick Join anchor
+chain while preserving its scaled row position.
+[HUD follow-up](PASSIVE_IDLE_2026-11-24.md#hud-visibility-and-idle-drivers).
+
+24 November. The scheduled inferior-tier request updates owned references
+before calling the inferior scan. Use its existing skip flag to avoid
+doing the same work twice. Keep delayed item hydration and public
+consumable listener publication until the internal feedback can be
+isolated without losing either behavior.
+[CPU profile](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Keep Blizzard's PetFrame visibility policy on all five
+current clients. Its own update and pet events account for pet
+presence, vehicles and Edit Mode. Preserve the explicit Show fallback
+for older frames without that native owner.
+[Source and error record](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Keep the watched-unit poll cadence and compare the actual,
+public alpha before writing. Treat unreadable values and drift as reasons
+to use the existing repair path. Use a stable focus mode and a matching
+camera and addon list for Forever FPS attribution. Retain mixed-focus
+samples as exploratory evidence. Keep the animated 3D portrait setting
+and its native render path. Use temporary 2D controls for attribution.
+[Native follow-up](PASSIVE_IDLE_2026-11-24.md#forever-native-follow-up).
+
+24 November. Keep fast input and visible update cadence. Use native
+notification and deadline timers for closed or waiting owners, with
+recovery for missed visibility notifications. Park fully transparent
+Flux proc loops and leave protected stock animation and cooldown
+delivery with Blizzard. Use matching native points as proof that idle
+Info geometry needs no rewrite.
+[Idle audit](PASSIVE_IDLE_2026-11-24.md).
+
+24 November. A bag update wakes the vendor receipt check. The buyer releases
+the guard when the expected carried counts arrive or the receipt window
+expires. The index-ready batch owns the initial automatic purchase.
+[Validation](CLIENT_VALIDATION.md#duplicate-vendor-restock-requests).
+
+24 November. Use the listed bundle to identify inconsistent merchant
+purchase caps on unlimited gold offers. Resolve the item stack only for
+those listings and keep the bundle as the fallback when item data is cold.
+[Validation](CLIENT_VALIDATION.md#vendor-food-restock-batching).
+
+24 November. Leave Forever's shared button collector and native cast FX
+callbacks under Blizzard ownership. Apply visual suppression at the bar
+and disable stock mouse input through the existing restricted executor.
+Store observed LibButtonGlow spell ownership in Flux's own frame-keyed table.
+[Client evidence](CLIENT_VALIDATION.md#forever-action-button-cooldown).
+
+24 November. Extend the existing cooldown capture to record the gamepad
+buttons' direct event registrations and callback ownership. Retain native
+event delivery and cooldown rendering while identifying the taint writer.
+[Client evidence](CLIENT_VALIDATION.md#forever-action-button-cooldown).
+
+23 November. Restore the original FluxUI action bars from the checkpoint
+before Button Appearance. Restore the matching loaded source and tests
+while preserving the existing SavedVariables declarations and bindings.
+[Restore evidence](validation/default-action-bars-2026-11-23.json).
+
+23 November. Qualify an unlimited-vendor item for Auction Restock from a
+current usable auction offer. Apply the existing stack rules and price
+limits to the actual shortage. Recheck the offer before buying and retire
+stale proof while the tab remains open. The vendor list continues to own
+the configured targets.
+[Validation](CLIENT_VALIDATION.md#auction-restock-vendor-price-eligibility).
+
+23 November. The default restore supersedes the Button Appearance
+decision. That feature used the existing Action Bars storage scope and
+applied a validated draft while retaining the secure action hosts and
+effect owners. [Historical evidence](validation/button-appearance-native-2026-11-23.json).
+
+23 November. Use the Flux Window perimeter for docked meters and keep
+the window's border in front of the Blizzard session backgrounds while
+the Meter tab is active. Attach the top divider to that same perimeter
+through the old title plates. Snap each shared split once against the
+window's physical pixel grid. Geometry edits reflow the current panes.
+[Evidence](validation/meter-pixel-layout-2026-11-23.json).
+
+23 November. Let the visible pane on the left draw each interior column
+divider. Join horizontal strips at the authored split and reserve the
+bottom caps for the two outside corners of the grid. Use the active
+FluxBorder stroke centers so the original title plates retain their art
+and placement across Appearance styles.
+[Evidence](validation/meter-border-seams-2026-11-23.json).
+
+23 November. Use the shared FluxBorder renderer for embedded Blizzard and
+Details meters and FluxUI-owned panes. Retain the original top plates and
+show the shared top edge on headerless windows. Preserve meter fills, title
+geometry, and input controls. Apply border changes through the existing
+Appearance refresh and keep border work driven by layout and appearance
+changes. [Evidence](validation/meter-flux-borders-2026-11-23.json).
+
+23 November. Give an exact Blizzard pane first choice of its requested slot.
+For an unmatched Dispels or Interrupts slot, dock a FluxUI Current view with
+the existing meter skin and localized title. Keep Threat independent and
+leave native window, type and session settings to Blizzard. The owned views
+share one one-second combat ticker to cover gaps in action-meter events.
+Each view releases its subscriptions and deferred work on hide.
+[Evidence](validation/meter-owned-actions-2026-11-23.json).
+
+23 November. Restore the original action strip and Action Bars controls
+and remove the Straight shelf renderer, options and fixtures. Retain the
+later combat-exit changes in the strip and watch paths. Keep the shared
+Block theme and existing storage and bindings. [Rollback evidence](validation/straight-shelf-removal-2026-11-23.json).
+
+23 November. Keep FluxUI Threat outside the native pane limit and swap the
+displaced slot when moving it. Use the existing supported type catalog for
+saved requests. Compare the active slot and requested type before showing
+live assignments in the editor. Display actual native rows when the live
+type differs from the preset. [Requirements](METER_STANDALONE.md#meter-layout-setup-and-title-alignment).
+
+22 November. Preserve combat-exit recovery whenever the native state, layout,
+action, or pending work changes. Use the current native anchor, public spell
+description, or existing module owner to prove that a repeated update can be
+skipped. Keep the fallback path for unavailable inputs and one retry for an
+early lockdown edge. [Combat-exit evidence](validation/combat-exit-work-2026-11-22.json).
+
+22 November. Fit the currently available Meter panes inside the requested
+layout while retaining the saved pane types, positions, and fractions.
+Use the available row space for displayed panes. Blizzard's dropdowns own
+type and session selection. Keep type-mismatch guidance for an existing pane
+until its requested type is selected. The skin aligns the localized title
+and reserves space for the native controls.
+[Requirements](METER_STANDALONE.md#meter-layout-setup-and-title-alignment).
+
+22 November. Use the renderer's cached setters for immediate material
+repaints of connected border fields. Keep the current UV slice after a
+texture swap so reused fields carry the current art into the next commit.
+[Evidence](validation/border-style-switch-2026-11-22.json).
+
+22 November. Assign the Block countdown font to the cooldown widget so the
+client owns text creation and updates. Track only primary button cooldowns
+and use the existing combat queue for typography and visibility changes.
+[Evidence](validation/block-cooldown-countdown-2026-11-22.json).
+
+22 November. Use a light beveled panel and dark translucent slots for the
+Block theme. Default atlas uses gray panel fills. Explicit accents and unit
+colors continue through the existing paint paths. Generate the palette and
+the slot artwork from original values on the current shared geometry.
+[Art provenance](../Texture/borders/README.md#block-artwork).
+
+22 November. Respect Forever's denied access to native aura displays during
+secret auras. Use a FluxUI-owned secure aura slot for the registered SAO
+rule and the public center fade as the display mask. Use rendered frames
+for ordinary SAO alerts.
+[Evidence](FOREVER_SAO_GLOW.md#combat-safe-sao-glow-visibility).
+
+22 November. Keep the eight-piece border canvas for Block. Draw the pressed
+slot on the action button's existing press layer and use the checked layer
+for persistent state. Apply the pixel font to registered FluxUI text regions
+and preserve their prior font when the profile changes.
+[Art provenance](../Texture/borders/README.md#block-artwork).
+
+22 November. Use the rendered SAO application bar and pooled alert as
+the Forever button glow authority. Combine matching display signals in the
+client alpha API and keep one animation on the action face.
+[Evidence](FOREVER_SAO_GLOW.md#buttons-follow-the-rendered-sao-alert).
+
+22 November. Take the Ice Lance target filter from SAO's Freeze registration.
+Use the secure full refresh on target changes and apply the source alert's
+enabled state. The Fingers of Frost slot follows the player aura.
+[Evidence](FOREVER_SAO_GLOW.md#ice-lance-follows-saos-current-target-freeze-overlay).
+
+22 November. For Forever SAO proc glows, prepare the matching player and
+target aura slots for each reachable action face outside combat. Use
+Blizzard's secure application bar for minimum stacks. Mask prepared art
+using the displayed spell identity during paging and badge handoff.
+Use the SAO glow preference and the existing direct button callbacks.
+[Coverage and evidence](FOREVER_SAO_GLOW.md#spellactivationoverlay-300-coverage-on-forever).
+
+22 November. Preserve active Restock offer and supply priority. Retain
+closed merchant and mailbox reminders as fallbacks behind a ready
+companion profession or craft. Use the queue's carried allocation for
+the final batch once every prerequisite step is confirmed.
+[Validation](CLIENT_VALIDATION.md#restock-profession-and-partial-final-craft).
+
 22 November. Apply life and taxi restrictions in the shared Extra Button
 usability painter. Keep Forever's confirmed mount data through death and
 release. Life events hide the wisp and refresh the journal when the player
@@ -8964,3 +9926,135 @@ all saved assignments; metadata events reuse the existing refresh queue.
 Native continuation17:40UTC: Forever background readback confirms zero session errors, solo/OOC, profiling0, all three merchant input toggles configured, party v7 ready/secure with four hidden solo members. No runtime/settings/gameplay changes. User reports a real test party/raid with combat roster changes is unavailable now; actual combat/grouped acceptance remains pending. First consecutive unavailable-scenario audit; goal active. See FOREVER_NATIVE_PERFORMANCE.md and its validation JSON.
 
 9 November goal blocker audit3: actual combat roster and grouped performance acceptance remain unavailable after three consecutive goal turns. User cannot arrange the real test group now. Goal blocked pending that scenario; no new runtime, input, settings or profiler changes. Completed evidence and exact pending checks remain in FOREVER_NATIVE_PERFORMANCE.md.
+
+
+## 5 December 2026 - Tooltip formatting and roster refresh
+
+Keep inventory summaries and current provider reads on every hover. Reuse one temporary location list for one tooltip and preserve character, realm and source formatting. Use the existing sorted FluxLogistics character snapshot when roster search is blank and retain current filtered matching across refreshes.
+
+Keep actual addon load evidence alongside whole-client metrics. The analyzer preserves histogram indices through Lua array holes and compares the full PowerShell UTC timestamp when matching process samples.
+
+[Performance evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-bag-hover-formatting-and-character-roster-refreshes)
+
+
+## 5 December 2026 - Cooldown overview and window sampling
+
+Use the existing recipe list to exclude stock-only items from the cooldown board's routable candidates. Keep the crafting owner authoritative once an item has recipe entries.
+
+Record viewport geometry and focus on the same host process samples in controlled native comparisons. Retain the source inventory separately from the native loaded-state receipt.
+
+[Evidence](PERFORMANCE_REVIEW_2026-12-05.md#cooldown-overview-and-native-window-observations)
+
+
+## 5 December 2026 - Nameplate frame lookup and native window guard
+
+Keep the nameplate geometry owner responsible for fetching health fields. The per-frame drivers only request the unit frame they consume. Keep action-specific timing and display behavior in the existing owners.
+
+Optional window checks enforce stable sampled focus for native comparisons. Fixed-size tests also enforce matching client areas. A resize scenario records its observed areas without requiring an unchanging size.
+
+[Evidence](PERFORMANCE_REVIEW_2026-12-05.md#nameplate-frame-lookups-and-native-comparison-guards)
+
+
+## 5 December 2026 - Border resize ownership
+
+Keep full validation for coalesced global resize passes. In a targeted experiment, far material availability changed without moving and reused regions hid that change. Retain matching native points in the outer HUD envelope and explicitly keep its local junction invalidation.
+
+Treat the Classic materials viewport as separate layout. Repaint on capacity changes and preserve existing data and paging paints.
+
+[Evidence](PERFORMANCE_REVIEW_2026-12-05.md#fluxborder-and-window-resize-attribution)
+
+
+## 5 December 2026 - Resize measurements and paint allocations
+
+Keep full connected-border source validation and reduce temporary cell lists only. Keep the viewport key tied to current native inputs and preserve the ordinary producer and layout calls. Reuse the read-only sorted network snapshot for account stock browsing.
+
+Measure resize events and border counters only in named opt-in probe runs. Match focus and process evidence for the same windows when comparing loaded and disabled arms.
+
+[Evidence](PERFORMANCE_REVIEW_2026-12-05.md#resize-probe-border-allocation-and-mail-browsing)
+
+
+## 5 December 2026 - Verified viewport and preview controls
+
+Keep transport confirmation, capture start, and measured viewport changes as separate evidence. Read the probe acknowledgement before a controlled resize and require exact restoration. Report in-game frame time separately from successful presentation data.
+
+Keep pooled preview handlers attached and update the current tile's interaction fields. Apply Restock scope before requesting item labels and preserve the existing late-data owner.
+
+[Evidence](PERFORMANCE_REVIEW_2026-12-05.md#live-viewport-pilot-and-layout-actions)
+
+## 6 December 2026 - Background Forever idle
+
+Target the verified background Forever window for local diagnostics and read its window-only screenshots to verify submissions. Record actual load state and pair every game export to the host trace by timestamp. Retain the three-per-state gate and preserve the user's current window mode.
+
+[Evidence](PERFORMANCE_REVIEW_2026-12-05.md#background-forever-idle-by-addon-load-state)
+
+## 6 December 2026 - Minimap zone prefix and optional order observer
+
+Use byte offsets when an overflowing Minimap zone label is ASCII and keep the original Unicode path for other labels. Defer optional Baganator order projections until attachment. Preserve the current-order read at first attachment.
+
+[Minimap zone label fitting](PERFORMANCE_REVIEW_2026-12-05.md#minimap-zone-label-fitting) · [Order edits without Baganator](PERFORMANCE_REVIEW_2026-12-05.md#order-edits-without-baganator)
+
+## 6 December 2026 - Native Settings and macro byte budget
+
+Bracket the Settings action with an observed live host sample and compare each event offset and visit duration across the load states. Keep panel commands local to the verified background window and check pending edits before opening and closing. Keep macro line separators and the original fallback when applying the existing client byte limit.
+
+[Background Forever Settings pilot](PERFORMANCE_REVIEW_2026-12-05.md#background-forever-settings-pilot) · [Binding macro byte budget](PERFORMANCE_REVIEW_2026-12-05.md#binding-macro-byte-budget)
+
+## 6 December 2026 - Auction settlement
+
+Check for pending legacy receipts after the timed invoice and payout callbacks. Keep the existing matching, expiry, summaries and publication paths.
+
+[Evidence](PERFORMANCE_REVIEW_2026-12-05.md#auction-settlement-with-no-legacy-receipts)
+
+## 6 December 2026 - Matched Forever Settings visits
+
+Check foreground-window process ownership in the captured interval to catch game-owned popups. Put the original enablement back on disk before testing an alternate loaded state, and verify both targets in game after the final reload. Pair each declared native visit and reject interrupted attempts.
+
+[Evidence](PERFORMANCE_REVIEW_2026-12-05.md#matched-forever-settings-visits)
+
+## 6 December 2026 - Modifier repaint and vendor preflight allocations
+
+Allocate Key Visualizer deduplication maps when the active routes need them, with the original tooltip and rendering updates. Keep the vendor workflow-busy query tied to the existing receipt predicate and retain ordered snapshots for receipt processing.
+
+[Key Visualizer modifier repaint allocations](PERFORMANCE_REVIEW_2026-12-05.md#key-visualizer-modifier-repaint-allocations) · [Merchant acquisition preflight](PERFORMANCE_REVIEW_2026-12-05.md#merchant-acquisition-preflight)
+
+## 6 December 2026 - Action frame timing and crafted loot
+
+Capture slow-frame and action observations only in the opt-in modes. Keep callback timestamps separate from elapsed frame duration and run a closed-panel control to distinguish a startup hitch from an action edge. Keep localized crafted-loot capture order, sender checks and receipt ownership as before.
+
+[Settings spike timing and action frame trace](PERFORMANCE_REVIEW_2026-12-05.md#settings-spike-timing-and-action-frame-trace) · [Crafted-loot parser allocations](PERFORMANCE_REVIEW_2026-12-05.md#crafted-loot-parser-allocations)
+
+### 6 December player Spellbook and Workbench
+
+Use the smaller direct mouse-catcher change. Its replay preserves the same input operations and reduces temporary allocations, and the broader callback hoist showed mixed timing. Keep the Workbench metadata fallback private to the selection code. Track the player Spellbook by effective pane visibility and require the expected category whenever the pane is visible.
+
+[Spellbook row refresh allocations](PERFORMANCE_REVIEW_2026-12-05.md#spellbook-row-refresh-allocations) · [Spellbook action frame probe](PERFORMANCE_REVIEW_2026-12-05.md#spellbook-action-frame-probe) · [Workbench recipe metadata allocations](PERFORMANCE_REVIEW_2026-12-05.md#workbench-recipe-metadata-allocations)
+
+### 6 December action phases and packed skill-range startup
+
+Use paired game UTC readings taken inside each action phase before assigning Windows samples. Publish the evidence bounds and sample counts so short phases with insufficient samples remain visible. Keep sampled addon CPU and whole-process CPU distinct by field. Decode Classic packed ranges in place at startup to preserve the first Workbench open path.
+
+[Settings phase comparison](PERFORMANCE_REVIEW_2026-12-05.md#settings-while-open-and-after-closing) · [Classic startup](PERFORMANCE_REVIEW_2026-12-05.md#classic-skill-range-startup-allocations)
+
+Recover the verified Salvage classifier when the installed bytes match the archived pre-optimization source and the current fixture independently reproduces the duplicate sweep. Keep its separate cold exclusion layout trial in scratch after the amplified lookup regression.
+
+[Salvage recovery](PERFORMANCE_REVIEW_2026-12-05.md#salvage-classifier-source-recovery) · [Exclusion layout trial](PERFORMANCE_REVIEW_2026-12-05.md#salvage-exclusion-startup-trial)
+
+### 6 December core startup measurement
+
+Execute the exact installed core manifest prefix and the full companion manifest for the measured startup scope. Use separate children to sample normal Windows action CPU and retained RAM, and to observe heap growth with Lua collection paused. Take the memory readings before the verification code queries inventory and catalogue state.
+
+[Executed core startup](PERFORMANCE_REVIEW_2026-12-05.md#executed-core-startup-by-addon-load-state)
+
+Use the existing craft summary loop for both output shapes. The account publisher requests aggregate totals. The visible Workbench retains its detailed default summary and the same estimation inputs.
+
+[Account queue totals](PERFORMANCE_REVIEW_2026-12-05.md#account-craft-queue-totals-during-receipt-publication)
+
+Reuse Consumables restock targets only after the current preset privately owns a canonical map. Preserve the existing normalization and detachment at the public export boundary.
+
+[Consumables presets](PERFORMANCE_REVIEW_2026-12-05.md#consumables-preset-normalization-at-startup-and-target-reads)
+
+### 6 December Spellbook timing and private glow sets
+
+Retain the window-only proof, local text recognition, and fresh Windows readiness gate for the automated background pilot. Keep the chronological frame observations separate from process CPU and memory. Skip lookups only in empty private glow sets and restrict construction of Forever screen tables to the Forever branch. Preserve independent Minimap anchor repair across stable geometry.
+
+[Native Spellbook](PERFORMANCE_REVIEW_2026-12-05.md#native-forever-spellbook-visit-and-closed-control) · [ButtonFX Glow](PERFORMANCE_REVIEW_2026-12-05.md#buttonfx-proc-membership-and-forever-screen-startup-data) · [Non-border resize replay](PERFORMANCE_REVIEW_2026-12-05.md#non-border-viewport-notification-replay)

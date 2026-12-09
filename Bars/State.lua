@@ -436,6 +436,7 @@ local CHILDUPDATE = [[
 
 	local sameState = hover and self:GetAttribute("state") == packed
 	if not sameState then self:SetAttribute("state", packed) end
+	local nativeMouseover = self:GetAttribute("flux-native-mouseover")
 
 	-- Three slot choices cover all eight native modifier prefixes. Native
 	-- modified-attribute lookup does not partially match "shift-" when Alt or
@@ -528,6 +529,9 @@ local CHILDUPDATE = [[
 				self:SetAttribute(pfx .. "typerelease*", typ)
 				self:SetAttribute(pfx .. "clickbutton*", clicker)
 				self:SetAttribute(pfx .. "macrotext*", body)
+				if nativeMouseover then
+					self:SetAttribute(pfx .. "checkmouseovercast*", typ == "action" and true or "")
+				end
 				if IsPressHoldReleaseSpell then
 					self:SetAttribute(pfx .. "IsEmpowerSpell*", empower)
 				end
@@ -575,6 +579,8 @@ local CHILDUPDATE = [[
 		self:SetAttribute("typerelease", "action")
 		self:SetAttribute("clickbutton", nil)
 	end
+	local liveType = self:GetAttribute("type")
+	if nativeMouseover then self:SetAttribute("checkmouseovercast", liveType == "action") end
 
 	-- Bound-click dispatch can consume its chord modifiers before the native
 	-- action handler runs. The main's secure state, already used for its live
@@ -582,13 +588,14 @@ local CHILDUPDATE = [[
 	if row == 1 then
 		local keyer = control:GetFrameRef("keyer-" .. col)
 		if keyer then
-			keyer:SetAttribute("type", self:GetAttribute("type"))
+			keyer:SetAttribute("type", liveType)
 			keyer:SetAttribute("typerelease", self:GetAttribute("typerelease"))
 			keyer:SetAttribute("action", slot)
 			keyer:SetAttribute("macro", nil)
 			keyer:SetAttribute("macrotext", self:GetAttribute("macrotext"))
 			keyer:SetAttribute("clickbutton", self:GetAttribute("clickbutton"))
 			keyer:SetAttribute("unit", nil)
+			if nativeMouseover then keyer:SetAttribute("checkmouseovercast", liveType == "action") end
 		end
 	end
 
@@ -635,28 +642,27 @@ end
 --- IsEmpowerSpell is left to CHILDUPDATE -- the wrap that reads it only exists
 --- on clients where snippets work.
 local function StampSwapClick(widget, prefix, slot, nativeOnly)
-	widget:SetAttribute(prefix .. "action*", slot)
 	local body = slot and widget:GetAttribute("flux-p-" .. slot)
 	local clicker = slot and widget:GetAttribute("flux-click-" .. slot)
 	local mode = slot and widget:GetAttribute("flux-m-" .. slot)
 	if nativeOnly then body, clicker = nil, nil end
-	-- Every branch writes all four. Leaving one nil falls through to the nomod
-	-- attribute, which would fire the nomod macro body under the modifier.
+	local typ = "action"
 	if clicker then
-		widget:SetAttribute(prefix .. "type*", "click")
-		widget:SetAttribute(prefix .. "typerelease*", "click")
-		widget:SetAttribute(prefix .. "clickbutton*", clicker)
-		widget:SetAttribute(prefix .. "macrotext*", nil)
+		typ, body = "click", nil
 	elseif body and body ~= "" and mode ~= "d" then
-		widget:SetAttribute(prefix .. "type*", "macro")
-		widget:SetAttribute(prefix .. "typerelease*", "macro")
-		widget:SetAttribute(prefix .. "clickbutton*", nil)
-		widget:SetAttribute(prefix .. "macrotext*", body)
+		typ = "macro"
 	else
-		widget:SetAttribute(prefix .. "type*", "action")
-		widget:SetAttribute(prefix .. "typerelease*", "action")
-		widget:SetAttribute(prefix .. "clickbutton*", nil)
-		widget:SetAttribute(prefix .. "macrotext*", nil)
+		body = nil
+	end
+	widget:SetAttribute(prefix .. "action*", slot)
+	widget:SetAttribute(prefix .. "type*", typ)
+	widget:SetAttribute(prefix .. "typerelease*", typ)
+	widget:SetAttribute(prefix .. "clickbutton*", clicker)
+	widget:SetAttribute(prefix .. "macrotext*", body)
+	-- The native resolver checks the unit before the click type. Match the
+	-- selected action bundle. An empty attribute stops native fallback for macros.
+	if widget:GetAttribute("flux-native-mouseover") then
+		widget:SetAttribute(prefix .. "checkmouseovercast*", typ == "action" and true or "")
 	end
 end
 
@@ -702,9 +708,12 @@ function State.SyncMainKeyer(widget, keyer, slot, nativeOnly)
 	keyer:SetAttribute("macro", nil)
 	keyer:SetAttribute("macrotext", body)
 	keyer:SetAttribute("clickbutton", clicker)
-	-- Preserve the existing live-parent unit/mouseover policy. The proxy owns
-	-- no parked unit token that could suppress a macro for a missing unit.
+	-- The bound click can consume its modifiers, so publish the mouseover check
+	-- with the proxy's selected type. Explicit unit targeting can still inherit.
 	keyer:SetAttribute("unit", nil)
+	if widget:GetAttribute("flux-native-mouseover") then
+		keyer:SetAttribute("checkmouseovercast", typ == "action")
+	end
 	return true
 end
 
@@ -739,6 +748,9 @@ local function StampLiveClick(widget, slot, nativeOnly)
 		widget:SetAttribute("checkmouseovercast", false)
 	else
 		write("", "action", nil, nil)
+	end
+	if widget:GetAttribute("flux-native-mouseover") then
+		widget:SetAttribute("checkmouseovercast", widget:GetAttribute("type") == "action")
 	end
 	local column = tonumber(widget:GetAttribute("flux-column"))
 	local keyer = column and _G["FluxActionStripKey" .. column]
@@ -778,10 +790,11 @@ function State.Attach(header, widget, column, row)
 	widget:SetAttribute("type", "action")
 	widget:SetAttribute("typerelease", "action")
 	widget:SetAttribute("action", SlotMath.Resolve(column, row, 1, 0, {}))
+	local MC = Flux.MouseoverCast
+	widget:SetAttribute("flux-native-mouseover", MC and MC.UsesNativeCVar and MC.UsesNativeCVar() or nil)
 	StampSwapClick(widget, "", SlotMath.Resolve(column, row, 1, 0, {}))
 	StampSwapClick(widget, "shift-", SlotMath.Resolve(column, row, 1, 1, {}))
 	StampSwapClick(widget, "ctrl-", SlotMath.Resolve(column, row, 1, 2, {}))
-	local MC = Flux.MouseoverCast
 	if MC and MC.AttachHost then
 		MC.AttachHost(widget)
 	end
@@ -1046,6 +1059,20 @@ function State.RegisterDrivers()
 	return complete
 end
 
+local function BuildHostResolveOpts(hasSec, hasTert)
+	local options = {}
+	for promoted = 0, 3 do
+		options[promoted] = { promoted = promoted, hasSec = hasSec, hasTert = hasTert }
+	end
+	return options
+end
+
+local hostResolveOpts = {
+	[false] = { [false] = BuildHostResolveOpts(false, false), [true] = BuildHostResolveOpts(false, true) },
+	[true] = { [false] = BuildHostResolveOpts(true, false), [true] = BuildHostResolveOpts(true, true) },
+}
+local emptyHostResolveOpts = hostResolveOpts[false][false][0]
+
 --- Mirrors the CHILDUPDATE occupancy rule: the Lua flags are frozen while
 --- Layout.ApplyMappings is locked down, so OR in live occupancy. Drag-expand
 --- already forces both flags to 1, so this only ever promotes 0 to 1.
@@ -1053,7 +1080,7 @@ end
 --- themselves are stamped from; raw HasAction would disagree with them.
 local function HostResolveOpts(widget, column)
 	if not widget or not widget.GetAttribute then
-		return { promoted = 0, hasSec = false, hasTert = false }
+		return emptyHostResolveOpts
 	end
 	local hasSec = (tonumber(widget:GetAttribute("flux-has-sec")) or 0) == 1
 	local hasTert = (tonumber(widget:GetAttribute("flux-has-tert")) or 0) == 1
@@ -1067,11 +1094,9 @@ local function HostResolveOpts(widget, column)
 			hasTert = true
 		end
 	end
-	return {
-		promoted = tonumber(widget:GetAttribute("flux-promoted")) or 0,
-		hasSec = hasSec,
-		hasTert = hasTert,
-	}
+	local promoted = tonumber(widget:GetAttribute("flux-promoted")) or 0
+	local options = hostResolveOpts[hasSec][hasTert]
+	return options[promoted] or { promoted = promoted, hasSec = hasSec, hasTert = hasTert }
 end
 
 function State.CurrentSwap()

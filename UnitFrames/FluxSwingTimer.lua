@@ -375,12 +375,15 @@ local function InventoryHasOffhandWeapon()
     return true
 end
 
-local function UpdateMainSpeed()
+local function UpdateMainSpeed(mh, sampled)
     prevMainSpeed = mainSpeed
-    local mh = UnitAttackSpeed and UnitAttackSpeed("player") or nil
+    if not sampled and UnitAttackSpeed then
+        mh = UnitAttackSpeed("player")
+    end
     if mh ~= nil and not IsSecret(mh) then
-        local n = tonumber(mh)
-        if n == 0 then
+        if mh == false then
+            mh = nil
+        elseif tonumber(mh) == 0 then
             mainSpeed = 2
             return
         end
@@ -391,10 +394,10 @@ local function UpdateMainSpeed()
     end
 end
 
-local function UpdateOffSpeed()
+local function UpdateOffSpeed(off, sampled)
     prevOffSpeed = offSpeed
-    local _, off
-    if UnitAttackSpeed then
+    if not sampled and UnitAttackSpeed then
+        local _
         _, off = UnitAttackSpeed("player")
     end
     if off == nil then
@@ -1630,8 +1633,12 @@ local function SwingTimer_OnUpdate(self, elapsed)
     -- Haste scaling: adjust remaining timer when speed changes between frames.
     -- Forever PLAYER_SWING already carries haste-adjusted duration; do not rescale remaining.
     local oldMain, oldOff = mainSpeed, offSpeed
-    UpdateMainSpeed()
-    UpdateOffSpeed()
+    local mainSample, offSample
+    if UnitAttackSpeed then
+        mainSample, offSample = UnitAttackSpeed("player")
+    end
+    UpdateMainSpeed(mainSample, true)
+    UpdateOffSpeed(offSample, true)
 
     if not UseNativePlayerSwing() then
         if mainTimer > 0 and oldMain > 0 and mainSpeed ~= oldMain then
@@ -2261,6 +2268,13 @@ local function OnEvent(self, event, ...)
     end
 end
 
+local function RegisterSwingPlayerEvent(event)
+    local ok, registered = pcall(swingTimerEventFrame.RegisterUnitEvent, swingTimerEventFrame, event, "player")
+    if not ok or IsSecret(registered) or registered ~= true then
+        swingTimerEventFrame:RegisterEvent(event)
+    end
+end
+
 -- Bootstrapped on module load (never from AttachToCastBar).
 -- Midnight (12.0+): addon restriction / taint can block RegisterEvent from unit-frame init paths;
 -- use C_RestrictedActions + ADDON_RESTRICTION_STATE_CHANGED when needed.
@@ -2273,11 +2287,11 @@ local function ApplySwingTimerEventRegistration()
     pcall(function()
         swingTimerEventFrame:RegisterEvent("PLAYER_LEAVE_COMBAT")
     end)
-    swingTimerEventFrame:RegisterEvent("UNIT_INVENTORY_CHANGED")
+    RegisterSwingPlayerEvent("UNIT_INVENTORY_CHANGED")
     swingTimerEventFrame:RegisterEvent("GET_ITEM_INFO_RECEIVED")
     swingTimerEventFrame:RegisterEvent("START_AUTOREPEAT_SPELL")
     swingTimerEventFrame:RegisterEvent("STOP_AUTOREPEAT_SPELL")
-    swingTimerEventFrame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
+    RegisterSwingPlayerEvent("UNIT_SPELLCAST_SUCCEEDED")
     swingTimerEventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
     pcall(function()
         swingTimerEventFrame:RegisterUnitEvent("UNIT_ATTACK_SPEED", "player")
@@ -2616,14 +2630,14 @@ function ST.AttachToCastBar(playerCastBar, unit)
     textHolder:SetFrameLevel(swingFrame:GetFrameLevel() + 50)
     swingFrame.TextHolder = textHolder
 
-    swingText = textHolder:CreateFontString(nil, "OVERLAY")
+    swingText = (_G.FluxThemeText or textHolder.CreateFontString)(textHolder, nil, "OVERLAY")
     swingText:SetFont("Fonts\\FRIZQT__.TTF", 12, "OUTLINE")
     swingText:SetPoint("LEFT", textHolder, "LEFT", 4, 0)
     swingText:SetJustifyH("LEFT")
     swingText:SetTextColor(1, 1, 1)
     swingText:Hide()
 
-    swingTime = textHolder:CreateFontString(nil, "OVERLAY")
+    swingTime = (_G.FluxThemeText or textHolder.CreateFontString)(textHolder, nil, "OVERLAY")
     swingTime:SetFont("Fonts\\FRIZQT__.TTF", 12, "OUTLINE")
     swingTime:SetPoint("RIGHT", textHolder, "RIGHT", -4, 0)
     swingTime:SetJustifyH("RIGHT")

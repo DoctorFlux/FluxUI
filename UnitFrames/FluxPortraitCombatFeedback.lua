@@ -172,7 +172,7 @@ function UF.CreatePortraitCombatFeedback(frame)
     hit:SetAllPoints(portrait)
     hit:EnableMouse(false)
 
-    local fs = hit:CreateFontString(nil, "OVERLAY", "NumberFontNormalHuge")
+    local fs = (_G.FluxThemeText or hit.CreateFontString)(hit, nil, "OVERLAY", "NumberFontNormalHuge")
     fs:SetPoint("CENTER", portrait, "CENTER", 0, 0)
     local font, _size, flags = fs:GetFont()
     if font then

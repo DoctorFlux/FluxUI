@@ -2131,8 +2131,7 @@ do
 	if body:find("AlphaHide(bar)", 1, true) or body:find("KillMouse(bar)", 1, true) then
 		failures[#failures + 1] = "NeutralizeMainBar must not EnableMouse MainActionBar"
 	end
-	has(body, "SetAlpha", "MainActionBar leftover is alpha only")
-	has(body, "PassThroughClicks", "post-DF leftover MainActionBar passes clicks")
+	has(body, "DimStockBar(bar)", "main bar uses the guarded opacity owner")
 	if body:find("SetMouseClickEnabled", 1, true) then
 		failures[#failures + 1] = "NeutralizeMainBar must not SetMouseClickEnabled MainActionBar"
 	end
@@ -2812,13 +2811,13 @@ do
 	end
 end
 do
-	local i = blizzard:find("local function NeutralizeUnusedBar", 1, true)
-	local j = i and blizzard:find("\nfunction Blizzard.HideStockButtons", i, true)
+	local i = blizzard:find("local function NeutralizePostDFBarChrome", 1, true)
+	local j = i and blizzard:find("\nlocal leftoverQueued", i, true)
 	local body = (i and j and blizzard:sub(i, j - 1)) or ""
 	if body == "" then
-		failures[#failures + 1] = "NeutralizeUnusedBar exists"
-	elseif body:find("KillMouse", 1, true) or body:find("EnableMouse", 1, true) or body:find("NeutralizeStockButton", 1, true) then
-		failures[#failures + 1] = "NeutralizeUnusedBar must not EnableMouse unused actionButtons"
+		failures[#failures + 1] = "NeutralizePostDFBarChrome exists"
+	elseif body:find("KillMouse(", 1, true) or body:find(":EnableMouse(", 1, true) or body:find("NeutralizeStockButton(", 1, true) then
+		failures[#failures + 1] = "modern stock bar chrome must use restricted input setters"
 	end
 end
 do
@@ -3743,8 +3742,11 @@ do
 	if not snippet:find('button == "ConjureBind"', 1, true) then
 		failures[#failures + 1] = "Click snippet must remap ConjureBind to RightButton"
 	end
-	if snippet:find("SetAttribute", 1, true) then
-		failures[#failures + 1] = "Click snippet must not set attributes"
+	local cleanup = clickSrc:match("CLEAR_LIVE_KEY_SELECTION%s*=%s*%[%[(.-)%]%]") or ""
+	for attribute in snippet:gmatch('self:SetAttribute%("([^"]+)"') do
+		if not attribute:match("^%*%a+1$") or not cleanup:find('self:SetAttribute("' .. attribute .. '", nil)', 1, true) then
+			failures[#failures + 1] = "Click snippet must clear its temporary LeftButton selector: " .. attribute
+		end
 	end
 end
 do
@@ -3780,9 +3782,13 @@ has(glowSrc, "AddGlowNumber", "Glow hooks SAO AddGlowNumber")
 has(glowSrc, "hooksecurefunc", "SAO/LBG membership is hooksecurefunc after original")
 has(glowSrc, "SpellActivationOverlayAddonFrame", "binds unpublished SAO ns")
 has(glowSrc, "LibButtonGlow-1.0", "hooks SAO LibButtonGlow")
-has(glowSrc, "_fluxLbgGlowSpell", "LBG hide decrements the spell stamped on show")
+if glowSrc:find("_fluxLbgGlowSpell", 1, true) then
+	failures[#failures + 1] = "LBG must leave stock action button fields alone"
+end
 has(glowSrc, "_fluxProcAlert", "Flux proc overlay is not SpellActivationAlert")
-has(glowSrc, "IsSpellOverlayed", "native overlay API is membership authority")
+has(glowSrc, "IsSpellOverlayed", "ordinary button proc membership supports the native API")
+has(glowSrc, "FollowsSaoScreen", "mapped Forever spells follow the displayed SAO effect")
+has(glowSrc, "AddAuraSlot", "protected SAO effects use a Flux-owned secure aura slot")
 has(glowSrc, "GetAtlasInfo", "skip missing proc atlas")
 has(glowSrc, "CaptureSao", "Era SAO table is captured without _G.ipairs")
 has(glowSrc, "getupvalue", "SAO ns from OnEvent upvalues")
@@ -3868,6 +3874,9 @@ do
 	end
 	if glowCode:find('SetScript("OnEvent"', 1, true) then
 		failures[#failures + 1] = "Glow must not SetScript OnEvent on SAO"
+	end
+	if glowCode:find("C_UnitAuras", 1, true) or glowCode:find("GetApplicationBar", 1, true) then
+		failures[#failures + 1] = "Glow must not read aura data or foreign secure SAO application bars"
 	end
 	if glowCode:find("widget.SpellActivationAlert = created", 1, true) then
 		failures[#failures + 1] = "Glow must not write widget.SpellActivationAlert"
@@ -6632,11 +6641,14 @@ do
 			if not Glow.Want(111) then
 				failures[#failures + 1] = "LBG show counts membership"
 			end
-			if frame._fluxLbgGlowSpell ~= 111 then
-				failures[#failures + 1] = "LBG show stamps glow spell"
+			if frame._fluxLbgGlowSpell ~= nil then
+				failures[#failures + 1] = "LBG show must leave the stock action button untouched"
 			end
 			glowId = 222
 			lbg.HideOverlayGlow(frame)
+			if frame._fluxLbgGlowSpell ~= nil then
+				failures[#failures + 1] = "LBG hide must leave the stock action button untouched"
+			end
 			if Glow.Want(111) then
 				failures[#failures + 1] = "LBG hide must decrement the stamped show id"
 			end

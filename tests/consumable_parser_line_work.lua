@@ -17,8 +17,9 @@ env.GetLocale = function() return "enUS" end
 env.UnitHealthMax = function() return 1000 end
 env.UnitPowerMax = function() return 2000 end
 env.FluxAPICompat = false
+env.wipe = function(t) for key in pairs(t) do t[key] = nil end end
 env.FluxItemClass = {GetStatic = function() return {classID = 0, subClassID = 5} end}
-local file = assert(io.open("Inventory/FluxConsumableClassify.lua", "rb"))
+local file = assert(io.open(arg[2] or "Inventory/FluxConsumableClassify.lua", "rb"))
 local source = file:read("*a"); file:close()
 compile(source, "@actual-ConsumableClassify", env)()
 local parse = env.FluxConsumableClassify.ParseFoodWaterRestore
@@ -87,3 +88,81 @@ for i = 1, #cases do
 end
 print(("Parser line work: %d checks PASS; cases=%d lines=%d normalizations=%d percentWorkers=%d mode=%s; actual parser, no timing/native claim")
     :format(checks, #cases, totalLines, totalNormalize, totalPercent, mode))
+
+if mode == "after" then
+    local classifier = env.FluxConsumableClassify
+    local sagefish, potion, invisibility = 21217, 3387, 3823
+    local restore = "Use: Restores 530 health over 24 sec. Must remain seated while eating."
+    local buff = " If you spend at least 10 sec eating, you will become well fed and gain 7 Spell Damage for 15 min."
+    local immunity = "Use: Imbiber is immune to physical attacks for the next 6 sec. (2 Min Cooldown)"
+    local profiles = {
+        { "forever", true, 5 }, { "retail", true, 5 }, { "mists", false, 5 },
+        { "era", false, 4 }, { "anniversary", false, 4 },
+    }
+    local before = checks
+    for _, profile in ipairs(profiles) do
+        local name, modern, foodSubclass = profile[1], profile[2], profile[3]
+        local items = {
+            [sagefish] = { name = "Sagefish Delight", text = restore .. buff, spell = 1249507, loaded = true, subclass = foodSubclass },
+            [potion] = { name = "Limited Invulnerability Potion", text = immunity, spell = 3169, loaded = true, subclass = 1 },
+            [invisibility] = { name = "Lesser Invisibility Potion",
+                text = "Use: Gives the imbiber lesser invisibility for 15 sec. (10 Min Cooldown)",
+                spell = 3680, loaded = true, subclass = 1 },
+        }
+        local textReads = 0
+        env.Flux.Client.isRetail = modern
+        env.Flux.Item = { GetSpell = function(id) return items[id].name, items[id].spell end }
+        env.FluxItemClass = {
+            GetStatic = function(id) return { classID = 0, subClassID = items[id].subclass } end,
+            GetName = function(id) return items[id].name end,
+            IsLoaded = function(id) return items[id].loaded end,
+            GetTooltipText = function(id) textReads = textReads + 1; return items[id].text end,
+        }
+        classifier.InvalidateCache()
+        classifier.ResetParseBudget()
+        for _, id in ipairs({ sagefish, potion, invisibility }) do
+            local reads = textReads
+            check(classifier.Classify(id) == nil and classifier.IsRejected(id) and not classifier.IsPending(id),
+                name .. " complete excluded item settles immediately " .. id)
+            for _ = 1, 10 do check(classifier.Classify(id) == nil, name .. " excluded item remains absent " .. id) end
+            eq(textReads, reads + 1, name .. " settled exclusion avoids further tooltip reads " .. id)
+        end
+        check(env.FluxNCItemDetection.ItemGrantsWellFed(sagefish), name .. " Well Fed remains available to its own consumer")
+        local parsed = classifier.ParseFoodWaterRestore(items[sagefish].text, "item:21217", items[sagefish].name)
+        check(parsed.isWellFed and parsed.effectiveH == 530, name .. " excluded buff food keeps its actual parsed restore")
+
+        classifier.InvalidateCache(sagefish)
+        items[sagefish].text = "Must remain seated while eating." .. buff
+        check(not classifier.Classify(sagefish) and classifier.IsPending(sagefish) and not classifier.IsRejected(sagefish),
+            name .. " Well Fed alone does not settle a missing restore line")
+        items[sagefish].text = restore .. " If you spend at least 10 sec eating, you will become well fed"
+        check(not classifier.Classify(sagefish) and classifier.IsPending(sagefish) and not classifier.IsRejected(sagefish),
+            name .. " an incomplete buff effect stays pending")
+        items[sagefish].text = restore
+        local food = classifier.Classify(sagefish)
+        check(food and food.kind == "food" and food.effective == 530 and not classifier.IsPending(sagefish),
+            name .. " ordinary restore promotes on later tooltip readiness without invalidation")
+
+        classifier.InvalidateCache(sagefish)
+        items[sagefish].text, items[sagefish].loaded = restore .. buff, false
+        check(not classifier.Classify(sagefish) and classifier.IsPending(sagefish), name .. " cold buff food retains normal retry")
+        items[sagefish].loaded = true
+        check(not classifier.Classify(sagefish) and classifier.IsRejected(sagefish), name .. " complete loaded buff food settles")
+
+        for _, id in ipairs({ potion, invisibility }) do
+            local item = items[id]
+            local spell = item.spell
+            classifier.InvalidateCache(id)
+            item.spell = nil
+            check(not classifier.Classify(id) and classifier.IsPending(id), name .. " missing use-spell evidence stays pending " .. id)
+            item.spell = 9999
+            check(not classifier.Classify(id) and classifier.IsPending(id),
+                name .. " different use spell stays on existing classification path " .. id)
+            item.spell, item.loaded = spell, false
+            check(not classifier.Classify(id) and classifier.IsPending(id), name .. " cold potion retains the data wait " .. id)
+            item.loaded = true
+            check(not classifier.Classify(id) and classifier.IsRejected(id), name .. " matching loaded potion settles " .. id)
+        end
+    end
+    print(("Terminal consumable exclusions: %d checks PASS across five client models"):format(checks - before))
+end

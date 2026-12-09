@@ -5,7 +5,8 @@
 local path = arg[1] or "Minimap/FluxMinimap.lua"
 local measure = arg[2] == "--measure"
 local file = assert(io.open(path, "r")); local source = file:read("*a"); file:close()
-local block = assert(source:match("(function FluxMinimap:PositionIndicators%(%)%s.-)\n%-%-%- Hide classic/legacy LFG"))
+local block = source:match("(local mailIndicator\n.-)\n%-%-%- Hide classic/legacy LFG")
+    or assert(source:match("(function FluxMinimap:PositionIndicators%(%)%s.-)\n%-%-%- Hide classic/legacy LFG"))
 local checks, failures = 0, 0
 local function check(ok, label)
     checks = checks + 1

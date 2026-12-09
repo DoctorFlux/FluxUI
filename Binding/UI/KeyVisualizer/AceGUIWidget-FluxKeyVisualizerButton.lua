@@ -358,13 +358,13 @@ local function Constructor()
         image:AddMaskTexture(backgroundMask)
     end
 
-    local keyName = frame:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmallGray")
+    local keyName = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY", "NumberFontNormalSmallGray")
     keyName:ClearAllPoints()
     keyName:SetPoint("TOPRIGHT", -3, -2)
     keyName:SetJustifyH("RIGHT")
     keyName:SetHeight(9)
 
-    local extraActionCount = frame:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmallGray")
+    local extraActionCount = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY", "NumberFontNormalSmallGray")
     extraActionCount:ClearAllPoints()
     extraActionCount:SetPoint("BOTTOMRIGHT", -2, 3)
     extraActionCount:SetHeight(9)

@@ -91,9 +91,10 @@ local function CreateLegacyBattlefieldBorderPiece(parent, layer, isCorner, key, 
 end
 
 -- Function to find the duration text region in a cooldown frame
-local function FetchAuraDurationRegion(cooldown)
-    if not cooldown then return end
-    for _, region in ipairs({ cooldown:GetRegions() }) do
+local function FindAuraDurationRegion(first, second, ...)
+    if first == nil or first:GetObjectType() == "FontString" then return first end
+    if second == nil or second:GetObjectType() == "FontString" then return second end
+    for _, region in ipairs({ ... }) do
         if region:GetObjectType() == "FontString" then return region end
     end
 end
@@ -138,18 +139,47 @@ end
 -- Forward decl: re-armed when duration texts appear after ticker parked idle.
 local StartAuraUpdates
 
--- Apply custom duration text styling; register for global sweep ticker.
-local function ApplyAuraDuration(cooldown, unit)
-    if not cooldown then return end
-
-    if cooldown.updateTimer then
-        cooldown.updateTimer:Cancel()
+local function StopAuraDurationRetry(cooldown)
+    local timer = cooldown.updateTimer
+    if timer then
         cooldown.updateTimer = nil
+        timer:Cancel()
     end
+end
+
+local function ClearAuraDuration(cooldown)
+    if not cooldown then return end
+    StopAuraDurationRetry(cooldown)
+    cooldown._fluxAuraDurationUnit = nil
+    cooldown._fluxAuraDurationTracked = nil
+    cooldown.durationText = nil
+end
+
+local function ReadPublicZeroAuraDuration(durationObject)
+    if IsSecretValue(durationObject) then return false end
+    local hasSecret = durationObject.HasSecretValues
+    local isZero = durationObject.IsZero
+    if type(hasSecret) ~= "function" or type(isZero) ~= "function" then return false end
+    local secret = hasSecret(durationObject)
+    if IsSecretValue(secret) or secret ~= false then return false end
+    local zero = isZero(durationObject)
+    return not IsSecretValue(zero) and zero == true
+end
+
+local function HasPublicZeroAuraDuration(durationObject)
+    local ok, zero = pcall(ReadPublicZeroAuraDuration, durationObject)
+    return ok and zero == true
+end
+
+-- Apply custom duration text styling; register for global sweep ticker.
+local function ApplyAuraDuration(cooldown, unit, durationObject)
+    if not cooldown then return end
+    cooldown._fluxAuraDurationUnit = unit
 
     -- Find and modify the existing cooldown text region immediately
-    local textRegion = FetchAuraDurationRegion(cooldown)
+    local textRegion = FindAuraDurationRegion(cooldown:GetRegions())
     if textRegion then
+        StopAuraDurationRetry(cooldown)
         local durFont = (unit == "focus") and 7 or 10 -- focus: ~30% smaller
         textRegion:SetFont("Fonts\\FRIZQT__.TTF", durFont, "OUTLINE")
         textRegion:SetTextColor(1, 1, 1, 1)
@@ -164,11 +194,33 @@ local function ApplyAuraDuration(cooldown, unit)
         if StartAuraUpdates then
             StartAuraUpdates()
         end
-    else
-        C_Timer.After(0.01, function()
-            ApplyAuraDuration(cooldown, unit)
+    elseif durationObject and HasPublicZeroAuraDuration(durationObject) then
+        -- Native cleared the zero-duration swipe and has no countdown to style.
+        -- A later aura paint can bind a timed replacement normally.
+        StopAuraDurationRetry(cooldown)
+        cooldown._fluxAuraDurationUnit = nil
+    elseif not cooldown.updateTimer and C_Timer and C_Timer.NewTicker then
+        -- The first paint can precede Show on the aura button or its parent.
+        -- Wait for the owned cooldown's OnShow when it is already hidden.
+        local ok, visible = pcall(cooldown.IsVisible, cooldown)
+        if ok and not IsSecretValue(visible) and visible == false then return end
+        local timer
+        timer = C_Timer.NewTicker(0.01, function()
+            if cooldown.updateTimer == timer and cooldown._fluxAuraDurationUnit then
+                ApplyAuraDuration(cooldown, cooldown._fluxAuraDurationUnit)
+            end
         end)
+        cooldown.updateTimer = timer
     end
+end
+
+local function WatchAuraDurationVisibility(cooldown)
+    cooldown:HookScript("OnHide", StopAuraDurationRetry)
+    cooldown:HookScript("OnShow", function(self)
+        if self._fluxAuraDurationUnit then
+            ApplyAuraDuration(self, self._fluxAuraDurationUnit)
+        end
+    end)
 end
 
 -- Constants
@@ -232,11 +284,12 @@ end
 local function GetBorderedAuraInnerMetrics(container)
     local w = container:GetWidth()
     local h = container:GetHeight()
-    local maxRowWidth = UF.GetAuraPackingWidth(container) or (w - AURA_BORDER_INSET_X2)
+    local packingWidth = UF.GetAuraPackingWidth(container)
+    local maxRowWidth = packingWidth or (w - AURA_BORDER_INSET_X2)
     local maxContentH = h - AURA_BORDER_INSET_Y_TOP - AURA_BORDER_INSET_Y_BOTTOM
     if maxRowWidth < 1 then maxRowWidth = 1 end
     if maxContentH < 1 then maxContentH = 1 end
-    return maxRowWidth, maxContentH, AURA_BORDER_INSET_X
+    return maxRowWidth, maxContentH, AURA_BORDER_INSET_X, packingWidth ~= nil
 end
 
 --- Row advance (Y) using the same rules as the bordered positioner; effNominal = baseNominal * fitMult.
@@ -308,63 +361,33 @@ end
 
 --- Simulates bordered wrap/row stacking; returns extent to compare with inner height (both grow directions).
 --- Own debuffs use lock/min-scale; other icons use trial fitMult.
-local function MeasureAuraLayoutExtent(container, fitMult, visibleCount)
-    if visibleCount < 1 then
-        return 0
-    end
-    local xF = GetFluxAuraLayoutXSqueezeMult()
-    local baseSp = container._fluxAuraBaseSpacing or DEFAULT_AURA_SPACING
-    local spacingX = baseSp * xF * fitMult
-    local rowStepY = GetAuraLayoutRowStepY(container, fitMult, visibleCount)
-    local maxRowWidth = select(1, GetBorderedAuraInnerMetrics(container))
+local function MeasureAuraLayoutExtent(container, fitMult, visibleCount, maxRowWidth, horizontalSpacing, nominal, hasOwnDebuff)
+    local spacingX = horizontalSpacing * fitMult
+    local ownScale = hasOwnDebuff and GetOwnDebuffFitScale(container, fitMult) or fitMult
+    local rowStepY = GetAuraRowStepY(container, nominal * ownScale, ownScale)
     local leftInset = AURA_BORDER_INSET_X
-    if UF.GetAuraPackingWidth(container) then maxRowWidth = maxRowWidth + leftInset end
-
-    if container._fluxAuraGrowUpward then
-        local currentX, currentY = leftInset, 10
-        local maxFromBottom = 0
-        for i = 1, visibleCount do
-            local btn = container.buttons[i]
-            if not btn then
-                break
-            end
-            local s = GetAuraButtonFitScale(container, btn, fitMult)
-            local bw = (btn._fluxAuraBaseW or 0) * s
-            local bh = (btn._fluxAuraBaseH or 0) * s
-            if currentX + bw > maxRowWidth then
-                currentX = leftInset
-                currentY = currentY + rowStepY
-            end
-            local topFromBottom = currentY + bh
-            if topFromBottom > maxFromBottom then
-                maxFromBottom = topFromBottom
-            end
-            currentX = currentX + bw + spacingX
-        end
-        return maxFromBottom
-    end
-
-    local currentX, currentY = leftInset, -10
-    local maxDepth = 0
+    -- Both growth directions measure a positive distance from their anchor.
+    local currentX, rowDistance = leftInset, 10
+    local extent = 0
     for i = 1, visibleCount do
         local btn = container.buttons[i]
         if not btn then
             break
         end
-        local s = GetAuraButtonFitScale(container, btn, fitMult)
+        local s = hasOwnDebuff and btn._fluxIsPlayerDebuff and ownScale or fitMult
         local bw = (btn._fluxAuraBaseW or 0) * s
         local bh = (btn._fluxAuraBaseH or 0) * s
         if currentX + bw > maxRowWidth then
             currentX = leftInset
-            currentY = currentY - rowStepY
+            rowDistance = rowDistance + rowStepY
         end
-        local depth = -currentY + bh
-        if depth > maxDepth then
-            maxDepth = depth
+        local edge = rowDistance + bh
+        if edge > extent then
+            extent = edge
         end
         currentX = currentX + bw + spacingX
     end
-    return maxDepth
+    return extent
 end
 
 local function ComputeAuraFitMultiplier(container, visibleCount, minAuraPx)
@@ -372,14 +395,17 @@ local function ComputeAuraFitMultiplier(container, visibleCount, minAuraPx)
         return 1
     end
     minAuraPx = minAuraPx or DEFAULT_MIN_AURA_PX
-    local maxRowWidth = select(1, GetBorderedAuraInnerMetrics(container))
-    local _, maxContentH = GetBorderedAuraInnerMetrics(container)
+    local maxRowWidth, maxContentH, leftInset, fullWidth = GetBorderedAuraInnerMetrics(container)
 
-    local lockOwn = container._fluxLockOwnDebuffSize and container.containerType == "Debuff"
+    local isDebuff = container.containerType == "Debuff"
+    local lockOwn = isDebuff and container._fluxLockOwnDebuffSize
     local maxShrinkBaseW, maxShrinkBaseH = 0, 0
-    local hasShrinkable = false
+    local hasShrinkable, hasOwnDebuff = false, false
     for i = 1, visibleCount do
         local b = container.buttons[i]
+        if isDebuff and b and b._fluxIsPlayerDebuff then
+            hasOwnDebuff = true
+        end
         if b and b._fluxAuraBaseW and b._fluxAuraBaseH then
             if lockOwn and b._fluxIsPlayerDebuff then
                 -- Locked own icons stay at base size; exclude from shrink floor/cap.
@@ -413,14 +439,16 @@ local function ComputeAuraFitMultiplier(container, visibleCount, minAuraPx)
         return hi
     end
 
-    local function extentOk(f)
-        return MeasureAuraLayoutExtent(container, f, visibleCount) <= maxContentH
-    end
-
-    if extentOk(hi) then
+    -- All fit trials use the same measured box, squeeze, and prepared icons.
+    local wrapWidth = fullWidth and (maxRowWidth + leftInset) or maxRowWidth
+    local nominal = container._fluxAuraBaseSize or DEFAULT_AURA_SIZE
+    local horizontalSpacing = (container._fluxAuraBaseSpacing or DEFAULT_AURA_SPACING) * GetFluxAuraLayoutXSqueezeMult()
+    if MeasureAuraLayoutExtent(container, hi, visibleCount, wrapWidth, horizontalSpacing, nominal, hasOwnDebuff)
+        <= maxContentH then
         return hi
     end
-    if not extentOk(minF) then
+    if not (MeasureAuraLayoutExtent(container, minF, visibleCount, wrapWidth, horizontalSpacing, nominal, hasOwnDebuff)
+        <= maxContentH) then
         return minF
     end
 
@@ -428,7 +456,8 @@ local function ComputeAuraFitMultiplier(container, visibleCount, minAuraPx)
     local upper = hi
     for _ = 1, 28 do
         local mid = (best + upper) / 2
-        if extentOk(mid) then
+        if MeasureAuraLayoutExtent(container, mid, visibleCount, wrapWidth, horizontalSpacing, nominal, hasOwnDebuff)
+            <= maxContentH then
             best = mid
         else
             upper = mid
@@ -812,7 +841,7 @@ local function CreateAuraButton(parent, index)
         button._fluxDispelIconSize = iconSize
     end
 
-    button.Count = countFrame:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+    button.Count = (_G.FluxThemeText or countFrame.CreateFontString)(countFrame, nil, "OVERLAY", "NumberFontNormal")
     button.Count:SetPoint("BOTTOMRIGHT", countFrame, "BOTTOMRIGHT", -1, 0)
     -- Style the count text for better visibility
     local countFont = (parent.unit == "focus") and 8 or 12
@@ -839,12 +868,14 @@ local function CreateAuraButton(parent, index)
 
     if preview then
         button.Cooldown:Hide()
-        button.Duration = countFrame:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+        button.Duration = (_G.FluxThemeText or countFrame.CreateFontString)(countFrame, nil, "OVERLAY", "NumberFontNormal")
         button.Duration:SetPoint("CENTER")
         button.Duration:SetFont("Fonts\\FRIZQT__.TTF", countFont, "OUTLINE")
         button:EnableMouse(false)
         return button
     end
+
+    WatchAuraDurationVisibility(button.Cooldown)
 
     -- Stealable texture
     button.Stealable = button:CreateTexture(nil, "OVERLAY")
@@ -966,14 +997,7 @@ end
 -- Update individual aura button
 local function UpdateAuraButton(button, data, unit, container)
     if not data or not data.auraInstanceID then
-        if button.Cooldown then
-            if button.Cooldown.updateTimer then
-                button.Cooldown.updateTimer:Cancel()
-                button.Cooldown.updateTimer = nil
-            end
-            button.Cooldown._fluxAuraDurationTracked = nil
-            button.Cooldown.durationText = nil
-        end
+        ClearAuraDuration(button.Cooldown)
         -- Reset border color to black when hiding
         if button.Border then
             button.Border:SetBackdropBorderColor(0, 0, 0, 1)
@@ -1013,16 +1037,11 @@ local function UpdateAuraButton(button, data, unit, container)
                 button.Cooldown:SetCooldownFromDurationObject(durationObject)
                 button.Cooldown:SetDrawEdge(false)
                 button.Cooldown:SetReverse(true)
-                ApplyAuraDuration(button.Cooldown, unit)
+                ApplyAuraDuration(button.Cooldown, unit, durationObject)
                 button.Cooldown:Show()
             else
                 button.Cooldown:Hide()
-                if button.Cooldown.updateTimer then
-                    button.Cooldown.updateTimer:Cancel()
-                    button.Cooldown.updateTimer = nil
-                end
-                button.Cooldown._fluxAuraDurationTracked = nil
-                button.Cooldown.durationText = nil
+                ClearAuraDuration(button.Cooldown)
             end
         else
             -- Pre-12.0 fallback: Use traditional SetCooldown approach
@@ -1038,12 +1057,7 @@ local function UpdateAuraButton(button, data, unit, container)
                 button.Cooldown:Show()
             else
                 button.Cooldown:Hide()
-                if button.Cooldown.updateTimer then
-                    button.Cooldown.updateTimer:Cancel()
-                    button.Cooldown.updateTimer = nil
-                end
-                button.Cooldown._fluxAuraDurationTracked = nil
-                button.Cooldown.durationText = nil
+                ClearAuraDuration(button.Cooldown)
             end
         end
     end
@@ -1159,6 +1173,7 @@ local function UpdateAuraContainer(container, unit, playerDebuffCacheFresh)
             button._fluxAuraBaseW = nil
             button._fluxAuraBaseH = nil
             button._fluxIsPlayerDebuff = nil
+            ClearAuraDuration(button.Cooldown)
             button:Hide()
         end
         container._fluxAuraFitMult = 1
@@ -1418,6 +1433,7 @@ local function UpdateAuraContainer(container, unit, playerDebuffCacheFresh)
             button._fluxAuraBaseW = nil
             button._fluxAuraBaseH = nil
             button._fluxIsPlayerDebuff = nil
+            ClearAuraDuration(button.Cooldown)
             button:Hide()
         end
     end
@@ -2006,7 +2022,7 @@ local function CreateBorderedAuraContainer(frame, containerType, maxAuras, auras
     -- Keep caption/timer typography at panel scale when the border follows body scale.
     local labelParent = container -- Border-only fitting must not move captions or aura content.
     -- Add label
-    local label = labelParent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local label = (_G.FluxThemeText or labelParent.CreateFontString)(labelParent, nil, "OVERLAY", "GameFontNormalSmall")
     container._fluxAuraCaption = label
     PositionAuraCaption(container)
     if containerType == "Buff" then
@@ -2064,9 +2080,8 @@ PositionAurasInBorderedContainer = function(container)
     end
     local rowStepY = GetAuraLayoutRowStepY(container, fitMult, packedCount)
 
-    local maxRowWidth = select(1, GetBorderedAuraInnerMetrics(container))
-    local leftInset = AURA_BORDER_INSET_X
-    if UF.GetAuraPackingWidth(container) then maxRowWidth = maxRowWidth + leftInset end
+    local maxRowWidth, _, leftInset, fullWidth = GetBorderedAuraInnerMetrics(container)
+    if fullWidth then maxRowWidth = maxRowWidth + leftInset end
     local offsetX, offsetY = UF.GetAuraContentOffsets(container)
 
     -- Auras anchored above the unit frame: fill bottom row left→right, wrap to next row upward
@@ -2323,6 +2338,7 @@ function UF.EnableAuras(frame, enableBuffs, enableDebuffs, buffConfig, debuffCon
         -- Ensure all buttons are hidden when container is disabled
         if frame.BuffContainer.buttons then
             for _, button in ipairs(frame.BuffContainer.buttons) do
+                if not frame.BuffContainer._fluxEngine then ClearAuraDuration(button.Cooldown) end
                 button:Hide()
             end
         end
@@ -2371,6 +2387,7 @@ function UF.EnableAuras(frame, enableBuffs, enableDebuffs, buffConfig, debuffCon
         -- Ensure all buttons are hidden when container is disabled
         if frame.DebuffContainer.buttons then
             for _, button in ipairs(frame.DebuffContainer.buttons) do
+                if not frame.DebuffContainer._fluxEngine then ClearAuraDuration(button.Cooldown) end
                 button:Hide()
             end
         end
@@ -2506,7 +2523,12 @@ function UF.EnableAuras(frame, enableBuffs, enableDebuffs, buffConfig, debuffCon
             end)
         end
 
-        frame.auraEventFrame:RegisterUnitEvent("UNIT_AURA", frame.unit)
+        -- Native containers own incremental aura delivery. Keep this frame for lifecycle recovery.
+        if UF.FrameUsesEngineAuras and UF.FrameUsesEngineAuras(frame) then
+            frame.auraEventFrame:UnregisterEvent("UNIT_AURA")
+        else
+            frame.auraEventFrame:RegisterUnitEvent("UNIT_AURA", frame.unit)
+        end
         frame.auraEventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
         frame.auraEventFrame:RegisterEvent("PLAYER_REGEN_ENABLED") -- Left combat
         frame.auraEventFrame:RegisterEvent("PLAYER_REGEN_DISABLED") -- Entered combat
@@ -2588,22 +2610,23 @@ local function FluxRefreshAuraLayoutsAfterScaleChange()
     if FluxUILayoutSqueeze and FluxUILayoutSqueeze.InvalidateEmulatedDependentCache then
         FluxUILayoutSqueeze.InvalidateEmulatedDependentCache()
     end
+    -- UpdateAuras prepares the bordered layout before scanning. The target
+    -- fallback covers frames that have not joined the enabled aura cache yet.
     for fr in pairs(auraCache) do
         if fr and fr.unit then
-            RefreshBorderedAuraLayoutsForFrame(fr)
             UF.UpdateAuras(fr)
         end
     end
-    if ns.TargetFrame and ns.TargetFrame.unit then
-        RefreshBorderedAuraLayoutsForFrame(ns.TargetFrame)
-        UF.UpdateAuras(ns.TargetFrame)
+    local target = ns.TargetFrame
+    if target and target.unit and not auraCache[target] then
+        UF.UpdateAuras(target)
     end
-    if ns.FocusFrame and ns.FocusFrame.unit then
-        RefreshBorderedAuraLayoutsForFrame(ns.FocusFrame)
+    local focus = ns.FocusFrame
+    if focus and focus.unit then
         if UF.UpdateAuraPosition then
-            UF.UpdateAuraPosition(ns.FocusFrame)
-        else
-            UF.UpdateAuras(ns.FocusFrame)
+            UF.UpdateAuraPosition(focus)
+        elseif not auraCache[focus] then
+            UF.UpdateAuras(focus)
         end
     end
     if _G.FluxUIPositionFocusFrameDefault and FluxUnitFrames_GetPlayerTargetPlacement

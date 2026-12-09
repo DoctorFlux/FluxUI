@@ -122,7 +122,7 @@ local function BuildIconCell(parent, id)
     hoverShine:SetColorTexture(1, 1, 1, 0)
     hoverShine:SetBlendMode("ADD")
 
-    local badge = btn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local badge = (_G.FluxThemeText or btn.CreateFontString)(btn, nil, "OVERLAY", "GameFontNormalSmall")
     badge:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -2, 3)
     badge:SetJustifyH("RIGHT")
     if badge.SetShadowOffset then

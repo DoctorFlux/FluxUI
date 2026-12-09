@@ -56,6 +56,7 @@ do
  inv.Register("two",function(ctx)second=ctx end,{tier="heavy",regions={"bags","mail"}})
  local add,touch,changed,dirty={[10]=true},{[10]=true},{[10]=true},{[0]=true}
  s:emit({kind="identityChanged",add=add,touch=touch,changed=changed,dirty=dirty})
+ s:emit({kind="countOnly",touch=touch,changed=changed,dirty=dirty})
  add[11],touch[11],dirty[1]=true,true,true
  s:drain()
  eq(first.tier,"scan","light promotion keeps scan")
@@ -171,6 +172,30 @@ do
  s:step(.002);eq(calls,1,"quiet callback runs at original deadline")
 end
 
+do
+ local s=boot();local delivered=0
+ local width=16
+ for i=1,width do s.inv.Register("tied"..i,function()delivered=delivered+1 end,{tier="scan",regions={"bags"}})end
+ s:emit()
+ local minimumScanLine, line=0,0
+ for text in (code.."\n"):gmatch("(.-)\n")do
+  line=line+1
+  if text:find("local job = heavyQueue[heavyOrder[i]]",1,true)then minimumScanLine=line;break end
+ end
+ eq(minimumScanLine>0,true,"find queue minimum scan")
+ local visits=0
+ debug.sethook(function(_,runningLine)
+  if runningLine==minimumScanLine and debug.getinfo(2,"S").source=="@notification-context-production"then visits=visits+1 end
+ end,"l")
+ for _=1,8 do s.now=s.now+.001;s:emit()end
+ debug.sethook()
+ if not measure then eq(visits,8*width,"one scan after the final tied deadline moves")end
+ s:step(.049);eq(delivered,0,"postponed ties do not deliver at their previous wake")
+ s:step(.002);eq(delivered,2,"new shared deadline retains the frame budget")
+ s:drain();eq(delivered,width,"all postponed listeners deliver once")
+ print("INVENTORY_DEADLINE_VISITS "..visits)
+end
+
 -- Count the actual key-copy constructor/iterator path, not elapsed native FPS.
 local metrics={}
 for _,width in ipairs({1,8,32})do
@@ -179,7 +204,7 @@ for _,width in ipairs({1,8,32})do
  local touch,changed={},{};for i=1,80 do touch[i],changed[i]=true,true end
  for _=1,20 do s:emit({touch=touch,changed=changed,dirty={[0]=true}})end
  metrics[#metrics+1]=width..":"..s.copies..":"..s.work
- if not measure then eq(s.copies,80*width,"only retained key copies remain "..width)end
+ if not measure then eq(s.copies,4*width,"repeated pending updates retain each listener set "..width)end
  s:drain()
 end
 print("CONTEXT_WORK "..table.concat(metrics,","))

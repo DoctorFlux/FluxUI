@@ -216,8 +216,7 @@ function FluxQuestie:DockQuestTimer(baseFrame)
     local header = self.TrackerHeaderFrame and self.TrackerHeaderFrame.headerFrame
     local headerHeight = header and header:IsShown() and not Questie.db.profile.moveHeaderToBottom
         and header:GetHeight() or 0
-    timer:ClearAllPoints()
-    timer:SetPoint("TOPRIGHT", baseFrame, "TOPRIGHT", 0, -headerHeight)
+    SetOnlyPoint(timer, "TOPRIGHT", baseFrame, "TOPRIGHT", 0, -headerHeight)
     if timer:IsShown() and (timer.numTimers or 0) > 0 then
         local height = timer.GetFrameHeight and timer:GetFrameHeight() or timer:GetHeight()
         return math.max(0, height) + 4
@@ -466,7 +465,7 @@ function FluxQuestie:StyleLines(trackerWidth)
                     end)
                 end
                 
-                line.FluxOverlay:Show()
+                if not line.FluxOverlay:IsShown() then line.FluxOverlay:Show() end
                 if not (line.FluxOverlay.GetNumPoints and line.FluxOverlay.GetPoint
                     and line.FluxOverlay:GetNumPoints() == 2
                     and PointMatches(line.FluxOverlay, 1, "TOPLEFT", line, "TOPLEFT", 0, 0)
@@ -476,7 +475,7 @@ function FluxQuestie:StyleLines(trackerWidth)
                 end
                 
             else
-                if line.FluxOverlay then line.FluxOverlay:Hide() end
+                if line.FluxOverlay and line.FluxOverlay:IsShown() then line.FluxOverlay:Hide() end
                 
                 if mode == "quest" then
                    expandBtn = line.expandQuest

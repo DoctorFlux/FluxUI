@@ -1,13 +1,17 @@
 -- Production merchant index/queue replay. Native purchases and timing are modeled.
 local source, measure = "Inventory/Restock/Vendor/FluxVendorBuy.lua", false
-local stockOnly, identityOnly = false, false
+local stockOnly, identityOnly, batchingOnly, receiptOnly = false, false, false, false
 for i, value in ipairs(arg or {}) do
     if value == "--source" then source = assert(arg[i + 1]) end
     if value == "--measure" then measure = true end
     if value == "--stock-only" then stockOnly = true end
     if value == "--identity-only" then identityOnly = true end
+    if value == "--batching-only" then batchingOnly = true end
+    if value == "--receipt-only" then receiptOnly = true end
 end
-assert(not (stockOnly and identityOnly), "choose one focused scenario group")
+assert((stockOnly and 1 or 0) + (identityOnly and 1 or 0) + (batchingOnly and 1 or 0)
+    + (receiptOnly and 1 or 0) <= 1,
+    "choose one focused scenario group")
 local checks, failures = 0, 0
 local function check(value, label)
     checks = checks + 1
@@ -15,25 +19,42 @@ local function check(value, label)
 end
 local function boot(modern, links, size, tier, opts)
     opts = opts or {}
+    local tierSlot = opts.tierSlot or 9
     local h = { now = 0, frames = {}, timers = {}, shop = {}, bags = {}, calls = {},
         money = 100000, wrong = 0, missing = 0, wrongCost = 0, idReads = 0, linkReads = 0,
         pulses = 0, merchant = true, open = false, reported = {}, size = size,
         rejected = 0, accounted = 0, infoReads = 0, tokens = opts.tokens or 0 }
     h.money = opts.money or h.money
+    h.bags[100001] = opts.initialCarried
     for i = 1, size do h.shop[i] = { id = 100000 + i, price = opts.price or 5,
         stock = opts.stock, pack = opts.pack or 1 } end
     local env = setmetatable({}, { __index = _G }); env._G = env
     env.FluxVendorAuto = { EnsureSettings = function() end }
+    env.FluxAuctionRestock = opts.auction
     env.FluxRestockSettings = { Get = function() return {
-        autoRepair = false, autoSellGray = false, autoRestock = false } end }
+        autoRepair = false, autoSellGray = false, autoRestock = opts.autoRestock == true } end }
     env.FluxRestock = { Inv = {
         SetMerchantOpen = function(open) h.open = open end,
         IsAutomationQuiet = function() return false end,
         NotifyAutomationPulse = function() h.pulses = h.pulses + 1 end,
     } }
-    env.FluxRestockList = { EntryNeed = function(entry) return entry.target - (h.bags[entry.itemID] or 0) end }
+    env.FluxRestockList = { EntryNeed = function(entry)
+        local carried = opts.delayedReceipt and entry.bagCount or h.bags[entry.itemID]
+        return entry.target - (carried or 0)
+    end }
     if tier then
-        env.FluxRestockTiers = { GetTierCount = function() return h.bags[100009] or 0 end }
+        local cachedCount
+        env.FluxRestockTiers = {
+            GetTierCount = function()
+                local count = h.bags[100000 + tierSlot] or 0
+                if opts.delayedReceipt then
+                    cachedCount = cachedCount or count
+                    return cachedCount
+                end
+                return count
+            end,
+            InvalidateTierQueryCache = function() cachedCount = nil end,
+        }
     end
     env.FluxVendorAuto.GetRestockTargetItems = function()
         local entries = {}
@@ -41,8 +62,9 @@ local function boot(modern, links, size, tier, opts)
         for i = 1, size do
             local id = 100000 + i
             local entry = { itemID = id, target = opts.target or 1, vendorSold = index[id] ~= nil }
-            if tier and i == 9 then
-                entry.isTierRestock, entry.tierKind, entry.vendorHasStock = true, "food", index[id] ~= nil
+            if tier and i == tierSlot then
+                entry.isTierRestock, entry.tierKind = true, opts.tierKind or "food"
+                entry.vendorHasStock = index[id] ~= nil
                 entry.merchantSlot, entry.merchantItemID = index[id] and index[id].slot, id
             end
             entries[#entries + 1] = entry
@@ -56,7 +78,9 @@ local function boot(modern, links, size, tier, opts)
     env.IsShiftKeyDown = function() return false end
     env.GetTime = function() return h.now end
     env.GetMerchantNumItems = function() return h.size end
-    env.GetMerchantItemMaxStack = function() return opts.maxStack or 1 end
+    env.GetMerchantItemMaxStack = opts.merchantMaxStack or function() return opts.maxStack or 1 end
+    if opts.itemMaxStack then env.C_Item = { GetItemMaxStackSizeByID = opts.itemMaxStack } end
+    if opts.itemInfo then env.FluxItemClass = { GetInfo = opts.itemInfo } end
     env.GetMerchantItemLink = function(slot)
         h.linkReads = h.linkReads + 1
         local item = h.shop[slot]
@@ -89,10 +113,29 @@ local function boot(modern, links, size, tier, opts)
         env.C_CurrencyInfo = { GetCurrencyInfo = function() return { quantity = h.tokens } end }
         env.GetItemCount = function() return h.tokens end
     end
+    if opts.delayedReceipt then
+        h.pendingReceipts = {}
+        local function GetCarriedCount(itemID) return h.bags[itemID] or 0 end
+        env.FluxRestock.Inv.GetLiveCount = GetCarriedCount
+        if modern then
+            env.C_Item = env.C_Item or {}
+            env.C_Item.GetItemCount = GetCarriedCount
+        else
+            env.GetItemCount = GetCarriedCount
+        end
+        function h:receivePurchases(maxPerItem)
+            for itemID, quantity in pairs(self.pendingReceipts) do
+                local received = math.min(maxPerItem or quantity, quantity)
+                self.bags[itemID] = (self.bags[itemID] or 0) + received
+                self.pendingReceipts[itemID] = quantity > received and quantity - received or nil
+            end
+        end
+    end
     env.BuyMerchantItem = function(slot, qty)
         local item = h.shop[slot]
         h.calls[#h.calls + 1] = { slot = slot, qty = qty, id = item and item.id }
         if not item then h.missing = h.missing + 1; return end
+        if opts.rejectFirstPurchase and #h.calls == 1 then h.rejected = h.rejected + 1; return end
         local cost = item.price * qty / (item.pack or 1)
         local tokenCost = opts.alt and (2 * qty / item.pack) or 0
         if (item.stock and item.stock >= 0 and qty > item.stock)
@@ -106,7 +149,8 @@ local function boot(modern, links, size, tier, opts)
         h.money = h.money - cost
         h.tokens = h.tokens - tokenCost
         if item.stock and item.stock >= 0 then item.stock = item.stock - qty end
-        h.bags[item.id] = (h.bags[item.id] or 0) + qty
+        local receipt = h.pendingReceipts or h.bags
+        receipt[item.id] = (receipt[item.id] or 0) + qty
         if #h.calls == 1 and h.afterFirst then h.afterFirst() end
     end
     env.C_Timer = { After = function(delay, fn)
@@ -140,13 +184,22 @@ local function boot(modern, links, size, tier, opts)
     h.fv, h.env = env.FluxVendorAuto, env
     local addCopper = h.fv.AddBatchCopper
     h.fv.AddBatchCopper = function(copper) h.accounted = h.accounted + copper; addCopper(copper) end
+    if opts.startupBagPulse then
+        h:event("MERCHANT_SHOW")
+        h:advance(0.001)
+        h:event("BAG_UPDATE_DELAYED")
+        h:advance(0.1)
+        return h
+    end
     h:event("MERCHANT_SHOW"); h:advance(0.6)
     h.fv.GetMerchantItemIndex(false); h:advance(0.05)
-    check(h.open and #h.calls == 0, "startup/index alone make no purchases")
+    check(h.open and (opts.autoRestock or #h.calls == 0), "startup/index buys only when auto restock is enabled")
     return h
 end
 
+-- The vendor learning and tier tests extract the shared fixture up to here.
 if not stockOnly then
+if not batchingOnly and not receiptOnly then
 for _, modern in ipairs({ false, true }) do
     for _, links in ipairs({ false, true }) do
         local label = (modern and "modern" or "legacy") .. (links and "_link" or "_id")
@@ -210,8 +263,9 @@ for _, modern in ipairs({ false, true }) do
     end
 end
 end
+end
 
-if not identityOnly then
+if not identityOnly and not batchingOnly and not receiptOnly then
     local cases = {
         { name = "sold_out", stock = 0, target = 10, maxStack = 2, expected = 0 },
         { name = "finite_same_pass", stock = 3, target = 10, maxStack = 2, expected = 3 },
@@ -278,5 +332,176 @@ if not identityOnly then
         check(quantity == 5, "nil stock metadata remains uncapped")
     end
 end
+if not stockOnly and not identityOnly and not receiptOnly then
+    local function CheckBatch(h, label, expectedCalls, expectedCount, itemID, expectedCap)
+        for _ = 1, 5 do
+            if not h.fv.IsRestockBuyActive() then break end
+            h:event("BAG_UPDATE_DELAYED")
+        end
+        local calls = {}
+        for _, call in ipairs(h.calls) do
+            calls[#calls + 1] = ("%d*%d"):format(call.slot, call.qty)
+        end
+        local submitted = table.concat(calls, ",")
+        local meta = h.fv.GetMerchantItemIndex(false)[itemID]
+        print(("METRIC %s calls=%s max_stack=%d"):format(label, submitted, meta.maxStack))
+        check(meta.maxStack == expectedCap, label .. " indexes the expected native purchase limit")
+        check(submitted == expectedCalls, label .. " submits exact merchant quantities")
+        check((h.bags[itemID] or 0) == expectedCount and h.rejected == 0
+            and not h.fv.IsRestockBuyActive(), label .. " buys the exact available quantity and finishes")
+    end
+
+    -- Both vendor listings have a five-unit priced batch. Only the food has
+    -- a reported purchase maximum below one listed batch.
+    do
+        local h = boot(true, false, 2, false, {
+            pack = 5, price = 3600, stock = -1,
+            merchantMaxStack = function(slot) return slot == 1 and 1 or 20 end,
+            itemMaxStack = function() return 20 end,
+        })
+        h.env.FluxRestockTiers = { GetTierCount = function() return 0 end }
+        h.fv.GetRestockTargetItems = function()
+            return {
+                { itemID = 100001, target = 24, isTierRestock = true, tierKind = "food",
+                    merchantItemID = 100001, merchantSlot = 1, vendorHasStock = true },
+                { itemID = 100002, target = 20, isTierRestock = true, tierKind = "water",
+                    merchantItemID = 100002, merchantSlot = 2, vendorHasStock = true },
+            }
+        end
+        h.fv.DoRestockManual()
+        CheckBatch(h, "food_and_water", "1*20,1*4,2*20", 24, 100001, 20)
+        check(h.bags[100002] == 20 and h.fv.GetMerchantItemIndex(false)[100002].maxStack == 20,
+            "water keeps its existing 20-unit purchase")
+        check(-h.accounted == 44 * 720, "food and water purchase accounting uses the listed per-unit price")
+    end
+
+    local cases = {
+        { name = "automatic_food_target", pack = 5, price = 3600, stock = -1, target = 20, maxStack = 1,
+            itemMaxStack = function() return 20 end, cap = 20, calls = "1*20", count = 20,
+            autoRestock = true, tierSlot = 1 },
+        { name = "valid_native_cap", pack = 5, stock = -1, target = 24, maxStack = 10,
+            itemMaxStack = function() return 20 end, cap = 10, calls = "1*10,1*10,1*4", count = 24 },
+        { name = "true_singleton", pack = 1, stock = -1, target = 3, maxStack = 1,
+            itemMaxStack = function() return 20 end, cap = 1, calls = "1*1,1*1,1*1", count = 3 },
+        { name = "finite_stock", pack = 5, stock = 3, target = 6, maxStack = 1,
+            itemMaxStack = function() return 20 end, cap = 1, calls = "1*1,1*1,1*1", count = 3 },
+        { name = "extended_cost", pack = 5, stock = -1, target = 6, maxStack = 1,
+            alt = "currency", tokens = 20, itemMaxStack = function() return 20 end,
+            cap = 1, calls = "", count = 0 },
+        { name = "unknown_item_stack", pack = 5, stock = -1, target = 12, maxStack = 0,
+            cap = 5, calls = "1*5,1*5,1*2", count = 12 },
+        { name = "legacy_missing_merchant_max", pack = 5, stock = -1, target = 12,
+            merchantMaxStack = function() end, itemInfo = function() return { stackSize = 20 } end,
+            cap = 20, calls = "1*12", count = 12, legacy = true },
+    }
+    for _, case in ipairs(cases) do
+        local h = boot(not case.legacy, false, 1, case.tierSlot ~= nil, case)
+        if not case.autoRestock then h.fv.DoRestockManual() end
+        CheckBatch(h, case.name, case.calls, case.count, 100001, case.cap)
+    end
+end
+if not stockOnly and not identityOnly and not batchingOnly then
+    local function BootWaterRestock(modern, startupBagPulse, rejectFirstPurchase)
+        return boot(modern, false, 1, true, {
+            pack = 5, price = 3600, stock = -1, maxStack = 20,
+            target = 40, initialCarried = 36, autoRestock = true, tierSlot = 1,
+            tierKind = "water", delayedReceipt = true, startupBagPulse = startupBagPulse,
+            rejectFirstPurchase = rejectFirstPurchase,
+        })
+    end
+
+    for _, modern in ipairs({ false, true }) do
+        local label = modern and "modern_delayed_receipt" or "legacy_delayed_receipt"
+        local itemID = 100001
+        local h = BootWaterRestock(modern)
+        check(#h.calls == 1 and h.calls[1].qty == 4 and h.bags[itemID] == 36,
+            label .. " automatic restock sends four units before the receipt")
+
+        -- The vendor UI can warm a positive tier count before the receipt.
+        h.env.FluxRestockTiers.GetTierCount("water")
+        h.fv.DoRestockManual()
+        local immediateCalls = #h.calls
+        check(immediateCalls == 1, label .. " manual retrigger does not repeat the pending purchase")
+        h.fv.TriggerAutoRestock()
+        h:event("BAG_UPDATE_DELAYED")
+        h.fv.TriggerAutoRestock()
+        print(("METRIC %s immediate_calls=%d pre_receipt_calls=%d pending_units=%d")
+            :format(label, immediateCalls, #h.calls, h.pendingReceipts[itemID] or 0))
+        check(#h.calls == 1 and h.pendingReceipts[itemID] == 4,
+            label .. " an unrelated bag event leaves the pending four protected")
+
+        h:receivePurchases(2)
+        h:event("BAG_UPDATE_DELAYED")
+        h.fv.DoRestockManual()
+        check(#h.calls == 1 and h.bags[itemID] == 38 and h.pendingReceipts[itemID] == 2,
+            label .. " a partial receipt keeps the remaining two protected")
+
+        h:receivePurchases()
+        h:event("BAG_UPDATE_DELAYED")
+        h.fv.DoRestockManual()
+        check(#h.calls == 1 and h.bags[itemID] == 40,
+            label .. " confirmed refill satisfies the target")
+
+        h.bags[itemID] = h.bags[itemID] - 3
+        h.env.FluxRestockTiers.InvalidateTierQueryCache()
+        h:event("BAG_UPDATE_DELAYED")
+        h.fv.DoRestockManual()
+        check(#h.calls == 2 and h.calls[2].qty == 3,
+            label .. " a new shortage can buy three in the same visit")
+
+        h.merchant = false
+        h:event("MERCHANT_CLOSED")
+        h:receivePurchases()
+        h:event("BAG_UPDATE_DELAYED")
+        check(#h.calls == 2 and not h.open, label .. " late receipt does not resume a closed merchant")
+        h.bags[itemID] = h.bags[itemID] - 2
+        h.env.FluxRestockTiers.InvalidateTierQueryCache()
+        h.merchant = true
+        h:event("MERCHANT_SHOW")
+        h:advance(0.6)
+        check(#h.calls == 3 and h.calls[3].qty == 2,
+            label .. " a new visit buys its current shortage")
+
+        local startup = BootWaterRestock(modern, true)
+        print(("METRIC %s_startup auto_calls=%d pending_units=%d")
+            :format(label, #startup.calls, startup.pendingReceipts[itemID] or 0))
+        check(#startup.calls == 1 and startup.calls[1].qty == 4,
+            label .. " an early bag pulse and the index-ready batch share one automatic purchase")
+
+        local rejected = BootWaterRestock(modern, false, true)
+        check(#rejected.calls == 1 and rejected.rejected == 1 and rejected.bags[itemID] == 36,
+            label .. " a denied native purchase leaves the shortage open")
+        check(rejected.fv.IsAuctionFollowupBusy(), label .. " a pending receipt occupies the shared vendor owner")
+        rejected.fv.DoRestockManual()
+        check(#rejected.calls == 1, label .. " an unconfirmed purchase cannot immediately retry")
+        rejected:advance(5)
+        check(#rejected.calls == 1 and not rejected.fv.IsAuctionFollowupBusy(),
+            label .. " expiration releases the shared owner without submitting an automatic retry")
+        rejected.fv.DoRestockManual()
+        check(#rejected.calls == 2 and rejected.calls[2].qty == 4 and rejected.pendingReceipts[itemID] == 4,
+            label .. " an explicit retry can buy the missing four after the receipt window")
+    end
+end
+if not stockOnly and not identityOnly and not batchingOnly and not receiptOnly then
+    for _, modern in ipairs({true, false}) do
+        local auction = { IsAuctionCheaperForVendor = function(offer, need)
+            check(need == 3 and offer.bundleSize == 1 and offer.unit == "item",
+                "compares the full remaining need using the planner's vendor offer terms")
+            return offer.itemID == 100001 or offer.itemID == 100003 and offer.bundlePrice > 5
+        end }
+        local h = boot(modern, false, 3, nil, { auction = auction, target = 3, maxStack = 3 })
+        h.afterFirst = function() h.shop[3].price = 8 end
+        h.fv.DoRestockManual()
+        h:advance(1)
+        check(#h.calls == 1 and h.calls[1].id == 100002 and h.calls[1].qty == 3,
+            "the vendor skips an initially cheaper auction and a cheaper auction after live price changes")
+        auction.IsAuctionCheaperForVendor = function(_, need) return need == 1 end
+        local partial = boot(modern, false, 1, nil, { auction = auction, target = 3, maxStack = 1 })
+        partial.fv.DoRestockManual()
+        partial:advance(1)
+        check(#partial.calls == 0, "a cheaper auction for the actual partial quantity stops the vendor buy")
+    end
+end
+
 print(("Vendor slot/stock: %d checks, %d failures"):format(checks, failures))
 if failures > 0 and not measure then os.exit(1) end

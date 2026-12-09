@@ -1,0 +1,39 @@
+{
+  "change": "METER-FLUX-BORDERS-20261123",
+  "scope": "Use FluxBorder for embedded Blizzard and Details meters and FluxUI-owned views. The follow-up screenshot showed the initial full border layering over the title plates. The candidate keeps the original top artwork and uses the shared borders on the sides and bottom. Headerless windows use the full shared border.",
+  "checkpoint": {
+    "directory": "meter-border-look-before-20261123T094537Z",
+    "main": "920d0d8c4fb203673190bf532b38d744084f2534",
+    "sourceFilesVerified": 164,
+    "sourceArchiveSha256": "0f1df237244b4e9f8d25c39a2ec75d0c50fcecba6e52e5c6e69df8a42691d172",
+    "historyBundleSha256": "66a4e0ce24c8ee56ee8c73faf8d6bc5821bba1634101e1da69d4182b6b049435",
+    "settingsMetadata": {"Retail": 6, "Forever": 10, "Classic": 6, "Era": 12, "Anniversary": 29}
+  },
+  "baselineSha256": {
+    "Battlezonemap/FluxMeterSkin.lua": "1ef34a72d240916add73e37dbb32f29328327805897f738ffe705b593e7a3195",
+    "Battlezonemap/FluxDetails.lua": "6c1f1db3b470f70e34a3c72ab42b0b2b707b431c806a860a9fe8a360aea809fc",
+    "Battlezonemap/FluxDetailsWoWSkinTint.lua": "9a55f8a95c83d39f0f32ec801b1d12ac11644bd856f1d40646df524363e4ddd0"
+  },
+  "candidateSha256": {
+    "Battlezonemap/FluxMeterSkin.lua": "6809782b53370102d009e0d0d7c14ca9ba727060759f6bafd2ebe5d8838204d9",
+    "Battlezonemap/FluxDetails.lua": "9605114d4062d03b41da4667763fffed89167c173bba3a611cea571686f43b7d",
+    "Battlezonemap/FluxDetailsWoWSkinTint.lua": "5516b67f26d0ff570796e91ae8f40521c7ad72bf50c64c5e2a79aae0f5d1870e",
+    "tests/native_meter_skin.lua": "be9814c1ab337261ce611dc3b57cbc5184ce3e44ace410fb490549d4d8fcd6d7",
+    "tests/details_meter_borders.lua": "8fafd886cd756b9f06e4b957417bca75dd36a8eed86a7cbc83d2bbdb1c161d1f"
+  },
+  "installedRuntimeFileMatches": ["_retail_", "_forever_", "_classic_", "_classic_era_", "_anniversary_"],
+  "nativeSource": {
+    "Forever": "734f065329cff4992835b01a84f210a297db91b6",
+    "Retail": "ab5cb850a3f65e742959e379c4689353a2f4549f",
+    "foreverDetailsVersion": "#Details.20261109.15410.172",
+    "foreverDetailsWindowMainSha256": "169e317009dee53a0e08ddfc9d405ae83b82fc20d8dd59a9c0b4d2ada76d72b9"
+  },
+  "desktop": {
+    "runtime": "Lua 5.4.6",
+    "focusedScriptsPassed": 15,
+    "changedLuaFilesSyntaxPassed": 5,
+    "checks": {"native_meter_skin": 222, "details_meter_borders": 10, "border_types": 826, "native_meter_grid_parity": 28992},
+    "baselineReproduction": "The pre-edit meter skin fails shared-border ownership, style and release assertions."
+  },
+  "nativeAcceptance": "In-game reload, style swaps, header junction pixels, controller and combat behavior pending for the final candidate."
+}

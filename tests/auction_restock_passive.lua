@@ -111,6 +111,52 @@ for _,client in ipairs({'Retail','Forever','MoP','Era','Anniversary'})do
   open(A,s)
   check(A.offer and A.offer.itemID==400 and not A.HasBlockedPotionTargets(),
    'default-off bandage upgrades do not require browse support or block ordinary bandage buying')
+
+  A,s,e,best=boot(legacy,auctionator,syndicator)
+  s.entries = { s.entries[3] }
+  best.Persist.GetRoot().refs.bandage = nil
+  open(A,s)
+  local bandage = A.FindRow(400)
+  check(bandage and bandage.tierKind == 'bandage' and bandage.need == 1
+      and bandage.auctionTier == 100 and not best.GetBestRef('bandage'),
+   'carried bandage supplies an exact preset row without saving a new tier')
+  check(not s.calls.potionBrowse and not s.calls.legacyPotionSearch and #A.GetUpgradeProposals() == 0,
+   'default-off upgrades leave the observed carried bandage tier alone')
+
+  A,s,e,best=boot(legacy,auctionator,syndicator)
+  s.entries = { s.entries[3] }
+  best.Persist.GetRoot().refs.bandage = nil
+  s.bags[400], s.bankItems[400] = 0, 19
+  A.GetRows(true)
+  check(not A.FindRow(400), 'bank-only bandages do not choose a preset SKU before Count Bank is enabled')
+  s.entries[1].countBank = true
+  open(A,s)
+  bandage = A.FindRow(400)
+  check(bandage and bandage.auctionTier == 100 and bandage.need == 1 and not best.GetBestRef('bandage'),
+   'Count Bank observes usable banked bandages without buying their already covered quantity')
+  check(not s.calls.potionBrowse and not s.calls.legacyPotionSearch and #A.GetUpgradeProposals() == 0,
+   'default-off upgrades leave the observed banked bandage tier alone')
+
+  A,s,e,best=boot(legacy,auctionator,syndicator)
+  s.entries = { s.entries[3] }
+  best.Persist.GetRoot().refs.bandage = nil
+  s.bags[400] = 0
+  open(A,s)
+  local proposal = A.GetUpgradeProposals()[1]
+  local choice
+  for _, cell in ipairs(A.frame.cells) do
+   if cell.row and cell.row.upgradeOnly and cell.proposal == proposal then choice = cell.upgrade end
+  end
+  check(not A.IsUpgradeEnabled('bandage') and proposal and proposal.kind == 'bandage'
+      and not proposal.sourceID and proposal.candidate.itemID == 401 and choice and choice.upgrade:IsEnabled(),
+   'an empty bandage preset shows a verified first choice with ordinary upgrades off')
+  check(not best.GetBestRef('bandage') and not s.calls.quote and not s.calls.buyStack,
+   'showing the first bandage choice neither saves a tier nor buys')
+  check(A.ResolveUpgrade(proposal, 'upgrade'), 'an explicit click can select the first bandage tier')
+  s.drain()
+  check(best.GetBestRef('bandage').itemID == 401 and A.FindRow(401) and A.offer and A.offer.itemID == 401
+      and not A.IsUpgradeEnabled('bandage') and not s.calls.quote and not s.calls.buyStack,
+   'acceptance remembers the bandage and prepares its offer while a separate purchase press is still required')
  end end
 end
 print(('AH passive refresh: %d checks PASS/%d profiles;one shortage scan;stable choices;zero passive queries;per-kind defaults/options'):format(checks,profiles))

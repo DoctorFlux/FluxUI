@@ -7,11 +7,11 @@ local function check(ok,label)
     checks=checks+1
     if not ok then failures=failures+1;print("FAIL "..label)end
 end
-local function boot(legacy,pending,n)
+local function boot(legacy,pending,n,nativeTimer)
     local env=setmetatable({}, {__index=_G});env._G=env
     local s={now=0,clock=0,events={},frames={},uses=false,pending=pending,quantity=2,rows=n or 1024,
         pulses=0,marks=0,nativeReads=0,nativeCountReads=0,nativeQueries=0,linkReads=0,allRecords={},maps={},history={},
-        auctionOffset=0,link="item:117",errors=0,itemNames={}}
+        auctionOffset=0,link="item:117",errors=0,itemNames={},frameUpdates=0,timerWakeups=0}
     local char={}
     local function charge(amount)s.clock=s.clock+(amount or .005)end
     local function instrument(map,staged)
@@ -59,6 +59,15 @@ local function boot(legacy,pending,n)
         end
     end
     env.GetTime=function()return s.now end
+    if nativeTimer then
+        env.C_Timer={NewTimer=function(delay,fn)
+            check(not s.timer,"at most one owned auction wake-up")
+            local timer={at=s.now+delay,fn=fn}
+            function timer:Cancel() if s.timer==self then s.timer=nil end end
+            s.timer=timer
+            return timer
+        end}
+    end
     env.debugprofilestop=function()return s.clock end
     env.time=function()return 1000 end
     env.Enum={PlayerInteractionType={Auctioneer=1},AuctionStatus={Active=0},
@@ -139,7 +148,14 @@ local function boot(legacy,pending,n)
         end
         local beforeDigest=digest()
         local beforeClock=self.clock
+        local timer=self.timer
+        if timer and self.now>=timer.at then
+            self.timer=nil
+            self.timerWakeups=self.timerWakeups+1
+            timer.fn()
+        end
         for _,f in ipairs(self.frames)do if f.OnUpdate then
+            self.frameUpdates=self.frameUpdates+1
             local ok,message=pcall(f.OnUpdate,f,.02)
             if not ok then self.errors=self.errors+1;self.lastError=message;f.OnUpdate=nil end
         end end
@@ -154,7 +170,7 @@ local function boot(legacy,pending,n)
     end
     function s:drain()
         for _=1,3000 do
-            local active=false;for _,f in ipairs(self.frames)do if f.OnUpdate then active=true end end
+            local active=self.timer~=nil;for _,f in ipairs(self.frames)do if f.OnUpdate then active=true end end
             if not active then return end
             self:step(.02)
         end
@@ -283,6 +299,47 @@ local function checkSaleNotifications(client, legacy, pending)
     end
 end
 
+-- Exercise both numeric-order paths with deliberate enumeration. A legacy
+-- saved array can contain sparse numeric slots and unrelated string keys.
+do
+    local trailing = {itemID=119,itemCount=5,itemLink="item:119",auctionID="9"}
+    local leading = {itemID=119,count=2,link="item:119:old",auctionID=7}
+    local sold = {itemID=200,itemCount=1,auctionID=1}
+    for _,ordered in ipairs({true,false}) do
+        local state=boot(false,false,3)
+        local before={[4]=trailing,[-.5]=leading,[1]=sold}
+        seedAuctions(state,before)
+        before.metadata="saved record annotation"
+        local keys=ordered and {-.5,1,4,"metadata"} or {4,1,-.5,"metadata"}
+        state.env.pairs=function(list)
+            if list~=before then return pairs(list) end
+            local position=0
+            return function()
+                position=position+1
+                local key=keys[position]
+                if key~=nil then return key,list[key] end
+            end
+        end
+        local sorts=0
+        state.env.table=setmetatable({sort=function(values,compare)
+            sorts=sorts+1
+            return table.sort(values,compare)
+        end},{__index=table})
+        local oldByIndex,oldCounts=state.snap.byIndex,state.snap.counts
+        state:event("AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION",4,"Sold",1)
+        check(sorts==(ordered and 0 or 1),"sort only after an observed inversion of numeric slots")
+        local saved,stateIndex=state.saved.auctions,state.snap.byIndex
+        check(#saved==2 and saved[1]==leading and saved[2]==trailing and saved.metadata==nil
+            and before[1]==sold and before[-.5]==leading and before[4]==trailing,
+            "staging leaves the old snapshot intact and publishes the original survivor rows in numeric order")
+        check(stateIndex[1]==oldByIndex[-.5] and stateIndex[2]==oldByIndex[4]
+            and oldCounts[200]==1 and state.inv.Auctions.GetCount(119)==7
+            and state.inv.Auctions.GetCount(200)==0 and state.pulses==1 and state.marks==1
+            and state.snap.generation==2 and state.nativeReads==0,
+            "sale publication retains index row reuse, counts, generation and notification cadence")
+    end
+end
+
 for _,client in ipairs({"era","anniversary","forever","retail","mists"})do
  local legacy=client=="era" or client=="anniversary"
  for _,pending in ipairs({false,true})do
@@ -404,6 +461,48 @@ for _,client in ipairs({"era","anniversary","forever","retail","mists"})do
     checkSaleNotifications(client, legacy, pending)
  end
 end
+local quietFrames, wakeups=0,0
+for _,legacy in ipairs({false,true})do
+    local s=boot(legacy,false,3,true)
+    local update=legacy and "AUCTION_OWNED_LIST_UPDATE" or "OWNED_AUCTIONS_UPDATED"
+    s:open()
+    for i=1,28 do
+        s:step(.02)
+        s:event(update)
+        check(s.nativeCountReads==0,"auction burst retains the quiet deadline through 0.56s")
+    end
+    quietFrames=quietFrames+s.frameUpdates
+    check(s.frameUpdates==0,"native auction quiet wait keeps OnUpdate detached")
+    s:step(.05)
+    check(s.nativeCountReads==1 and s.pulses==1 and #s.saved.auctions==3,
+        "auction burst honors the 0.6s maximum delay and publishes once")
+    check(s.frameUpdates==1 and s.timerWakeups<=4,"only active auction scan runs on a frame")
+    wakeups=wakeups+s.timerWakeups
+
+    s:event(update)
+    local stale=s.timer
+    s:event("AUCTION_HOUSE_CLOSED")
+    check(not s.timer,"closing cancels the scheduled owned-list wake-up")
+    s.rows=4;s:open()
+    if stale then stale.fn() end
+    s:step(.1)
+    check(s.nativeCountReads==1,"stale close/reopen timer cannot start the replacement scan")
+    s:drain()
+    check(s.pulses==2 and #s.saved.auctions==4,"reopen publishes its own generation")
+
+    s:event(update);s.uses=true;s:drain()
+    check(s.nativeCountReads==2 and s.pulses==2 and not s.timer,
+        "provider handoff while waiting discards the queued native scan")
+
+    local r=boot(legacy,false,70,true)
+    r.onRead=function()
+        r.rows=5;r.quantity=7;r:event(update)
+    end
+    r:open();r:drain()
+    check(r.errors==0 and r.pulses==1 and #r.saved.auctions==5 and r.saved.auctions[1].itemCount==7,
+        "refresh during a native scan slice retires it before starting the new quiet window")
+end
+print(string.format("auction quiet waits: %d OnUpdates, %d timer wakes through the burst deadline",quietFrames,wakeups))
 print(string.format("builtin auction publication: %d checks, %d failures; unchangedFingerprintRows=%d maxUpdateWork=%d unchangedNewRecords=%d reentryErrors=%d publications=%d stagedRowWrites=%d",
     checks,failures,totals.fingerprintRows,totals.maxFinalWork,totals.newUnchangedRows,totals.reentryErrors,totals.pulses,totals.stageRows))
 if failures>0 then os.exit(1)end

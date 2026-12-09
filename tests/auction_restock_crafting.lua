@@ -11,6 +11,77 @@ local function Drain(A, st)
     end
     error("pricing did not finish")
 end
+-- A tab template can show both faces before its first state update.
+for _, legacy in ipairs({ false, true }) do
+    local A, st, env = fixture(legacy, true, false)
+    local owner = legacy and env.AuctionFrame or env.AuctionHouseFrame
+    local launcherTemplate = legacy and "AuctionTabTemplate" or "AuctionHouseFrameTabTemplate"
+    local createFrame, resize = env.CreateFrame, env.PanelTemplates_TabResize
+    local selectTab, deselectTab, setTab = env.PanelTemplates_SelectTab, env.PanelTemplates_DeselectTab, env.PanelTemplates_SetTab
+    local selectedWrites, deselected = 0, {}
+    env.CreateFrame = function(kind, name, parent, template)
+        local frame = createFrame(kind, name, parent, template)
+        if name == "FluxAuctionRestockTab" and template == launcherTemplate then
+            frame.normalFace, frame.selectedStrip = true, true
+        end
+        return frame
+    end
+    env.PanelTemplates_GetSelectedTab = function(frame) return frame.selectedTab end
+    env.PanelTemplates_SelectTab = function(tab)
+        selectTab(tab)
+        tab.normalFace, tab.selectedStrip = false, true
+    end
+    env.PanelTemplates_DeselectTab = function(tab)
+        deselectTab(tab)
+        tab.normalFace, tab.selectedStrip = true, false
+        deselected[tab] = (deselected[tab] or 0) + 1
+        if tab == A.launcher then
+            check(owner.Tabs[tab:GetID()] == tab and tab.fixtureResized,
+                "Restock initializes its native face after registration and resize")
+        end
+    end
+    env.PanelTemplates_TabResize = function(tab, ...)
+        resize(tab, ...)
+        tab.fixtureResized = true
+    end
+    env.PanelTemplates_SetTab = function(frame, index)
+        selectedWrites = selectedWrites + 1
+        setTab(frame, index)
+    end
+    local buy = env.CreateFrame("Button", owner:GetName() .. "Tab4", owner)
+    buy:SetText("Buy")
+    buy:SetID(4)
+    owner.Tabs[4] = buy
+    env.PanelTemplates_SetNumTabs(owner, 4)
+    buy:SetScript("OnClick", function() env.PanelTemplates_SetTab(owner, 4) end)
+    env.PanelTemplates_SetTab(owner, 4)
+
+    st.emit("AUCTION_HOUSE_SHOW")
+    local launcher = A.launcher
+    check(launcher and launcher:GetID() == 5 and launcher.normalFace and not launcher.selectedStrip,
+        "first auction open shows only the inactive Restock face beside Auctionator Buy")
+    check(deselected[launcher] == 1 and selectedWrites == 1 and owner.selectedTab == 4
+        and buy.selected and buy.selectedStrip and not A.active,
+        "initializing Restock artwork leaves the active Buy tab and selection untouched")
+
+    A.AttachButton()
+    check(deselected[launcher] == 1 and selectedWrites == 1,
+        "repeat attachment does not rewrite the initialized tab or native selection")
+    st.press(launcher)
+    check(A.frame:IsShown() and launcher.selected and launcher.selectedStrip and not launcher.normalFace,
+        "choosing Restock lets Blizzard apply the selected artwork")
+    local late = env.CreateFrame("Button", owner:GetName() .. "Tab6", owner)
+    late:SetID(6)
+    owner.Tabs[6] = late
+    env.PanelTemplates_SetNumTabs(owner, 6)
+    A.AttachButton()
+    check(owner.selectedTab == 5 and launcher.selectedStrip and deselected[launcher] == 1,
+        "late tab registration leaves the selected Restock artwork intact")
+    st.press(buy)
+    check(owner.selectedTab == 4 and buy.selectedStrip and launcher.normalFace and not launcher.selectedStrip
+        and not A.frame:IsShown(), "returning to Buy uses the ordinary native tab transition")
+end
+
 for _, client in ipairs({ "Retail", "Forever", "MoP", "Era", "Anniversary" }) do
     local legacy = client == "Era" or client == "Anniversary"
     for _, auctionator in ipairs({ false, true }) do for _, syndicator in ipairs({ false, true }) do

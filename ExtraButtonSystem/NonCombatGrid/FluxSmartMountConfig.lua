@@ -268,7 +268,7 @@ local function MountPassesDefaultFilters(spellID, sourceType, isFactionSpecific,
     return true
 end
 
---- Walk mounts in Mount Journal list order (top to bottom). Falls back to GetMountIDs order if display list not ready.
+--- Walk mounts in journal order, stopping when the callback finds both defaults.
 local function ForEachMountJournalDisplayOrder(callback)
     if not C_MountJournal then
         return
@@ -278,8 +278,8 @@ local function ForEachMountJournalDisplayOrder(callback)
         if type(n) == "number" and n > 0 then
             for i = 1, n do
                 local mountID = C_MountJournal.GetDisplayedMountID(i)
-                if mountID then
-                    callback(mountID)
+                if mountID and callback(mountID) then
+                    return
                 end
             end
             return
@@ -289,7 +289,7 @@ local function ForEachMountJournalDisplayOrder(callback)
         local ids = C_MountJournal.GetMountIDs()
         if type(ids) == "table" then
             for _, mountID in ipairs(ids) do
-                callback(mountID)
+                if callback(mountID) then return end
             end
         end
     end
@@ -320,6 +320,8 @@ local function FindFirstMountSpellName()
         elseif MOUNT_TYPE_GROUND_DUAL[mt] and not bestGroundDual then
             bestGroundDual = SpellNameForMountSpell(spellID, name)
         end
+        -- A dual-use mount is only a fallback until we find a strict ground mount.
+        return bestFly and bestGroundStrict
     end)
 
     local groundPick = bestGroundStrict or bestGroundDual
@@ -842,7 +844,7 @@ function Config.CreateMountConfigUI()
                 row:SetHeight(24)
                 row:Hide()
             end
-            local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            local label = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontNormalSmall")
             label:SetText(slotInfo.name)
             label:SetTextColor(1, 1, 1)
             

@@ -112,7 +112,7 @@ for _,fps in ipairs{60,144,240}do
     for key in pairs(m)do m[key]=0 end
     for i=1,fps*60 do s.Advance(1/fps)end
     for key,value in pairs(m)do metrics["swing_"..fps.."_"..key]=value end
-    check(m.speeds==fps*120 and label.text=="Attack","swing speed reads and label output remain unchanged")
+    check(m.speeds==fps*(baseline and 120 or 60) and label.text=="Attack","swing samples both hands once per active frame")
     if not baseline then check(m.level==0 and m.label==0 and m.alpha==0 and m.color==0,"stable swing presentation has no repeated owned style writes")end
 end
 do
@@ -222,7 +222,8 @@ end
 
 local function RaidFixture()
     local frames={};local e=setmetatable({},{__index=_G});e._G=e
-    e.FluxRaidCompat={IsSecret=function()return false end};e.FluxRaidState={frameArray={}};e.FluxRaidVisuals={}
+    e.FluxRaidCompat={IsSecret=function()return false end,GetHealthPercent=function()return 100 end}
+    e.FluxRaidState={frameArray={}};e.FluxRaidVisuals={}
     e.CreateFrame=function()local f={};function f:SetScript(k,v)self[k]=v end;frames[#frames+1]=f;return f end
     assert(loadfile(os.getenv("FLUX_PASS3_RAID_SOURCE")or"RaidFrame/FluxRaidUnit.lua","t",e))("_FluxUI",{})
     local event=up(e.FluxRaidUnit_OnLoad,"OnUnitEvent");local mark=up(event,"MarkPaint");local pending=up(mark,"pendingPaint")

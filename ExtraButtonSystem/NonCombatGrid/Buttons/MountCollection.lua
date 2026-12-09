@@ -22,6 +22,12 @@ local YAK_NAME = "Grand Expedition Yak"
 -- unchanged; names/icons/macros always come from the client's collection.
 -- Both faction variants of Traveler's Tundra Mammoth share one priority.
 local VENDOR_SPELLS = { { 465235 }, { 122708 }, { 61425, 61447 } }
+local vendorSpellIDs = {}
+for _, spells in ipairs(VENDOR_SPELLS) do
+    for _, spellID in ipairs(spells) do
+        vendorSpellIDs[spellID] = true
+    end
+end
 
 Coll.VENDOR_MOUNT_NAMES = VENDOR_MOUNT_NAMES
 Coll.BRUTOSAUR_NAME = BRUTOSAUR_NAME
@@ -108,7 +114,7 @@ local function EnsureCollectedMountMap()
                         isUsable = isUsable,
                     }
                     collectedByName[creatureName:lower()] = entry
-                    if spellID then collectedBySpell[spellID] = entry end
+                    if vendorSpellIDs[spellID] then collectedBySpell[spellID] = entry end
                     if forever and spellID then
                         foreverByID[mountID] = entry
                         entry.castName = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID) or creatureName
@@ -161,7 +167,7 @@ local function EnsureCompanionMountMap()
                 creatureID = creatureID,
             }
             companionByName[creatureName:lower()] = entry
-            if spellID then companionBySpell[spellID] = entry end
+            if vendorSpellIDs[spellID] then companionBySpell[spellID] = entry end
         end
     end
 end

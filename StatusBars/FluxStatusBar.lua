@@ -969,10 +969,7 @@ local function UpdateLayoutLocation2(activeBars)
 
     if FluxBorder then
         FluxBorder:ApplyTo(FluxStatusBarContainer)
-        FluxBorder:SetClassColor(FluxStatusBarContainer)
-        if FluxStatusBarContainer.FluxBorderFrame and FluxStatusBarContainer.FluxBorderFrame.Background then
-            FluxStatusBarContainer.FluxBorderFrame.Background:SetAlpha(0)
-        end
+        FluxBorder:SetClassColor(FluxStatusBarContainer, nil, false)
         if FluxStatusBarContainer.FluxBorderFrame then
             FluxStatusBarContainer.FluxBorderFrame:SetFrameStrata("BACKGROUND")
             FluxStatusBarContainer.FluxBorderFrame:SetFrameLevel(5)
@@ -1022,10 +1019,7 @@ local function UpdateLayoutLocation3(activeBars)
 
     if FluxBorder then
         FluxBorder:ApplyTo(FluxStatusBarContainer)
-        FluxBorder:SetClassColor(FluxStatusBarContainer)
-        if FluxStatusBarContainer.FluxBorderFrame and FluxStatusBarContainer.FluxBorderFrame.Background then
-            FluxStatusBarContainer.FluxBorderFrame.Background:SetAlpha(0)
-        end
+        FluxBorder:SetClassColor(FluxStatusBarContainer, nil, false)
         if FluxStatusBarContainer.FluxBorderFrame then
             FluxStatusBarContainer.FluxBorderFrame:SetFrameStrata("BACKGROUND")
             FluxStatusBarContainer.FluxBorderFrame:SetFrameLevel(5)
@@ -1075,12 +1069,12 @@ local function ApplyGoldBarBackgroundColor()
 end
 
 -- Gold Text (money only — tracked currencies / PvP in suffixText for layout + tooltips)
-GoldBar.text = GoldBar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+GoldBar.text = (_G.FluxThemeText or GoldBar.CreateFontString)(GoldBar, nil, "OVERLAY", "GameFontNormalSmall")
 GoldBar.text:SetDrawLayer("OVERLAY", 7)
 GoldBar.text:SetPoint("CENTER", GoldBar, "CENTER", 0, 0)
 GoldBar.text:SetFont("Fonts\\FRIZQT__.TTF", 11, "OUTLINE")
 GoldBar.text:SetTextColor(1, 1, 1, 1)
-GoldBar.suffixText = GoldBar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+GoldBar.suffixText = (_G.FluxThemeText or GoldBar.CreateFontString)(GoldBar, nil, "OVERLAY", "GameFontNormalSmall")
 GoldBar.suffixText:SetDrawLayer("OVERLAY", 7)
 GoldBar.suffixText:SetFont("Fonts\\FRIZQT__.TTF", 11, "OUTLINE")
 GoldBar.suffixText:SetTextColor(1, 1, 1, 1)
@@ -1297,7 +1291,7 @@ ExpBar.restedPin:Hide()
 
 
 -- Experience Text
-ExpBar.text = ExpBar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+ExpBar.text = (_G.FluxThemeText or ExpBar.CreateFontString)(ExpBar, nil, "OVERLAY", "GameFontNormalSmall")
 ExpBar.text:SetDrawLayer("OVERLAY", 7)
 ExpBar.text:SetPoint("CENTER", ExpBar, "CENTER", 0, 0)
 ExpBar.text:SetFont("Fonts\\FRIZQT__.TTF", 11, "OUTLINE")
@@ -1318,7 +1312,7 @@ ApplyBarBackground(RepBar.bg)
 
 
 -- Reputation Text
-RepBar.text = RepBar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+RepBar.text = (_G.FluxThemeText or RepBar.CreateFontString)(RepBar, nil, "OVERLAY", "GameFontNormalSmall")
 RepBar.text:SetDrawLayer("OVERLAY", 7)
 RepBar.text:SetPoint("CENTER", RepBar, "CENTER", 0, 0)
 RepBar.text:SetFont("Fonts\\FRIZQT__.TTF", 11, "OUTLINE")
@@ -1607,9 +1601,7 @@ local function UpdateGoldBar()
         end
     end
     if _G.FluxGoldLedger and _G.FluxGoldLedger.OnAfterGoldBarUpdate then
-        pcall(function()
-            _G.FluxGoldLedger:OnAfterGoldBarUpdate()
-        end)
+        _G.FluxGoldLedger:OnAfterGoldBarUpdate(money)
     end
     pcall(PositionGoldBarRegionHits)
 end
@@ -1834,11 +1826,11 @@ function UpdateExpBar()
         -- Update text
         local percent = math.floor((currentXP / maxXP) * 100)
         local remaining = maxXP - currentXP
-        ExpBar.text:SetText(string.format("%s / %s (%d%%)", FormatNumber(currentXP), FormatNumber(maxXP), percent))
+        local progress = string.format("%s / %s (%d%%)", FormatNumber(currentXP), FormatNumber(maxXP), percent)
+        ExpBar.text:SetText(progress)
 
         -- Tooltip
-        local tooltipText = string.format("Experience: %s / %s (%d%%)\nRemaining: %s",
-            FormatNumber(currentXP), FormatNumber(maxXP), percent, FormatNumber(remaining))
+        local tooltipText = string.format("Experience: %s\nRemaining: %s", progress, FormatNumber(remaining))
         if restedXP > 0 then
             tooltipText = tooltipText .. string.format("\n\nRested XP: %s\nYou will gain experience 200%% faster.", FormatNumber(restedXP))
         end
@@ -1954,11 +1946,12 @@ local function UpdateRepBar()
     RepBar:SetMinMaxValues(0, total)
     RepBar:SetValue(current)
     ApplyRepBarFill(RepBar, standing, isRenown, isFriendship, color)
-    RepBar.text:SetText(string.format("%s: %s / %s (%d%%)", name, FormatNumber(current), FormatNumber(total), percent))
+    local currentText, totalText = FormatNumber(current), FormatNumber(total)
+    RepBar.text:SetText(string.format("%s: %s / %s (%d%%)", name, currentText, totalText, percent))
     
     -- Tooltip
     local remaining = total - current
-    local tooltipText = string.format("%s\n%s\n%s / %s (%d%%)", name, standingText, FormatNumber(current), FormatNumber(total), percent)
+    local tooltipText = string.format("%s\n%s\n%s / %s (%d%%)", name, standingText, currentText, totalText, percent)
     
     if isRenown then
          tooltipText = tooltipText .. "\n(Renown Faction)"
@@ -2814,10 +2807,7 @@ function UpdateLayout()
     -- Finalize Border
     if FluxBorder then
         FluxBorder:ApplyTo(FluxStatusBarContainer)
-        FluxBorder:SetClassColor(FluxStatusBarContainer)
-        if FluxStatusBarContainer.FluxBorderFrame and FluxStatusBarContainer.FluxBorderFrame.Background then
-             FluxStatusBarContainer.FluxBorderFrame.Background:SetAlpha(0)
-        end
+        FluxBorder:SetClassColor(FluxStatusBarContainer, nil, false)
         -- Lower border frame strata and level to be below UnifiedBorder (MEDIUM level 7) and addon popup
         if FluxStatusBarContainer.FluxBorderFrame then
             FluxStatusBarContainer.FluxBorderFrame:SetFrameStrata("BACKGROUND")

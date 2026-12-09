@@ -216,9 +216,10 @@ for _, legacy in ipairs({true, false}) do
     F.SetAutoEnabled(true)
     check(F.RegisterLogisticsCraft(provider), "registers the optional vendor reminder and owner")
     local shown = assert(F.GetState())
+    local dock = F.GetProfessionWindowAction()
     check(shown.kind == "vendor" and shown.items[2321] == 6 and shown.items[2605] == 2 and shown.quantity == 8
-        and not shown.canAct and not F.GetProfessionWindowAction() and not next(F.GetVendorTargets()),
-        "companion vendor needs appear before the visit and never feed standalone vendor buys")
+        and not shown.canAct and dock and dock.kind == "vendor" and not dock.canAct and not next(F.GetVendorTargets()),
+        "companion vendor needs appear as a disabled dock action before the visit and never feed standalone vendor buys")
     st.followPress()
     check(bought == 0, "the reminder stays passive with the vendor closed")
     incoming[700] = 2
@@ -232,8 +233,10 @@ for _, legacy in ipairs({true, false}) do
     st.followPress()
     check(bought == 0 and F.GetState().canAct, "a same-quantity vendor replacement requires a fresh press")
     st.followPress()
-    check(bought == 1 and F.GetState().kind == "vendor" and not F.GetState().canAct and not F.GetProfessionWindowAction(),
-        "one press buys through the companion and keeps crafting hidden while the materials settle")
+    dock = F.GetProfessionWindowAction()
+    check(bought == 1 and F.GetState().kind == "vendor" and not F.GetState().canAct
+        and dock and dock.kind == "vendor" and not dock.canAct,
+        "one press buys through the companion and leaves a disabled vendor dock while the materials settle")
     stage = nil
     F.Refresh()
     check(F.GetState().kind == "craft" and F.GetProfessionWindowAction().kind == "craft",
@@ -560,4 +563,208 @@ do
     check(#opened == 2 and opened[2].queueSwitch == nil,
         "false and absent normalize to the same original action")
 end
-print(("Companion auction Followup: %d checks across thirteen owner profiles."):format(checks))
+for _, legacy in ipairs({true, false}) do
+    local _, st, _, F = fixture(legacy, "ready")
+    local stage = {key = "vendor:other-order", items = {[2321] = 30, [2605] = 10}, canBuy = false, beforeMail = true}
+    local request, professionOpen, incoming = nil, false, {}
+    local opened, crafted, bought = 0, 0, 0
+    check(F.RegisterLogisticsCraft({
+        GetReady = function() if professionOpen then return request end end,
+        Process = function(chosen)
+            check(st.hardware and chosen.jobId == 8 and chosen.taskId == request.taskId
+                and chosen.planRevision == "sealed" and chosen.itemID == 700
+                and chosen.quantity == 2 and chosen.outputQuantity == 6,
+                "the craft press runs the exact ready batch from the other order")
+            crafted = crafted + 1
+            request = nil
+        end,
+        GetProfession = function() if not professionOpen then return request end end,
+        OpenProfession = function(chosen)
+            check(st.hardware and chosen.jobId == 8 and chosen.taskId == request.taskId
+                and chosen.planRevision == "sealed" and chosen.professionID == 171 and chosen.queueSwitch,
+                "one physical press opens the exact queued profession")
+            professionOpen = true
+            opened = opened + 1
+        end,
+        GetIncoming = function() return incoming end,
+        GetVendorStage = function() return stage end,
+        BuyVendorStage = function(key)
+            check(st.hardware and stage.canBuy and key == stage.key, "merchant press keeps its exact vendor stage")
+            bought = bought + 1
+        end,
+    }), "registers simultaneous vendor and craft follow-up")
+    local passiveVendor = F.GetProfessionWindowAction()
+    check(st.painted.kind == "vendor" and not st.painted.canAct and passiveVendor
+        and passiveVendor.kind == "vendor" and not passiveVendor.canAct,
+        "a closed merchant remains an informational stage on both surfaces when there is no ready craft")
+
+    request = selection()
+    request.professionID, request.professionName, request.queueSwitch = 171, "Alchemy", true
+    F.RefreshLogistics()
+    local opener = F.GetProfessionWindowAction()
+    check(st.painted.kind == "profession" and opener and opener.kind == "profession" and opener.canAct,
+        "an informational vendor stage cannot mask a ready profession opener")
+    request.taskId = "new-queue-step"
+    st.hardware = true; F.ClickProfessionWindowAction(opener); st.hardware = false
+    check(opened == 0 and st.painted.logistics.taskId == request.taskId,
+        "a stale opener refreshes without opening the replacement")
+    st.hardware = true; F.ClickProfession(st.painted); st.hardware = false
+    check(opened == 1 and crafted == 0 and st.painted.kind == "craft",
+        "the fresh HUD opener switches professions without crafting")
+    local craft = F.GetProfessionWindowAction()
+    check(craft.kind == "craft" and craft.canAct and craft.quantity == 2 and craft.items[700] == 6,
+        "the passive vendor stage cannot mask the full ready craft batch")
+
+    professionOpen = false
+    F.RefreshLogistics()
+    local closed = F.GetProfessionWindowAction()
+    check(closed and closed.kind == "profession" and closed.canAct
+        and closed.logistics.taskId == craft.logistics.taskId and closed.logistics.quantity == craft.logistics.quantity
+        and closed.logistics.outputQuantity == craft.logistics.outputQuantity,
+        "closing the profession keeps the same ready batch ahead of local vendor guidance")
+    stage.beforeNetworkMail = true
+    F.RefreshLogistics()
+    check(st.painted.kind == "vendor" and F.GetProfessionWindowAction().kind == "vendor",
+        "a linked network vendor prerequisite still precedes the profession opener")
+    stage.beforeNetworkMail, professionOpen = nil, true
+    F.RefreshLogistics()
+
+    incoming[702] = 3
+    F.RefreshLogistics()
+    check(st.painted.kind == "craft" and F.GetMailItems(true)[702] == 3,
+        "incoming materials remain tracked while a closed mailbox leaves the craft actionable")
+    st.mailboxOpen = true
+    F.RefreshLogistics()
+    check(st.painted.kind == "mail" and st.painted.companionMail and not F.GetProfessionWindowAction(),
+        "an open mailbox keeps collection ahead of the craft")
+    st.mailboxOpen, incoming[702] = false, nil
+    F.RefreshLogistics()
+    craft = F.GetProfessionWindowAction()
+
+    st.merchantOpen, stage.canBuy = true, true
+    st.hardware = true; F.ClickProfessionWindowAction(craft); st.hardware = false
+    check(st.painted.kind == "vendor" and st.painted.canAct and F.GetProfessionWindowAction().kind == "vendor"
+        and crafted == 0 and bought == 0,
+        "an actionable vendor takes priority without retargeting the stale craft press")
+    st.followPress()
+    check(bought == 1 and crafted == 0, "a fresh vendor press delegates the pending purchase once")
+
+    st.merchantOpen, stage.canBuy = false, false
+    F.RefreshLogistics()
+    st.hardware = true; F.ClickProfessionWindowAction(F.GetProfessionWindowAction()); st.hardware = false
+    check(opened == 1 and crafted == 1 and bought == 1 and st.painted.kind == "vendor",
+        "the exact craft resumes after leaving the merchant, then returns to the unrelated vendor reminder")
+end
+
+do
+    local A, st, _, F = fixture(true, "ready")
+    local free, presses = 3, 0
+    st.flux.Container = { GetTotalFreeBagSlots = function() return free end }
+    st.flux.Mail = { IsRestockContextOpen = function() return true end,
+        IsRestockSpaceBlocked = function() return free < 2 end }
+    A.Settings().followup = {version = 1, receipts = {[200] = {remaining = 2, lastBags = 0}}, outputs = {}}
+    local space = selection()
+    space.freeSlots, space.direct = 2, true
+    check(F.RegisterLogisticsCraft({
+        GetReady = function(makeSpace) return makeSpace and space or selection() end,
+        Process = function(chosen)
+            check(st.hardware and chosen.makeSpace and chosen.freeSlots == 3,
+                "space mode dispatches the exact freshly displayed stage on the player press")
+            presses, free = presses + 1, 3
+        end,
+    }), "registers the capacity-aware provider")
+    check(F.GetState().kind == "mail", "normal receipt has priority with sufficient space")
+    free = 1
+    F.Refresh()
+    check(F.GetState().kind == "craft" and F.GetState().logistics.makeSpace
+        and F.GetMailItems()[200] == 2, "the existing mailbox reserve changes priority without dropping the receipt")
+    space.freeSlots = 3
+    st.followPress()
+    check(presses == 0 and F.GetState().logistics.freeSlots == 3, "stale net space repaints without crafting")
+    st.followPress()
+    check(presses == 1 and F.GetState().kind == "mail" and F.GetMailItems()[200] == 2,
+        "mail takes priority again after the bag space is observed")
+    free, space.freeSlots = 0, nil
+    F.Refresh()
+    check(F.GetState().kind == "mail", "a provider without positive net space cannot preempt a receipt")
+end
+
+
+do
+    local A, st, _, F = fixture(true, "ready")
+    local opened, processed, ready = 0, 0, nil
+    local review = selection()
+    review.outputQuantity, review.review = nil, "stopped-attempt"
+    local provider = {
+        GetReady = function() return ready end,
+        Process = function() processed = processed + 1 end,
+        GetReview = function() return review end,
+    }
+    check(not F.RegisterLogisticsCraft(provider), "a review callback must have a corresponding opener")
+    provider.OpenReview = function(chosen)
+        check(st.hardware and chosen.review == "new-stopped-attempt" and chosen.taskId == review.taskId,
+            "the review press opens the exact displayed uncertain attempt from the physical click")
+        opened = opened + 1
+    end
+    check(F.RegisterLogisticsCraft(provider), "the review provider is optional and accepts an exact uncertain attempt")
+    local shown = F.GetProfessionWindowAction()
+    check(shown and shown.kind == "review" and shown.canAct and shown.items[700] == 2,
+        "a stopped queue has an actionable review reminder")
+    review.review = "new-stopped-attempt"
+    st.followPress()
+    check(opened == 0 and processed == 0 and F.GetState().logistics.review == review.review,
+        "a stale reminder only repaints and never resubmits a craft")
+    st.reliable = false
+    st.followPress()
+    check(opened == 1 and processed == 0, "opening the queue is safe even when carried inventory is unverified")
+    st.reliable = true
+    ready = selection()
+    F.Refresh()
+    check(F.GetState().kind == "craft", "a verified craft takes precedence over review")
+    ready = nil
+    A.transaction = {}
+    F.Refresh()
+    check(not F.GetState(), "an active purchase keeps the reminder from replacing the auction action")
+    A.transaction = nil
+    review = nil
+    F.Refresh()
+    check(not F.GetState(), "review retires as soon as the attempt clears")
+end
+
+for _, action in ipairs({"Split", "Combine"}) do
+    local _, st, _, F = fixture(false, "ready")
+    local ready, processed, readyReads = selection(), 0, 0
+    ready.essenceAction, ready.essenceInputItemID, ready.quantity = action, 701, 1
+    ready.essenceInputQuantity, ready.outputQuantity = action == "Split" and 1 or 3, action == "Split" and 3 or 1
+    check(F.RegisterLogisticsCraft({
+        GetReady = function() readyReads = readyReads + 1; return ready end,
+        Process = function() error("essence use requires a secure click") end,
+        PrepareEssence = function(chosen)
+            if not ready or ready.essenceBlocked or chosen.essenceInputItemID ~= ready.essenceInputItemID then return end
+            check(chosen.essenceAction == action and chosen.essenceInputItemID == 702,
+                "the secure click prepares the exact displayed conversion")
+            return "5 1", function() processed, ready = processed + 1, nil end
+        end,
+    }), "register conversion through the existing craft provider")
+    local shown = assert(F.GetState())
+    check(shown.items[700] == ready.outputQuantity and shown.logistics.essenceInputQuantity == ready.essenceInputQuantity,
+        "the badge shows the actual units produced by one click")
+    ready.essenceInputItemID = 702
+    local beforePress = readyReads
+    check(not F.Click(700, true) and processed == 0 and readyReads == beforePress and F.GetState() == shown,
+        "the provider rejects a stale input without refreshing the secure button during the click")
+    ready.essenceBlocked = true
+    F.RefreshLogistics()
+    check(not F.Click(700, true) and F.GetState().essenceBlocked, "the current interaction blocks item use")
+    ready.essenceBlocked = nil
+    F.RefreshLogistics()
+    st.followPress()
+    check(processed == 0, "an ordinary click handler cannot use the item")
+    local slot, finish = F.Click(700, true)
+    check(slot == "5 1" and type(finish) == "function", "the hardware template gets a verified bag slot")
+    finish()
+    F.Refresh()
+    check(processed == 1 and not F.GetState(), "the pending button retires as soon as the conversion clears")
+end
+
+print(("Companion auction Followup: %d checks across fifteen owner profiles."):format(checks))

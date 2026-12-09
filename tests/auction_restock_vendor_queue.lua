@@ -19,6 +19,12 @@ for _, client in ipairs({ "Retail", "Forever", "MoP", "Era", "Anniversary" }) do
             return (st.calls.quote or 0) + (st.calls.confirm or 0) + (st.calls.buyStack or 0) + (st.calls.buyItem or 0)
         end
         local function SearchCalls() return (st.calls.search or 0) + (st.calls.legacySearch or 0) end
+        local function ShowsTarget()
+            for _, cell in ipairs(A.frame.cells) do
+                if cell.row and cell.row.itemID == 100 and cell:IsShown() then return true end
+            end
+            return false
+        end
         local function Offers(price)
             return legacy and { { itemID = 100, quantity = 2, total = price } }
                 or { { itemID = 100, quantity = 20, unitPrice = price, numOwnerItems = 0 } }
@@ -131,6 +137,45 @@ for _, client in ipairs({ "Retail", "Forever", "MoP", "Era", "Anniversary" }) do
         check(not A.FindRow(100, true) and A.IsVendorItem(100) and not A.offer,
             "cheap optional history plus empty native results cannot admit the vendor row")
 
+        if legacy then
+            local oversize = { { itemID = 100, quantity = 5, total = 10 } }
+            Open(oversize)
+            check(not A.FindRow(100) and not ShowsTarget() and not A.offer,
+                "an oversized bargain stays off the AH rows without excess-stack opt-in")
+            Open(oversize, { excess = true })
+            check(A.FindRow(100) and ShowsTarget() and A.offer and A.offer.quantity == 5 and PurchaseCalls() == 0,
+                "the same verified listing becomes available when excess stacks are allowed")
+        else
+            Open(Offers(2), { cap = 1 })
+            check(not A.FindRow(100) and not ShowsTarget() and not A.offer,
+                "a commodity below vendor price cannot show when it exceeds the user's limit")
+            Open(Offers(2), { cap = 2 })
+            check(A.FindRow(100) and ShowsTarget() and A.offer and A.offer.quantity == 2 and PurchaseCalls() == 0,
+                "an auction equal to the user limit still qualifies when it is strictly below vendor")
+        end
+
+        do
+            local catalog = A.VendorCatalog
+            st.reset()
+            st.entries = { { itemID = 100, name = "Seeded vendor reagent", target = 2, restockSource = "spellReagent" } }
+            st.settings.merchantSources = {}
+            A.VendorCatalog = {
+                Has = function(id) return id == 100 end,
+                Get = function(id) if id == 100 then return 3, "fixture", "catalogue" end end,
+                GetTerms = function(id) if id == 100 then return 6, 2 end end,
+            }
+            st.offers = Offers(legacy and 6 or 3)
+            st.emit("AUCTION_HOUSE_SHOW"); A.Toggle(); st.drain()
+            check(A.HasUnlimitedVendor(100) and not A.FindRow(100) and not ShowsTarget() and PurchaseCalls() == 0,
+                "the bundled vendor benchmark rejects an exact tie in the rendered spell reagent list")
+            st.offers = Offers(legacy and 5 or 2)
+            st.advance(30.01)
+            A.ScanQueue(true); st.drain()
+            check(A.FindRow(100) and ShowsTarget() and PurchaseCalls() == 0,
+                "a later strictly cheaper exact native search admits the seeded spell reagent")
+            A.VendorCatalog = catalog
+        end
+
         Open(Offers(legacy and 5 or 2), { bags = 2 })
         check(not A.priceBooks[100] and not A.FindRow(100, true) and not A.offer,
             "a full vendor target is neither probed nor admitted by an all-item price scan")
@@ -139,14 +184,30 @@ for _, client in ipairs({ "Retail", "Forever", "MoP", "Era", "Anniversary" }) do
 
         Open(Offers(legacy and 5 or 2))
         local searches = SearchCalls()
-        st.time = st.time + 30.01
         st.offers = Offers(legacy and 6 or 3)
+        st.advance(30.01)
+        check(not A.FindRow(100) and not ShowsTarget() and not A.transaction and PurchaseCalls() == 0,
+            "the open tab retires an expired vendor bargain and its cached row without a player press")
         st.press()
         check(SearchCalls() > searches and PurchaseCalls() == 0 and not A.transaction,
             "pressing an expired bargain first performs a new read and never buys from its stale book")
         st.drain()
         check(not A.FindRow(100, true) and A.IsVendorItem(100) and not A.offer and A.priceBooks[100].at == st.time,
             "fresh non-discount result replaces stale admission and keeps the vendor row hidden")
+        st.offers = Offers(legacy and 5 or 2)
+        st.advance(30.01)
+        A.ScanQueue(true); st.drain()
+        check(A.FindRow(100) and ShowsTarget() and PurchaseCalls() == 0,
+            "a fresh native discount restores the expired spell reagent without purchasing it")
+
+        st.emit("AUCTION_HOUSE_CLOSED")
+        st.offers = Offers(legacy and 6 or 3)
+        st.emit("AUCTION_HOUSE_SHOW"); A.Toggle()
+        check(not A.FindRow(100) and not ShowsTarget() and PurchaseCalls() == 0,
+            "reopening the auction tab cannot reuse a cheap book from the previous AH session")
+        st.drain()
+        check(not A.FindRow(100) and not ShowsTarget() and not A.offer,
+            "a re-opened session still keeps the reagent hidden after a fresh equal-price result")
         check(A.GetMaxPrice(100) == 0 and #st.errors == 0, "native queue price checks preserve player cap and produce no modeled Lua errors")
         if legacy then
             st.reset()

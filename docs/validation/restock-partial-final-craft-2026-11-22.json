@@ -1,0 +1,29 @@
+{
+  "changeId": "RESTOCK-PARTIAL-FINAL-CRAFT-20261122",
+  "addonVersion": "0.2.63-dev",
+  "checkpoint": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\21\\01a1fe95-c86b-78c1-9625-88ea92a1a2a5\\flux-craft-reminder-0263\\checkpoint-20261122T172827Z",
+  "historyBundleSha256": "90bfc84da44ffd45c6617f5304a431e6ed808eadb90080ffefe4bc5d691b2909",
+  "privateSettingsCopied": false,
+  "sources": [
+    {
+      "path": "Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua",
+      "before": "5120B78208E08ECF42B46D00D05CF38D0910AD9423020E2ED12AADAF1D5FAAB2",
+      "after": "70F7FC23BCA1C75A9AB08EC1E50515D8966FA4C95DA352299951CE60D2A9F9BA"
+    },
+    {
+      "path": "tests/auction_restock_followup_logistics.lua",
+      "before": "C33465EDD4B1F19D10E31995A27D532B35BB259BE613DD862D480366F0D3B03E",
+      "after": "51E19076BB770A52107566329F8FDD3D960DA212981A65D10877B2381DBAFD84"
+    }
+  ],
+  "companionExecutionAfter": "D646886AE662959311E9E16A569FFB6C99DA129EF93F76C7C090F2FB21347906",
+  "desktop": {
+    "ownerCompanionChecks": 265,
+    "companionSuites": 18,
+    "companionSyntaxChecks": 43,
+    "pairedRendererTrials": 15,
+    "matchingWorkVectors": 45,
+    "knownFixtureFailure": "auction_restock_craft_settle reaches an unimplemented GetParent in its UI mock on both revisions"
+  },
+  "nativeVerification": "Pending actual player clicks and craft delivery."
+}

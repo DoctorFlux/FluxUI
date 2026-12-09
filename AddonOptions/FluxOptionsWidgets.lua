@@ -142,7 +142,7 @@ end
 function W.CreateHeader(parent)
     local row = CreateFrame("Button", nil, parent)
     row:SetHeight(38)
-    local text = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local text = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontNormal")
     text:SetPoint("LEFT", 30, 0)
     text:SetPoint("RIGHT", -12, 0)
     text:SetJustifyH("LEFT")
@@ -155,7 +155,7 @@ function W.CreateHeader(parent)
     local shade = row:CreateTexture(nil, "BACKGROUND")
     shade:SetAllPoints()
     Solid(shade, 0.28, 0.22, 0.12, 0.65)
-    local sign = row:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    local sign = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontNormalLarge")
     sign:SetPoint("LEFT", 12, 0)
     sign:SetText("-")
     row.SetExpanded = function(_, expanded) sign:SetText(expanded and "-" or "+") end
@@ -183,7 +183,7 @@ end
 function W.CreateDescription(parent)
     local row = CreateFrame("Frame", nil, parent)
     row:SetHeight(20)
-    local text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local text = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontHighlightSmall")
     text:SetPoint("TOPLEFT", 12, -4)
     text:SetJustifyH("LEFT")
     text:SetJustifyV("TOP")
@@ -225,7 +225,7 @@ function W.CreateEmpty(parent)
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetSize(440, 64)
     frame:SetPoint("TOPLEFT", 12, -12)
-    local text = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local text = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY", "GameFontDisableSmall")
     text:SetAllPoints()
     text:SetJustifyH("LEFT")
     text:SetText("No matching settings on this page. Choose another result in the sidebar or clear the search.")
@@ -248,7 +248,7 @@ end
 
 function W.CreateToggle(parent)
     local row = W.CreateRow(parent, W.ROW_H)
-    local label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    local label = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontHighlight")
     label:SetJustifyH("LEFT")
     label:SetJustifyV("MIDDLE")
     label:SetWordWrap(false)
@@ -363,7 +363,7 @@ end
 
 function W.CreateDropdown(parent)
     local row = W.CreateRow(parent, W.ROW_H)
-    local label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    local label = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontHighlight")
     label:SetJustifyH("LEFT")
     label:SetJustifyV("MIDDLE")
     label:SetWordWrap(false)
@@ -422,7 +422,7 @@ function W.CreateDropdown(parent)
                 -- Classic dropdowns may expose no Text parentKey. Measure rendered
                 -- swatches rather than treating their markup bytes as visible text.
                 if not markupMeasure then
-                    markupMeasure = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+                    markupMeasure = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontHighlight")
                     markupMeasure:Hide()
                 end
                 markupMeasure:SetText(text)
@@ -583,7 +583,7 @@ end
 
 function W.CreateSlider(parent, commitOnRelease)
     local row = W.CreateRow(parent, W.ROW_H)
-    local label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    local label = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontHighlight")
     label:SetJustifyH("LEFT")
     label:SetJustifyV("MIDDLE")
     label:SetWordWrap(false)
@@ -620,7 +620,7 @@ function W.CreateSlider(parent, commitOnRelease)
         slider:SetThumbTexture(thumb)
     end
 
-    local valueText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local valueText = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontHighlightSmall")
     valueText:SetPoint("RIGHT", slider, "LEFT", -8, 0)
     valueText:SetJustifyH("RIGHT")
     valueText:SetWidth(48)
@@ -732,7 +732,7 @@ end
 
 function W.CreateColor(parent)
     local row = W.CreateRow(parent, W.ROW_H)
-    local label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    local label = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontHighlight")
     label:SetJustifyH("LEFT")
     label:SetJustifyV("MIDDLE")
     label:SetWordWrap(false)
@@ -851,7 +851,7 @@ end
 
 function W.CreateButton(parent)
     local row = W.CreateRow(parent, W.ROW_H)
-    local label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    local label = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontHighlight")
     label:SetJustifyH("LEFT")
     label:SetJustifyV("MIDDLE")
     label:SetWordWrap(false)
@@ -920,7 +920,7 @@ end
 
 function W.CreateInput(parent)
     local row = W.CreateRow(parent, W.ROW_H)
-    local label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    local label = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontHighlight")
     label:SetJustifyH("LEFT")
     label:SetJustifyV("MIDDLE")
     label:SetWordWrap(false)
@@ -931,6 +931,7 @@ function W.CreateInput(parent)
     box:SetPoint("RIGHT", -12, 0)
     box:SetAutoFocus(false)
     box:SetFontObject(GameFontHighlightSmall)
+    if ns.Flux and ns.Flux.Theme then ns.Flux.Theme.TrackText(box) end
     box:SetTextInsets(6, 6, 0, 0)
     if box.SetBackdrop then
         box:SetBackdrop({
@@ -983,7 +984,7 @@ end
 function W.CreateMoreButton(parent)
     local row = CreateFrame("Button", nil, parent)
     row:SetHeight(28)
-    local text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local text = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontHighlightSmall")
     text:SetPoint("CENTER", 0, 0)
     row.text = text
     local function Paint()

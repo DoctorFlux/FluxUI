@@ -73,7 +73,8 @@ local function boot(db, remote, cons, current, moduleText)
     env.GetNormalizedRealmName = function() return "Realm" end
     env.GetTime = function() return 100 end
     env.time = function() return 100000 end
-    local inv = {Syndicator = {}, source = "builtin", snapshots = {}}
+    local inv = {Syndicator = {}, source = "builtin", snapshots = {},
+        HasWarband = function() return cons.WarbandBankActive end}
     inv.Store = {GetCurrentCharacterName = function() return current or "Current-Realm" end,
         GetCharacterFullName = function() return current or "Current-Realm", "Current", "Realm" end,
         GetDB = function() return db end}
@@ -153,6 +154,9 @@ for _, client in ipairs(clients) do
     if client[3] then
         check(db.Warband[1].bank[12] and count(db.Warband[1].bank[12][1]) == 10,
             label .. " account-bank mapping hydrated")
+    else
+        check(not next(db.Warband[1].bank) and db.Warband[1].money == 0,
+            label .. " unsupported account stock is not imported from provider history")
     end
 
     setCount(cur.bags[0][1], 20)

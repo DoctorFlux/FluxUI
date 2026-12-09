@@ -362,7 +362,7 @@ function FluxRaidVisuals.GetAuraDurationTextScale(width, height)
         -- sinks and their restricted text/geometry are never used as probes.
         local host = CreateFrame("Frame", nil, UIParent)
         host:Hide()
-        auraDurationProbe = host:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        auraDurationProbe = (_G.FluxThemeText or host.CreateFontString)(host, nil, "OVERLAY", "GameFontHighlightSmall")
         auraDurationProbe:SetWordWrap(false)
     end
     local measure = auraDurationProbe.GetUnboundedStringWidth or auraDurationProbe.GetStringWidth
@@ -433,7 +433,10 @@ function FluxRaidVisuals.GetAuraDurationFontObject(options)
     if not flags:find("OUTLINE", 1, true) then flags = flags == "" and "OUTLINE" or flags .. ",OUTLINE" end
     size = size * FluxRaidVisuals.GetAuraDurationFontScale(options)
     local signature = font .. ":" .. size .. ":" .. flags
-    if not auraDurationFontObject then auraDurationFontObject = CreateFont("FluxRaidAuraDurationFont") end
+    if not auraDurationFontObject then
+        auraDurationFontObject = CreateFont("FluxRaidAuraDurationFont")
+        if ns and ns.Flux and ns.Flux.Theme then ns.Flux.Theme.TrackText(auraDurationFontObject) end
+    end
     if signature ~= auraDurationFontSignature then
         auraDurationFontObject:SetFont(font, size, flags)
         auraDurationFontSignature = signature
@@ -1205,10 +1208,9 @@ function FluxRaidVisuals.SetHealthStatus(frame, mode, health, maximum, percent, 
     local fs = frame.statusText
     if not fs then return end
     local function secret(v) return issecretvalue and issecretvalue(v) end
-    local function formatted(format, ...) FluxRaidVisuals.SetUnitStatus(frame, format, ...) end
     if frame._fluxRaidMini and not frame._fluxExtraPet then
         if not secret(percent) and percent==nil then fs:Hide();return end
-        formatted("%.0f%%",percent);fs:Show();return
+        FluxRaidVisuals.SetUnitStatus(frame, "%.0f%%", percent);fs:Show();return
     end
     if not secret(connected) and connected == false then fs:SetText(PLAYER_OFFLINE or "Offline")
     elseif not secret(dead) and dead then fs:SetText(DEAD or "Dead")
@@ -1218,13 +1220,13 @@ function FluxRaidVisuals.SetHealthStatus(frame, mode, health, maximum, percent, 
         fs:SetText(health)
     elseif mode == "healthandpercent" then
         if not secret(percent) and percent == nil then fs:Hide(); return end
-        if not secret(health) and health == nil then formatted("%.0f%%", percent)
-        else formatted("%s / %.0f%%", health, percent) end
+        if not secret(health) and health == nil then FluxRaidVisuals.SetUnitStatus(frame, "%.0f%%", percent)
+        else FluxRaidVisuals.SetUnitStatus(frame, "%s / %.0f%%", health, percent) end
     elseif mode == "losthealth" and not secret(health) and not secret(maximum)
         and type(health) == "number" and type(maximum) == "number" then
         if maximum <= health then fs:Hide(); return end
-        formatted("-%s", maximum - health)
-    elseif secret(percent) or percent ~= nil then formatted("%.0f%%", percent)
+        FluxRaidVisuals.SetUnitStatus(frame, "-%s", maximum - health)
+    elseif secret(percent) or percent ~= nil then FluxRaidVisuals.SetUnitStatus(frame, "%.0f%%", percent)
     else fs:Hide(); return end
     fs:Show()
 end
@@ -1400,6 +1402,10 @@ function FluxRaidVisuals.ApplyCellChrome(frame, opts)
     FluxRaidVisuals.SetJoinedEdges(frame, frame._fluxJoinedEdges)
     local health = frame.healthBar or content
     local mini = frame._fluxRaidMini or fh < 28
+    if ns and ns.Flux and ns.Flux.Theme then
+        ns.Flux.Theme.TrackText(frame.name)
+        ns.Flux.Theme.TrackText(frame.statusText)
+    end
     if frame.name then
         frame.name:ClearAllPoints()
         frame.name:SetPoint("LEFT", health, "LEFT", 2, mini and 0 or 6)

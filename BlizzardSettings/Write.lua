@@ -193,40 +193,45 @@ end
 local queue = {}
 local flusher = CreateFrame("Frame")
 local panelHooked = false
+local panelWatch, panelWasShown
+
+local function FlushAfterHide()
+	-- IsShown() is still true during OnHide. The Forever watcher fires
+	-- once the panel is already hidden, and After(0) stays safe there too.
+	C_Timer.After(0, Write.Flush)
+end
 
 local function HookSettingsPanel()
 	if panelHooked or not SettingsPanel then
 		return
 	end
-	panelHooked = true
-	local function FlushAfterHide()
-		-- IsShown() is still true during OnHide. The Forever watcher fires
-		-- once the panel is already hidden, and After(0) stays safe there too.
-		C_Timer.After(0, Write.Flush)
-	end
 	local client = Flux.Client
 	if client and (client.isCamelot or client.isForever) then
-		local was = SettingsPanel:IsShown() and true or false
-		local watch = CreateFrame("Frame")
-		watch:SetScript("OnUpdate", function()
-			if not SettingsPanel or not SettingsPanel.IsShown then
-				return
-			end
-			local shown = SettingsPanel:IsShown() and true or false
-			if shown == was then
-				return
-			end
-			was = shown
-			if not shown then
-				FlushAfterHide()
-			end
-		end)
+		if not next(queue) or (panelWatch and panelWatch:IsShown()) then return end
+		panelWasShown = SettingsPanelShown()
+		if not panelWatch then
+			local watch = CreateFrame("Frame")
+			panelWatch = watch
+			watch:SetScript("OnUpdate", function()
+				-- Watch every pending close, including while combat or Edit Mode
+				-- holds a queued write. An empty queue needs no frame callbacks.
+				if not next(queue) then
+					watch:Hide()
+					return
+				end
+				local panel = SettingsPanel
+				if not panel or not panel.IsShown then return end
+				local shown = panel:IsShown() and true or false
+				if shown == panelWasShown then return end
+				panelWasShown = shown
+				if not shown then FlushAfterHide() end
+			end)
+		end
+		panelWatch:Show()
 		return
 	end
-	if not SettingsPanel.HookScript then
-		panelHooked = false
-		return
-	end
+	if not SettingsPanel.HookScript then return end
+	panelHooked = true
 	SettingsPanel:HookScript("OnHide", FlushAfterHide)
 end
 
@@ -244,7 +249,9 @@ end
 --- Run fn now if writes are allowed, else queue it under key (one entry per key).
 function Write.Run(key, fn)
 	if Write.CanWriteNow() then
-		queue[key] = nil
+		-- A nil write for an absent valid key can rehash the queue during Flush on Lua 5.1.
+		-- Let Lua still reject nil and NaN keys at the original assignment.
+		if queue[key] ~= nil or key == nil or key ~= key then queue[key] = nil end
 		return RunNow(fn)
 	end
 	queue[key] = fn

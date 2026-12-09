@@ -1,19 +1,28 @@
 -- Production Syndicator adapter, inventory fan-out and consumable selection listener.
 local source = arg[1] or "Inventory/Syndicator/Adapter.lua"
+local bestSource = arg[2] or "Inventory/FluxConsumableBest/FluxConsumableBest.lua"
 local checks, failed = 0, 0
 local function check(ok, label)
  checks = checks + 1
  if not ok then failed = failed + 1; print("FAIL " .. label) end
 end
 local kinds = { "food", "water", "healPotion", "manaPotion", "bandage" }
-local function boot(kind, client)
- local h = { now = 100, timers = {}, callbacks = {}, scans = 0 }
+local function boot(kind, client, unsupportedUnitEvents)
+ local h = { now = 100, timers = {}, callbacks = {}, scans = 0, frames = {} }
  local env = setmetatable({}, { __index = _G }); env._G = env
  env.GetTime = function() return h.now end
  env.SlashCmdList = {}
  env.C_Timer = { After = function(delay, fn) h.timers[#h.timers + 1] = { due = h.now + delay, fn = fn } end }
  env.CreateFrame = function()
-  return { SetScript = function() end, RegisterEvent = function() end }
+  local frame = { events = {} }
+  function frame:SetScript(key, fn) self[key] = fn end
+  function frame:RegisterEvent(event) self.events[event] = true end
+  function frame:RegisterUnitEvent(event, unit)
+   if unsupportedUnitEvents then error("unit registration unavailable") end
+   self.events[event] = unit
+  end
+  h.frames[#h.frames + 1] = frame
+  return frame
  end
  local flux = { Cap = {}, Client = { isRetail = client == "retail" or client == "forever",
   isForever = client == "forever", isAnyClassic = client ~= "retail" and client ~= "forever" }, Module = { Register = function() end },
@@ -40,7 +49,7 @@ local function boot(kind, client)
   KINDS = kinds, Persist = { GetRoot = function() end }, VendorMemory = { HookMerchantIndex = function() end } }
  env.FluxConsumableBest = best
  env.FluxItemClass = { GetStatic = function(id) return { classID = id < 900 and 0 or 2 } end }
- assert(loadfile("Inventory/FluxConsumableBest/FluxConsumableBest.lua", "t", env))()
+ assert(loadfile(bestSource, "t", env))()
  best.RequestRecompute = function() h.scans = h.scans + 1; best._dirty = false end
  best.Init()
  local latest
@@ -59,10 +68,30 @@ local function boot(kind, client)
   return latest
  end
  h.inv, h.adapter = inv, adapter
+ function h.unitEvent(event, unit, ...)
+  local dispatched = 0
+  for _, frame in ipairs(h.frames) do
+   local registration = frame.events[event]
+   if frame.OnEvent and (registration == true or registration == unit) then
+    frame:OnEvent(event, unit, ...)
+    dispatched = dispatched + 1
+   end
+  end
+  return dispatched
+ end
  h.callbacksCount = function() local n = 0; for _ in pairs(h.callbacks) do n = n + 1 end; return n end
  return h
 end
 for _, client in ipairs({ "retail", "forever", "era", "anniversary", "mists" }) do
+ local pools = boot("water", client)
+ local fallback = boot("water", client, true)
+ for _, event in ipairs({ "UNIT_MAXHEALTH", "UNIT_MAXPOWER" }) do
+  check(pools.unitEvent(event, "target", "MANA") == 0, client .. ": target pool update stays out of selector")
+  check(pools.unitEvent(event, "player", "MANA") == 1, client .. ": player pool update still dispatches")
+  check(fallback.unitEvent(event, "target", "MANA") == 1, client .. ": unsupported native unit filter uses guarded fallback")
+  check(fallback.unitEvent(event, "player", "MANA") == 1, client .. ": fallback also receives player pool updates")
+ end
+ check(pools.scans == 2 and fallback.scans == 2, client .. ": only player pool updates refresh selection")
 for _, kind in ipairs(kinds) do
  local h = boot(kind, client)
  h.pulse({ { itemID = 100, itemCount = 5 }, { itemID = 200, itemCount = 2 } }, 0)

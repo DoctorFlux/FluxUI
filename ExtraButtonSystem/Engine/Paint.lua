@@ -252,6 +252,10 @@ function Paint.UpdateEmpty(btn)
 		return
 	end
 	local empty = btn.WEmptyBG
+	if btn.Widget and btn.Widget._fluxBlockSlot then
+		empty:Hide()
+		return
+	end
 	if btn.ActionType == "pet" or btn.ActionType == "shapeshift" then
 		empty:Hide()
 		return
@@ -1407,6 +1411,8 @@ local function EnsureCooldownFrame(btn)
 	if not cd or not widget then
 		return nil
 	end
+	local theme = Flux.Theme
+	if theme and theme.TrackCountdown then theme.TrackCountdown(cd, btn.kind == "strip") end
 	local icon = btn.WIcon or widget.icon or widget.Icon
 	cd:ClearAllPoints()
 	if icon then
@@ -3493,11 +3499,15 @@ function Paint.UpdateGlow(btn)
 			spellId = last
 		end
 	end
-	if G.EnsureSecureAura and not (InCombatLockdown and InCombatLockdown()) then
+	if Flux.Client and Flux.Client.isForever and G.EnsureSecureAura
+		and not (InCombatLockdown and InCombatLockdown()) then
 		local body = btn.MacroBody or btn.ActionValue
-		local eligible = (G.IsSecureAuraSpell and G.IsSecureAuraSpell(spellId))
-			or (G.MayShowSecureAuraText and G.MayShowSecureAuraText(body))
-		G.EnsureSecureAura(widget, eligible)
+		local auras = {}
+		if G.CollectSecureAuraSpell then G.CollectSecureAuraSpell(spellId, auras) end
+		if G.CollectSecureAuraText then G.CollectSecureAuraText(body, auras) end
+		if next(auras) or widget._fluxSaoScreenGlow then
+			G.EnsureSecureAura(widget, auras)
+		end
 	end
 	if G.SyncSecureAura then
 		G.SyncSecureAura(widget, spellId, not widget._fluxBadgeCombatVisHidden)

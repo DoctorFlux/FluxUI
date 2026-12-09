@@ -114,6 +114,65 @@ do
         "combat surface creation is rejected before any protected mutation")
 end
 
+-- Flux-only surfaces never register with Blizzard's native collector.
+do
+    local baseline
+    for i, flag in ipairs(arg) do
+        if flag == "--collector-source" then baseline = arg[i + 1] end
+    end
+    local clients = {
+        { name = "Retail", isRetail = true, isPostDF = true },
+        { name = "Forever", isRetail = true, isPostDF = true, isForever = true },
+        { name = "Classic progression", isAnyClassic = true },
+        { name = "Classic Era", isAnyClassic = true, isEra = true },
+        { name = "Anniversary", isAnyClassic = true, isAnniversary = true },
+    }
+    for _, client in ipairs(clients) do
+        local flux = { Bars = { NUM_NATIVE = 12, secureReady = true, CONFIG = { buttonSize = 44 } },
+            Client = client, EBS = {} }
+        local env = envFor(flux)
+        local collectorWrites, registrations = 0, 0
+        local native = env.CreateFrame("CheckButton", "ActionButton1", env.UIParent)
+        local collector = { frames = { native } }
+        function collector:RegisterFrame(frame)
+            registrations = registrations + 1
+            self.frames[#self.frames + 1] = frame
+        end
+        function collector:UnregisterFrame() collectorWrites = collectorWrites + 1 end
+        collector.UnregisterEvent = collector.UnregisterFrame
+        env.ActionBarButtonEventsFrame = collector
+        env.ActionBarActionEventsFrame = { UnregisterAllEvents = function() collectorWrites = collectorWrites + 1 end }
+        local create = env.CreateFrame
+        env.CreateFrame = function(kind, name, parent, template)
+            local frame = create(kind, name, parent)
+            if template and template:find("ActionBarButtonTemplate", 1, true) then collector:RegisterFrame(frame) end
+            if frame.name == "FluxCollectorTest" or frame.name == "FluxCollectorExtra" then frame.template = template end
+            return frame
+        end
+        local function owner(path)
+            if baseline then
+                assert(loadfile(baseline .. "/" .. path, "t", env))("_FluxUI", { Flux = flux })
+            else
+                module(path, env, flux)
+            end
+        end
+        owner("Core/API/Action.lua")
+        owner("Bars/Hosts.lua")
+        owner("Bars/Vehicle.lua")
+        owner("ExtraButtonSystem/Engine/Widget.lua")
+        flux.EBS.Widget.Attach = function(frame) return { Widget = frame } end
+        local host = flux.Bars.Hosts.CreateSurface(1, "main", "FluxCollectorTest", env.UIParent)
+        local extra = flux.EBS.Widget.Create(env.UIParent, { kind = "strip", name = "FluxCollectorExtra" })
+        local template = "ActionButtonTemplate, SecureActionButtonTemplate"
+        check(host and host.template == template and extra and extra.Widget.template == template,
+            client.name .. ": both action surfaces use the artwork and secure button templates")
+        check(registrations == 0 and #collector.frames == 1 and collector.frames[1] == native,
+            client.name .. ": Flux surfaces never register with Blizzard's action collector")
+        check((collectorWrites == 0) == not not client.isPostDF,
+            client.name .. ": modern collector notifications stay native and legacy suppression is preserved")
+    end
+end
+
 -- Failed layout cannot mark startup complete or retire the native controls.
 do
     local flux = { Bars = { CONFIG = { strata = "MEDIUM", level = 5, scale = 1 } } }

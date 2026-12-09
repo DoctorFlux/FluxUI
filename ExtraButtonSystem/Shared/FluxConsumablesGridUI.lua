@@ -548,7 +548,7 @@ end
 
 function GridUI.CreateSection(parent, title, hint, dropKind, handlers)
     local section = { cells = {}, hintText = hint or "" }
-    section.header = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    section.header = (_G.FluxThemeText or parent.CreateFontString)(parent, nil, "OVERLAY", "GameFontNormalSmall")
     section.header:SetText(title)
     section.header:SetTextColor(1, 0.82, 0)
 
@@ -563,7 +563,7 @@ function GridUI.CreateSection(parent, title, hint, dropKind, handlers)
     if dropKind then
         GridUI.BindDropBoxHandlers(section.box, dropKind, handlers)
     end
-    section.box._hint = section.box:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    section.box._hint = (_G.FluxThemeText or section.box.CreateFontString)(section.box, nil, "OVERLAY", "GameFontDisableSmall")
     section.box._hint:SetPoint("CENTER")
     section.box._hint:SetJustifyH("CENTER")
     section.box._hint:SetText(hint or "")
@@ -679,7 +679,7 @@ function GridUI.AttachCooldownOverlay(cell)
     cooldown:Hide()
     cell.cooldown = cooldown
 
-    local timerText = cell:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+    local timerText = (_G.FluxThemeText or cell.CreateFontString)(cell, nil, "OVERLAY", "NumberFontNormal")
     timerText:SetPoint("CENTER", cell._icon, "CENTER", 0, 0)
     timerText:SetJustifyH("CENTER")
     timerText:Hide()
@@ -834,12 +834,12 @@ function GridUI.SetupCellChrome(cell, opts)
     end
     cell._icon = icon
 
-    local countStr = cell:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local countStr = (_G.FluxThemeText or cell.CreateFontString)(cell, nil, "OVERLAY", "GameFontNormalSmall")
     countStr:SetText("0/0")
     GridUI.ConfigureCellCountString(countStr)
     cell._countStr = countStr
 
-    local bankCountStr = cell:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local bankCountStr = (_G.FluxThemeText or cell.CreateFontString)(cell, nil, "OVERLAY", "GameFontDisableSmall")
     bankCountStr:Hide()
     GridUI.ConfigureCellBankCountString(bankCountStr)
     cell._bankCountStr = bankCountStr

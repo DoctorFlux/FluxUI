@@ -586,6 +586,10 @@ local bindingChords
 local clearPushes = {}
 local clearMousePresses = {}
 local function HasPollableTrinketBinding()
+    local state = TM.VisibilityState
+    -- These layouts leave both override bindings unassigned. Mouse and
+    -- wheel feedback can still wake the watcher for their own release.
+    if state == "none" or state == "bag_only" then return false end
     return bindingChords and (#bindingChords[1] > 0 or #bindingChords[2] > 0)
 end
 
@@ -704,6 +708,7 @@ function TM.WidgetForTrinketBind(bindIndex)
 end
 
 local function WidgetBindHeld(widget)
+    if not HasPollableTrinketBinding() then return false end
     for i = 1, 2 do
         if BindingIsDown(i) and TM.WidgetForTrinketBind(i) == widget then
             return true
@@ -883,17 +888,24 @@ keyPushWatch:SetScript("OnEvent", function(_, event)
 end)
 
 keyPushWatch:SetScript("OnUpdate", function()
-    local now = (GetTime and GetTime()) or 0
     local held1, held2
-    for i = 1, 2 do
-        if BindingIsDown(i) then
-            local widget = TM.WidgetForTrinketBind(i)
-            if widget then
-                if i == 1 then held1 = widget else held2 = widget end
-                NoteTrinketPushed(widget, "key")
+    local pollBindings = HasPollableTrinketBinding()
+    if pollBindings then
+        for i = 1, 2 do
+            if BindingIsDown(i) then
+                local widget = TM.WidgetForTrinketBind(i)
+                if widget then
+                    if i == 1 then held1 = widget else held2 = widget end
+                    NoteTrinketPushed(widget, "key")
+                end
             end
         end
     end
+    if not next(presses) then
+        if not pollBindings then keyPushWatch:Hide() end
+        return
+    end
+    local now = (GetTime and GetTime()) or 0
     local toClear = clearPushes
     wipe(toClear)
     for widget, rec in pairs(presses) do
@@ -976,12 +988,12 @@ end
 
 -- /use 13 parses as remainder "13" (a spell id). Pin the paperdoll item so
 -- Extra paint does not show that spell after SetAction/TranslateMacro.
-function TM.SyncEquippedFace(button)
+function TM.SyncEquippedFace(button, itemID)
     if not button then
         return
     end
     local slot = button.inventorySlot
-    local itemID = slot and GetInventoryItemID and GetInventoryItemID("player", slot)
+    itemID = itemID or (slot and GetInventoryItemID and GetInventoryItemID("player", slot))
     if button._fluxManagedFaceItemId ~= itemID then
         -- Empty slots paint outside Extra Paint. Re-equipping the same item
         -- must invalidate its cached white tint and any in-flight press color.
@@ -1532,12 +1544,12 @@ end
 
 --- Equipped slots: Extra Paint usable tint. Do not flip ActionType to item
 --- (clicks stay /use 13|14). Empty slots desaturate.
-function TM.ApplyTrinketUsability(button)
+function TM.ApplyTrinketUsability(button, equippedItemID)
     if not button then
         return
     end
     local icon = TM.EnsureUsabilityTextureRefs(button)
-    TM.SyncEquippedFace(button)
+    TM.SyncEquippedFace(button, equippedItemID)
     local EBS = FluxEBS()
     local Paint = EBS and EBS.Paint
     if Paint and button.ItemId then
@@ -1680,8 +1692,22 @@ end
 function TM.UpdateAllCooldowns()
     if not TM.Buttons then return end
     for _, button in pairs(TM.Buttons) do
-        TM.UpdateTrinketCooldown(button)
-        TM.ApplyTrinketUsability(button)
+        local EBS = FluxEBS()
+        local Paint = EBS and EBS.Paint
+        local itemID
+        if Paint and Paint.UpdateLiveFace and button.inventorySlot and button._fluxManagedFaceItemId
+            and GetInventoryItemID then
+            local equipped = GetInventoryItemID("player", button.inventorySlot)
+            if not (issecretvalue and issecretvalue(equipped))
+                and equipped == button._fluxManagedFaceItemId and equipped == button.ItemId then
+                itemID = equipped
+            end
+        end
+        -- The live face also paints the slot cooldown for a settled item.
+        if not itemID then
+            TM.UpdateTrinketCooldown(button)
+        end
+        TM.ApplyTrinketUsability(button, itemID)
     end
 end
 
@@ -1727,6 +1753,11 @@ local function GetTrinketEquipSlot(itemID)
     end
     local _, _, _, _, _, _, _, _, equipSlot = ItemInfo(itemID)
     return equipSlot
+end
+
+local function CompareTrinketLocation(a, b)
+    if a.bag ~= b.bag then return a.bag < b.bag end
+    return a.slot < b.slot
 end
 
 function TM.ScanBagsForTrinkets()
@@ -1777,7 +1808,7 @@ function TM.ScanBagsForTrinkets()
         end
     end
     if uniqueItems then
-        local trinkets = {}
+        local trinkets
         for itemID, rec in pairs(uniqueItems) do
             local equipSlot = GetTrinketEquipSlot(itemID)
             if equipSlot == "INVTYPE_TRINKET" then
@@ -1787,24 +1818,23 @@ function TM.ScanBagsForTrinkets()
                 else
                     bag, slot = rec.bag, rec.slot
                 end
+                trinkets = trinkets or {}
                 trinkets[#trinkets + 1] = { id = itemID, bag = bag, slot = slot }
             end
         end
-        table.sort(trinkets, function(a, b)
-            if a.bag ~= b.bag then return a.bag < b.bag end
-            return a.slot < b.slot
-        end)
+        if not trinkets then
+            TM.NumberOfTrinkets = 0
+            return
+        end
+        if #trinkets > 1 then
+            table.sort(trinkets, CompareTrinketLocation)
+        end
         for i = 1, #trinkets do
             if idx > TM.MaxTrinketMenuButtons then break end
             local t = trinkets[i]
             local itemName, _, _, _, _, _, _, _, _, itemTexture = ItemInfo(t.id)
-            TM.BaggedTrinkets[idx] = {
-                id = t.id,
-                bag = t.bag,
-                slot = t.slot,
-                name = itemName,
-                texture = itemTexture
-            }
+            t.name, t.texture = itemName, itemTexture
+            TM.BaggedTrinkets[idx] = t
             TM._trinketBagCacheByItemID[t.id] = { bag = t.bag, slot = t.slot }
             if itemName then
                 TM._trinketBagCacheByName[itemName] = { bag = t.bag, slot = t.slot }

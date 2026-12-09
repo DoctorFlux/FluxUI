@@ -23,71 +23,254 @@ local function SplitKey(key)
 	return key:match("^(.+)%-([^-]+)$")
 end
 
-local function FoldGoldId(name, realm)
-	if type(name) ~= "string" or name == "" then
-		return nil
+local function Text(value)
+	if type(value) == "string" then
+		local trimmed = value:match("^%s*(.-)%s*$")
+		if trimmed ~= "" and trimmed ~= "?" then return trimmed end
 	end
-	name = name:gsub("%s+", "-"):lower()
-	realm = tostring(realm or ""):gsub("%s+", ""):gsub("%-+", ""):lower()
-	return name .. "@" .. realm
 end
 
-local function GoldVisible(details, fullName)
-	if Store.IsGoldDeleted and Store.IsGoldDeleted(fullName) then
-		return false
-	end
-	if details and details.show and details.show.gold == false then
-		return false
-	end
-	return true
+local function RegionalNames()
+	local names = Flux.PlayerName
+	return names and names.UsesRegionalUniqueNames and names.UsesRegionalUniqueNames()
 end
 
-function Ledger.GetGoldRows()
-	local rows = {}
-	local seen = {}
-	local names = Store.GetAllCharacters()
-	for i = 1, #names do
-		local full = names[i]
-		local char = Store.GetCharacter(full)
-		if type(char) == "table" then
-			local details = char.details or {}
-			if GoldVisible(details, full) then
-				local name = details.character
-				local realmN = details.realmNormalized
-				if not name or not realmN then
-					name, realmN = SplitKey(full)
+function Ledger.FoldRealm(realm)
+	return (Text(realm) or ""):gsub("[%s%-]+", ""):lower()
+end
+
+local function FoldName(name)
+	return name:gsub("%s*%-%s*", "-"):gsub("%s+", "-"):lower()
+end
+
+local function CharacterIdentity(key, details, regional)
+	details = details or {}
+	local name = Text(details.character)
+	local realm = Text(details.realmNormalized)
+	if not name or not realm then
+		local keyName, keyRealm = SplitKey(key)
+		name = name or Text(keyName)
+		realm = realm or Text(keyRealm) or Text(details.realm)
+	end
+	if not name then return nil end
+	local foldedName = FoldName(name)
+	if regional then return foldedName, name, realm end
+	local foldedRealm = Ledger.FoldRealm(realm)
+	if foldedRealm ~= "" then return foldedName .. "@" .. foldedRealm, name, realm end
+end
+
+function Ledger.GetCharacterIdentity(key, details)
+	return CharacterIdentity(key, details, RegionalNames())
+end
+
+local rulesets = { pve = "PvE", pvp = "PvP", rp = "RP", rppvp = "RPPvP", hc = "HC" }
+
+function Ledger.GetCurrentRuleset()
+	if not RegionalNames() then return nil end
+	local rule = Enum and Enum.GameRule
+	local active = C_GameRules and C_GameRules.IsGameRuleActive
+	if not (rule and active and rule.PvPRuleset and rule.RPRuleset and rule.HardcoreRuleset) then return nil end
+	if active(rule.PvPRuleset) then return active(rule.RPRuleset) and "RPPvP" or "PvP" end
+	if active(rule.RPRuleset) then return "RP" end
+	if active(rule.HardcoreRuleset) then return "HC" end
+	return "PvE"
+end
+
+local function ProviderKeyRank(key, details, regional, separator)
+	if not regional then return 0 end
+	local name, realm = SplitKey(key)
+	local rank = rulesets[Ledger.FoldRealm(realm)] and 1 or 0
+	if type(details.class) == "number" then rank = rank + 2 end
+	if name and separator and name:find(separator, 1, true) then rank = rank + 1 end
+	return rank
+end
+
+-- Used at provider handoff and on demand by the tooltip/options. Amount is
+-- deliberately absent from the ranking: a recent zero or spend is valid.
+function Ledger.IndexGoldCharacters(records, provider, currentKey, onlyIdentity)
+	local keys, ranks, dates, aliases = {}, {}, {}, {}
+	local regional = RegionalNames()
+	local separator = regional and Flux.PlayerName.GetSurnameSeparator and Flux.PlayerName.GetSurnameSeparator()
+	for key, record in pairs(records) do
+		if type(record) == "table" and type(key) == "string" then
+			local details = type(record.details) == "table" and record.details or {}
+			local id = CharacterIdentity(key, details, regional)
+			if id and (not onlyIdentity or id == onlyIdentity) then
+				local rank = ProviderKeyRank(key, details, regional, separator)
+				local date = not provider and tonumber(record.goldSeenAt) or 0
+				local old = keys[id]
+				if not old or key == currentKey or (old ~= currentKey and (date > dates[id]
+					or (date == dates[id] and (rank > ranks[id] or (rank == ranks[id] and key < old))))) then
+					keys[id], ranks[id], dates[id] = key, rank, date
 				end
-				local money = tonumber(char.money) or 0
-				local id = FoldGoldId(name, realmN)
-				local prev = id and seen[id]
-				if prev then
-					if money > (prev.m or 0) then
-						prev.m = money
-					end
-					if (not prev.name or prev.name == "?") and name then
-						prev.name = name
-					end
-				else
-					local row = {
-						key = full,
-						name = name or "?",
-						realm = details.realm or realmN,
-						realmN = realmN,
-						faction = details.faction,
-						classFile = details.className,
-						raceFile = details.race,
-						sex = details.sex,
-						m = money,
-					}
-					rows[#rows + 1] = row
-					if id then
-						seen[id] = row
-					end
+				local first = not onlyIdentity and regional and id:match("^([^-]+)-.+$")
+				if first and aliases[first] ~= id then
+					if aliases[first] == nil then aliases[first] = id else aliases[first] = false end
 				end
 			end
 		end
 	end
+	return keys, aliases
+end
+
+function Ledger.GetProviderExportKey(key, record)
+	local details = record.details or {}
+	local _, name, realm = Ledger.GetCharacterIdentity(key, details)
+	if not name then return key end
+	if RegionalNames() then
+		local _, keyRealm = SplitKey(key)
+		local ruleset = rulesets[Ledger.FoldRealm(details.goldRuleset or realm)] or rulesets[Ledger.FoldRealm(keyRealm)]
+		if not ruleset then return nil end
+		local separator = Flux.PlayerName.GetSurnameSeparator and Flux.PlayerName.GetSurnameSeparator() or "-"
+		name = name:gsub("%s*%-%s*", "-"):gsub("%s+", "-")
+		return name:gsub("-", function() return separator end) .. "-" .. ruleset, ruleset
+	end
+	return key
+end
+
+local function GoldSettings()
+	local db = _G.FluxUIGoldLedger
+	if type(db) ~= "table" then
+		db = {}
+		_G.FluxUIGoldLedger = db
+	end
+	if type(db.hiddenIdentities) ~= "table" then db.hiddenIdentities = {} end
+	return db
+end
+
+function Ledger.ImportLegacyGold(db)
+	if db.LegacyGoldImported then return end
+	local settings = GoldSettings()
+	local keys, aliases = Ledger.IndexGoldCharacters(db.Characters, false)
+	local previous = db.SyndicatorSync and db.SyndicatorSync.data
+	local candidates = {}
+	for _, field in ipairs({ "chars", "c" }) do
+		for key, row in pairs(type(settings[field]) == "table" and settings[field] or {}) do
+			if type(key) == "string" and type(row) == "table" then
+				local name, realm = key:match("^([^@]+)@(.+)$")
+				if not name then name, realm = key:match("^([^%z]+)%z([^%z]+)$") end
+				local savedName = Text(row.name)
+				if name and savedName and FoldName(name) ~= FoldName(savedName) and FoldName(realm) == FoldName(savedName) then
+					name, realm = realm, name
+				end
+				local details = { character = row.name or name, realm = row.realm,
+					realmNormalized = row.realmN or realm or row.realm, faction = row.faction,
+					className = row.classFile, race = row.raceFile, sex = row.sex,
+					show = { inventory = true, gold = true } }
+				local id, display, normalized = Ledger.GetCharacterIdentity(key, details)
+				local money = tonumber(row.m or row.money or row.copper or row.amount)
+				local date = tonumber(row.t) or 0
+				local deleted = type(settings.deleted) == "table" and settings.deleted[key]
+				local old = id and candidates[id]
+				if id and normalized and money and money >= 0 and not deleted
+					and not keys[id] and aliases[id] == nil and not (previous and row.source == "Syndicator")
+					and (not old or date > old.date or (date == old.date and key < old.legacyKey)) then
+					details.character, details.realmNormalized = display, normalized
+					details.realm = details.realm or normalized
+					candidates[id] = { key = display:gsub("%s+", "-") .. "-" .. normalized, legacyKey = key,
+						date = date, money = math.floor(money), details = details }
+				end
+			end
+		end
+	end
+	for _, row in pairs(candidates) do
+		if not db.Characters[row.key] then
+			db.Characters[row.key] = { money = row.money, details = row.details }
+		end
+	end
+	db.LegacyGoldImported = true
+end
+
+function Ledger.HideGoldCharacter(id)
+	if type(id) ~= "string" or id == "" then return false end
+	GoldSettings().hiddenIdentities[id] = true
+	return true
+end
+
+function Ledger.ShowGoldCharacter(id)
+	if type(id) ~= "string" or id == "" then return false end
+	GoldSettings().hiddenIdentities[id] = false
+	return true
+end
+
+local lastObservedID, lastObservedMoney
+function Ledger.ObserveCurrentGold(money, enteringWorld)
+	if money == nil then money = Ledger.ReadCurrentMoney() end
+	if not Ledger.IsMoney(money) then return end
+	local key, name, realm = Store.GetCharacterFullName()
+	local id = Ledger.GetCharacterIdentity(key, { character = name, realmNormalized = realm })
+	if not id or (not enteringWorld and id == lastObservedID and money == lastObservedMoney) then return end
+	lastObservedID, lastObservedMoney = id, money
+	local settings = GoldSettings()
+	local current = Store.GetCurrentCharacter()
+	local show = current and current.details and current.details.show
+	local deleted = settings.deleted
+	if settings.hiddenIdentities[id] or (show and show.gold == false)
+		or (type(deleted) == "table" and (deleted[key] or deleted[Store.GetCurrentCharacterName()])) then
+		settings.hiddenIdentities[id] = false
+	end
+	return true
+end
+
+function Ledger.GetGoldRows(includeHidden)
+	local db = Store.GetSyncDB()
+	Ledger.ImportLegacyGold(db)
+	local provider = Store.UsesSyndicator()
+	local currentKey = Store.GetCurrentCharacterName()
+	local key, name, realm = Store.GetCharacterFullName()
+	local currentID = Ledger.GetCharacterIdentity(key, { character = name, realmNormalized = realm })
+	local records = {}
+	for _, full in ipairs(Store.GetAllCharacters()) do records[full] = Store.GetCharacter(full) end
+	if provider and db.SyndicatorSync and db.SyndicatorSync.deferredCharacters then
+		local providerKeys = Ledger.IndexGoldCharacters(records, true, currentKey)
+		for full in pairs(db.SyndicatorSync.deferredCharacters) do
+			local record = db.Characters[full]
+			local id = record and Ledger.GetCharacterIdentity(full, record.details)
+			if id and not providerKeys[id] then records[full] = record end
+		end
+	end
+	if currentID and not records[currentKey] then
+		currentKey = currentKey or key
+		local _, class = UnitClass("player")
+		local _, race = UnitRace("player")
+		records[currentKey] = { details = { character = name, realmNormalized = realm,
+			realm = GetRealmName(), className = class, race = race, sex = UnitSex("player"),
+			faction = UnitFactionGroup("player") } }
+	end
+	local keys, aliases = Ledger.IndexGoldCharacters(records, provider, currentKey)
+	local settings = GoldSettings()
+	local deleted = type(settings.deleted) == "table" and settings.deleted or {}
+	local liveMoney = Ledger.ReadCurrentMoney()
+	local rows = {}
+	for id, full in pairs(keys) do
+		-- Old Forever data sometimes only recorded the given name.
+		if aliases[id] == nil then
+			local char = records[full]
+			local details = char.details or {}
+			local isCurrent = id == currentID
+			local hidden = settings.hiddenIdentities[id]
+			local visible = hidden == false or (hidden == nil and (isCurrent or
+				(not deleted[full] and (not details.show or details.show.gold ~= false))))
+			local money = isCurrent and liveMoney or tonumber(char.money)
+			if (visible or includeHidden) and money then
+				local _, display, normalized = Ledger.GetCharacterIdentity(full, details)
+				rows[#rows + 1] = { key = id, name = display, realm = details.realm or normalized,
+					realmN = details.goldRuleset or normalized, faction = details.faction, classFile = details.className,
+					raceFile = details.race, sex = details.sex, m = money, isCurrent = isCurrent, hidden = not visible }
+			end
+		end
+	end
 	return rows
+end
+
+function Ledger.IsMoney(money)
+	return type(money) == "number" and not (issecretvalue and issecretvalue(money)) and money >= 0 and money < math.huge
+end
+
+function Ledger.ReadCurrentMoney()
+	if not GetMoney then return nil end
+	local money = GetMoney()
+	if Ledger.IsMoney(money) then return money end
 end
 
 function Ledger.GetCurrentMoney()

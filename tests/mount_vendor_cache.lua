@@ -132,4 +132,42 @@ for _,model in ipairs({{"era",1,true,false},{"anniversary",2,false,true},{"live"
         check(updates==before and e.Module._pendingUpdate,"combat entered before delayed callback defers paint")
     end
 end
+do
+    for _, strictAt in ipairs({ 4, 28, false }) do
+        local e = env()
+        local callback, pending
+        local ids, reads = {}, 0
+        for id = 1, 32 do ids[id] = id end
+        e.CreateFrame = function()
+            return {
+                RegisterEvent = function() end,
+                SetScript = function(_, script, fn)
+                    if script == "OnEvent" then callback = fn end
+                end,
+            }
+        end
+        e.C_Timer.After = function(delay, fn)
+            check(delay == 0.2, "mount defaults retain their collection-event delay")
+            pending = fn
+        end
+        e.C_MountJournal = {
+            GetMountIDs = function() return ids end,
+            GetMountInfoByID = function(id)
+                reads = reads + 1
+                return "Mount " .. id, 1000 + id, nil, nil, true, 0, nil, false, nil, false, true
+            end,
+            GetMountInfoExtraByID = function(id)
+                return nil, nil, nil, nil, id == strictAt and 230 or 248
+            end,
+        }
+        assert(load(config, "@SmartMount-defaults", "t", e))()
+        callback(nil, "NEW_MOUNT_ADDED")
+        pending()
+        local cfg = e.FluxNonCombatGridDB.global.mountConfig
+        local ground = "Mount " .. (strictAt or 1)
+        check(cfg.ground == ground and cfg.groundMulti == ground, "strict ground beats the dual-use fallback")
+        check(cfg.flying == "Mount 1" and cfg.flyingMulti == "Mount 1", "first flying row retains priority")
+        check(reads == (strictAt or #ids), "stop journal traversal only when both preferred defaults are resolved")
+    end
+end
 print(("Mount vendor/cache/timer: %d checks; 4 locales, vendor factions, absent/readiness, 5 client gates PASS"):format(checks))

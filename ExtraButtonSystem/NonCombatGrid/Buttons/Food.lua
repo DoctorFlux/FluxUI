@@ -1,5 +1,6 @@
 --[[ ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua — Inventory-backed ]]
 
+local _, ns = ...
 FluxNCFood = FluxNCFood or {}
 local Module = FluxNCFood
 
@@ -153,6 +154,19 @@ function Module.GetPreferRecuperate()
         return true
     end
     return false
+end
+
+if type(ns) == "table" then
+    local prefer, has, spellID = Module.GetPreferRecuperate, Module.HasRecuperate, Module.GetRecuperateSpellId
+    function ns.QueryOwnedRecuperatePreference(food)
+        if food ~= Module or getmetatable(food) ~= nil or rawget(food, "GetPreferRecuperate") ~= prefer
+            or rawget(food, "HasRecuperate") ~= has or rawget(food, "GetRecuperateSpellId") ~= spellID then
+            return nil
+        end
+        -- Read through the saved-preference migration. Only an enabled
+        -- preference needs a live spellbook lookup for the water face.
+        return prefer() and has()
+    end
 end
 
 function Module.SetPreferRecuperate(prefer)

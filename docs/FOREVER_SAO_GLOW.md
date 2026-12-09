@@ -1,5 +1,134 @@
 # Forever SpellActivationOverlay button glow — 6 November 2026
 
+## Combat-safe SAO glow visibility
+
+The user reported that `Glow.lua:1686` called `IsVisible` on a forbidden
+object and the button glow stopped. Forever 1.60.1.71037 marks the native
+aura button and its display children inaccessible to tainted code while
+auras are secret. The previous rendered-display sampler hit that boundary
+before it could apply the returned visibility.
+
+FluxUI now creates its own supported native aura slots for protected SAO
+effects. SAO's plain registration supplies the unit, aura IDs, filter,
+stack threshold, and enabled state. The installed 3.0.0 definitions
+supply the same rules if the addon's private registration is unavailable.
+The client drives the secure animations, and FluxUI applies the public
+SAO center-frame visibility and opacity. Ordinary SAO overlays still use
+their rendered visibility and opacity. The scoped target refresh handles
+switching targets without a fresh aura event.
+
+Enabled stack variants with identical aura candidates share the lowest
+applicable threshold. Freeze and Fingers of Frost use separate native
+slots because they watch different units. Five paired desktop replays
+reproduced the reported error on the checkpoint and passed on the candidate.
+The eight focused suites passed 979 checks on each Lua runtime. The
+candidate source matches the installed Forever copy. Native combat
+verification, including how the two animations look together, remains pending.
+[Source and replay evidence](validation/forever-sao-secure-visibility-2026-11-22.json).
+
+## Buttons follow the rendered SAO alert
+
+Historical candidate. Live Forever rejected access to the protected
+application bar. See the combat-safe visibility entry above.
+
+The user reported that a button stayed lit after the center alert was gone.
+The earlier implementation had its own aura assignment and could also
+accept an independent button event. Forever now uses the actual SAO display
+for each mapped effect. For secure alerts it reads the rendered application
+bar, which follows SAO's target, stack, and display choices. For ordinary
+alerts it follows the active frame from SAO's render pool and its visible
+opacity. When SAO fades the center frame to zero, the button glow clears.
+
+The FluxUI button owns one animation. The client combines the visibility of
+matching displays through its secret-safe alpha function. Freeze and Fingers
+of Frost can both feed Ice Lance, and the displayed Heating Up and Maelstrom
+variants follow the same rule at every shown stack. Mongoose Bite, Riposte,
+Overpower, Revenge, and Victory Rush also have matching center alerts.
+Button-only effects use their existing button signals.
+
+One shared display observer samples the mapped faces and stops when none
+are assigned. The glow frame stays under its FluxUI button for positioning,
+scale, and parent visibility. The installed target is Forever 1.60.1.71037
+and SAO 3.0.0. Native combat, appearance, and timing checks are pending.
+[Source and replay evidence](validation/forever-sao-displayed-procs-2026-11-22.json).
+
+## Ice Lance follows SAO's current-target Freeze overlay
+
+The earlier Freeze watcher listened for aura changes on `target`. Selecting
+another unit can change that token without delivering an aura change, so the
+watcher could keep the previous target's assignment. SAO already requests a
+secure full aura refresh when the selected target changes. FluxUI now does
+the same for its Ice Lance Freeze slots. The refresh clears the old target's
+aura candidates and evaluates the current target, including an empty target.
+
+FluxUI takes the accepted harmful aura IDs from SAO's registered Freeze
+overlay and follows its enabled state. If SAO uses its ordinary renderer,
+FluxUI takes the alias IDs from that registered Freeze effect. SAO's **Spell
+Alerts**, **Freeze**, and **Glowing Buttons** settings govern the Freeze
+glow. Fingers of Frost uses its independent player-aura trigger and its own
+button preference. The installed Freeze alert was enabled when checked.
+
+[Source and replay evidence](validation/forever-sao-freeze-target-2026-11-22.json),
+[native acceptance](CLIENT_VALIDATION.md#forever-ice-lance-current-freeze-target).
+
+## SpellActivationOverlay 3.0.0 coverage on Forever
+
+The 22 November request covers procs across all of FluxUI's action faces.
+SpellActivationOverlay (SAO) 3.0.0 uses Blizzard's secure aura containers
+for its Forever screen effects. Its regular button callbacks cover action
+counters and direct glows. Its aura callbacks skip restricted combat aura
+data, which left eligible FluxUI buttons dark when only the screen effect
+was registered.
+
+The FluxUI bridge prepares the possible aura slots for each action face
+outside combat. Blizzard starts and stops each alert for the assigned aura.
+The secure application bar displays the alert at three Heating Up stacks
+or five Maelstrom Weapon stacks. FluxUI uses the current spell ID to select
+which prepared alerts are visible when a face changes. Column rows share
+the union of their reachable auras. Reverse badges use the auras reachable
+from their own slot.
+
+| Class | Aura-driven FluxUI button coverage | Existing SAO button route |
+| --- | --- | --- |
+| Druid | Eclipse → Starfire | |
+| Hunter | Rapid Killing → damaging Shots | Counterattack, Mongoose Bite |
+| Mage | Missile Barrage → Arcane Missiles. Fingers of Frost or a frozen target → Ice Lance. Heating Up at three stacks → Pyroblast. | Ice Barrier |
+| Paladin | Infusion of Light → Holy Light | Exorcism, Hammer of Wrath, Holy Shock |
+| Priest | Holy Purpose from Searing Light → Holy Nova | |
+| Rogue | Remorseless Attacks → Sinister Strike, Backstab, Ambush, Mutilate, Ghostly Strike | Riposte |
+| Shaman | Elemental Focus → eligible elemental damage spells. Maelstrom Weapon at five stacks → Lightning Bolt. | Stormstrike |
+| Warlock | Nightfall → Shadow Bolt. Decimation → Soul Fire. | |
+| Warrior | | Execute, Overpower, Revenge, Victory Rush |
+
+The audit includes the seven class-specific Revelation alerts, Druid Omen
+of Clarity and Nature's Grace, Mage Clearcasting, Paladin Unsealed Wrath,
+Priest Martyrdom, Shaman's Stormstrike target alert and Warlock Eye of
+Kilrogg. SAO defines these as screen alerts for broad spell categories,
+timed buffs, passive effects or target states. They have no defined SAO
+button rule. The current Blizzard notes also remove Cutthroat from Forever.
+
+The bridge follows SAO's global **Glowing Buttons** preference and explicit
+applicable spell entries. The 408505 Lightning Bolt entry in SAO's default
+database belongs to its Season of Discovery button declaration. On Forever
+its new five-stack rule uses the global preference. The verified client is
+1.60.1.71037, interface 16001. Blizzard's secure aura exports support the
+include filters, animation binding and minimum-stack visibility used here.
+The glow is a passive layer on the existing mouse and controller controls.
+
+Five paired desktop replays gave Ice Lance zero prepared aura slots on the
+checkpoint and two on the candidate in every pair. The eight targeted
+scripts passed 969 checks on each of Lua 5.1 and 5.4. The workspace suite
+compiled 1,275 files and passed 562 scripts. Its 17 failures reproduced on
+the baseline. The five runtime sources match all five installations. The
+native combat test still needs to check overlap brightness when two valid
+triggers drive the same face. Each trigger clears its own art independently.
+
+[SAO 3.0.0 source](https://github.com/ennvina/spellactivationoverlay/commit/ea2748a760a71251b07c8a445559fa5da92ef6ad),
+[Forever UI source](https://github.com/Gethe/wow-ui-source/commit/734f065329cff4992835b01a84f210a297db91b6),
+[Blizzard class notes](https://us.forums.blizzard.com/en/wow/t/2360696/9),
+[source and replay evidence](validation/forever-sao-proc-2026-11-22.json),
+[client acceptance](CLIENT_VALIDATION.md#forever-spellactivationoverlay-proc-buttons).
+
 ## Badge handoff and combat row icon follow-up (current)
 
 The user retested the prior candidate: the Retail proc art follows main↔mini

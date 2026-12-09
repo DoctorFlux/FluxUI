@@ -216,6 +216,18 @@ local function CheckParity(forever)
     assert(env.Questie.db.char.collapsedZones["Elwynn Forest"] == true)
     overlay:GetScript("OnClick")(overlay, "LeftButton")
     assert(env.Questie.db.char.collapsedZones["Elwynn Forest"] == nil)
+    local show, hide = overlay.Show, overlay.Hide
+    local visibilityWrites = 0
+    overlay.Show = function(self) visibilityWrites = visibilityWrites + 1; show(self) end
+    overlay.Hide = function(self) visibilityWrites = visibilityWrites + 1; hide(self) end
+    modules.QuestieTracker:Update()
+    assert(visibilityWrites == 0 and overlay:IsShown(), "settled zone overlay was shown again")
+    lines[1].mode = "objective"
+    modules.QuestieTracker:Update(); modules.QuestieTracker:Update()
+    assert(visibilityWrites == 1 and not overlay:IsShown(), "recycled objective retained its zone click overlay")
+    lines[1].mode = "zone"
+    modules.QuestieTracker:Update()
+    assert(visibilityWrites == 2 and overlay:IsShown(), "recycled zone lost its click overlay")
     r.SetEmbedded(true); env.FluxMinimap:UpdateQuestTrackerPosition()
     assert(base.points[1][2] == env.UIParent and base:GetHeight() == 580)
     local button = header.trackedQuests
@@ -273,9 +285,16 @@ tenv.Questie.db.profile.showBlizzardQuestTimer = true
 timed.Event("PLAYER_LOGIN"); timed.Drain()
 local qb, qf = tm.TrackerBaseFrame.baseFrame, tm.TrackerQuestFrame.questFrame
 assert(timer:GetParent() == qb and not tn:IsShown())
+local timerAnchor, anchorWrites = timer.SetPoint, 0
+timer.SetPoint = function(self, ...) anchorWrites = anchorWrites + 1; timerAnchor(self, ...) end
 assert(qf:GetHeight() == 302 - 63 and qf.points[1][5] == -63)
 tenv.FluxMinimap:UpdateQuestTrackerPosition()
 assert(qf.points[1][5] == -63, "timer offset accumulated on dock refresh")
+assert(anchorWrites == 0, "settled quest timer was anchored again")
+timer:SetPoint("LEFT", qb, "LEFT", 0, 0)
+tm.QuestieTracker:Update(); timed.Drain()
+assert(anchorWrites == 2 and timer:GetNumPoints() == 1 and timer.points[1][1] == "TOPRIGHT",
+    "quest timer retained an extra native anchor")
 tenv.Questie.db.profile.moveHeaderToBottom = true
 tm.QuestieTracker:Update(); timed.Drain()
 assert(qf.points[1][1] == "BOTTOMLEFT" and qf.points[1][5] == 4)

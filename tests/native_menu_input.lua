@@ -4,7 +4,7 @@ local function read(path)
 end
 local checks = 0
 local function check(ok, message) assert(ok, message); checks = checks + 1 end
-local micro = read("MicroMenu/FluxMicroMenu.lua")
+local micro = read(arg and arg[1] or "MicroMenu/FluxMicroMenu.lua")
 local a = assert(micro:find("local fluxSkipUpdateMicroButtonsHook", 1, true))
 local b = assert(micro:find("-- Public API to force a full rebuild", a, true))
 local microHook = micro:sub(a, b - 1)
@@ -17,6 +17,76 @@ local function microCase(branch, source)
     assert(load(source or microHook, "@native-micro-hook", "t", env))()
     check(hooks == (modern and 0 or 1), branch .. ": native secure menu refresh is free of addon hooks on modern clients")
 end
+
+local stockMenuStart = assert(micro:find('local FluxHiddenParent = CreateFrame("Frame", "FluxHiddenParent"', 1, true))
+local stockMenuEnd = assert(micro:find("-- 3. Dynamic Discovery", stockMenuStart, true))
+local stockMenu = micro:sub(stockMenuStart, stockMenuEnd - 1)
+local function stockMicroMenuCase(client, vmWorks)
+    local lockdown, restricted, alpha, denyAlphaRead = true, false, 1, false
+    local directWrites, restrictedWrites, unsubscribes, handlers = 0, 0, 0, 0
+    local forever = client.isForever or client.isCamelot
+    local container = { GetAlpha = function()
+        if denyAlphaRead then error("alpha getter denied") end
+        return alpha
+    end }
+    function container:UnregisterAllEvents() unsubscribes = unsubscribes + 1 end
+    function container:SetAlpha(value)
+        alpha = value
+        if restricted then restrictedWrites = restrictedWrites + 1 else directWrites = directWrites + 1 end
+    end
+    local env = setmetatable({ BUTTONS_TO_HIDE = {}, FluxMicroMenu = {}, MicroMenuContainer = container,
+        InCombatLockdown = function() return lockdown end,
+        CreateFrame = function(_, _, _, template)
+            if not template then return { Hide = function() end } end
+            assert(template == "SecureHandlerBaseTemplate" and vmWorks and not lockdown)
+            handlers = handlers + 1
+            local refs = {}
+            return { SetFrameRef = function(_, key, frame) refs[key] = frame end,
+                GetFrameRef = function(_, key) return refs[key] end, Execute = function() end }
+        end,
+        Flux = { Client = client, Restricted = {
+            PagingWorks = function() return vmWorks end,
+            ExecutePaging = function(header, snippet)
+                assert(not lockdown)
+                restricted = true
+                assert(load(snippet, "@stock-micro-menu-alpha", "t", { self = header }))()
+                restricted = false
+            end,
+        } } }, { __index = _G })
+    local hide = assert(load(stockMenu .. "\nreturn DisableBlizzardLayout", "@stock-micro-menu", "t", env))()
+    hide()
+    check(env.FluxMicroMenu.needsUpdate and restrictedWrites == 0 and directWrites == 0 and unsubscribes == 0,
+        "stock micro menu waits until combat ends")
+    lockdown = false
+    hide()
+    if forever then
+        check(unsubscribes == 0 and directWrites == 0, "Forever keeps Blizzard's default anchor events and base setters")
+        check(restrictedWrites == (vmWorks and 1 or 0) and alpha == (vmWorks and 0 or 1),
+            "Forever only suppresses container alpha using the available restricted path")
+        hide()
+        check(restrictedWrites == (vmWorks and 1 or 0) and handlers == (vmWorks and 1 or 0),
+            "a transparent Forever container reuses the existing presentation handler")
+        alpha = 1
+        hide()
+        check(restrictedWrites == (vmWorks and 2 or 0) and handlers == (vmWorks and 1 or 0),
+            "the same handler reapplies suppression if native presentation changes")
+        if vmWorks then
+            alpha, denyAlphaRead = 1, true
+            hide()
+            check(alpha == 0 and restrictedWrites == 3 and directWrites == 0,
+                "a denied alpha getter still uses the restricted presentation writer")
+        end
+    else
+        check(unsubscribes == 1 and directWrites == 1 and restrictedWrites == 0 and alpha == 0,
+            "other clients retain the stock micro menu policy")
+    end
+end
+stockMicroMenuCase({ isForever = true }, true)
+stockMicroMenuCase({ isCamelot = true }, true)
+stockMicroMenuCase({ isForever = true }, false)
+stockMicroMenuCase({ isRetail = true }, true)
+stockMicroMenuCase({ isAnyClassic = true }, false)
+
 local tooltipSource = read("Respec/FluxRespec_GearSetTooltip.lua")
 local function tooltipCase(processors)
     local env = setmetatable({}, { __index = _G }); env._G = env

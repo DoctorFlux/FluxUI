@@ -1,0 +1,271 @@
+{
+  "changeId": "COMBAT-EXIT-WORK-20261122",
+  "checkpoint": {
+    "path": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\22\\01a20545-0f5f-71c2-9a66-687a3d56e4f7\\fluxui-combat-exit-before-20261122T220059Z\\checkpoint.json",
+    "main": "920d0d8c4fb203673190bf532b38d744084f2534",
+    "bundleSha256": "66a4e0ce24c8ee56ee8c73faf8d6bc5821bba1634101e1da69d4182b6b049435",
+    "sourceCount": 3480,
+    "settingsMetadataCount": 59,
+    "concurrentPreimages": [
+      "Bars/Blizzard.lua",
+      "Bars/Flyout.lua",
+      "Bars/Hosts.lua",
+      "Bars/Layout.lua",
+      "Bars/Paint.lua",
+      "Bars/Strip.lua",
+      "Core/ButtonFX/Charges.lua",
+      "Core/ButtonFX/Flash.lua",
+      "Core/ButtonFX/Glow.lua",
+      "Core/ButtonFX/Overlay.lua",
+      "docs/validation/meter-layout-title-2026-11-22.json",
+      "tests/button_shapes_straight_shelf_fx.lua",
+      "tests/straight_shelf_cooldowns.lua"
+    ]
+  },
+  "sourceIdentities": {
+    "Bars/Strip.lua": {
+      "beforeSha256": "ed78061aa56bb6cb36b1d7f0ba845c709fd39b541349c11416b247c01c0079a8",
+      "afterSha256": "e2b24920c3debffd55a2062dab6c8d6fb9300a31448a0a0c5ace43f69a35233f"
+    },
+    "Bars/Watch.lua": {
+      "beforeSha256": "673d19a0f3ba57537710a6cf42af2ca71b520d8aa588156665fe909ad49a59fb",
+      "afterSha256": "29724980f53807d7146062c13046510083546f27ed7639a25cdd21cb4c6f97fd"
+    },
+    "Binding/Core/PushPress.lua": {
+      "beforeSha256": "3a44b4aa463282849efe4cc3306929a6f98135ec35a2296c3794cbdb1922c627",
+      "afterSha256": "10427e38301c1393e0516304704feb7829d55573f7ec7f3aa37f80aeee793435"
+    },
+    "Core/BorderJunctions.lua": {
+      "beforeSha256": "1a6415cb62f1d4c710c2f6e1c24beb14d7e94907b6c0451cfe9aef3130d72dbd",
+      "afterSha256": "634ea87266683be3037e38ec64b66accf74c842cb5030a3f0e4fc1cd2a53ba86"
+    },
+    "Core/Engine/Combat.lua": {
+      "beforeSha256": "315bc0a990aaf8206b162124970724bdc4ab048351d24bff06ec335e679d36e3",
+      "afterSha256": "551d06623d962bf5e210fdd3c0a781c475f94935fdf6794134f49840fc0102fc"
+    },
+    "Core/Engine/Perf.lua": {
+      "beforeSha256": "db8f3838bb63eff1381833aa03ce0d58f2ba2be493027395f9ac62df6ea01a07",
+      "afterSha256": "86ee4b44a622e9c9fe5feeb8fad9735ef2633336b6e039893a057111b570f678"
+    },
+    "ExtraButtonSystem/Engine/ConsumableBind.lua": {
+      "beforeSha256": "660296cdf2866da9c614be1e11596eb519bd4557dede6c1429e599355f886eb5",
+      "afterSha256": "df8bbee3dfd717dcd4717e36d05136acfdf2225b862457717cfdf6884d3cd7aa"
+    },
+    "Mail/Restock.lua": {
+      "beforeSha256": "53228b174bfcc186f597a8c711f7e68b92accf18e023effa64e0ecd8378976fe",
+      "afterSha256": "4f1be3091e0ec8a9e1e9edb9ae4a66f171e07e0a9c78468a579ce7bdfc8dc314"
+    },
+    "Minimap/FluxBuffDebuffFrames.lua": {
+      "beforeSha256": "ceb65d5458f378a7a45a87af3a3cffa3ddd06d68f783f13eca6be7c1927a8191",
+      "afterSha256": "c82f6eab0e9d017f7cd6eb679764c1bfb92ade4ea6468872d374e25a5d7de322"
+    },
+    "NamePlates/Core.lua": {
+      "beforeSha256": "060e4e856dd666f906a0f9f1d60f2412818bd1acc4daaa11a009f27381973ea3",
+      "afterSha256": "1df0b3bc4cb8ac6d77dbdbd4122556a94ebd1b7306d959549bfb992b83316b68"
+    },
+    "Other/FluxVehicleExitButton.lua": {
+      "beforeSha256": "1718bb3f1991cadacec3ea9f6de5d87098015f46d5d1af111a48475b3310e1c4",
+      "afterSha256": "57d384288d1d1bc137319ac5f7da37dc555b6e99ca8faff6c0f3c8656d51150b"
+    },
+    "RaidFrame/FluxRaidHoTs.lua": {
+      "beforeSha256": "b37435ac2520fa0bfeb67a2883e0d913ee667528fd293af31aa4402d7677da6d",
+      "afterSha256": "b06adf981e83ad65037ec7385f80ea37705ce99a406d71f26909c4f842a9dbab"
+    },
+    "RaidFrame/FluxRaidLayout.lua": {
+      "beforeSha256": "d4c0100f1e7f20742e9ccdc15460c7108d640f8e0b5a4ee17f44d6a51a69472b",
+      "afterSha256": "4609990eda7c354d8756c998b0997bec7cbcca5a3b2dee55d1898c7213930546"
+    }
+  },
+  "inventory": {
+    "baseline": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\22\\01a20545-0f5f-71c2-9a66-687a3d56e4f7\\combat-exit-source-inventory.json",
+    "fileCountAcrossTargets": 608,
+    "filesWithDirectEventReferences": 96,
+    "additionalFilesWithQueueReferences": 29,
+    "scope": "Baseline static TOC/XML union for Retail, Forever, Classic progression, Era and Anniversary. A source reference does not establish registration or runtime cost. Native dispatch, secret-value release and other addons require client tests.",
+    "nativeClientPrimaries": {
+      "Retail": {
+        "bundleBuild": "12.1.5.70783",
+        "source": "297d7aaaa736f346b3e036f38ee088eaf7f8c07f",
+        "installedManifest": "12.1.5.70961"
+      },
+      "Forever": {
+        "bundleBuild": "1.60.1.70938",
+        "source": "bebcb6bf309cf41b41bd74f8ca651e6a105b2676",
+        "installedManifest": "1.60.1.71037"
+      },
+      "Classic": {
+        "bundleBuild": "5.5.4.70631",
+        "source": "e5d9b3a22c3f0f6f41ebac0e454f4969594261cf"
+      }
+    },
+    "contract": "The bundled primary source declares the synchronous, payload-free PLAYER_REGEN_ENABLED event for all three primary targets. Existing protected-state rechecks remain in use. The GitHub API lookup did not return current branch metadata."
+  },
+  "matchedDesktop": [
+    {
+      "scenario": "One deferred Block move in a twelve-owner HUD",
+      "unit": "modeled rectangle reads per exit",
+      "normalBefore": [
+        14,
+        14,
+        14
+      ],
+      "normalAfter": [
+        3,
+        3,
+        3
+      ],
+      "tintBefore": [
+        14,
+        14,
+        14
+      ],
+      "tintAfter": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "scenario": "Eight locked requests followed by one release",
+      "unit": "stance layout passes",
+      "before": 2,
+      "after": 1
+    },
+    {
+      "scenario": "Clean aura docking on ten combat exits",
+      "unit": "modeled clear and set calls per profile and scale",
+      "profiles": 15,
+      "before": 40,
+      "after": 0
+    },
+    {
+      "scenario": "Stable vehicle exit anchor across 30 exits",
+      "unit": "modeled clear and set calls",
+      "before": 60,
+      "after": 0
+    },
+    {
+      "scenario": "Combat exit with twenty modeled consumable button profiles",
+      "unit": "usable cache clears per modeled exit",
+      "before": 8,
+      "after": 1
+    },
+    {
+      "scenario": "Combat exit with closed mailbox in twenty models",
+      "unit": "mail-owned Followup refreshes and snapshot wakes per modeled exit",
+      "before": [
+        1,
+        1
+      ],
+      "after": [
+        0,
+        0
+      ],
+      "openMailboxBefore": [
+        1,
+        1
+      ],
+      "openMailboxAfter": [
+        1,
+        1
+      ]
+    },
+    {
+      "scenario": "Disabled Quest module with two active plates",
+      "unit": "Quest plate lookup calls per exit",
+      "profiles": 5,
+      "before": 2,
+      "after": 0
+    },
+    {
+      "scenario": "Deferred named job on exit notification while still locked",
+      "unit": "completed jobs by the next eligible frame",
+      "before": 0,
+      "after": 1
+    }
+  ],
+  "retainedChecks": {
+    "borderScenes": 84,
+    "borderSourceFootprintSamples": 395368,
+    "borderCandidateChecks": 799404,
+    "borderBaselineChecks": 799158,
+    "regionalChecks": 236735,
+    "secureConsumableBundleChecks": 525,
+    "upvalueMax": 52,
+    "upvaluePrototypeCount": 990,
+    "target": "Desktop behavior and operation counts",
+    "Lua51UpvalueMax": 51,
+    "Lua54UpvalueMax": 52,
+    "stanceRecoveryChecks": 709,
+    "combatQueueChecks": 273,
+    "regenTimingOwnershipChecks": 5,
+    "minimapAuraChecks": 2708,
+    "raidHoTChecks": 580,
+    "raidPendingWorkChecks": 1706,
+    "nameplateRefreshChecks": 1516,
+    "vehiclePositionChecks": 5,
+    "bindingRoadmapChecks": 3214
+  },
+  "native": {
+    "observedProcess": "Forever 1.60.1.71037 window verified in the background. A passive capture showed the client in world and left foreground ownership unchanged. No game input was sent.",
+    "candidateAdoption": "Pending. All 13 changed files matched on disk in Retail, Forever, Classic progression, Era, and Anniversary at the check. Only the Retail checkout was edited directly.",
+    "candidateTiming": "Awaiting results from the offered player-run Forever replay. The passive capture did not contain a combat-exit timing report.",
+    "historicalAttribution": "CF64 from 17 November is directional only. A 105.5655 ms border callback and 14.6901 ms Bars usability callback were observed. The 815 ms frame gap was unattributed.",
+    "remaining": [
+      "Matched first and repeated exit on actual builds",
+      "Border geometry and tint and taint",
+      "Native action, controller, attached aura and vehicle input",
+      "Active enabled nameplates, delayed Best scan, and active Auction Restock readiness"
+    ],
+    "installedRuntimeFiles": {
+      "_retail_": {
+        "matching": 13,
+        "different": []
+      },
+      "_forever_": {
+        "matching": 13,
+        "different": []
+      },
+      "_classic_": {
+        "matching": 13,
+        "different": []
+      },
+      "_classic_era_": {
+        "matching": 13,
+        "different": []
+      },
+      "_anniversary_": {
+        "matching": 13,
+        "different": []
+      }
+    }
+  },
+  "fullValidation": {
+    "scope": "Composed desktop suite over a concurrently edited checkout. The start and finish hashes and exact late focused results are kept separately. Full-suite results include unrelated changes and fixture failures.",
+    "baseline": {
+      "pass": 549,
+      "fail": 37,
+      "syntaxFiles": 1283,
+      "syntaxFailures": 0
+    },
+    "composedCandidate": {
+      "pass": 570,
+      "fail": 20,
+      "syntaxFiles": 1287,
+      "syntaxFailures": 0
+    },
+    "comparison": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\22\\01a20545-0f5f-71c2-9a66-687a3d56e4f7\\combat-exit-validation-comparison.json",
+    "baselineReport": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\22\\01a20545-0f5f-71c2-9a66-687a3d56e4f7\\combat-exit-baseline-exact.json",
+    "candidateReport": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\22\\01a20545-0f5f-71c2-9a66-687a3d56e4f7\\combat-exit-candidate-exact.json",
+    "persistedFailures": 17,
+    "finalReplayReport": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\22\\01a20545-0f5f-71c2-9a66-687a3d56e4f7\\combat-exit-final-replays.json",
+    "lateSourceRetests": {
+      "tests/border_region_routing.lua": "PASS on the final runtime. The initial extraction fixture failure was repaired in production eligibility.",
+      "tests/stance_regen_geometry_work.lua": "709 checks PASS on the final runtime in Lua 5.1 and 5.4 including the early-lockdown edge.",
+      "tests/independent_border_regions.lua": "PASS on the final runtime without the full runner's 90-second cap.",
+      "tests/regional_roster_poses.lua": "PASS on the final runtime without the full runner's 90-second cap.",
+      "tests/border_strip_poses.lua": "PASS on the final runtime without the full runner's 90-second cap. Both full runs timed out."
+    },
+    "documentation": "The new links, 13 runtime source hashes and four ledgers pass their focused checks. The repository-wide validator reported stale generated source and verification indexes covering concurrent edits, and pre-existing missing meter evidence links. The affected PushPress lines were corrected."
+  }
+}

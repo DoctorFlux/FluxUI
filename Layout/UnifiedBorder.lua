@@ -78,16 +78,6 @@ local function GetComponents()
     return components
 end
 
--- Get references to StatusBar and MicroMenu components
-local function GetStatusBarComponents()
-    local components = {
-        microMenu = _G["FluxMicroMenu"],
-        statusBarContainer = _G["FluxStatusBarContainer"],
-    }
-    
-    return components
-end
-
 -- ============================================================================
 -- MINIROW VISIBILITY DETECTION
 -- ============================================================================
@@ -288,10 +278,8 @@ end
 
 -- Get anchor points for StatusBar/MicroMenu border positioning
 local function GetStatusBarBorderAnchors()
-    local components = GetStatusBarComponents()
-    
-    local microMenu = components.microMenu
-    local statusBarContainer = components.statusBarContainer
+    local microMenu = _G["FluxMicroMenu"]
+    local statusBarContainer = _G["FluxStatusBarContainer"]
 
     if FluxOptions and FluxOptions.GetStatusBarPosition then
         local sp = FluxOptions:GetStatusBarPosition()
@@ -625,15 +613,20 @@ local function BorderPointsMatch(frame, anchors)
         and GapPointMatches(frame, 4, "TOP", anchors.topAnchor, "TOP", 0, 0)
 end
 
+local function CanKeepBorderPoints(frame, anchors)
+    if not (frame and frame.GetNumPoints and frame.GetPoint) then return false end
+    local ok, matches = pcall(BorderPointsMatch, frame, anchors)
+    return ok and matches
+end
+
 local function UpdateBorder(stripCrossing)
     if InCombatLockdown() then return end
 
     local anchors = GetBorderAnchors()
     local layoutHash = ComputeBorderLayoutHash(anchors)
     local keepPoints
-    if stripCrossing == true and anchors and borderFrame and borderFrame.GetNumPoints and borderFrame.GetPoint then
-        local ok, matches = pcall(BorderPointsMatch, borderFrame, anchors)
-        keepPoints = ok and matches
+    if stripCrossing == true and anchors then
+        keepPoints = CanKeepBorderPoints(borderFrame, anchors)
     end
     if layoutHash == lastBorderLayoutHash and SameBorderAnchors(lastBorderAnchors, anchors)
         and borderFrame and borderFrame:IsShown() and (stripCrossing ~= true or keepPoints) then
@@ -666,12 +659,19 @@ local function UpdateBorder(stripCrossing)
     
     -- Native anchors already follow moving grids and windows. Rebind only
     -- when the attachment changed or the current points need repair.
+    if stripCrossing ~= true then
+        keepPoints = CanKeepBorderPoints(borderFrame, anchors)
+    end
     if not keepPoints then
         borderFrame:ClearAllPoints()
         borderFrame:SetPoint("LEFT", anchors.leftAnchor, "LEFT", 0, 0)
         borderFrame:SetPoint("RIGHT", anchors.rightAnchor, anchors.rightPoint or "RIGHT", anchors.rightOffsetX or 0, 0)
         borderFrame:SetPoint("BOTTOM", anchors.bottomAnchor, "BOTTOM", 0, 0)
         borderFrame:SetPoint("TOP", anchors.topAnchor, "TOP", 0, 0)
+    elseif stripCrossing ~= true then
+        -- Moving attached content can change the join geometry without an anchor write.
+        local junctions = FluxBorder and FluxBorder.Junctions
+        if junctions then junctions:Invalidate(nil, borderFrame) end
     end
     
     borderFrame:Show()
@@ -752,24 +752,21 @@ local function UpdateStatusBarBorder()
         return
     end
     
-    -- 0 padding, 0x 0y offset - border aligns directly with component edges
-    local totalOffset = 0
-    
-    -- Position unified border frame using anchor points
-    statusBarBorderFrame:ClearAllPoints()
-    
-    -- Left edge: MicroMenu's left edge (0 offset)
-    statusBarBorderFrame:SetPoint("LEFT", anchors.leftAnchor, "LEFT", totalOffset, 0)
-    
-    -- Right edge: MicroMenu's or StatusBarContainer's right (whichever is wider, 0 offset)
-    statusBarBorderFrame:SetPoint("RIGHT", anchors.rightAnchor, "RIGHT", totalOffset, 0)
-    
-    -- Bottom edge: StatusBarContainer's bottom edge (0 offset)
-    statusBarBorderFrame:SetPoint("BOTTOM", anchors.bottomAnchor, "BOTTOM", 0, totalOffset)
-    
-    -- Top edge: MicroMenu's top edge (0 offset)
-    statusBarBorderFrame:SetPoint("TOP", anchors.topAnchor, "TOP", 0, totalOffset)
-    
+    -- Keep native attachments when the periodic Info layout sees the same
+    -- points. Rebuild them when an anchor changes or cannot be read safely.
+    local keepPoints
+    if statusBarBorderFrame.GetNumPoints and statusBarBorderFrame.GetPoint then
+        local ok, matches = pcall(BorderPointsMatch, statusBarBorderFrame, anchors)
+        keepPoints = ok and matches
+    end
+    if not keepPoints then
+        statusBarBorderFrame:ClearAllPoints()
+        statusBarBorderFrame:SetPoint("LEFT", anchors.leftAnchor, "LEFT", 0, 0)
+        statusBarBorderFrame:SetPoint("RIGHT", anchors.rightAnchor, "RIGHT", 0, 0)
+        statusBarBorderFrame:SetPoint("BOTTOM", anchors.bottomAnchor, "BOTTOM", 0, 0)
+        statusBarBorderFrame:SetPoint("TOP", anchors.topAnchor, "TOP", 0, 0)
+    end
+
     statusBarBorderFrame:Show()
 end
 

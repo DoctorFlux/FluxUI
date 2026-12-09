@@ -225,7 +225,7 @@ local InCombat = InCombatLockdown
 local Engine = function() return {Flyout = Flyout} end
 local NativeSize = function() return 44 end
 local SideGeometry = function() return 1, 1, 13.2, 500, 500, 1 end
-local LayoutIndices = function() return {1} end
+local GetLayoutSlots = function() return 1 end
 local UIUnits = function() return 800 end
 local CONFIG = {ContainerPadding = 4, SideButtonInset = 2}
 local GRID_FRAME_LEVEL = 25

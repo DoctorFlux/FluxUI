@@ -201,16 +201,17 @@ for _, client in ipairs({ "Retail", "Forever", "MoP", "Era", "Anniversary" }) do
         check(best.GetBestRef("healPotion").itemID == 201 and (legacy and st.calls.legacyPotionSearch == 3 or not legacy and st.calls.moreBrowse == 1),
             "unquoted partial discovery reads every result chunk before choosing strongest tier")
 
-        -- Unresolved metadata must not silently pick a weaker potion.
+        -- An unresolved catalogue item is ineligible, while known choices can be proposed.
         A, st, env, best, Start = boot(legacy, auctionator, syndicator)
-        st.uncached[201] = true
+        st.uncached[201], st.upgradeChoice = true, nil
         Start()
-        check((not A.offer and A.status == "potionData" or A.offer and A.offer.itemID == 300
-            and A.PotionRowBlocked(A.FindRow(100))) and not st.calls.quote and not st.calls.buyStack
+        local proposal = A.GetUpgradeProposals()[1]
+        check(proposal and proposal.candidate.itemID == 200 and A.HasBlockedPotionTargets()
+            and not A.PotionRowBlocked(A.FindRow(100)) and not st.calls.quote and not st.calls.buyStack
             and best.GetBestRef("healPotion").itemID == 100,
-            "unknown potion metadata blocks that kind without promoting a weaker unverified candidate")
-        st.uncached[201] = nil
-        if legacy then st.advance(31); st.press() else st.press(A.frame.refresh) end; st.drain()
+            "known range offers remain visible while an unknown SKU is excluded")
+        st.uncached[201], st.upgradeChoice = nil, true
+        A.Invalidate("changed"); A.PrepareNext(true); st.drain()
         check(A.offer and A.offer.itemID == 201 and best.GetBestRef("healPotion").itemID == 201,
             "explicit rescan recovers once item metadata loads")
 
@@ -254,11 +255,20 @@ for _, client in ipairs({ "Retail", "Forever", "MoP", "Era", "Anniversary" }) do
         check(best.GetBestRef("healPotion").itemID == 201 and A.offer and A.offer.itemID == 201,
             "a partial tooltip is retried until its real stronger restore value arrives")
         A, st, env, best, Start = boot(legacy, auctionator, syndicator)
-        classify = RealClassifier(st, env); st.partialPotion = 201
+        classify = RealClassifier(st, env); st.partialPotion, st.upgradeChoice = 201, nil
         Start()
-        check((A.status == "potionData" and not A.offer or A.offer and A.offer.itemID == 300
-            and A.PotionRowBlocked(A.FindRow(100))) and best.GetBestRef("healPotion").itemID == 100,
-            "an unresolved name-only restore placeholder never hides a stronger unknown potion")
+        proposal = A.GetUpgradeProposals()[1]
+        check(proposal and proposal.candidate.itemID == 200 and best.GetBestRef("healPotion").itemID == 100
+            and A.PotionRowBlocked({ itemID = 201, tierKind = "healPotion", isTierRestock = true }),
+            "the unresolved name-only SKU remains blocked without hiding a known proposal")
+
+        A, st, env, best, Start = boot(legacy, auctionator, syndicator)
+        st.entries[2].target, st.uncached[201] = 0, true
+        A.SetMaxPrice(100, 25)
+        if legacy then st.books[100].offers = { { itemID = 100, quantity = 1, total = 20 } } end
+        Start()
+        check(A.offer and A.offer.itemID == 100 and A.offer.quantity == 1 and best.GetBestRef("healPotion").itemID == 100,
+            "an unresolved catalogue item does not block direct restock at the verified current tier")
         A, st, env, best, Start = boot(legacy, auctionator, syndicator)
         classify = RealClassifier(st, env); st.partialPotion = 202
         Start()

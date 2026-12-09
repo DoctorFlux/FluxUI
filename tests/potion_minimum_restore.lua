@@ -115,12 +115,101 @@ for _,family in ipairs({'retail','forever','mists','era','anniversary'})do
   C.ParseFoodWaterRestore=function(...)parses=parses+1;return parse(...)end
   for i=1,100 do best.GetBestRef('healPotion');best.GetBestRef('manaPotion')end
   check(parses==0,'normalized references reuse classification without repeated restore parsing')
+  C.ResetParseBudget()
+  local hybridHeal,hybridMana,percentHybrid=881009,881010,881011
+  local sharedRange,sharedFlat,sharedHealth,sharedPercent=18253,881012,881013,881014
+  local alternatives,separateNote=881015,881016
+  local majorUse='Use: Restores 1440 to 1760 mana and health. (2 Min Cooldown)'
+  local previousTooltip=e.FluxItemClass.GetTooltipText
+  e.FluxItemClass.GetTooltipText=function(id)
+   if id==sharedRange then return majorUse end
+   if id==sharedFlat then return 'Use: Restores 1600 mana and health.' end
+   if id==sharedHealth then return 'Use: Restores 1400–1600 health and mana.' end
+   if id==sharedPercent then return 'Use: Restores 30% of your maximum mana and health.' end
+   if id==alternatives then return 'Use: Restores 1600 mana or health.' end
+   if id==separateNote then return 'Use: Restores 1600 mana. Restores no health.' end
+   if id==hybridHeal then return 'Restores 1600 health and 1400 mana.' end
+   if id==hybridMana then return 'Restores 1400 health and 1600 mana.' end
+   if id==percentHybrid then return 'Restores 20% of your maximum health and mana.' end
+   return previousTooltip(id)
+  end
+  local originalPower=e.UnitPowerMax
+  local api=e.FluxAPICompat and e.FluxAPICompat.API
+  local originalSafePower=api and api.SafeUnitPowerMax
+  e.UnitPowerMax=function()return 0 end
+  if originalSafePower then api.SafeUnitPowerMax=e.UnitPowerMax end
+  local percent=C.Classify(percentHybrid)
+  e.UnitPowerMax=originalPower
+  if originalSafePower then api.SafeUnitPowerMax=originalSafePower end
+  check(percent and percent.kind=='healPotion' and percent.mana==0 and C.IsHybridRestorePotion(percent),
+   'a percent potion still has a mana effect on a character without a mana pool')
+  check(tiers.GetItemTierValue('healPotion',percentHybrid)==0,'percent hybrid cannot establish a healing tier')
+  for _,case in ipairs({
+   {sharedRange,'manaPotion',1440}, {sharedFlat,'manaPotion',1600},
+   {sharedHealth,'healPotion',1400}, {sharedPercent,'manaPotion',300},
+  })do
+   local cls=C.Classify(case[1])
+   check(cls and cls.kind==case[2] and cls.restoreMin==case[3] and C.IsHybridRestorePotion(cls),
+    'the shared restore amount proves two axes while preserving the ordinary kind and minimum')
+   check(tiers.GetItemTierValue(case[2],case[1])==0,
+    'a shared restore cannot set the automatic tier')
+   check(not tiers._Private.ClassifyMerchantItem(case[2],case[1],{link='item:'..case[1]}),
+    'a shared restore cannot enter the automatic vendor tier')
+  end
+  for _,id in ipairs({alternatives,separateNote})do
+   local cls=C.Classify(id)
+   check(cls and cls.kind=='manaPotion' and cls.restoreMin==1600 and not C.IsHybridRestorePotion(cls),
+    'alternatives and separate tooltip clauses are not simultaneous restores')
+  end
+  local bank=s.inv.Bank
+  local bankStock={[hybridHeal]=12,[hybridMana]=10,[sharedRange]=9,[sharedHealth]=8,[880013]=4,[880023]=5}
+  s.inv.Bank={GetCharacterCounts=function()return bankStock end,GetCount=function(id)return bankStock[id]or 0 end}
+  for i,kind in ipairs({'healPotion','manaPotion'})do
+   local hybrid=i==1 and hybridHeal or hybridMana
+   local pure=880003+i*10
+   local hybridRecord=C.Classify(hybrid)
+   check(hybridRecord and hybridRecord.kind==kind and C.IsHybridRestorePotion(hybridRecord),
+    'ordinary classification retains both restores and its original dominant potion kind')
+   check(tiers.GetItemTierValue(kind,hybrid)==0 and not tiers.ItemMatchesRestockKind(kind,hybrid),
+    'hybrid potion cannot count toward an automatic tier')
+   check(not tiers._Private.ClassifyMerchantItem(kind,hybrid,{link='item:'..hybrid}),
+    'hybrid potion cannot enter the matching vendor tier')
+   local bankTier,bankItem=tiers.GetPresetBankBest(kind)
+   check(bankTier==650 and bankItem==pure and tiers.GetPresetBankCountForKind(kind,650,true)==bankStock[pure],
+    'bank finds the strongest dedicated potion and counts only its qualified stock')
+   local savedField=i==1 and 'savedHealPotionTier' or 'savedManaPotionTier'
+   local refRoot=best.Persist.GetRoot().refs
+   refRoot[kind]={itemID=hybrid,effective=hybridRecord.effective,restoreBasis='minimum'}
+   settings.restockCombat[savedField]=hybridRecord.effective
+   settings.restockCombat[savedField..'Basis']='minimum'
+   check(tiers._Private.GetSavedTier(kind)==0 and not refRoot[kind],
+    'removing a saved hybrid reference also clears its linked scalar floor')
+   refRoot[kind]={itemID=hybrid,effective=hybridRecord.effective,restoreBasis='minimum'}
+   settings.restockCombat[savedField]=711
+   check(not best.GetBestRef(kind) and tiers._Private.GetSavedTier(kind)==711,
+    'an unrelated saved scalar survives removing the hybrid reference')
+   check(not best.Persist.MaybeUpdateRef(kind,{itemID=hybrid,effective=hybridRecord.effective,source='owned'}),
+    'a scanned hybrid cannot write a new automatic reference')
+   local previousBest=best.GetBest
+   best.GetBest=function(queryKind)
+    if queryKind==kind then return {itemID=hybrid,count=12,effective=hybridRecord.effective} end
+    return previousBest(queryKind)
+   end
+   check(tiers.GetOwnedTier(kind)==650,'automatic restock ignores a live hybrid button identity')
+   best.GetBest=previousBest
+  end
+  s.inv.Bank=bank
   -- Exercise the real metadata restore cache and the classifier's cold-tooltip route.
   s.load('Inventory/FluxItemClass.lua');metadata(e.FluxItemClass)
   C.InvalidateCache(880011)
   local cache=e.FluxItemClass.GetRestore(880011)
   check(cache.ready and cache.health==800 and cache.minimumH==600,'metadata cache retains separate maximum and minimum axes')
-  e.FluxItemClass.GetTooltipText=function()return nil end;C.InvalidateCache(880011)
+  local coreTooltip=e.FluxItemClass.GetTooltipText
+  e.FluxItemClass.GetTooltipText=function(id)if id==sharedRange then return majorUse end;return coreTooltip(id)end
+  local cachedShared=e.FluxItemClass.GetRestore(sharedRange)
+  check(cachedShared.ready and C.IsHybridRestorePotion(cachedShared),'cached restore preserves shared dual-effect evidence')
+  e.FluxItemClass.GetTooltipText=function()return nil end;C.InvalidateCache(880011);C.InvalidateCache(sharedRange)
+  check(C.IsHybridRestorePotion(C.Classify(sharedRange)),'cold-tooltip fallback preserves shared dual-effect evidence')
   check(C.Classify(880011).effective==600,'cold-tooltip classification cannot revert to cached maximum')
   e.FluxItemClass.GetRestore=function()return {ready=true,health=800,mana=0}end;C.InvalidateCache(880011)
   check(C.Classify(880011)==nil,'a legacy cached maximum without a minimum is not accepted as verified potion data')

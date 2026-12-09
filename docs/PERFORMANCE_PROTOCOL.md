@@ -1,5 +1,43 @@
 # Baseline protocol and currency evidence
 
+## Whole-process metrics within an observed action
+
+Add `--report-action-phases` to the analyzer with `--require-action` and the
+paired `--process-csv` files. Keep the existing load-state, focus, viewport
+and action timing checks for the scenario. The output reports the intervals
+before the first open, inside each complete visit, between visits and after
+the last close.
+
+Each phase reports the number of game and Windows samples used. For Windows
+CPU and memory, the phase needs two host samples between two in-phase game
+UTC readings. Those game readings have whole-second precision. Samples on a
+game action marker or in the uncertain wall-time portions are excluded.
+Phase CPU comes from process CPU and elapsed QPC increments. Windows working
+set and private memory are reported in bytes.
+
+The game profiler's recent CPU is a rolling reading, and its cumulative
+threshold counts can be differenced between in-phase game snapshots. Addon
+Lua bytes come from the full capture endpoints. Compare the reported spans
+and preserve the first-frame or action-edge evidence separately when
+investigating a hitch.
+
+[Settings phase evidence](PERFORMANCE_REVIEW_2026-12-05.md#settings-while-open-and-after-closing)
+
+## Executed desktop startup comparison
+
+Use fresh children and freeze the exact installed inputs for each client.
+Document the executed addon files and the readiness checks. For the process
+CPU interval, hold the child after fixture setup, take a Windows counter
+snapshot, then release it to execute startup. Take the second snapshot when it
+signals the end of startup. Sample collected process memory before the
+verification work makes its own allocations.
+
+Collect a second independent set with Lua GC paused during startup to measure
+how much heap growth reaches readiness before collection. Keep the CPU and
+process-memory comparison on children using normal collection.
+
+[Executed startup replay](PERFORMANCE_REVIEW_2026-12-05.md#executed-core-startup-by-addon-load-state)
+
 15 November 01:56 CET R6 follow-up (`LHO-CAST-NATIVE-R6-20261115`):
 current Forever raw Cast callback attribution and highest-Food6129 cancel/completion
 observations PASS. One30.003s window recorded17 valid callbacks,24.890500ms total

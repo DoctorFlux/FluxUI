@@ -8,6 +8,8 @@ local EBS = Flux.EBS
 local Style = {}
 EBS.Style = Style
 local defaultSizeRing
+local styledButtons = setmetatable({}, { __mode = "k" })
+local lastBlockTheme = false
 
 -- Quickslot2 is authored with transparent pad; slot-sizing hides the ring.
 -- Backup used 1.65× with full texcoords on every pre-DF client (not Forever),
@@ -221,7 +223,7 @@ local function EnsureWidgetRing(widget, w, h)
 	return ring
 end
 
-local function EnsureBackpackPlate(widget, w, h)
+local function EnsureBackpackPlate(widget, w, h, block)
 	local bg = widget.BackgroundTexture
 	if not bg then
 		bg = widget:CreateTexture(nil, "BACKGROUND", nil, -2)
@@ -230,6 +232,10 @@ local function EnsureBackpackPlate(widget, w, h)
 		if bg.SetTexCoord then
 			bg:SetTexCoord(0, 1, 0, 1)
 		end
+	end
+	if bg._fluxBlockPlate ~= block then
+		bg:SetTexture(block and Flux.Theme.Slots.plate or BACKPACK_EMPTY)
+		bg._fluxBlockPlate = block
 	end
 	bg:ClearAllPoints()
 	bg:SetPoint("CENTER", widget, "CENTER", 0, 0)
@@ -315,6 +321,7 @@ local function EnsurePreDFChromeOnShow(widget)
 	end
 	widget._fluxPreDFChromeOnShow = true
 	widget:HookScript("OnShow", function(self)
+		if self._fluxBlockSlot then return end
 		local bw, bh = SlotWH(self)
 		local normal = (self.GetNormalTexture and self:GetNormalTexture()) or self.NormalTexture
 		SizePreDFRing(normal, self, bw, bh)
@@ -418,6 +425,28 @@ local function ResolveSlotTex(widget, key, getter)
 	return nil
 end
 
+local function StyleBlockSlot(button, widget, w, h)
+	local art = Flux.Theme.Slots
+	HideOverlayRing(widget)
+	EnsureBackpackPlate(widget, w, h, true)
+	if widget.SetNormalTexture then pcall(widget.SetNormalTexture, widget, art.normal) end
+	if widget.SetPushedTexture then pcall(widget.SetPushedTexture, widget, art.pushed) end
+	if widget.SetHighlightTexture then pcall(widget.SetHighlightTexture, widget, art.hover, "BLEND") end
+	local normal = ResolveNormal(button)
+	local pushed = ResolveSlotTex(widget, "PushedTexture", "GetPushedTexture")
+	local hover = ResolveSlotTex(widget, "HighlightTexture", "GetHighlightTexture")
+	if normal then
+		normal:SetTexCoord(0, 1, 0, 1)
+		SizePreDFDepress(normal, widget, w, h)
+	end
+	if pushed then
+		pushed:SetTexCoord(0, 1, 0, 1)
+		pushed:SetVertexColor(1, 1, 1, 1)
+		SizePreDFDepress(pushed, widget, w, h)
+	end
+	if hover then hover:SetTexCoord(0, 1, 0, 1) end
+end
+
 function Style.SizeRing(button)
 	local widget = button and button.Widget
 	if not widget then
@@ -425,12 +454,25 @@ function Style.SizeRing(button)
 	end
 	local w, h = SlotWH(widget)
 	local useQuickslot = Style.UseQuickslotRing()
+	local block = Flux.Theme and Flux.Theme.IsBlock() and true or nil
+	styledButtons[button] = true
 
 	if widget.SlotArt then
 		widget.SlotArt:Hide()
 	end
 	HideSlotBackground(widget)
-	if useQuickslot then
+	if not block and widget._fluxBlockSlot then
+		widget._fluxBlockSlot = nil
+		if not useQuickslot and widget.SetHighlightAtlas then
+			pcall(widget.SetHighlightAtlas, widget, "UI-HUD-ActionBar-IconFrame-Mouseover", false)
+		elseif widget.SetHighlightTexture then
+			pcall(widget.SetHighlightTexture, widget, "Interface\\Buttons\\ButtonHilight-Square", "ADD")
+		end
+	end
+	if block then
+		widget._fluxBlockSlot = true
+		StyleBlockSlot(button, widget, w, h)
+	elseif useQuickslot then
 		StampPreDFRing(button, widget, w, h)
 	else
 		HideOverlayRing(widget)
@@ -447,25 +489,27 @@ function Style.SizeRing(button)
 	if ov and ov.EnsureCheckedTexture then
 		ov.EnsureCheckedTexture(widget)
 	else
+		local checkedArt = block and Flux.Theme.Slots.pushed or "Interface\\Buttons\\CheckButtonHilight"
 		if widget.SetCheckedTexture then
-			pcall(widget.SetCheckedTexture, widget, "Interface\\Buttons\\CheckButtonHilight")
+			pcall(widget.SetCheckedTexture, widget, checkedArt)
 		end
 		local checkedTex = ResolveSlotTex(widget, "CheckedTexture", "GetCheckedTexture")
 		if checkedTex then
 			if checkedTex.SetTexture then
-				pcall(checkedTex.SetTexture, checkedTex, "Interface\\Buttons\\CheckButtonHilight")
+				pcall(checkedTex.SetTexture, checkedTex, checkedArt)
 			end
 			if checkedTex.SetBlendMode then
-				pcall(checkedTex.SetBlendMode, checkedTex, "ADD")
+				pcall(checkedTex.SetBlendMode, checkedTex, block and "BLEND" or "ADD")
 			end
-			checkedTex:SetVertexColor(1, 0.82, 0, 0.55)
+			if block then checkedTex:SetVertexColor(1, 1, 1, 1)
+			else checkedTex:SetVertexColor(1, 0.82, 0, 0.55) end
 			SizeChrome(checkedTex, widget, w, h)
 		end
 	end
 
 	local tex = ResolveNormal(button)
 	if tex then
-		if not useQuickslot then
+		if not useQuickslot and not block then
 			SizeIconFrame(tex, widget, w, h)
 		end
 		tex:SetAlpha(1)
@@ -492,7 +536,7 @@ function Style.SizeRing(button)
 		end
 		SizeEquipBorder(border, widget, w, h, not useQuickslot)
 	end
-	if not useQuickslot then
+	if not useQuickslot and not block then
 		SizeIconFrame(ResolveSlotTex(widget, "PushedTexture", "GetPushedTexture"), widget, w, h)
 		SizeChrome(ResolveSlotTex(widget, "CheckedTexture", "GetCheckedTexture"), widget, w, h)
 	end
@@ -512,6 +556,21 @@ function Style.SizeRing(button)
 	end
 end
 defaultSizeRing = Style.SizeRing
+
+function Style.RefreshTheme()
+	local block = Flux.Theme and Flux.Theme.IsBlock() or false
+	if lastBlockTheme == block then return end
+	if InCombatLockdown and InCombatLockdown() and Flux.Combat and Flux.Combat.Defer then
+		Flux.Combat.Defer("appearance.block.slots", Style.RefreshTheme)
+		return
+	end
+	lastBlockTheme = block
+	for button in pairs(styledButtons) do
+		if button.Widget and (button.Widget._fluxBlockSlot == true) ~= block then
+			Style.Apply(button, button.categoryScope)
+		end
+	end
+end
 
 local function TintQuickslotChrome(button, widget, r, g, b)
 	local tex = ResolveNormal(button)

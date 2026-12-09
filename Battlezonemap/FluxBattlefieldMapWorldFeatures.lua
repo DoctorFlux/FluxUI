@@ -813,7 +813,39 @@ local function IsMouseOverToggleArea()
     return false
 end
 
-local function SetToggleShownFromHover(wantShown)
+local function ToggleReadMatches(value, expected)
+    return (not issecretvalue or not issecretvalue(value))
+        and (not canaccessvalue or canaccessvalue(value)) and value == expected
+end
+
+local function HasNoToggleVisibilityScripts(frame, binding)
+    return ToggleReadMatches(frame:GetScript("OnShow", binding), nil)
+        and ToggleReadMatches(frame:GetScript("OnHide", binding), nil)
+end
+
+local function CanParkToggleOwner(frame, bindings)
+    return type(frame.IsForbidden) == "function" and ToggleReadMatches(frame:IsForbidden(), false)
+        and type(frame.IsProtected) == "function" and ToggleReadMatches(frame:IsProtected(), false)
+        and type(frame.GetScript) == "function"
+        and HasNoToggleVisibilityScripts(frame, bindings.Extrinsic)
+        and HasNoToggleVisibilityScripts(frame, bindings.Precall)
+        and HasNoToggleVisibilityScripts(frame, bindings.Postcall)
+end
+
+local function ResolveToggleParking(frame, checkBindings)
+    if state.toggleParked and not checkBindings
+        and type(frame.IsShown) == "function" and ToggleReadMatches(frame:IsShown(), false) then
+        return true, false
+    end
+    local bindings = Enum and Enum.ScriptBindingType
+    if not (toggleCheck and bindings and type(bindings.Extrinsic) == "number"
+        and type(bindings.Precall) == "number" and type(bindings.Postcall) == "number") then
+        return false
+    end
+    return CanParkToggleOwner(frame, bindings) and CanParkToggleOwner(toggleCheck, bindings), true
+end
+
+local function SetToggleShownFromHover(wantShown, checkBindings)
     if not toggleFrame then
         return
     end
@@ -821,8 +853,9 @@ local function SetToggleShownFromHover(wantShown)
         toggleHideGeneration = toggleHideGeneration + 1
     end
     local show = wantShown and not IsToggleCombatBlocked()
-    toggleFrame:Show()
     if show then
+        state.toggleParked = nil
+        toggleFrame:Show()
         toggleFrame:SetAlpha(1)
         toggleFrame:EnableMouse(true)
         if toggleCheck then
@@ -834,11 +867,16 @@ local function SetToggleShownFromHover(wantShown)
         end
         UpdateToggleVisual()
     else
+        local ok, park, hide = pcall(ResolveToggleParking, toggleFrame, checkBindings)
+        park = ok and park
+        if not park then toggleFrame:Show() end
         toggleFrame:SetAlpha(0)
         toggleFrame:EnableMouse(false)
         if toggleCheck then
             toggleCheck:EnableMouse(false)
         end
+        if park and hide then toggleFrame:Hide() end
+        state.toggleParked = park or nil
         GameTooltip:Hide()
     end
 end
@@ -980,7 +1018,7 @@ local function EnsureToggle(parentFrame)
         toggleCheck:SetPoint("LEFT", toggleFrame, "LEFT", 0, 0)
         toggleCheck:SetHitRectInsets(0, 0, 0, 0)
         toggleCheck:EnableMouse(false)
-        toggleCheck.text = toggleCheck:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        toggleCheck.text = (_G.FluxThemeText or toggleCheck.CreateFontString)(toggleCheck, nil, "OVERLAY", "GameFontNormalSmall")
         toggleCheck.text:SetPoint("LEFT", toggleCheck, "RIGHT", 2, 0)
         toggleCheck.text:SetText(TOGGLE_LABEL)
 
@@ -998,7 +1036,7 @@ local function EnsureToggle(parentFrame)
     PositionToggleHoverZone(anchorFrame)
     toggleCheck:SetChecked(FluxBattlefieldMapWorldFeatures:IsEnabled())
     UpdateToggleTooltip()
-    SetToggleShownFromHover(false)
+    SetToggleShownFromHover(false, true)
     toggleHoverZone:Show()
     if toggleHoverZone.Raise then
         toggleHoverZone:Raise()
@@ -1014,7 +1052,7 @@ end
 
 local function HideToggle()
     toggleHideGeneration = toggleHideGeneration + 1
-    SetToggleShownFromHover(false)
+    SetToggleShownFromHover(false, true)
     if toggleHoverZone then
         toggleHoverZone:Hide()
     end

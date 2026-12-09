@@ -1,0 +1,244 @@
+{
+  "changeId": "AHR-VENDOR-LIVE-PROOF-20261123",
+  "date": "2026-11-23",
+  "requirements": [
+    "AHR-52",
+    "AHR-53",
+    "AHR-54",
+    "AHR-55",
+    "AHR-56"
+  ],
+  "checkpoint": {
+    "manifest": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\21\\01a2004e-4f00-7e90-9ca1-13f9fd6f2802\\fluxui-auction-vendor-cap-before-20261123T163514Z\\checkpoint.json",
+    "sourceFiles": 482,
+    "fixtureDependencies": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\21\\01a2004e-4f00-7e90-9ca1-13f9fd6f2802\\fluxui-auction-vendor-cap-before-20261123T163514Z\\fixture-dependencies.json",
+    "settingsMetadataRows": 107,
+    "settingsContentsCopied": false,
+    "settingsMetadataSha256": "583525ffc7e83001ba2eff143110bf95e991217325a05e34e8351f5fa2850c37",
+    "branch": "main",
+    "head": "920d0d8c4fb203673190bf532b38d744084f2534",
+    "historyBundle": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\21\\01a2004e-4f00-7e90-9ca1-13f9fd6f2802\\fluxui-auction-vendor-cap-before-20261123T163514Z\\history.bundle",
+    "historyBundleSha256": "8480750a88b66db83d931c139766eb201911d0727c61e8503d68549666223fd8"
+  },
+  "behavior": {
+    "rowAdmission": "Current exact below-vendor price, applicable shortage and stack, price ceilings, quote recheck, and expiry",
+    "standalone": "Apply strict per-item vendor comparison to a usable offer for the current requirement and retire stale display or action. Preserve vendor targets.",
+    "companion": "Require fresh strict vendor proof in Auction Restock. Discover the material from its FluxLogistics Shopping List and preserve that list’s accepted merchant bundle comparison. Revalidate before native quote confirmation.",
+    "upgrades": "Current strict vendor proof is required to act on a qualifying potion offer.",
+    "expiry": "Wake the active Restock display at the earliest qualifying quote expiry. Closing or invalidating proof cannot keep stale vendor rows ready."
+  },
+  "diagnostic": {
+    "clientProfile": "Forever",
+    "policyMode": "normal/default",
+    "savedUtc": "2026-11-23T16:30:19Z",
+    "sampleSize": 10,
+    "learnedUnlimited": 10,
+    "configuredTargets": [
+      {
+        "itemID": 17031,
+        "target": 10,
+        "bundleUnits": 1,
+        "bundleCopper": 1000
+      },
+      {
+        "itemID": 17032,
+        "target": 10,
+        "bundleUnits": 1,
+        "bundleCopper": 2000
+      }
+    ],
+    "matchesCatalogue": true,
+    "maxCapOrPendingForSample": false,
+    "privateSavedValuesCopied": false
+  },
+  "installedSources": {
+    "Inventory/Restock/Auction/FluxAuctionRestock.lua": {
+      "before": "75dc0d9cbdeb3e2ff16731ad9163bc966834011e361184a3ca2005cd2c9ec013",
+      "after": "c50557d882fc6be676beca188ac6234d6b0f8e2fbd3a9d541746c7c3d1ea64ad",
+      "runtime": true,
+      "verifiedClients": [
+        "_retail_",
+        "_forever_",
+        "_classic_",
+        "_classic_era_",
+        "_anniversary_"
+      ]
+    },
+    "Inventory/Restock/Auction/FluxAuctionRestockCraft.lua": {
+      "before": "5c2fc10962ba2bbaefe3746dcff7e76a6a7ad6a369165c9e6b4a251ead116bbd",
+      "after": "d39d870d06689dc33b3f67c09aaf74f6bd1dc702915a530f65ccfd45794f8f0a",
+      "runtime": true,
+      "verifiedClients": [
+        "_retail_",
+        "_forever_",
+        "_classic_",
+        "_classic_era_",
+        "_anniversary_"
+      ]
+    },
+    "Inventory/Restock/Auction/FluxAuctionRestockData.lua": {
+      "before": "ccea1a5a0d8f1ccdedef5768a6e1f8066a385ec2b74f97f292cf7168b457ab3d",
+      "after": "0e6654ed968e6cafb3c73558326b13abe2c2a0940c531c865198f4dd13172322",
+      "runtime": true,
+      "verifiedClients": [
+        "_retail_",
+        "_forever_",
+        "_classic_",
+        "_classic_era_",
+        "_anniversary_"
+      ]
+    },
+    "Inventory/Restock/Auction/FluxAuctionRestockPrices.lua": {
+      "before": "de570f420a9773f13581017cef5cbf9271d9d1d17d7fb24ef0b1507c3dc68f8c",
+      "after": "f62ee685f24d932300314910d2a1ab29464582570766b0bcb011be7f5e980cee",
+      "runtime": true,
+      "verifiedClients": [
+        "_retail_",
+        "_forever_",
+        "_classic_",
+        "_classic_era_",
+        "_anniversary_"
+      ]
+    },
+    "Inventory/Restock/Auction/FluxAuctionRestockUI.lua": {
+      "before": "fcdeaa9a999babfae4e26676f84733fb308d2369babb2565acb2f4dd05381ed2",
+      "after": "4657296f3dea0439fe88c86652e869c17896cf1af601caf683a8971f4e9c3944",
+      "runtime": true,
+      "verifiedClients": [
+        "_retail_",
+        "_forever_",
+        "_classic_",
+        "_classic_era_",
+        "_anniversary_"
+      ]
+    },
+    "Inventory/Restock/Auction/FluxAuctionRestockPotions.lua": {
+      "before": "038f6d2733f5cb1b781ecc065de675ed935b3caf41d77c57b95f4363865f6395",
+      "after": "37b04b7c88b94ce8a9b9e8664b217acf13227d63dfd6f512b521d1f07a5f5f3f",
+      "runtime": true,
+      "verifiedClients": [
+        "_retail_",
+        "_forever_",
+        "_classic_",
+        "_classic_era_",
+        "_anniversary_"
+      ]
+    },
+    "tests/auction_restock_potion_confirmation.lua": {
+      "before": "bcd5a45663e30b4a3109b07a6d99b7e7dac220716f1334ad76787539fb74ed61",
+      "after": "325628c03f2f28ab4e7e6cbf868385b505abcc4e53aad9b57686dd935fbc4f4f",
+      "runtime": false,
+      "verifiedClients": [
+        "_retail_"
+      ],
+      "checks": 692
+    },
+    "tests/auction_restock_vendor_queue.lua": {
+      "before": "e94db98ad7e8e1860b9ffcab727caec44bc7e188444f747018c28d7be01f8573",
+      "after": "c310d8e133ec73a4ff3ea07c8564c23a82c20dadd2855cdf4b08419af7876a16",
+      "runtime": false,
+      "verifiedClients": [
+        "_retail_"
+      ],
+      "checks": 1386
+    },
+    "tests/flux_logistics_auction_rows.lua": {
+      "before": "4b09714a8ecb1a3110c490eae48e347f0bf89b6640c825c3d56688da218deb57",
+      "after": "d298f28e1d44d2c878f8b09a5c70e246fef7f1980cabfdcf5a7e83974570e4d3",
+      "runtime": false,
+      "verifiedClients": [
+        "_retail_"
+      ],
+      "checks": 102
+    },
+    "tests/flux_logistics_auction_stack.lua": {
+      "before": "390c26920756277de00e678f57e7c278a49d230df375df9cf5b133e6520ec12a",
+      "after": "ddc9f15cb7ed0c4b4a0094d3a8dbdc86610574f91a1b779863ef6b3267d02e94",
+      "runtime": false,
+      "verifiedClients": [
+        "_retail_"
+      ],
+      "checks": 68
+    }
+  },
+  "desktop": {
+    "summary": "Vendor queue 1,386; potion confirmation 692; queued rows 102; exact stack 68; data work 1,900 and market bridge 2,288 per trial",
+    "baseline": {
+      "vendorPrices": 1170,
+      "catalog": 30990,
+      "vendorRoutes": 476,
+      "pricePolicy": 820,
+      "oversizedAndExpiredDisplayReproduced": true,
+      "visibilityReplay": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\21\\01a2004e-4f00-7e90-9ca1-13f9fd6f2802\\fluxui-auction-vendor-cap-before-20261123T163514Z\\frozen-vendor-visibility-negative.txt"
+    },
+    "candidate": {
+      "visibilityReplay": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\21\\01a2004e-4f00-7e90-9ca1-13f9fd6f2802\\fluxui-auction-vendor-cap-before-20261123T163514Z\\candidate-vendor-visibility-positive.txt",
+      "ownerFocusedSuites": 25,
+      "syntaxFiles": 10,
+      "upvalues": {
+        "prototypes": 370,
+        "maximum": 23
+      },
+      "matchedProfilesPerFixture": 20,
+      "pairedTrials": 3,
+      "pairedFixtures": 6,
+      "matchedDataAndMarketWork": true,
+      "rawPairedOutputs": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\21\\01a2004e-4f00-7e90-9ca1-13f9fd6f2802\\fluxui-auction-vendor-cap-before-20261123T163514Z\\paired-data-market.json",
+      "finalOwnerRerun": {
+        "auction_restock_vendor_queue": 1386,
+        "auction_restock_vendor_prices": 1170,
+        "auction_restock_vendor_routes": 476,
+        "auction_restock_potion_confirmation": 692,
+        "auction_restock_potions": 580,
+        "flux_logistics_auction_rows": 102,
+        "flux_logistics_auction_stack": 68,
+        "flux_logistics_auction_depth": 38,
+        "auction_restock_workflow": 310,
+        "auction_restock_data_work": 1900,
+        "auction_restock_market": 2288
+      }
+    },
+    "concurrentCompanionObservations": {
+      "ownerChangedCompanionCode": false,
+      "installedSuitesPassed": 15,
+      "installedSuitesRun": 17,
+      "referenceCompanionUiBefore": "9715f1fdc2743dcea0793d0ee3065668b4bc9436d4228112463caa3088ed4dcf",
+      "referenceCompanionUiObserved": "be85d8a1b255aceb41e535d795b6086e12128d5e2a303bc254ef019a8036752a",
+      "observations": [
+        {
+          "fixture": "Tests/target_load_test.lua",
+          "sameFixtureSha256": "fbf7e2774dfd86615c36744c0d42119f6d8f896b279b502de32d8dcc3aa4704f",
+          "externalCandidateResult": "mocked StatusBar lacks SetMinMaxValues",
+          "frozenCompanionResult": "PASS",
+          "fixtureOwnsFakeFluxUI": true
+        },
+        {
+          "fixture": "Tests/workspace_test.lua",
+          "sameFixtureSha256": "ffc90024f74009d9a59e117303c32947bf11dd4efd6dfef02c92a31f9e0246da",
+          "externalCandidateResult": "low Auction House pane placement differs from fixture expectation",
+          "frozenCompanionResult": "PASS",
+          "fixtureOwnsFakeFluxUI": true
+        }
+      ]
+    }
+  },
+  "native": {
+    "client": "Forever 1.60.1",
+    "build": 71037,
+    "interface": 16001,
+    "sourceCommit": "734f065329cff4992835b01a84f210a297db91b6",
+    "pinnedSources": [
+      "https://github.com/Gethe/wow-ui-source/blob/734f065329cff4992835b01a84f210a297db91b6/Interface/AddOns/Blizzard_APIDocumentationGenerated/AuctionHouseDocumentation.lua#L227-L253",
+      "https://github.com/Gethe/wow-ui-source/blob/734f065329cff4992835b01a84f210a297db91b6/Interface/AddOns/Blizzard_APIDocumentationGenerated/AuctionHouseDocumentation.lua#L353-L379",
+      "https://github.com/Gethe/wow-ui-source/blob/734f065329cff4992835b01a84f210a297db91b6/Interface/AddOns/Blizzard_APIDocumentationGenerated/AuctionHouseDocumentation.lua#L79-L86",
+      "https://github.com/Gethe/wow-ui-source/blob/734f065329cff4992835b01a84f210a297db91b6/Interface/AddOns/Blizzard_APIDocumentationGenerated/AuctionHouseDocumentation.lua#L1021-L1029",
+      "https://github.com/Gethe/wow-ui-source/blob/734f065329cff4992835b01a84f210a297db91b6/Interface/AddOns/Blizzard_APIDocumentationGenerated/AuctionHouseDocumentation.lua#L1303-L1311"
+    ],
+    "status": "Native verification pending. Exact Forever window owned foreground.",
+    "backgroundWindowVerified": true,
+    "backgroundCaptureMade": false,
+    "foregroundChanged": false,
+    "inputSent": false,
+    "candidateReloadVerified": false
+  }
+}

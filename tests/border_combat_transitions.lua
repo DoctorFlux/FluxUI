@@ -60,4 +60,42 @@ for _,style in ipairs{1,2}do
  regen();flush();a,b,c,d=stats()
  check(a==finalReads and b==finalSolves and c==finalFull and d==finalCount,'a clean later exit cannot replay an already consumed deferred rebuild')
 end
+
+-- Authored Block textures have the same piece footprint as the other styles.
+-- After a local combat change, remote borders should need no native rect reads.
+local expectGlobal=os.getenv('FLUX_BORDER_EXPECT_GLOBAL')=='1'
+for _,asset in ipairs{'Voxel.tga','VoxelTint.tga'}do
+ local j,new,piece,flush,objects,locked,choose,_,e=fixture();choose(3,'class')
+ local roots,edges={},{}
+ for index=1,12 do
+  local x=(index-1)*320
+  local root=new(e.UIParent,{x,0,120,100})
+  roots[index]=root
+  local top,r=piece(root,'Top',{x,0,120,17})
+  r.art='Interface\\AddOns\\_FluxUI\\Texture\\borders\\'..asset
+  top:SetTexture(r.art)
+  top:SetTexCoord(1/256,209/256,1/256,18/256)
+  edges[index]=top
+ end
+ flush()
+ local ids={}
+ for _,o in ipairs(objects)do if o.OnEvent then ids[#ids+1]=o end end
+ local reads={}
+ for pass=1,3 do
+  local before=e.rectReads
+  locked(true);roots[1].rect[1]=roots[1].rect[1]+6;edges[1].rect[1]=edges[1].rect[1]+6
+  j:Invalidate(nil,roots[1]);flush()
+  locked(false)
+  for _,o in ipairs(ids)do o:OnEvent('PLAYER_REGEN_ENABLED')end
+  flush();reads[pass]=e.rectReads-before
+ end
+ print(asset..' deferred rectangle reads: '..table.concat(reads,','))
+ if expectGlobal then
+  check(not j.stats.localMode,'historical Block recovery takes the full read path')
+  for _,count in ipairs(reads)do check(count>=12,'historical Block recovery reads all twelve edges')end
+ else
+  check(j.stats.localMode and j.stats.localUpdated<j.stats.localCells,'Block combat recovery keeps distant border cells')
+  for _,count in ipairs(reads)do check(count<12,'combat recovery no longer reads all twelve Block edges')end
+ end
+end
 print('Border combat transitions: '..checks..' checks PASS; actual clean10exits0reads/solves/full requests/resources; pending native geometry/material/UV/style retained once; unchanged dirty preflight; coalesced wakes; no native FPS/taint claim')

@@ -1978,7 +1978,7 @@ local function RegisteredMouseFrameActive(frame)
 end
 
 local function RegisteredFrameContainsRegion(frame, region)
-    if not RegisteredMouseFrameActive(frame) or not region then return false end
+    if not region then return false end
     if region == frame then return true end
     if region.IsDescendantOf then
         local ok, desc = pcall(region.IsDescendantOf, region, frame)
@@ -1989,7 +1989,8 @@ end
 
 local function AnyChildUnderMouse(...)
     for i = 1, select("#", ...) do
-        if FrameUnderMouse(select(i, ...)) then return true end
+        local child = select(i, ...)
+        if FrameUnderMouse(child) then return true end
     end
     return false
 end
@@ -1998,21 +1999,47 @@ local function ChildrenUnderMouse(frame)
     return AnyChildUnderMouse(frame:GetChildren())
 end
 
+-- Numeric boolean scratch. A scan fills the current range before reusing any
+-- entry for its later native foci. The geometry fallback checks live state.
+local focusEligibility = {}
+
 local function _PerformHoverContextScan()
+    local count = #registeredFrames
+    if count == 0 then return false end
     if GetMouseFoci then
         local ok, foci = pcall(GetMouseFoci)
         if ok and type(foci) == "table" then
-            for fi = 1, #foci do
-                local region = foci[fi]
-                for i = 1, #registeredFrames do
-                    if RegisteredFrameContainsRegion(registeredFrames[i], region) then
+            local focusCount = #foci
+            if focusCount == 1 then
+                local region = foci[1]
+                for i = 1, count do
+                    local frame = registeredFrames[i]
+                    if RegisteredMouseFrameActive(frame) and RegisteredFrameContainsRegion(frame, region) then
                         return true
+                    end
+                end
+            elseif focusCount > 1 then
+                local region = foci[1]
+                for i = 1, count do
+                    local frame = registeredFrames[i]
+                    local active = RegisteredMouseFrameActive(frame)
+                    if active and RegisteredFrameContainsRegion(frame, region) then
+                        return true
+                    end
+                    focusEligibility[i] = active
+                end
+                for fi = 2, focusCount do
+                    region = foci[fi]
+                    for i = 1, count do
+                        if focusEligibility[i] and RegisteredFrameContainsRegion(registeredFrames[i], region) then
+                            return true
+                        end
                     end
                 end
             end
         end
     end
-    for i = 1, #registeredFrames do
+    for i = 1, count do
         local f = registeredFrames[i]
         if RegisteredMouseFrameActive(f) then
             if FrameUnderMouse(f) then

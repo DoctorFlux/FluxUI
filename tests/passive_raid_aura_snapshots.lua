@@ -21,8 +21,14 @@ local function run(body,client,showBuff,showDebuff,strict,combat)
  data.HELPFUL={aura(1243,true,false),aura(10,true,false)};data.HARMFUL={aura(301,false,true)};data['HARMFUL|RAID']={aura(301,false,true)}
  frame.optionTable.displayBuffs=showBuff;frame.optionTable.displayDebuffs=showDebuff;frame.optionTable.displayOnlyDispellableDebuffs=strict
  e.combat=false;module.Setup(frame);e.combat=combat
- local count=0;local get=e.C_UnitAuras.GetAuraDataByIndex
- e.C_UnitAuras.GetAuraDataByIndex=function(...) count=count+1;return get(...) end
+ local count,classified=0,0
+ local queries={}
+ local get,process=e.C_UnitAuras.GetAuraDataByIndex,e.AuraUtil.ProcessAura
+ e.C_UnitAuras.GetAuraDataByIndex=function(unit,index,filter)
+  count=count+1;queries[filter]=(queries[filter] or 0)+1
+  return get(unit,index,filter)
+ end
+ e.AuraUtil.ProcessAura=function(...) classified=classified+1;return process(...) end
  module.Update(frame)
  local trace={}
  for _,key in ipairs({'buffs','debuffs'}) do
@@ -32,15 +38,21 @@ local function run(body,client,showBuff,showDebuff,strict,combat)
   end
  end
  trace[#trace+1]=tostring(frame._fluxDispelType)
- return table.concat(trace,'|'),count
+ return table.concat(trace,'|'),count,queries,classified
 end
 local samples={}
 for _,client in ipairs({'classic','classic_era','classic_anniversary'}) do
  for _,buff in ipairs({false,true}) do for _,debuff in ipairs({false,true}) do for _,strict in ipairs({false,true}) do for _,combat in ipairs({false,true}) do
-  local bt,bc=run(before,client,buff,debuff,strict,combat);local at,ac=run(current,client,buff,debuff,strict,combat)
+  local bt,bc=run(before,client,buff,debuff,strict,combat)
+  local at,ac,queries,classified=run(current,client,buff,debuff,strict,combat)
   check(bt==at,'exact icon/filter/sort/count/duration/dispel trace parity')
   check(ac<=bc,'snapshot queries never increase')
   if not buff and not debuff then check(ac==0,'disabled displays perform no readable scan') end
+  if not buff and debuff and strict then
+   check(ac==2 and queries['HARMFUL|RAID']==2,
+    'strict debuff-only display reads just the RAID filter including its sentinel')
+   check(classified==0,'strict debuff-only display skips ordinary classification')
+  end
   samples[#samples+1]=client..' buffs='..tostring(buff)..' debuffs='..tostring(debuff)..' strict='..tostring(strict)..' combat='..tostring(combat)..' before='..bc..' after='..ac
  end end end end
 end

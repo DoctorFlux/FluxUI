@@ -379,7 +379,7 @@ function Effects.InvalidateSecureAuraCandidates()
 end
 
 local function PrepareSecureColumn(G, column)
-	if not (G and G.MayShowSecureAuraSlot and G.EnsureSecureAura
+	if not (G and G.CollectSecureAuraSlot and G.EnsureSecureAura
 		and G.CanPrepareSecureAura)
 		or (InCombatLockdown and InCombatLockdown())
 		or securePreparedEpoch[column] == secureCandidateEpoch
@@ -391,15 +391,19 @@ local function PrepareSecureColumn(G, column)
 	if not state then
 		return
 	end
-	local found = false
+	local columnAuras, slotAuras = {}, {}
 	local BH = Bars.BadgeHost
 	local function CheckSlot(slot)
-		if not G.MayShowSecureAuraSlot(slot) then
+		G.CollectSecureAuraSlot(slot, slotAuras)
+		if not next(slotAuras) then
 			return
 		end
-		found = true
 		if BH and BH.PrepareSecureAuraForSlot then
-			BH.PrepareSecureAuraForSlot(slot)
+			BH.PrepareSecureAuraForSlot(slot, slotAuras)
+		end
+		for auraID in pairs(slotAuras) do
+			columnAuras[auraID] = true
+			slotAuras[auraID] = nil
 		end
 	end
 	if state.GetSecondarySlot then
@@ -415,13 +419,13 @@ local function PrepareSecureColumn(G, column)
 			end
 		end
 	end
-	if found then
+	if next(columnAuras) then
 		local main, sec, tert = Rows(column)
 		local rows = { main, sec, tert }
 		for i = 1, 3 do
 			local host = rows[i]
 			if host and host.widget then
-				G.EnsureSecureAura(host.widget, true)
+				G.EnsureSecureAura(host.widget, columnAuras)
 			end
 		end
 	end

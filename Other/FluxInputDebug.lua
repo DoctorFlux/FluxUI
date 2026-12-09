@@ -9,6 +9,13 @@ local function plain(value)
     if kind == "number" and value == value and value > -math.huge and value < math.huge then return value end
     return nil
 end
+local function ReadTaintLogMode()
+    local getCVar = C_CVar and C_CVar.GetCVar or GetCVar
+    if getCVar then
+        local ok, value = pcall(getCVar, "taintLog")
+        if ok then return plain(value) end
+    end
+end
 local function call(frame, method, ...)
     if not frame or type(frame[method]) ~= "function" then return nil end
     local ok, value = pcall(frame[method], frame, ...)
@@ -105,11 +112,7 @@ function Debug.Capture(includeGrids)
     -- Retain partial evidence if a newly restricted native read fails later.
     FluxPerfCaptureDB = FluxPerfCaptureDB or {}
     FluxPerfCaptureDB.inputDebug = snapshot
-    local getCVar = C_CVar and C_CVar.GetCVar or GetCVar
-    if getCVar then
-        local ok, value = pcall(getCVar, "taintLog")
-        if ok then snapshot.taintLog = plain(value) end
-    end
+    snapshot.taintLog = ReadTaintLogMode()
     if C_ClickBindings and C_ClickBindings.GetBindingType then
         snapshot.clickBindings = {}
         local mods = MakeModifiers and MakeModifiers() or 0
@@ -232,11 +235,7 @@ function Debug.CaptureBags()
             if ok then snapshot.targeting[key] = plain(value) end
         end
     end
-    local getCVar = C_CVar and C_CVar.GetCVar or GetCVar
-    if getCVar then
-        local ok, value = pcall(getCVar, "taintLog")
-        if ok then snapshot.taintLog = plain(value) end
-    end
+    snapshot.taintLog = ReadTaintLogMode()
     snapshot.globals = security(_G, { "ContainerFrameItemButton_OnClick", "ContainerFrameItemButton_OnEnter",
         "MerchantFrame_ResetRefundItem", "BankUtil_IsAccountBankDepositRefundable", "SpellCanTargetItem", "SpellCanTargetItemID" })
     snapshot.containerAPI = security(C_Container, { "UseContainerItem", "GetContainerItemInfo" })
@@ -316,11 +315,7 @@ function Debug.CaptureTooltip()
         local version, build, _, interface = GetBuildInfo()
         snapshot.version, snapshot.build, snapshot.interface = plain(version), plain(build), plain(interface)
     end
-    local getCVar = C_CVar and C_CVar.GetCVar or GetCVar
-    if getCVar then
-        local ok, value = pcall(getCVar, "taintLog")
-        if ok then snapshot.taintLog = plain(value) end
-    end
+    snapshot.taintLog = ReadTaintLogMode()
     -- Record the return convention on an addon-owned field; missing/changed
     -- diagnostic support is not interpreted as proof that native fields are clean.
     snapshot.calibration = security({ marker = true }, { "marker" })
@@ -359,20 +354,49 @@ local function PrintTooltipSecurity(snapshot)
     print(TooltipMessage("summary", count, snapshot.build or "unknown"))
 end
 
-local cooldownGlobals = { "ActionBarButtonEventsFrame", "ActionButton_UpdateCooldown", "ActionButton_ApplyCooldown",
-    "GameTooltip", "C_ActionBar", "C_Spell" }
+local cooldownGlobals = { "ActionBarButtonEventsFrame", "ActionBarActionEventsFrame", "ActionButton_UpdateCooldown", "ActionButton_ApplyCooldown",
+    "GameTooltip", "C_ActionBar", "C_Spell", "GamepadActionBarStandardButtonMixin", "GamepadActionBarButtonFlyoutMixin" }
 local cooldownButtonFields = { "OnEvent", "action", "spellID", "enableLOCCooldown", "cooldown",
-    "chargeCooldown", "lossOfControlCooldown", "SetTooltip" }
+    "chargeCooldown", "lossOfControlCooldown", "SetTooltip", "OnActionBarSlotChanged", "Update", "UpdateAction",
+    "actionButtonCastType", "hideCooldownFrame", "SpellCastAnimFrame", "ClearReticle" }
+local gamepadCooldownMethods = { "OnEvent", "UpdateCooldown", "UpdateFlyoutActionInfo", "GetSingleSpellID" }
+local gamepadCooldownFields = { "UpdateCooldown", "UpdateFlyoutActionInfo", "GetSingleSpellID", "isFlyoutAction", "flyoutID" }
+local cooldownRegions = { "cooldown", "chargeCooldown", "lossOfControlCooldown" }
 
 local function readableTable(value)
     return type(value) == "table" and not (issecretvalue and issecretvalue(value))
         and (not canaccesstable or canaccesstable(value))
 end
 
+local function CaptureActionEventCollector()
+    local collector = _G.ActionBarActionEventsFrame
+    if not readableTable(collector) then return end
+
+    local result = {
+        fields = security(collector, { "frames", "OnEvent", "IsSpellcastEvent", "RegisterFrame", "UnregisterFrame" }),
+        lossOfControlAdded = call(collector, "IsEventRegistered", "LOSS_OF_CONTROL_ADDED"),
+        lossOfControlUpdate = call(collector, "IsEventRegistered", "LOSS_OF_CONTROL_UPDATE"),
+        buttons = {},
+    }
+    local frames = collector.frames
+    if readableTable(frames) then
+        -- This collector is keyed by frame. Persist names and provenance only.
+        for key, button in pairs(frames) do
+            if readableTable(key) and readableTable(button) then
+                local row = { name = name(button), entry = security(frames, { key })[key],
+                    fields = security(button, { "OnEvent", "action", "spellID", "MatchesActiveButtonSpellID" }) }
+                result.buttons[#result.buttons + 1] = row
+            end
+        end
+        result.complete = true
+    end
+    return result
+end
+
 function Debug.CaptureCooldown()
-    local snapshot = { schema = 1, source = "action-cooldown-20261121",
+    local snapshot = { schema = 2, source = "action-cooldown-20261124",
         time = date and date("%Y-%m-%d %H:%M:%S"), buttons = {},
-        combat = InCombatLockdown and plain(InCombatLockdown()) }
+        combat = InCombatLockdown and plain(InCombatLockdown()), taintLog = ReadTaintLogMode() }
     if GetBuildInfo then
         local version, build, _, interface = GetBuildInfo()
         snapshot.version, snapshot.build, snapshot.interface = plain(version), plain(build), plain(interface)
@@ -384,11 +408,17 @@ function Debug.CaptureCooldown()
     snapshot.tooltip = security(_G.GameTooltip, { "GetOwner", "SetAction" })
     snapshot.actionAPI = security(_G.C_ActionBar, { "GetActionCooldown", "GetActionCharges", "GetActionLossOfControlCooldownInfo" })
     snapshot.spellAPI = security(_G.C_Spell, { "GetSpellCooldown", "GetSpellCharges", "GetSpellLossOfControlCooldownInfo" })
+    snapshot.gamepadMixins = {
+        standard = security(_G.GamepadActionBarStandardButtonMixin, { "OnEvent" }),
+        flyout = security(_G.GamepadActionBarButtonFlyoutMixin, gamepadCooldownMethods),
+    }
+    snapshot.actionCollector = CaptureActionEventCollector()
 
     local collector = _G.ActionBarButtonEventsFrame
     if not readableTable(collector) then return snapshot end
     snapshot.collector = security(collector, { "frames", "OnEvent", "RegisterFrame" })
     snapshot.eventRegistered = call(collector, "IsEventRegistered", "ACTIONBAR_UPDATE_COOLDOWN")
+    snapshot.slotEventRegistered = call(collector, "IsEventRegistered", "ACTIONBAR_SLOT_CHANGED")
     local frames = collector.frames
     if not readableTable(frames) then return snapshot end
 
@@ -398,9 +428,20 @@ function Debug.CaptureCooldown()
         if type(plain(index)) == "number" and readableTable(button) then
             local row = { name = name(button), entry = security(frames, { index })[index],
                 fields = security(button, cooldownButtonFields) }
-            local cooldown = button.cooldown
-            if readableTable(cooldown) then
-                row.cooldown = { name = name(cooldown), fields = security(cooldown, { "SetCooldown", "Clear" }) }
+            -- Native gamepad buttons also register spell cooldown events on themselves.
+            if row.name:match("^Gamepad") then
+                row.gamepad = security(button, gamepadCooldownFields)
+                row.spellCooldownEventRegistered = call(button, "IsEventRegistered", "SPELL_UPDATE_COOLDOWN")
+            end
+            for _, key in ipairs(cooldownRegions) do
+                local cooldown = rawget(button, key)
+                if readableTable(cooldown) then
+                    row[key] = { name = name(cooldown), fields = security(cooldown, { "SetCooldown", "Clear" }) }
+                end
+            end
+            local castAnimation = rawget(button, "SpellCastAnimFrame")
+            if readableTable(castAnimation) then
+                row.castAnimation = security(castAnimation, { "OnHide", "GetCooldownFrameAlpha" })
             end
             snapshot.buttons[index] = row
         end
@@ -424,9 +465,129 @@ local function SaveCooldownCapture()
     print(string.format(catalog[locale] and catalog[locale][key] or catalog.enUS[key], snapshot.build or "unknown"))
 end
 
+local blockedBarNames = { "MainActionBar", "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarLeft", "MultiBarRight",
+    "MultiBar5", "MultiBar6", "MultiBar7", "PetActionBar", "PetActionBarFrame", "StanceBar", "PossessActionBar",
+    "OverrideActionBar", "MultiCastActionBarFrame" }
+local blockedBarFields = { "Update", "Show", "Hide", "SetShown", "ShowBase", "HideBase", "SetShownBase", "SetPointBase",
+    "ClearAllPointsBase", "UpdateVisibility", "IsShown", "IsInDefaultPosition", "SetAttribute", "isShownExternal",
+    "editModeForceShow", "visibility", "systemInfo", "UpdateShownButtons", "actionButtons", "shownButtonContainers",
+    "numButtonsShowable", "noSpacers", "skipAutomaticPositioning", "GamepadModeVisibilityHandler" }
+local blockedButtonFields = { "OnEvent", "UpdateAction", "CalculateAction", "OnActionBarSlotChanged",
+    "UpdatePressAndHoldAction", "GetShowGrid", "HasAction", "index", "bar", "container", "SetShown", "SetAttribute",
+    "SetPointBase", "ClearAllPointsBase", "SetShownBase", "ShowBase", "HideBase" }
+local blockedMethods = { SetPointBase = true, ClearAllPointsBase = true, SetShown = true, SetShownBase = true,
+    SetAttribute = true, HideBase = true, ShowBase = true }
+
+local function CaptureBarSecurity()
+    local snapshot = { time = date and date("%Y-%m-%d %H:%M:%S"), taintLog = ReadTaintLogMode(), bars = {}, buttons = {} }
+    if GetBuildInfo then
+        local _, build = GetBuildInfo()
+        snapshot.build = plain(build)
+    end
+    snapshot.globals = security(_G, { "ActionBarButtonEventsFrame", "ActionBarController_UpdateAll", "ActionBarController_ResetToDefault",
+        "ValidateActionBarTransition", "MultiActionBar_Update", "PetHasActionBar", "GetPetActionInfo", "EditModeManagerFrame", "InputUtil" })
+    snapshot.input = security(_G.InputUtil, { "IsMKBUIEnabled", "IsGamepadUIEnabled" })
+    local manager = _G.EditModeManagerFrame
+    if readableTable(manager) then
+        snapshot.editMode = security(manager, { "GetActiveLayoutInfo", "GetDefaultAnchor", "SetToLayoutAnchor", "UpdateActionBarLayout",
+            "UpdateBottomActionBarPositions", "layoutApplyInProgress", "layoutInfo", "overrideLayoutInfo" })
+    end
+    snapshot.microMenu = security(_G.MicroMenuContainer, { "Layout", "OnEvent", "UpdateMicroButtons", "ApplySystemAnchor",
+        "SetPointBase", "ClearAllPointsBase", "systemInfo" })
+    for _, key in ipairs(blockedBarNames) do
+        local bar = _G[key]
+        if readableTable(bar) then
+            snapshot.bars[key] = { fields = security(bar, blockedBarFields) }
+            if readableTable(bar.systemInfo) then
+                snapshot.bars[key].systemInfo = security(bar.systemInfo, { "isInDefaultPosition", "anchorInfo" })
+                local anchor = bar.systemInfo.anchorInfo
+                if readableTable(anchor) then
+                    snapshot.bars[key].anchorInfo = security(anchor, { "point", "relativeTo", "relativePoint", "offsetX", "offsetY" })
+                end
+            end
+        end
+    end
+    local collector = _G.ActionBarButtonEventsFrame
+    if not readableTable(collector) then return snapshot end
+    snapshot.collector = security(collector, { "frames", "OnEvent", "RegisterFrame" })
+    local frames = collector.frames
+    if not readableTable(frames) then return snapshot end
+    for index, button in pairs(frames) do
+        if type(plain(index)) == "number" and readableTable(button) then
+            snapshot.buttons[index] = { name = name(button), entry = security(frames, { index })[index],
+                fields = security(button, blockedButtonFields) }
+        end
+    end
+    return snapshot
+end
+
+local barCaptureFrame, barCaptureTimer
+
+local function IsBlockedBarFrame(frame)
+    if frame:match("^ActionButton%d+$") or frame:match("^PetActionButton%d+$") then return true end
+    -- Forever names its regular and Edit Mode gamepad buttons by page and anchor.
+    if frame:match("^Gamepad[%w_]*ActionButton%d+$") then return true end
+    for _, key in ipairs(blockedBarNames) do
+        if frame == key or frame:find(key .. "Button", 1, true) == 1 then return true end
+    end
+    return false
+end
+
+local function StopBarCapture()
+    barCaptureFrame:UnregisterEvent("ADDON_ACTION_BLOCKED")
+    barCaptureFrame:SetScript("OnEvent", nil)
+    if barCaptureTimer then barCaptureTimer:Cancel(); barCaptureTimer = nil end
+end
+
+local function StartBarCapture()
+    if barCaptureTimer then
+        StopBarCapture()
+        print("Flux action-bar capture cancelled.")
+        return
+    end
+    if not (issecurevariable and C_Timer and C_Timer.NewTimer and C_Timer.After) then
+        print("Flux action-bar capture is unavailable on this client.")
+        return
+    end
+    barCaptureFrame = barCaptureFrame or CreateFrame("Frame")
+    local before = CaptureBarSecurity()
+    before.actionCollector = CaptureActionEventCollector()
+    barCaptureFrame:SetScript("OnEvent", function(_, _, addon, operation)
+        if type(operation) ~= "string" or (issecretvalue and issecretvalue(operation))
+            or (canaccessvalue and not canaccessvalue(operation)) then return end
+        local frame, method = operation:match("^([%w_]+):([%w_]+)%(%s*%)$")
+        if not blockedMethods[method] or not IsBlockedBarFrame(frame) then return end
+        StopBarCapture()
+        local receipt = { addon = plain(addon), operation = operation, before = before }
+        FluxPerfCaptureDB = FluxPerfCaptureDB or {}
+        local prior = FluxPerfCaptureDB.actionBarBlockedDebug
+        FluxPerfCaptureDB.actionBarBlockedDebug = { latest = receipt, previous = type(prior) == "table" and prior.latest or nil }
+        C_Timer.After(0, function()
+            receipt.after = CaptureBarSecurity()
+            receipt.cooldown = Debug.CaptureCooldown()
+            local target = _G[frame]
+            if readableTable(target) then
+                receipt.target = { name = frame, fields = security(target, blockedButtonFields) }
+            end
+            print("Flux action-bar block captured. /reload out of combat to save it.")
+        end)
+    end)
+    barCaptureFrame:RegisterEvent("ADDON_ACTION_BLOCKED")
+    barCaptureTimer = C_Timer.NewTimer(900, function()
+        barCaptureTimer = nil
+        StopBarCapture()
+        print("Flux action-bar capture expired.")
+    end)
+    print("Flux action-bar capture armed for 15 minutes. Run /fluxinput bars again to cancel.")
+end
+
 local pending = false
 SLASH_FLUXINPUT1 = "/fluxinput"
 SlashCmdList.FLUXINPUT = function(message)
+    if type(message) == "string" and message:lower():match("^%s*bars%s*$") then
+        StartBarCapture()
+        return
+    end
     if pending then return end
     if type(message) == "string" and message:lower():match("^%s*cooldown%s*$") then
         SaveCooldownCapture()

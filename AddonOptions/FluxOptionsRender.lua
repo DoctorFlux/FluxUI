@@ -109,11 +109,11 @@ local function GetMember(membername, option, root, path, ...)
 end
 
 local function SafeMember(membername, option, root, path, ...)
-    local results = { pcall(GetMember, membername, option, root, path, ...) }
-    if not results[1] then
+    local ok, first, second, third, fourth = pcall(GetMember, membername, option, root, path, ...)
+    if not ok then
         return nil
     end
-    return unpack(results, 2, 5)
+    return first, second, third, fourth
 end
 
 local function ConfigureRange(row, option, root, path)
@@ -222,18 +222,14 @@ local function CollectArgs(group)
 end
 
 local function SortEntries(entries, root, pathPrefix)
-    local orders = {}
-    local names = {}
     for i = 1, #entries do
         local entry = entries[i]
         local path = CopyPath(pathPrefix, entry.key)
         local order = SafeMember("order", entry.opt, root, path)
-        orders[entry] = tonumber(order) or 100
+        entry.order = tonumber(order) or 100
         local name = TextOf(entry.opt, root, path, "name")
-        names[entry] = string.upper(name or "")
+        entry.sortName = string.upper(name or "")
         entry.path = path
-        entry.order = orders[entry]
-        entry.sortName = names[entry]
     end
     table.sort(entries, function(a, b)
         local oa, ob = a.order, b.order
@@ -311,15 +307,15 @@ local function ApplySectionOrder(entries, sectionOrder)
     return out
 end
 
-local function SearchBlob(...)
-    local parts = {}
-    for i = 1, select("#", ...) do
-        local value = select(i, ...)
-        if type(value) == "string" and value ~= "" then
-            parts[#parts + 1] = value
-        end
+local function SearchBlob(name, description, control)
+    local text = type(name) == "string" and name or ""
+    if type(description) == "string" and description ~= "" then
+        text = text == "" and description or text .. " " .. description
     end
-    return string.lower(table.concat(parts, " "))
+    if type(control) == "string" and control ~= "" then
+        text = text == "" and control or text .. " " .. control
+    end
+    return string.lower(text)
 end
 
 local function Pairable(entry)
@@ -1217,11 +1213,6 @@ function R.Build(parent, root, group, pathPrefix, opts)
             end
         end
         page.empty = W.CreateEmpty(parent)
-    end
-    for i = 1, #page.rows do
-        if page.rows[i].Refresh then
-            page.rows[i]:Refresh()
-        end
     end
     page:Layout()
     return page

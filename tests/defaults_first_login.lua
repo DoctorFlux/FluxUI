@@ -6,7 +6,9 @@ local source = file:read("*a")
 file:close()
 local first = assert(source:find("local function IsCharacterCVar(cvar)", 1, true))
 local last = assert(source:find("-- Check client CVar reverts", first, true))
-local code = source:sub(first, last - 1)
+local ownerStart = assert(source:find("local function FluxIsNameplateDefaultCVar", 1, true))
+local ownerEnd = assert(source:find("local function FluxSkipCoupledDefaultCVar", ownerStart, true))
+local code = source:sub(ownerStart, ownerEnd - 1) .. source:sub(first, last - 1)
 assert(source:find('["deselectOnClick"] = "1"', 1, true),
     "the native Sticky Targeting CVar must participate in first-load verification")
 local checks = 0
@@ -17,6 +19,8 @@ end
 
 for _, shape in ipairs({ "table", "tuple", "legacy" }) do
     local writes, bits, raid, chat = {}, {}, 0, 0
+    local classic = shape ~= "table"
+    local helm, cloak = false, false
     local function info(cvar)
         if cvar == "missing" then error("unsupported") end
         local character = cvar == "character" or cvar == "characterBits"
@@ -28,6 +32,10 @@ for _, shape in ipairs({ "table", "tuple", "legacy" }) do
     end
     local env = {
         _G = false,
+        Flux = { Client = { isAnyClassic = classic } },
+        FluxApplyDefaultDisplayProxies = function()
+            helm, cloak = true, true
+        end,
         FluxDefaultSettings = {},
         FLUX_DEFAULTS = { account = "accountValue", character = "characterValue", missing = "missingValue" },
         GetOptimalUIScale = function() return "0.80" end,
@@ -37,7 +45,7 @@ for _, shape in ipairs({ "table", "tuple", "legacy" }) do
                 CVar = function(cvar, value) writes[cvar] = value end,
             },
             Nameplates = {
-                ApplyBitfields = function(_, include)
+                ApplyNow = function(_, include)
                     for _, cvar in ipairs({ "accountBits", "characterBits" }) do
                         if include(cvar) then bits[cvar] = true end
                     end
@@ -55,13 +63,18 @@ for _, shape in ipairs({ "table", "tuple", "legacy" }) do
     end
     setmetatable(env, { __index = _G })
     assert(load(code, "new character defaults", "t", env))()
-    env.FluxDefaultSettings.ApplyRaidFrameSettings = function() raid = raid + 1 end
+    env.FluxDefaultSettings.ApplyRaidFrameSettings = function(include)
+        check(include("character") and not include("account"), shape .. ": raid defaults get the native character scope")
+        raid = raid + 1
+    end
     env.FluxDefaultSettings.ApplyChatSettings = function() chat = chat + 1 end
     env.FluxDefaultSettings.ApplyCharacterFirstLogin()
     check(writes.character == "characterValue", shape .. ": character CVar applied")
     check(writes.account == nil and writes.missing == nil, shape .. ": account and missing CVars preserved")
     check(bits.characterBits and not bits.accountBits, shape .. ": only character bitfields applied")
     check(raid == 1 and chat == 1, shape .. ": raid and chat setup retained")
+    check(helm == classic and cloak == classic,
+        shape .. ": first-character setup runs native appearance proxies on Classic")
     check(env.FLUX_DEFAULTS.uiscale == "0.80"
         and env.FLUX_DEFAULTS.cameraDistanceMaxZoomFactor == "3.4",
         shape .. ": dynamic scale and camera recommendations resolved")
@@ -212,7 +225,10 @@ end
 -- value reverts, without changing existing accounts or other characters.
 do
     local values = { autoLootDefault = "0", deselectOnClick = "0",
-        character = "0", nameplateShowAll = "0", raidPower = "0" }
+        character = "0", nameplateShowAll = "0", raidPower = "0",
+        uiscale = "0.75", cameraDistanceMaxZoomFactor = "2.6" }
+    local scale, zoom = "0.80", 4
+    local helm, cloak, deferAppearance = false, false, false
     local calls, timers, messages = {}, {}, {}
     local db = { firstLoadNonBindingAudit = "pending",
         characterDefaultsAudits = { ["New-Realm"] = "pending" } }
@@ -229,25 +245,42 @@ do
         IsSecretClient = function() return false end,
     }
     local env = {
-        FluxUI_DB = db, FluxDefaultSettings = {},
+        FluxUI_DB = db,
+        Flux = { Client = { isAnyClassic = true } },
+        FluxApplyDefaultDisplayProxies = function()
+            if not deferAppearance then helm, cloak = true, true end
+        end,
+        FluxFindDisplayProxyMismatch = function()
+            if not helm then return "PROXY_SHOW_HELM" end
+            if not cloak then return "PROXY_SHOW_CLOAK" end
+        end,
+        FluxDefaultSettings = { GetMaxCameraDistanceZoomFactor = function() return zoom end },
+        GetOptimalUIScale = function() return scale end,
         FLUX_DEFAULTS = { autoLootDefault = "1", deselectOnClick = "1",
             character = "1", nameplateShowAll = "1" },
         FluxSkipCoupledDefaultCVar = function(cvar) return cvar == "nameplateShowAll" end,
         FluxIsNameplateDefaultCVar = function(cvar) return cvar == "nameplateShowAll" end,
         C_CVar = { GetCVarInfo = function(cvar)
-            return { isStoredServerCharacter = cvar == "character" or cvar == "nameplateShowAll" }
+            return { isStoredServerCharacter = cvar == "character" or cvar == "nameplateShowAll"
+                or cvar == "uiscale" or cvar == "cameraDistanceMaxZoomFactor" }
         end },
         BlizzardSettings = { Write = write,
             Nameplates = {
-                ApplyNow = function() calls.nameplates = (calls.nameplates or 0) + 1 end,
-                ApplyBitfields = function(_, include)
-                    calls.characterBits = include("character") and true or false
-                    calls.accountBits = include("autoLootDefault") and true or false
+                ApplyNow = function(_, include)
+                    calls.nameplates = (calls.nameplates or 0) + 1
+                    if not include or include("nameplateShowAll") then values.nameplateShowAll = "1" end
+                    if include then
+                        calls.characterBits = include("character")
+                        calls.accountBits = include("autoLootDefault")
+                    end
+                end,
+                FindMismatch = function()
+                    if values.nameplateShowAll ~= "1" then return "nameplateShowAll" end
                 end,
             },
             Raid = { CVARS = { { "raidPower", "1" } },
-                ApplyNow = function()
-                    values.raidPower = "1"
+                ApplyNow = function(_, include)
+                    if not include or include("raidPower") then values.raidPower = "1" end
                     calls.raid = (calls.raid or 0) + 1
                 end },
         },
@@ -286,33 +319,84 @@ do
     check(#timers == 0, "successful account audit does not poll")
     check(#messages == 1 and messages[1]:find("account defaults applied", 1, true),
         "account first load reports completion once")
+    check(values.uiscale == "0.80" and values.cameraDistanceMaxZoomFactor == "4",
+        "resumed account audit computes dynamic scale and zoom without an initial pass")
     values.autoLootDefault, values.deselectOnClick = "0", "0"
-    values.character, values.nameplateShowAll = "0", "0"
+    values.character, values.nameplateShowAll, values.raidPower = "0", "0", "0"
+    scale, zoom = "0.82", 3.4
     env.FluxDefaultSettings.VerifyInitialNonBindingDefaults(true, "New-Realm", 1)
     check(values.autoLootDefault == "0" and values.deselectOnClick == "0"
-        and values.character == "1" and values.nameplateShowAll == "1"
+        and values.character == "1" and values.nameplateShowAll == "1" and values.raidPower == "0"
         and db.characterDefaultsAudits["New-Realm"] == nil,
         "new-character audit repairs character-scoped Controls and nameplate scalars")
     check(#messages == 2 and messages[2]:find("character defaults applied", 1, true),
         "new character reports completion once")
     check(calls.characterBits and not calls.accountBits,
         "new-character bitfields retain their scope filter")
+    check(values.uiscale == "0.82" and values.cameraDistanceMaxZoomFactor == "3.4",
+        "resumed character audit recomputes character-scoped dynamic recommendations")
     local prior = calls.autoLootDefault
     env.FluxDefaultSettings.VerifyInitialNonBindingDefaults(false, nil, 1)
     check(calls.autoLootDefault == prior and values.autoLootDefault == "0",
         "completed account audit never overwrites later user changes")
+
+    helm, cloak, deferAppearance = false, false, true
+    db.characterDefaultsAudits["Alt-Realm"] = "pending"
+    env.FluxDefaultSettings.VerifyInitialNonBindingDefaults(true, "Alt-Realm", 1)
+    check(db.characterDefaultsAudits["Alt-Realm"] == "pending" and #timers == 1,
+        "first-character readback retries an unapplied native appearance proxy")
+    deferAppearance = false
+    timers[1]()
+    check(helm and cloak and db.characterDefaultsAudits["Alt-Realm"] == nil,
+        "successful native appearance readback completes the character audit")
+end
+
+do
+    local timers, attempts, reports = {}, 0, {}
+    local db = { firstLoadNonBindingAudit = "pending" }
+    local env = {
+        FluxUI_DB = db, FLUX_DEFAULTS = {},
+        FluxDefaultSettings = { GetMaxCameraDistanceZoomFactor = function() return 2.6 end },
+        GetOptimalUIScale = function() return "0.75" end,
+        FluxSkipCoupledDefaultCVar = function() return false end,
+        BlizzardSettings = {
+            Write = {
+                Run = function(_, fn) return fn() end,
+                Matches = function() return true end,
+                IsSecretClient = function() return true end,
+            },
+            Nameplates = {
+                ApplyNow = function() attempts = attempts + 1 end,
+                FindMismatch = function()
+                    if attempts == 1 then return "nameplateInfoDisplay" end
+                end,
+            },
+        },
+        C_Timer = { After = function(_, fn) timers[#timers + 1] = fn end },
+        print = function(message) reports[#reports + 1] = message end,
+    }
+    setmetatable(env, { __index = _G })
+    assert(load(code, "nameplate first-load readback", "t", env))()
+    env.FluxDefaultSettings.VerifyInitialNonBindingDefaults(false, nil, 1)
+    check(attempts == 1 and #timers == 1 and #reports == 0 and db.firstLoadNonBindingAudit == "pending",
+        "a nameplate bitfield mismatch keeps the account audit pending")
+    timers[1]()
+    check(attempts == 2 and #timers == 1 and #reports == 1 and db.firstLoadNonBindingAudit == "done",
+        "account completion waits for nameplate readback to match")
 end
 
 do
     local writes, timers, messages = 0, {}, {}
     local db = { firstLoadNonBindingAudit = "pending" }
     local env = {
-        FluxUI_DB = db, FluxDefaultSettings = {},
+        FluxUI_DB = db,
+        FluxDefaultSettings = { GetMaxCameraDistanceZoomFactor = function() return 2.6 end },
+        GetOptimalUIScale = function() return "0.75" end,
         FLUX_DEFAULTS = { autoLootDefault = "1" },
         FluxSkipCoupledDefaultCVar = function() return false end,
         BlizzardSettings = { Write = {
             Run = function(_, fn) return fn() end,
-            Matches = function() return false end,
+            Matches = function(cvar) return cvar ~= "autoLootDefault" end,
             CVar = function() writes = writes + 1; return false end,
             IsSecretClient = function() return true end,
         } },
@@ -338,7 +422,7 @@ end
 -- The full first-account route still reaches every established setup owner.
 do
     local first = assert(source:find("function FluxDefaultSettings.Apply(force, deferBindings, quiet)", 1, true))
-    local last = assert(source:find("-- Track last known display size", first, true))
+    local last = assert(source:find("-- RESET DETECTION STATE", first, true))
     local writes, calls, fail = {}, {}, false
     local settings = { _resetDetection = {} }
     local env = {
@@ -384,11 +468,13 @@ end
 -- Drive the actual event handler: first-load settings must wait for world
 -- entry, run once, and leave established accounts alone on later zone loads.
 do
-    local first = assert(source:find('frame:SetScript("OnEvent", function(self, event, ...)', 1, true))
+    local first = assert(source:find("local function FluxGetInitialDefaultsCharacterKey()", 1, true))
     local last = assert(source:find('-- Print debug info', first, true))
     local eventCode = source:sub(first, last - 1)
-    local function fixture(db)
+    local function fixture(db, identity)
+        identity = identity or {}
         local timers, calls = {}, { account = 0, character = 0, audit = 0 }
+        local resetCallbacks = {}
         local frame = { SetScript = function(self, _, fn) self.onEvent = fn end }
         local defaults = { _resetDetection = {},
             PrepareAccountBindingBootstrap = function() return false end,
@@ -400,9 +486,13 @@ do
                 calls.character = calls.character + 1
                 db.characters[charKey] = true
             end,
-            VerifyInitialNonBindingDefaults = function()
+            VerifyInitialNonBindingDefaults = function(characterOnly, charKey)
                 calls.audit = calls.audit + 1
-                db.firstLoadNonBindingAudit = "done"
+                if characterOnly then
+                    db.characterDefaultsAudits[charKey] = nil
+                else
+                    db.firstLoadNonBindingAudit = "done"
+                end
             end,
             ApplyMaxCameraDistance = function() end,
             VerifyPostLoginDefaults = function() end,
@@ -410,7 +500,12 @@ do
         }
         local env = {
             frame = frame, FluxUI_DB = db, FluxDefaultSettings = defaults,
-            Flux = { PlayerName = { GetCharKey = function() return "New-Realm" end } },
+            Flux = { PlayerName = { GetCharKey = identity.getCharKey or function() return "New-Realm" end } },
+            UnitName = identity.unitName,
+            GetRealmName = identity.realmName,
+            EventRegistry = { RegisterCallback = function(_, event, callback)
+                resetCallbacks[event] = callback
+            end },
             BlizzardSettings = { Write = { Run = function(_, fn) return fn() end },
                 Raid = { profilePending = false } },
             C_Timer = { After = function(delay, fn)
@@ -430,7 +525,7 @@ do
                 table.remove(timers, 1)[2]()
             end
         end
-        return frame, calls, drain
+        return frame, calls, drain, resetCallbacks
     end
     local db = { characters = {} }
     local frame, calls, drain = fixture(db)
@@ -447,6 +542,35 @@ do
     drain()
     check(calls.account == 1 and calls.audit == 1,
         "zone entry does not replay completed defaults")
+
+    local ready = false
+    local cold = { characters = {} }
+    local coldFrame, coldCalls, coldDrain, resetCallbacks = fixture(cold, {
+        getCharKey = function() if ready then return "New-Realm" end end,
+        unitName = function() end,
+        realmName = function() end,
+    })
+    coldFrame.onEvent(coldFrame, "PLAYER_LOGIN")
+    check(resetCallbacks["Settings.Defaulted"] and resetCallbacks["Settings.CategoryDefaulted"]
+        and coldCalls.account == 0 and not cold.firstLoadNonBindingAudit,
+        "native reset handlers register even when login cannot identify a character yet")
+    ready = true
+    coldFrame.onEvent(coldFrame, "PLAYER_ENTERING_WORLD")
+    coldDrain()
+    check(coldCalls.account == 1 and coldCalls.audit == 1 and cold.characters["New-Realm"],
+        "first world entry retries identity and arms a cold account exactly once")
+
+    local legacy = { accountDefaultsApplied = true, characters = {} }
+    local legacyFrame, legacyCalls, legacyDrain = fixture(legacy, {
+        getCharKey = function() error("canonical identity unavailable") end,
+        unitName = function() return "Legacy" end,
+        realmName = function() return "Realm" end,
+    })
+    legacyFrame.onEvent(legacyFrame, "PLAYER_LOGIN")
+    legacyFrame.onEvent(legacyFrame, "PLAYER_ENTERING_WORLD")
+    legacyDrain()
+    check(legacyCalls.character == 1 and legacy.characters["Legacy-Realm"],
+        "the guarded legacy key preserves first-character setup when the canonical getter fails")
 
     local other = { accountDefaultsApplied = true, characters = {} }
     local charFrame, charCalls, charDrain = fixture(other)
@@ -474,6 +598,17 @@ do
     retryFrame.onEvent(retryFrame, "PLAYER_ENTERING_WORLD")
     retryDrain()
     check(retryCalls.audit == 1, "audit repair does not repeat on zone entry")
+
+    local interrupted = { accountDefaultsApplied = true, characters = { ["New-Realm"] = true },
+        firstLoadNonBindingAudit = "pending", characterDefaultsAudits = { ["New-Realm"] = "pending" } }
+    local resumeFrame, resumeCalls, resumeDrain = fixture(interrupted)
+    resumeFrame.onEvent(resumeFrame, "PLAYER_LOGIN")
+    resumeFrame.onEvent(resumeFrame, "PLAYER_ENTERING_WORLD")
+    resumeDrain()
+    check(resumeCalls.audit == 2 and resumeCalls.account == 0 and resumeCalls.character == 0
+        and interrupted.firstLoadNonBindingAudit == "done"
+        and interrupted.characterDefaultsAudits["New-Realm"] == nil,
+        "world entry resumes both interrupted audits without replaying first-load setup")
 end
 
 -- AceDB's character defaults are resolved by its own bootstrap; every feature

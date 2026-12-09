@@ -9,30 +9,40 @@ local editorBtn
 -- Keep shared-tooltip bookkeeping private; row and Button hovers share a fill.
 local bindingTipShown = setmetatable({}, { __mode = "k" })
 
-local function SpellbookEntryIsPassive(spellInfo)
-    if not spellInfo then
-        return false
-    end
-    local sid = spellInfo.spellID or spellInfo.actionID
+local CATCHER_ELIGIBILITY = {}
+
+local function SpellIDIsPassive(sid, retryIncomplete)
     if type(sid) ~= "number" or sid <= 0 then
         return false
     end
+    local incomplete = false
     if C_Spell and C_Spell.IsSpellPassive then
         local ok, v = pcall(C_Spell.IsSpellPassive, sid)
         if ok and v then
             return true
         end
+        incomplete = not ok or v == nil
     end
     if IsPassiveSpell then
         local ok, v = pcall(IsPassiveSpell, sid)
         if ok and v then
             return true
         end
+        incomplete = incomplete or not ok or v == nil
+    end
+    -- The catcher used to sample passivity again after building metadata.
+    -- Keep that retry when an available API could not answer the first read.
+    if retryIncomplete and incomplete then
+        return SpellIDIsPassive(sid)
     end
     return false
 end
 
-local function BuildClassicSpellbookSpellInfo(spellButton)
+local function SpellbookEntryIsPassive(spellInfo)
+    return spellInfo and SpellIDIsPassive(spellInfo.spellID or spellInfo.actionID) or false
+end
+
+local function BuildClassicSpellbookSpellInfo(spellButton, mode)
     if not (SpellBookFrame and SpellBook_GetSpellBookSlot and spellButton and GetSpellBookItemName) then
         return nil
     end
@@ -57,8 +67,12 @@ local function BuildClassicSpellbookSpellInfo(spellButton)
     if not spellID then
         return nil
     end
-    if SpellbookEntryIsPassive({ spellID = spellID, actionID = slotID or spellID }) then
+    local eligibilityOnly = mode == CATCHER_ELIGIBILITY
+    if SpellIDIsPassive(spellID, eligibilityOnly) then
         return nil
+    end
+    if eligibilityOnly then
+        return true
     end
 
     local isPetBook = bookType == (BOOKTYPE_PET or "pet") or slotType == "PETACTION"
@@ -76,7 +90,7 @@ local function BuildClassicSpellbookSpellInfo(spellButton)
     }
 end
 
-local function BuildSpellbookRowInfo(control)
+local function BuildSpellbookRowInfo(control, mode)
     if not control then
         return nil
     end
@@ -90,8 +104,12 @@ local function BuildSpellbookRowInfo(control)
         if not info.spellID then
             return nil
         end
-        if SpellbookEntryIsPassive(info) then
+        local eligibilityOnly = mode == CATCHER_ELIGIBILITY
+        if SpellIDIsPassive(info.spellID, eligibilityOnly) then
             return nil
+        end
+        if eligibilityOnly then
+            return true
         end
         return {
             spellID = info.spellID,
@@ -101,7 +119,7 @@ local function BuildSpellbookRowInfo(control)
             _fluxPetSpellbook = (it == Enum.SpellBookItemType.PetAction),
         }
     end
-    return BuildClassicSpellbookSpellInfo(control)
+    return BuildClassicSpellbookSpellInfo(control, mode)
 end
 
 local function OpenBindingEditorForSpell(spellInfo)
@@ -254,25 +272,20 @@ local function EnsureRightClickCatcher(hitTarget, wantCatch, buildInfo)
         hitTarget.__FluxBindingCatcher = catcher
     end
 
-    local function disable()
-        catcher:EnableMouse(false)
-    end
-
     if not wantCatch then
-        disable()
+        catcher:EnableMouse(false)
         return
     end
 
-    local info = buildInfo(hitTarget)
-    if not info or SpellbookEntryIsPassive(info) then
-        disable()
+    if not buildInfo(hitTarget, CATCHER_ELIGIBILITY) then
+        catcher:EnableMouse(false)
         return
     end
 
     -- SetPassThroughButtons / propagate are protected in combat. A catcher
     -- without passthrough would eat left clicks and block CastSpellBookItem.
     if InCombat() then
-        disable()
+        catcher:EnableMouse(false)
         QueueCatcherRefresh()
         return
     end
@@ -285,12 +298,12 @@ local function EnsureRightClickCatcher(hitTarget, wantCatch, buildInfo)
             pcall(catcher.SetPropagateMouseClicks, catcher, false)
         end
         if not catcher.SetPassThroughButtons then
-            disable()
+            catcher:EnableMouse(false)
             return
         end
         local ok = pcall(catcher.SetPassThroughButtons, catcher, "LeftButton", "MiddleButton", "Button4", "Button5")
         if not ok then
-            disable()
+            catcher:EnableMouse(false)
             QueueCatcherRefresh()
             return
         end

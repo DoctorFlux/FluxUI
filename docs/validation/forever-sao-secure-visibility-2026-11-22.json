@@ -1,0 +1,53 @@
+{
+  "change": "FOREVER-SAO-SECURE-VISIBILITY-20261122",
+  "report": "User live Forever error calling IsVisible on forbidden object at prior Glow.lua:1686 and 1726.",
+  "checkpoint": {
+    "path": "C:/Users/mario/.codex/visualizations/2026/11/22/01a20449-eb6c-7c23-8659-3a6ad147c180/forever-sao-secure-visibility-before-20261122T182309Z/checkpoint.json",
+    "main": "920d0d8c4fb203673190bf532b38d744084f2534",
+    "bundleSha256": "8480750a88b66db83d931c139766eb201911d0727c61e8503d68549666223fd8",
+    "verifiedFiles": 16,
+    "settingsMetadataEntries": 7
+  },
+  "client": {
+    "build": "1.60.1.71037",
+    "interface": 16001,
+    "uiSource": "734f065329cff4992835b01a84f210a297db91b6",
+    "sao": "3.0.0",
+    "saoReferenceFilesMatched": 9
+  },
+  "runtime": {
+    "path": "Core/ButtonFX/Glow.lua",
+    "beforeSha256": "b16455dd2478fecab150fb7ddd0f905be57d424e8615b2ec85459b02ce3b9319",
+    "afterSha256": "72ce65582c870cc747281d1f71e0b76427d87cac3c7ebe4b779f299227f3cc05",
+    "installedClientsMatched": [
+      "_retail_",
+      "_forever_",
+      "_classic_",
+      "_classic_era_",
+      "_anniversary_"
+    ]
+  },
+  "desktop": {
+    "runtimes": [
+      "5.1.5",
+      "5.4.6"
+    ],
+    "focusedSuitesPerRuntime": 8,
+    "checksPerRuntime": 979,
+    "syntax": "Both Lua VMs passed",
+    "upvalues": "120 native compiler prototypes, maximum 17",
+    "focusedEvidence": "C:/Users/mario/.codex/visualizations/2026/11/22/01a20449-eb6c-7c23-8659-3a6ad147c180/forever-sao-secure-visibility-before-20261122T182309Z/focused-validation.json",
+    "pairedCases": 5,
+    "pairedEvidence": "C:/Users/mario/.codex/visualizations/2026/11/22/01a20449-eb6c-7c23-8659-3a6ad147c180/forever-sao-secure-visibility-before-20261122T182309Z/forbidden-visibility-replay.json"
+  },
+  "native": {
+    "status": "Pending",
+    "checks": [
+      "No repeat of user forbidden visibility error",
+      "Visible Ice Lance from current-target Freeze or Fingers of Frost",
+      "Target transitions and root fade",
+      "Overlapping native animations",
+      "Combat taint and timing"
+    ]
+  }
+}

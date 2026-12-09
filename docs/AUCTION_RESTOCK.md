@@ -1,5 +1,37 @@
 # Auction house restock
 
+## Restock tab on first open
+
+On the first Auction House open after reload, the Restock tab uses its inactive
+artwork as soon as it appears. Buying and browsing stay on the current tab.
+Check that Restock still shows the active artwork when selected and returns to
+its inactive artwork when leaving it. Repeat with Auctionator loaded and confirm
+that controller focus can still reach and activate each tab.
+
+## Buy a specific restock target
+
+Double-click a target cell to buy its shortage using the current verified offer.
+If its price is missing or stale, the first double-click prepares the item.
+Double-click that target again when its offer is ready. The action uses the
+configured price limit and the native purchase flow for the chosen item.
+Targets already routed through crafting use their material cells for purchases.
+[Validation](CLIENT_VALIDATION.md#purchase-an-exact-restock-target).
+
+## Dedicated healing and mana potion restock
+
+30 November follow-up. The potion parser recognizes one restore amount
+shared by mana and health in either order. Auction Restock rechecks that a
+dedicated potion remains eligible as the listing price and item effects settle.
+Bandage presets can use a verified carried or counted bank item. An unset
+bandage preset can show an initial verified choice with upgrade prompts off.
+[Validation](CLIENT_VALIDATION.md#auction-hybrid-upgrades-and-bandage-presets).
+
+30 November. The automatic healing and mana tiers exclude potions that restore
+both resources. Presets can resolve a missing remembered SKU from verified
+carried stock or observed bank stock when Count Bank is enabled. The auction
+owner keeps verified results available when another listing's effect data is
+still unresolved. [Validation](CLIENT_VALIDATION.md#dedicated-potion-restock-and-panel-controls).
+
 ## Saved recipes and row hover
 
 20 November. After FluxUI captures a complete learned recipe, Auction Restock
@@ -788,6 +820,12 @@ are not vendor-stock proof. Auctionator continues to provide display hints and
 receive complete scan results; it is not required. Typed observed unlimited,
 
 unknown-price and free supplies retain their meaning.
+
+23 November. The Restock tab admits a proven unlimited vendor item when a
+current auction offer is strictly cheaper per item and fits the current
+shortage, stack rules and price limits. Expired proof retires the row while
+the tab is open. The purchase checks use the current vendor benchmark.
+[Validation](CLIENT_VALIDATION.md#auction-restock-vendor-price-eligibility).
 
 
 

@@ -188,9 +188,26 @@ local function FlushPending(realmSet, faction)
 	for name in pairs(guilds) do
 		GenerateGuild(name)
 	end
-	if Store.TakeWarbandPending() then
+	if Inv.HasWarband and Inv.HasWarband() and Store.TakeWarbandPending() then
 		GenerateWarband()
 	end
+end
+
+local function HasWarband()
+	return Inv.HasWarband and Inv.HasWarband() == true
+end
+
+local function EmptyTooltipInfo()
+	return { characters = {}, guilds = {}, warband = HasWarband() and { 0 } or nil }
+end
+
+local function WithoutUnsupportedWarband(info)
+	if HasWarband() or type(info) ~= "table" or info.warband == nil then return info end
+	local result = {}
+	for key, value in pairs(info) do
+		if key ~= "warband" then result[key] = value end
+	end
+	return result
 end
 
 local function SynTooltipByItemID(itemID, connected, faction)
@@ -201,7 +218,7 @@ local function SynTooltipByItemID(itemID, connected, faction)
 	end
 	local ok, info = pcall(api.GetInventoryInfoByItemID, itemID, connected == true, faction == true)
 	if ok then
-		return info
+		return WithoutUnsupportedWarband(info)
 	end
 	return nil
 end
@@ -214,22 +231,38 @@ local function SynTooltipByLink(link, connected, faction)
 	end
 	local ok, info = pcall(api.GetInventoryInfo, link, connected == true, faction == true)
 	if ok then
-		return info
+		return WithoutUnsupportedWarband(info)
 	end
 	return nil
 end
 
+local function BuildAliasOwners(profiles)
+	local owners = {}
+	for fullName, character in pairs(profiles) do
+		local details = character.details
+		local name, realm = details and details.character, details and details.realmNormalized
+		if name and realm then
+			local key = name .. "-" .. realm
+			if key ~= fullName and not profiles[key] then
+				-- An old cache key is usable only if a single saved profile owns it.
+				owners[key] = owners[key] == nil and fullName or false
+			end
+		end
+	end
+	return owners
+end
+
 function Summaries.GetTooltipInfo(key, connected, faction)
 	if not key then
-		return { characters = {}, guilds = {}, warband = { 0 } }
+		return EmptyTooltipInfo()
 	end
 	if Store.UsesSyndicator() then
 		local itemID = tonumber(tostring(key):match(":(%-?%d+)$"))
 		if itemID then
 			return SynTooltipByItemID(itemID, connected, faction)
-				or { characters = {}, guilds = {}, warband = { 0 } }
+				or EmptyTooltipInfo()
 		end
-		return { characters = {}, guilds = {}, warband = { 0 } }
+		return EmptyTooltipInfo()
 	end
 
 	local realmSet
@@ -237,37 +270,59 @@ function Summaries.GetTooltipInfo(key, connected, faction)
 		local _, seen = Store.GetConnectedRealms()
 		realmSet = seen
 	end
-	local currentFaction = UnitFactionGroup and UnitFactionGroup("player") or nil
-	FlushPending(realmSet, faction and currentFaction or nil)
+	local currentFaction = faction and UnitFactionGroup and UnitFactionGroup("player") or nil
+	FlushPending(realmSet, currentFaction)
 	local db = Store.GetDB()
 	if not db then
-		return { characters = {}, guilds = {}, warband = { 0 } }
+		return EmptyTooltipInfo()
 	end
-	local result = { characters = {}, guilds = {}, warband = { 0 } }
+	local result = EmptyTooltipInfo()
 
-	for realm, byChar in pairs(db.Summaries.Characters.ByRealm) do
-		if not realmSet or realmSet[realm] then
-			for charName, summary in pairs(byChar) do
-				local byKey = summary[key]
-				local character = Store.GetCharacter(charName .. "-" .. realm)
-				local details = character and character.details
-				if byKey and details and details.show and details.show.inventory ~= false then
-					if not faction or not currentFaction or details.faction == currentFaction then
-						result.characters[#result.characters + 1] = {
-							character = details.character or charName,
-							realmNormalized = details.realmNormalized or realm,
-							className = details.className,
-							race = details.race,
-							sex = details.sex,
-							bags = byKey.bags or 0,
-							bank = byKey.bank or 0,
-							mail = byKey.mail or 0,
-							equipped = byKey.equipped or 0,
-							void = byKey.void or 0,
-							auctions = byKey.auctions or 0,
-						}
+	local profiles = db.Characters
+	local summaries = db.Summaries.Characters.ByRealm
+	local aliasOwners
+
+	for fullName, character in pairs(profiles) do
+		local details = character.details
+		if details and details.show and details.show.inventory ~= false
+			and (not faction or not currentFaction or details.faction == currentFaction) then
+			local name, realm = details.character, details.realmNormalized
+			local summary
+			local detailKey = name and realm and (name .. "-" .. realm)
+			if detailKey then
+				local byChar = summaries[realm]
+				summary = byChar and byChar[name]
+				if summary and detailKey ~= fullName then
+					if profiles[detailKey] then
+						summary = nil
+					else
+						aliasOwners = aliasOwners or BuildAliasOwners(profiles)
+						if aliasOwners[detailKey] ~= fullName then summary = nil end
 					end
 				end
+			end
+			if not summary then
+				name, realm = fullName:match("^(.+)%-([^%-]+)$")
+				local byChar = realm and summaries[realm]
+				summary = byChar and byChar[name]
+			end
+			-- Resolve the whole summary first so an empty current bucket cannot
+			-- revive an item from an older key for the same character.
+			local byKey = summary and (not realmSet or realmSet[realm]) and summary[key]
+			if byKey then
+				result.characters[#result.characters + 1] = {
+					character = details.character or name,
+					realmNormalized = details.realmNormalized or realm,
+					className = details.className,
+					race = details.race,
+					sex = details.sex,
+					bags = byKey.bags or 0,
+					bank = byKey.bank or 0,
+					mail = byKey.mail or 0,
+					equipped = byKey.equipped or 0,
+					void = byKey.void or 0,
+					auctions = byKey.auctions or 0,
+				}
 			end
 		end
 	end
@@ -276,10 +331,11 @@ function Summaries.GetTooltipInfo(key, connected, faction)
 		if not realmSet or realmSet[realm] then
 			for guildName, summary in pairs(byGuild) do
 				local byKey = summary[key]
-				local guild = Store.GetGuild(guildName .. "-" .. realm)
-				local details = guild and guild.details
-				if byKey and details and details.show and details.show.inventory ~= false then
-					if not faction or not currentFaction or details.faction == currentFaction then
+				if byKey then
+					local guild = Store.GetGuild(guildName .. "-" .. realm)
+					local details = guild and guild.details
+					if details and details.show and details.show.inventory ~= false
+						and (not currentFaction or details.faction == currentFaction) then
 						result.guilds[#result.guilds + 1] = {
 							guild = details.guild or guildName,
 							realmNormalized = realm,
@@ -292,7 +348,7 @@ function Summaries.GetTooltipInfo(key, connected, faction)
 	end
 
 	local war = db.Summaries.Warband and db.Summaries.Warband.Summary
-	if type(war) == "table" then
+	if result.warband and type(war) == "table" then
 		result.warband[1] = tonumber(war[key]) or 0
 	end
 	return result
@@ -301,11 +357,11 @@ end
 function Summaries.GetTooltipInfoByItemID(itemID, connected, faction)
 	itemID = tonumber(itemID)
 	if not itemID then
-		return { characters = {}, guilds = {}, warband = { 0 } }
+		return EmptyTooltipInfo()
 	end
 	if Store.UsesSyndicator() then
 		return SynTooltipByItemID(itemID, connected, faction)
-			or { characters = {}, guilds = {}, warband = { 0 } }
+			or EmptyTooltipInfo()
 	end
 	return Summaries.GetTooltipInfo(Store.GetItemKeyByItemID(itemID), connected, faction)
 end
@@ -313,7 +369,7 @@ end
 function Summaries.GetTooltipInfoByLink(link, connected, faction)
 	if Store.UsesSyndicator() then
 		return SynTooltipByLink(link, connected, faction)
-			or { characters = {}, guilds = {}, warband = { 0 } }
+			or EmptyTooltipInfo()
 	end
 	local key = Store.GetItemKey(link)
 	return Summaries.GetTooltipInfo(key, connected, faction)

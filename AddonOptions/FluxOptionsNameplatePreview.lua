@@ -104,7 +104,7 @@ local hoverStates = {
 }
 
 local function Text(parent, font)
-    local text = parent:CreateFontString(nil, "OVERLAY", font or "GameFontHighlightSmall")
+    local text = (_G.FluxThemeText or parent.CreateFontString)(parent, nil, "OVERLAY", font or "GameFontHighlightSmall")
     text:SetWordWrap(false)
     return text
 end

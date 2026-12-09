@@ -10,20 +10,28 @@ local Write = BS.Write
 local Nameplates = {}
 BS.Nameplates = Nameplates
 
---- Show all / enemies / minions / minus / offscreen. Friendly players off.
---- Medium size, 120% auras, Block style (Blocky bars on Era / Anniversary / Live).
+--- Enemy plates on, friendly plates and offscreen display off.
+--- Size 2, 100% aura scale, Block style and zero debuff padding.
 Nameplates.SCALARS = {
 	nameplateShowAll = "1",
 	nameplateShowEnemies = "1",
 	nameplateShowEnemyMinions = "1",
 	nameplateShowEnemyMinus = "1",
 	nameplateShowFriendlyPlayers = "0",
+	nameplateShowFriendlyPlayerMinions = "0",
+	nameplateShowOnlyNameForFriendlyPlayerUnits = "0",
+	nameplateUseClassColorForFriendlyPlayerUnitNames = "1",
+	nameplateShowFriendlyNpcs = "0",
 	nameplateShowSelf = "0",
-	nameplateShowOffscreen = "1",
+	nameplateShowOffscreen = "0",
 	nameplateSize = "2",
-	nameplateAuraScale = "1.2",
+	nameplateAuraScale = "1",
 	nameplateStyle = "2",
+	nameplateDebuffPadding = "0",
 }
+if ns.Flux.Client and ns.Flux.Client.isAnyClassic then
+	Nameplates.SCALARS.nameplateMaxDistance = "41"
+end
 
 --- Class colors on enemy players only.
 Nameplates.CLASS_COLOR = {
@@ -58,7 +66,7 @@ Nameplates.BITFIELDS = {
 	{ cvar = "nameplateSimplifiedTypes", enum = "NamePlateSimplifiedType",
 		enable = { "Minion", "MinusMob" } },
 	{ cvar = "nameplateStackingTypes", enum = "NamePlateStackType",
-		enable = { "Enemy", "Friendly" } },
+		enable = { "Enemy" } },
 }
 
 --- Settings variables refreshed after a write (Era / Anniversary only; see Write.Notify).
@@ -70,11 +78,17 @@ local NOTIFY = {
 	"nameplateShowEnemyMinions",
 	"nameplateShowEnemyMinus",
 	"nameplateShowFriendlyPlayers",
+	"nameplateShowFriendlyPlayerMinions",
+	"nameplateShowOnlyNameForFriendlyPlayerUnits",
+	"nameplateUseClassColorForFriendlyPlayerUnitNames",
+	"nameplateShowFriendlyNpcs",
 	"nameplateShowSelf",
 	"nameplateShowOffscreen",
 	"nameplateSize",
 	"nameplateAuraScale",
 	"nameplateStyle",
+	"nameplateDebuffPadding",
+	"nameplateMaxDistance",
 	"nameplateShowClassColor",
 	"nameplateShowFriendlyClassColor",
 	"UNIT_NAMEPLATES_CLASS_COLOR",
@@ -88,14 +102,30 @@ local NOTIFY = {
 	"UNIT_NAMEPLATES_ENABLE_STACKING",
 }
 
-local function ApplyMap(map, force)
+local function ApplyMap(map, force, includeCVar)
 	local wrote = false
 	for cvar, value in pairs(map) do
-		if Write.CVar(cvar, value, force) then
+		if (not includeCVar or includeCVar(cvar)) and Write.CVar(cvar, value, force) then
 			wrote = true
 		end
 	end
 	return wrote
+end
+
+local function GetHealthTextPreferences()
+	local saved = _G.FluxUI_DB
+	local appearance = type(saved) == "table" and saved.nameplateAppearance
+	return type(appearance) == "table" and type(appearance.healthText) == "table" and appearance.healthText
+end
+
+-- Explicit native defaults also clear the matching Flux options so a
+-- subsequent world entry inherits the same native health display defaults.
+function Nameplates.ResetHealthTextPreferences()
+	local choices = GetHealthTextPreferences()
+	if choices and Write.Exists("nameplateInfoDisplay") then
+		choices.CurrentHealthPercent = nil
+		choices.CurrentHealthValue = nil
+	end
 end
 
 local function EachBit(entry, fn)
@@ -107,6 +137,11 @@ local function EachBit(entry, fn)
 	for _, key in ipairs(entry.enable) do
 		enabled[key] = true
 	end
+	local healthText = entry.cvar == "nameplateInfoDisplay" and GetHealthTextPreferences()
+	if healthText then
+		enabled.CurrentHealthPercent = healthText.CurrentHealthPercent ~= false
+		enabled.CurrentHealthValue = healthText.CurrentHealthValue ~= false
+	end
 	for key, index in pairs(group) do
 		if type(key) == "string" and key ~= "None" and type(index) == "number" and index > 0 then
 			fn(index, enabled[key] == true)
@@ -114,16 +149,16 @@ local function EachBit(entry, fn)
 	end
 end
 
-function Nameplates.ApplyScalars(force)
-	return ApplyMap(Nameplates.SCALARS, force)
+function Nameplates.ApplyScalars(force, includeCVar)
+	return ApplyMap(Nameplates.SCALARS, force, includeCVar)
 end
 
-function Nameplates.ApplyClassColor(force)
-	return ApplyMap(Nameplates.CLASS_COLOR, force)
+function Nameplates.ApplyClassColor(force, includeCVar)
+	return ApplyMap(Nameplates.CLASS_COLOR, force, includeCVar)
 end
 
-function Nameplates.ApplyNpcNames(force)
-	return ApplyMap(Nameplates.NPC_NAMES, force)
+function Nameplates.ApplyNpcNames(force, includeCVar)
+	return ApplyMap(Nameplates.NPC_NAMES, force, includeCVar)
 end
 
 function Nameplates.ApplyBitfields(force, includeCVar)
@@ -140,48 +175,51 @@ function Nameplates.ApplyBitfields(force, includeCVar)
 	return wrote
 end
 
-function Nameplates.Differs()
+function Nameplates.FindMismatch(includeCVar)
 	for _, map in ipairs({ Nameplates.SCALARS, Nameplates.CLASS_COLOR, Nameplates.NPC_NAMES }) do
 		for cvar, value in pairs(map) do
-			if not Write.Matches(cvar, value) then
-				return true
+			if (not includeCVar or includeCVar(cvar)) and not Write.Matches(cvar, value) then
+				return cvar
 			end
 		end
 	end
 	local getBit = (C_CVar and C_CVar.GetCVarBitfield) or GetCVarBitfield
-	if not getBit then
-		return false
-	end
-	local differs = false
+	if not getBit then return end
 	for _, entry in ipairs(Nameplates.BITFIELDS) do
-		EachBit(entry, function(index, on)
-			local ok, cur = pcall(getBit, entry.cvar, index)
-			if ok and (cur and true or false) ~= on then
-				differs = true
-			end
-		end)
+		if not includeCVar or includeCVar(entry.cvar) then
+			local differs = false
+			EachBit(entry, function(index, on)
+				local ok, cur = pcall(getBit, entry.cvar, index)
+				if ok and (not issecretvalue or not issecretvalue(cur))
+					and (not canaccessvalue or canaccessvalue(cur)) and cur ~= nil
+					and (cur and true or false) ~= on then
+					differs = true
+				end
+			end)
+			if differs then return entry.cvar end
+		end
 	end
-	return differs
 end
 
-function Nameplates.ApplyNow(force)
+function Nameplates.Differs()
+	return Nameplates.FindMismatch() ~= nil
+end
+
+function Nameplates.ApplyNow(force, includeCVar)
 	local wrote = false
-	if Nameplates.ApplyNpcNames(force) then
+	if Nameplates.ApplyNpcNames(force, includeCVar) then
 		wrote = true
 	end
-	if Nameplates.ApplyScalars(force) then
+	if Nameplates.ApplyScalars(force, includeCVar) then
 		wrote = true
 	end
-	if Nameplates.ApplyBitfields(force) then
+	if Nameplates.ApplyBitfields(force, includeCVar) then
 		wrote = true
 	end
-	if Nameplates.ApplyClassColor(force) then
+	if Nameplates.ApplyClassColor(force, includeCVar) then
 		wrote = true
 	end
-	if Nameplates.ApplyHealthText() then
-		wrote = true
-	end
-	if wrote then
+	if wrote and not includeCVar then
 		Write.Notify(NOTIFY)
 	end
 	return wrote
@@ -194,9 +232,7 @@ function Nameplates.ApplyHealthText()
 	if not info then
 		return false
 	end
-	local saved = _G.FluxUI_DB
-	local appearance = type(saved) == "table" and saved.nameplateAppearance
-	local chosen = type(appearance) == "table" and type(appearance.healthText) == "table" and appearance.healthText
+	local chosen = GetHealthTextPreferences()
 	local wrote = false
 	for _, key in ipairs({ "CurrentHealthPercent", "CurrentHealthValue" }) do
 		local enabled = not chosen or chosen[key] ~= false

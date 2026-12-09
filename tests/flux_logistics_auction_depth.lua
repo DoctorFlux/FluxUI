@@ -59,7 +59,8 @@ do
     check(bolts.offers[1].quantity == 1 and bolts.offers[1].count == 3 and bolts.offers[1].total == 25
         and bolts.offers[2].quantity == 1 and bolts.offers[2].count == 2 and bolts.offers[2].total == 29,
         "modern listing group availability is a count of single bids")
-    check(not bolts.offers[1].auctionID and not bolts.offers[1].link and not cloth.offers[1].itemID,
+    check(not bolts.offers[1].auctionID and not bolts.offers[1].link and not bolts.offers[1].itemLink
+        and not bolts.offers[1].seller and not cloth.offers[1].itemID,
         "the callback does not expose reusable native tokens or raw records")
     st.books[100].offers[1].unitPrice = 3
     check(cloth.offers[1].unitPrice == 10 and not A.priceBooks[100] and result.writes == 0,
@@ -91,6 +92,8 @@ do
         and book.offers[49].quantity == 9 and book.offers[49].total == 320 and book.offers[49].count == 1,
         "legacy stack quantity and stack buyout stay indivisible")
     check(result.books[101].complete and result.books[101].offers[1].total == 700, "second legacy item is measured")
+    check(not book.offers[1].itemLink and not book.offers[1].seller and not book.offers[1].index,
+        "ordinary legacy depth excludes exact seller, link, and listing index")
     check(not st.calls.buyStack and result.writes == 0 and A.state == "idle", "legacy scans are also read-only")
 end
 
@@ -158,5 +161,31 @@ do
     st.advance(4.01)
     check(result.calls == 1 and result.reason == "timeout" and result.books[103].complete and not result.books[104],
         "batch times out at sixty seconds and preserves completed empty books")
+end
+for _, legacy in ipairs({false, true}) do
+    local A, st, env, result = fixture(legacy)
+    local key = env.C_AuctionHouse.MakeItemKey(101)
+    local link = "item:101:7"
+    st.books = {[101] = {commodity = false, offers = legacy
+        and {{itemID = 101, quantity = 1, total = 40, link = link, owner = "Seller-Realm"}}
+        or {{itemKey = key, auctionID = 702, quantity = 1, buyoutAmount = 40, itemLink = link}}}}
+    local resultBook
+    check(A.ScanLogisticsEquipmentBooks({101}, function(books) resultBook = books[101] end),
+        "equipment review starts through the owner")
+    local busy, reason = result.start({101})
+    check(not busy and reason == "busy", "equipment scan shares the depth lease")
+    st.result()
+    local row = resultBook and resultBook.offers[1]
+    check(row and row.itemLink == link and row.total == 40, "explicit equipment review copies a matching link")
+    check(legacy and row.seller == "Seller-Realm" and not row.auctionID and not row.index
+        or not legacy and row.auctionID == 702 and not row.seller,
+        "equipment review copies only the relevant exact identity")
+    check(not st.calls.buyItem and not st.calls.buyStack and result.writes == 0,
+        "equipment review performs no purchase or public price write")
+    check(result.start({101}), "ordinary depth can run after equipment review")
+    st.result()
+    row = result.books[101].offers[1]
+    check(row.total == 40 and not row.itemLink and not row.auctionID and not row.seller,
+        "ordinary depth has no equipment fields after reuse of the lease")
 end
 print(("Auction logistics depth: %d focused checks passed."):format(checks))

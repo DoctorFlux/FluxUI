@@ -1,0 +1,151 @@
+{
+  "change": "BUTTON-SHAPES-STRAIGHT-SHELF-STAGE1-20261122",
+  "captured_utc": "2026-11-22T19:07:27.173526+00:00",
+  "checkout": "Existing Retail _FluxUI folder on main",
+  "main": "920d0d8c4fb203673190bf532b38d744084f2534",
+  "checkpoint": {
+    "path": "C:/Users/mario/.codex/visualizations/2026/11/22/01a20455-9121-7241-8cc9-f80e38d0b7d5/straight-shelf-stage1-before-20261122T185507Z/checkpoint.json",
+    "source_files": 3472,
+    "source_sha256": "e269fe9c87ed628ef4aac2b1477e2d1118d0949f9d7e3d5e8c732a2f1689afb8",
+    "history_sha256": "81cd3cab14a5012c4295bb27464a152325629e3997605553eaa0ca422c368ff7",
+    "history_verified": true,
+    "settings_metadata_counts": {
+      "_retail_": 6,
+      "_forever_": 8,
+      "_classic_era_": 13,
+      "_anniversary_": 24,
+      "_classic_": 5
+    },
+    "settings_contents_copied": false
+  },
+  "runtime_sources": {
+    "AddonOptions/FluxOptionsActionBars_Bar.lua": {
+      "before_sha256": "05da5c0d66c53c56180942ca18c0708105bb2fd9d521ed35e48106eb8576f93a",
+      "candidate_sha256": "18fc50f9f26fde00a6b75f68cb0f4d2d84ce0d8c1c8211e03339130512dec29e"
+    },
+    "AddonOptions/FluxOptionsDefaults.lua": {
+      "before_sha256": "fa26c4e539f3cf980a8c7861d54e6875e8e2771026e7f7b07ee29020a025bd93",
+      "candidate_sha256": "dc4ffc546703613006c7834fb129a228cbba6cdc233862a8d34ae7a0cf04a406"
+    },
+    "Bars/Layout.lua": {
+      "before_sha256": "888aa6d273d2feada3f7ea071b8fb37c25b81124cf5f82aa8d60c442b4bbf2a0",
+      "candidate_sha256": "d22087768655e19e12b79019d1b045d3b7bdf5e7ac131dabcdc2501f5e549ff3"
+    },
+    "Bars/Strip.lua": {
+      "before_sha256": "aace75c3e67537ac5057276d5c0c20772427bee76ed6a760d6daa3b238099309",
+      "candidate_sha256": "8113ff28cdeedec85e89660f362588554e04d9c815f0f1c9c19d53c5ead2c6be"
+    },
+    "Bars/Blizzard.lua": {
+      "before_sha256": "8ae9c4e7ca9e0cc0b6c1879ae6590b64877c98ef5f3bfee9e14e6ed142426746",
+      "candidate_sha256": "ef9f74d38b602b2357b57673ce503eb518ce55b47fc6262d6497890bd3597f5a"
+    },
+    "Bars/Hosts.lua": {
+      "before_sha256": "adf2b7d34f779cafdd5be9ab3c5a4524845aff762e574dbf97bb83d43eff5047",
+      "candidate_sha256": "192fc7bd1aa3e984bd7fed98a95f90ea08696c3d60fc82a20336926fd54877b2"
+    },
+    "Bars/BadgeHost.lua": {
+      "before_sha256": "76409cbedcff2415b7ab75bef72a5c792979306e1ec3e648d687e47d2614e360",
+      "candidate_sha256": "d50c637102f40e4d72144b64c0cc36df902040d4a1830073ae24461851c925e3"
+    },
+    "ExtraButtonSystem/Engine/Badge.lua": {
+      "before_sha256": "7a0b7ab54ed39b35268eaa1dd2a2dec4f0bacc766f6c31a637a47f42f422f1d6",
+      "candidate_sha256": "9b666474b975ec2e7e85384bd1e192218341f5ced49c6a36597d7af1989dcccb"
+    },
+    "ExtraButtonSystem/Engine/Style.lua": {
+      "before_sha256": "06e83d020afdf60f6fcf54c1d7ab0bc769c0bff8e311b3038d599192f0bbccc1",
+      "candidate_sha256": "32c585e312b86c4c70c60526048a2361e6cc0cfbe65c32c05e1b520ab0ca9b7e"
+    },
+    "FluxDefaultSettings.lua": {
+      "before_sha256": "fa4946ae65833a81751c62df0cc0a3a4df67453d275c9af3444df5309865e5d1",
+      "candidate_sha256": "5b82e7de726be6a4b0227fd121cefd831414478fe5d49258dbbe9dcb00d5996b"
+    }
+  },
+  "fixture_sources": {
+    "tests/button_shapes_straight_shelf_live_layout.lua": "6dc62f7c3fb43de870b07d08735151fd4b7cd9a03e42f63d9127544146ee61b0",
+    "tests/button_shapes_straight_shelf_badges.lua": "99bc825e899fa15d2b1735802499eb26b483a6c14dbb978a3b18b76d53f3d31d",
+    "tests/straight_shelf_chrome.lua": "30e83f7f820d73c1bcb058907381108c4041458ea86202b6236b974865f2563e",
+    "tests/bars_strip_layout_work.lua": "ce2e3c4391dbe35c4a446598942962b5fff97d79fa6c77b8c362ef46a1803ecb"
+  },
+  "unchanged": {
+    "toc_sha256": "b8f4b321d659be6dda9701204acff1a9535e2a6dbfb52703e63b30e511033147",
+    "toc_and_binding_secure_source_matches": 45
+  },
+  "desktop": {
+    "lua": "5.4.6",
+    "run_each": "lua tests/<name>.lua",
+    "focused_passed": 40,
+    "focused_passed_suites": {
+      "layout": [
+        "button_shapes_straight_shelf_live_layout",
+        "bars_strip_layout_work",
+        "strip_drag_button_chrome",
+        "strip_grid_packing",
+        "strip_panel_settle",
+        "strip_drag_hover_edges",
+        "rapid_strip_drops",
+        "strip_border_spacing",
+        "border_strip_envelope",
+        "border_strip_poses",
+        "border_cap_junctions",
+        "grid_child_startup",
+        "pet_strip_packing"
+      ],
+      "routes": [
+        "button_shapes_straight_shelf",
+        "bars_contract_regression",
+        "bars_modifier_matrix",
+        "bars_modifier_visuals",
+        "bars_native_click_route",
+        "bars_explicit_modifier_keys",
+        "bars_hotkey_range",
+        "bars_refresh_regression",
+        "binding_hover_modifier_routes",
+        "shared_binding_modifiers",
+        "default_flux_grid_bindings",
+        "possession_layout"
+      ],
+      "chrome_and_effects": [
+        "button_shapes_straight_shelf_badges",
+        "straight_shelf_chrome",
+        "badge_page_owners",
+        "badge_cooldown_secrets",
+        "block_theme",
+        "forever_sao_badge_preparation",
+        "forever_sao_face_paging",
+        "forever_sao_glow",
+        "forever_badge_combat_row_swap",
+        "buttonfx_paint_recovery",
+        "trinket_squeeze_geometry_work",
+        "utility_modifier_vfx"
+      ],
+      "options": [
+        "options_navigation",
+        "options_rework",
+        "mouseover_native"
+      ]
+    },
+    "new_suite_assertions": {
+      "button_shapes_straight_shelf_live_layout": 906,
+      "button_shapes_straight_shelf_badges": 242,
+      "straight_shelf_chrome": 87
+    },
+    "new_suites_replayed_with": "Lua 5.1 via Lupa with a standalone fixture loader shim",
+    "syntax_passes_each_lua_version": 14,
+    "pre_edit_stock_comparison": "8 matching scenarios across a 57-host fixture. Exact anchors, dimensions, visibility, slot mappings and selected writes.",
+    "broader_smoke": {
+      "command": "lua Bars/_tmp_barsmoke.lua",
+      "status": "Existing NamePlates source-contract failures",
+      "existing_path": "NamePlates/Countdown.lua",
+      "tokens_already_in_checkpoint": [
+        "NamePlateAurasMixin.",
+        "NamePlateAuraItemMixin"
+      ]
+    }
+  },
+  "native": {
+    "status": "Not run at user direction",
+    "reload": false,
+    "native_performance_measured": false
+  },
+  "saved_variables_files_written": false
+}

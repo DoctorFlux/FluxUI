@@ -17,8 +17,8 @@ local PROFILE_NAME = "FluxUI"
 local EMBED_DAMAGE_TOP_OFF = 20
 local EMBED_DAMAGE_BOT_OFF = 100 -- legacy fallback when topRowFrac missing
 local EMBED_HEAL_TOP_OFF = 186 -- legacy fallback
--- Details title/chrome needs real separation; 4px looked like overlapping rows.
-local EMBED_ROW_GAP = 16
+-- Reserve exactly one title plate between the two body frames.
+local EMBED_ROW_GAP = 14
 local EMBED_TOP_ROW_FRAC_DEFAULT = 0.60
 local EMBED_TOP_ROW_FRAC_MIN = 0.25
 local EMBED_TOP_ROW_FRAC_MAX = 0.75
@@ -779,13 +779,18 @@ local function ForceCorrectPosition(inst, parentFrame, topOff, botOff)
     if not inst or not inst.baseframe or not parentFrame then return end
     EnsureEmbeddedParentage(inst, parentFrame)
     local w = inst.baseframe
+    local outer = FluxWindowFrame and FluxWindowFrame.frame
+    local overhang = parentFrame == outer and outer.FluxBorderFrame and 0 or 1
     WithEmbedAnchorWrite(w, function()
         w:ClearAllPoints()
-        w:SetPoint("TOPLEFT", parentFrame, "TOPLEFT", -1, -topOff)
-        w:SetPoint("BOTTOMRIGHT", parentFrame, "BOTTOMRIGHT", 1, botOff)
+        w:SetPoint("TOPLEFT", parentFrame, "TOPLEFT", -overhang, -topOff)
+        w:SetPoint("BOTTOMRIGHT", parentFrame, "BOTTOMRIGHT", overhang, botOff)
         if w.SetScale then w:SetScale(1) end
     end)
     if inst.rowframe and inst.rowframe.SetScale then inst.rowframe:SetScale(1) end
+    if FluxDetailsWoWSkinTint and FluxDetailsWoWSkinTint.ApplyPaneBorder then
+        FluxDetailsWoWSkinTint.ApplyPaneBorder(inst)
+    end
 end
 
 local function ForceGridPosition(inst, parentFrame, leftOff, rightOff, topOff, botOff)
@@ -799,6 +804,9 @@ local function ForceGridPosition(inst, parentFrame, leftOff, rightOff, topOff, b
         if w.SetScale then w:SetScale(1) end
     end)
     if inst.rowframe and inst.rowframe.SetScale then inst.rowframe:SetScale(1) end
+    if FluxDetailsWoWSkinTint and FluxDetailsWoWSkinTint.ApplyPaneBorder then
+        FluxDetailsWoWSkinTint.ApplyPaneBorder(inst)
+    end
 end
 
 local function ReassertEmbeddedInstance(inst)
@@ -966,10 +974,10 @@ local function StartContainmentWatchdog(embedGen)
     end)
 end
 
-local function PositionWindow(inst, parentFrame, topOff, botOff)
+local function PositionWindow(inst, parentFrame, topOff, botOff, geometryOnly)
     if not inst or not parentFrame then return end
 
-    EnsureClassPositionRestoreHooks()
+    if not geometryOnly then EnsureClassPositionRestoreHooks() end
 
     if inst.meu_id then
         embedLayoutByInstId[inst.meu_id] = {
@@ -982,6 +990,7 @@ local function PositionWindow(inst, parentFrame, topOff, botOff)
     local w = inst.baseframe or inst.widget or inst.__frame
     if w then
         ForceCorrectPosition(inst, parentFrame, topOff, botOff)
+        if geometryOnly then return end
         w:Show()
 
         if w.SetMovable then w:SetMovable(true) end
@@ -996,6 +1005,7 @@ local function PositionWindow(inst, parentFrame, topOff, botOff)
         InstallEmbedPositionHooks(inst)
     end
 
+    if geometryOnly then return end
     if inst.rowframe then inst.rowframe:Show() end
     if inst.barras then
         for _, bar in ipairs(inst.barras) do
@@ -1007,10 +1017,10 @@ local function PositionWindow(inst, parentFrame, topOff, botOff)
     SetDetailsFrameLevels(inst)
 end
 
-local function PositionWindowGrid(inst, parentFrame, leftOff, rightOff, topOff, botOff)
+local function PositionWindowGrid(inst, parentFrame, leftOff, rightOff, topOff, botOff, geometryOnly)
     if not inst or not parentFrame then return end
 
-    EnsureClassPositionRestoreHooks()
+    if not geometryOnly then EnsureClassPositionRestoreHooks() end
 
     if inst.meu_id then
         embedLayoutByInstId[inst.meu_id] = {
@@ -1025,6 +1035,7 @@ local function PositionWindowGrid(inst, parentFrame, leftOff, rightOff, topOff, 
     local w = inst.baseframe or inst.widget or inst.__frame
     if w then
         ForceGridPosition(inst, parentFrame, leftOff, rightOff, topOff, botOff)
+        if geometryOnly then return end
         w:Show()
 
         if w.SetMovable then w:SetMovable(true) end
@@ -1039,6 +1050,7 @@ local function PositionWindowGrid(inst, parentFrame, leftOff, rightOff, topOff, 
         InstallEmbedPositionHooks(inst)
     end
 
+    if geometryOnly then return end
     if inst.rowframe then inst.rowframe:Show() end
     if inst.barras then
         for _, bar in ipairs(inst.barras) do
@@ -1106,8 +1118,8 @@ local function AssignPluginToInstance(inst, pluginObject)
     return true
 end
 
-local function TryAssignFluxThreatToInstance(inst, attempt)
-    if not inst or not isEmbedded then return end
+local function TryAssignFluxThreatToInstance(inst, attempt, generation)
+    if not inst or not isEmbedded or generation ~= embedOperationGeneration then return end
     attempt = attempt or 1
     local maxAttempts = 25
     local threatPlugin = FindThreatPlugin()
@@ -1118,7 +1130,7 @@ local function TryAssignFluxThreatToInstance(inst, attempt)
         return
     end
     if attempt < maxAttempts then
-        C_Timer.After(0.05, function() TryAssignFluxThreatToInstance(inst, attempt + 1) end)
+        C_Timer.After(0.05, function() TryAssignFluxThreatToInstance(inst, attempt + 1, generation) end)
     end
 end
 
@@ -1173,7 +1185,7 @@ local function AssignSlot(inst, slot, usedPlugins)
                 AssignPluginToInstance(inst, threatPlugin)
             else
                 if inst.SetDisplay then inst:SetDisplay(0, 1, 1, 2) end
-                TryAssignFluxThreatToInstance(inst, 1)
+                TryAssignFluxThreatToInstance(inst, 1, embedOperationGeneration)
             end
         else
             local D = _G.Details
@@ -1237,7 +1249,7 @@ local function LayoutNeedsExtraPass(layoutConfig)
 end
 
 -- Reposition meter windows according to layout config. Supports up to 3x2 (6) windows.
-local function LayoutMeterGrid(parentFrame, layoutConfig)
+local function LayoutMeterGrid(parentFrame, layoutConfig, geometryOnly)
     if not parentFrame or not isEmbedded or not layoutConfig then return end
 
     local topSlots = layoutConfig.topSlots or {}
@@ -1261,33 +1273,50 @@ local function LayoutMeterGrid(parentFrame, layoutConfig)
     local topPad = EMBED_DAMAGE_TOP_OFF
     local topRowBotOff = 0
     local botRowTopOff = EMBED_HEAL_TOP_OFF
+    local skin = FluxMeterSkin
+    local pixel, gridLeft, gridTop
+    if skin and skin.GetGridPixelCoordinates then
+        pixel, gridLeft, gridTop = skin:GetGridPixelCoordinates(parentFrame)
+    end
     if hasBottomRow then
         local usable = math.max(40, frameH - topPad - EMBED_ROW_GAP)
-        local topH = usable * topRowFrac
-        topRowBotOff = frameH - (topPad + topH)
-        botRowTopOff = topPad + topH + EMBED_ROW_GAP
+        local divider = topPad + usable * topRowFrac
+        if pixel then divider = -skin:SnapGridOffset(-divider, pixel, gridTop) end
+        topRowBotOff = frameH - divider
+        botRowTopOff = divider + EMBED_ROW_GAP
     end
 
-    local instances = EnsureNWindows(math.max(totalSlots, 2))
+    local D = _G.Details
+    local instances
+    if geometryOnly then instances = D and D.tabela_instancias
+    else instances = EnsureNWindows(math.max(totalSlots, 2)) end
     if not instances or #instances < totalSlots then return end
 
-    local D = _G.Details
-    if D and D.RaidTables and D.RaidTables.DisableRaidMode then
+    if not geometryOnly and D and D.RaidTables and D.RaidTables.DisableRaidMode then
         for _, inst in ipairs(instances) do
             if inst then pcall(D.RaidTables.DisableRaidMode, D.RaidTables, inst) end
         end
     end
 
     local frameW = GetEmbedContainerWidth(parentFrame)
-    local outerLeft = -1
-    local outerRight = 1
+    local outer = FluxWindowFrame and FluxWindowFrame.frame
+    local perimeterInset = outer and parentFrame == outer and outer.FluxBorderFrame and 0 or nil
+    local outerLeft, outerRight = perimeterInset or -1, perimeterInset or 1
 
     local function PositionRow(slots, colFracs, topOff, botOff, startIdx, usedPlugins)
         local n = #slots
         if n == 0 then return startIdx, usedPlugins end
+        local updateBorder = skin and skin.SetPaneNeighbors
+        local gapAbove = updateBorder and slots == bottomSlots and #topSlots > 0
+            and (EMBED_ROW_GAP - skin.HEADER_HEIGHT) or nil
+        local hasBelow = slots == topSlots and hasBottomRow
+        local topInset = updateBorder and perimeterInset and topOff == topPad and (topOff - skin.HEADER_HEIGHT) or nil
         if n == 1 then
-            usedPlugins = AssignSlot(instances[startIdx], slots[1], usedPlugins)
-            PositionWindow(instances[startIdx], parentFrame, topOff, botOff)
+            if not geometryOnly then usedPlugins = AssignSlot(instances[startIdx], slots[1], usedPlugins) end
+            PositionWindow(instances[startIdx], parentFrame, topOff, botOff, geometryOnly)
+            if updateBorder then
+                updateBorder(skin, instances[startIdx].baseframe, false, false, gapAbove, hasBelow, perimeterInset, topInset)
+            end
             return startIdx + 1, usedPlugins
         end
         -- Legacy leftColFrac support when colFracs missing and n==2
@@ -1301,19 +1330,24 @@ local function LayoutMeterGrid(parentFrame, layoutConfig)
             colFracs = { left, 1 - left }
         end
         colFracs = NormalizeColFracsEmbed(colFracs, n)
+        local splitX = outerLeft
         local cum = 0
         for i = 1, n do
-            local leftOff = outerLeft + (frameW * cum)
+            local leftOff = splitX
             cum = cum + colFracs[i]
             local rightOff
             if i == n then
                 rightOff = outerRight
             else
-                local splitX = outerLeft + (frameW * cum)
-                rightOff = -(frameW - splitX)
+                splitX = outerLeft + (frameW * cum)
+                if pixel then splitX = skin:SnapGridOffset(splitX, pixel, gridLeft) end
+                rightOff = splitX - frameW
             end
-            usedPlugins = AssignSlot(instances[startIdx], slots[i], usedPlugins)
-            PositionWindowGrid(instances[startIdx], parentFrame, leftOff, rightOff, topOff, botOff)
+            if not geometryOnly then usedPlugins = AssignSlot(instances[startIdx], slots[i], usedPlugins) end
+            PositionWindowGrid(instances[startIdx], parentFrame, leftOff, rightOff, topOff, botOff, geometryOnly)
+            if updateBorder then
+                updateBorder(skin, instances[startIdx].baseframe, i > 1, i < n, gapAbove, hasBelow, perimeterInset, topInset)
+            end
             startIdx = startIdx + 1
         end
         return startIdx, usedPlugins
@@ -1324,10 +1358,14 @@ local function LayoutMeterGrid(parentFrame, layoutConfig)
     idx, usedPlugins = PositionRow(topSlots, layoutConfig.topColFracs, topPad, topRowBotOff, idx, usedPlugins)
     idx, usedPlugins = PositionRow(bottomSlots, layoutConfig.bottomColFracs, botRowTopOff, 0, idx, usedPlugins)
 
-    if D and D.tabela_instancias then
+    if not geometryOnly and D and D.tabela_instancias then
         for i = idx, #D.tabela_instancias do
             local inst = D.tabela_instancias[i]
             if inst then
+                if inst.meu_id then embedLayoutByInstId[inst.meu_id] = nil end
+                if FluxDetailsWoWSkinTint and FluxDetailsWoWSkinTint.HidePaneBorder then
+                    FluxDetailsWoWSkinTint.HidePaneBorder(inst)
+                end
                 local w = inst.baseframe or inst.widget or inst.__frame
                 if w and w.Hide then w:Hide() end
             end
@@ -1337,7 +1375,7 @@ local function LayoutMeterGrid(parentFrame, layoutConfig)
     for i = 1, idx - 1 do
         local inst = instances[i]
         if inst then
-            SetDetailsFrameLevels(inst)
+            if not geometryOnly then SetDetailsFrameLevels(inst) end
             if inst.ReajustaGump then
                 pcall(function() inst:ReajustaGump() end)
             end
@@ -1497,6 +1535,10 @@ function FluxDetails:Embed(parentFrame, layoutConfigOrMode)
     for i = totalSlots + 1, #D.tabela_instancias do
         local extra = D.tabela_instancias[i]
         if extra then
+            if extra.meu_id then embedLayoutByInstId[extra.meu_id] = nil end
+            if FluxDetailsWoWSkinTint and FluxDetailsWoWSkinTint.HidePaneBorder then
+                FluxDetailsWoWSkinTint.HidePaneBorder(extra)
+            end
             local w = extra.baseframe or extra.widget or extra.__frame
             if w and w.Hide then w:Hide() end
             if extra.ShutDown and extra:IsEnabled() then extra:ShutDown() end
@@ -1624,8 +1666,9 @@ function FluxDetails:Hide()
     wipe(embedLayoutByInstId)
 
     if embeddedParentFrame and embeddedParentFrame.__fluxDetailsSizeLayoutTimer then
-        embeddedParentFrame.__fluxDetailsSizeLayoutTimer:Cancel()
+        local timer = embeddedParentFrame.__fluxDetailsSizeLayoutTimer.timer
         embeddedParentFrame.__fluxDetailsSizeLayoutTimer = nil
+        if timer and timer.Cancel then timer:Cancel() end
     end
     embeddedParentFrame = nil
     
@@ -1633,6 +1676,9 @@ function FluxDetails:Hide()
     if D.tabela_instancias then
         for _, inst in ipairs(D.tabela_instancias) do
             if inst then
+                if FluxDetailsWoWSkinTint and FluxDetailsWoWSkinTint.HidePaneBorder then
+                    FluxDetailsWoWSkinTint.HidePaneBorder(inst)
+                end
                 -- Instantly hide baseframe (removes from view immediately)
                 local w = inst.baseframe or inst.widget or inst.__frame
                 if w and w.Hide then w:Hide() end
@@ -1702,21 +1748,15 @@ end
 
 --- Copy column/row fractions from a layout table into the active embed and reflow (no CreateInstance).
 function FluxDetails:SyncGeometryFromLayout(layout)
-    if not isEmbedded or not embeddedParentFrame or not layout then
+    if not isEmbedded or not embeddedParentFrame or not layout or InCombatLockdown() then
         return
     end
     if not currentLayoutConfig then
         return
     end
     local lc = currentLayoutConfig
-    lc.topColFracs = {}
-    for i, v in ipairs(layout.topColFracs or {}) do
-        lc.topColFracs[i] = v
-    end
-    lc.bottomColFracs = {}
-    for i, v in ipairs(layout.bottomColFracs or {}) do
-        lc.bottomColFracs[i] = v
-    end
+    lc.topColFracs = layout.topColFracs or lc.topColFracs
+    lc.bottomColFracs = layout.bottomColFracs or lc.bottomColFracs
     if layout.topRowFrac then
         lc.topRowFrac = layout.topRowFrac
     end
@@ -1725,7 +1765,7 @@ function FluxDetails:SyncGeometryFromLayout(layout)
     end
     embedHeavyRefreshSuspended = true
     local ok, err = pcall(function()
-        LayoutMeterGrid(embeddedParentFrame, lc)
+        LayoutMeterGrid(embeddedParentFrame, lc, true)
     end)
     embedHeavyRefreshSuspended = false
     if not ok and geterrorhandler then

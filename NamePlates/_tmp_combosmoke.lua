@@ -269,6 +269,35 @@ for _, family in ipairs({ "era", "anniversary", "forever" }) do
     s.count = 2; s.targetReads = 0
     np.RefreshUnit("nameplate1")
     assert(s.targetReads == 1); s:filled(2)
+
+    local lastUnit
+    for unit in pairs(np.activeUnits) do lastUnit = unit end
+    s:select(lastUnit)
+    local reads, rosterReads, getPlate = s.reads, 0, np.GetPlate
+    np.GetPlate = function(unit)
+        if unit ~= "target" then rosterReads = rosterReads + 1 end
+        return getPlate(unit)
+    end
+    for count = 1, 24 do
+        s.count = count % 6
+        s:event("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+        s:filled(s.count)
+    end
+    print(("POWER_COMBO client=%s plates=40 updates=%d rosterReads=%d"):format(family, s.reads - reads, rosterReads))
+    assert(s.reads - reads == 24, "stable target lost combo power updates")
+    if not measure then assert(rosterReads == 24, "stable target scanned more than its attached plate") end
+    np.GetPlate = getPlate
+
+    local recycled = s:add(lastUnit)
+    s:event("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+    assert(s.host.parent == recycled and s.host.anchor[2] == recycled.UnitFrame.HealthBarsContainer.healthBar,
+        "live update kept a recycled target plate or health bar")
+    s:remove(lastUnit)
+    assert(not s.host.shown)
+    s:add(lastUnit, recycled)
+    s:filled(s.count)
+    assert(s.host.parent == recycled, "the re-added target plate failed to reattach")
+
     local errorToken = {}
     local bulk, perUnit, normal, errors = 0, 0, 0, 0
     local module = np.RegisterModule("bulk-control", {refreshAllCoversUnits = true})

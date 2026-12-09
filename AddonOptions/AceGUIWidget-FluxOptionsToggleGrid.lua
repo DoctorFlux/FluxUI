@@ -96,7 +96,7 @@ local function BuildToggleRow(parent, toggle, onChanged)
         end)
     end
 
-    local label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    local label = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontHighlight")
     label:SetPoint("LEFT", check, "RIGHT", LABEL_PAD, 0)
     label:SetJustifyH("LEFT")
     label:SetText(toggle.name or "")
@@ -238,7 +238,7 @@ local methods = {
             self._gridParent:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
         end
         if not self._measureFont then
-            self._measureFont = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+            self._measureFont = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "ARTWORK", "GameFontHighlight")
             self._measureFont:Hide()
         end
 

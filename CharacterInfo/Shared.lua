@@ -73,6 +73,17 @@ function module.GetCharacterDB()
 	return charRoot[modeKey]
 end
 
+function module.RegisterPlayerStatUnitEvents(frame)
+	for _, event in ipairs({ "UNIT_AURA", "UNIT_DAMAGE", "UNIT_ATTACK_SPEED", "UNIT_RANGEDDAMAGE",
+		"UNIT_ATTACK", "UNIT_RESISTANCES", "UNIT_STATS", "UNIT_MAXHEALTH", "UNIT_ATTACK_POWER",
+		"UNIT_RANGED_ATTACK_POWER" }) do
+		local ok, registered = pcall(frame.RegisterUnitEvent, frame, event, "player")
+		if not ok or registered ~= true then
+			frame:RegisterEvent(event)
+		end
+	end
+end
+
 local statRefreshPending = false
 local statRefreshFallbackFrame = nil
 

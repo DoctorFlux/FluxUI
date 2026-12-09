@@ -46,6 +46,7 @@ Config._updateTicker = nil
 Config._gridHost = nil
 Config._configEventHooked = false
 Config._dragGhost = nil
+local lastSuperchargedBuffState
 
 local function EnsureDragGhost()
     if Config._dragGhost then
@@ -287,7 +288,7 @@ local function CreateConfigFrame()
     frame.titleBar = titleBar
     
     -- Title
-    local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    local title = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", frame, "TOPLEFT", PADDING, -PADDING)
     title:SetText("Consumables Configuration")
     frame.title = title
@@ -295,7 +296,7 @@ local function CreateConfigFrame()
     local toolbarTop = -(PADDING + TITLE_HEIGHT + SECTION_SPACING)
 
     -- Preset row
-    local presetLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local presetLabel = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY", "GameFontNormalSmall")
     presetLabel:SetPoint("TOPLEFT", frame, "TOPLEFT", PADDING, toolbarTop)
     presetLabel:SetText("Preset:")
     frame.presetLabel = presetLabel
@@ -347,7 +348,7 @@ local function CreateConfigFrame()
 
     -- Threshold row
     local thresholdRowY = toolbarTop - (CONTROL_HEIGHT + 6)
-    local thresholdLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local thresholdLabel = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY", "GameFontNormalSmall")
     thresholdLabel:SetPoint("TOPLEFT", frame, "TOPLEFT", PADDING, thresholdRowY)
     thresholdLabel:SetText("Refresh threshold:")
     frame.thresholdLabel = thresholdLabel
@@ -376,12 +377,12 @@ local function CreateConfigFrame()
     end)
     frame.thresholdMinutesBox = thresholdMinutesBox
 
-    local thresholdMinutesLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local thresholdMinutesLabel = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY", "GameFontNormalSmall")
     thresholdMinutesLabel:SetPoint("LEFT", thresholdMinutesBox, "RIGHT", 4, 0)
     thresholdMinutesLabel:SetText("min")
     frame.thresholdMinutesLabel = thresholdMinutesLabel
 
-    local thresholdSeparator = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local thresholdSeparator = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY", "GameFontNormalSmall")
     thresholdSeparator:SetPoint("LEFT", thresholdMinutesLabel, "RIGHT", 4, 0)
     thresholdSeparator:SetText(":")
     frame.thresholdSeparator = thresholdSeparator
@@ -410,7 +411,7 @@ local function CreateConfigFrame()
     end)
     frame.thresholdSecondsBox = thresholdSecondsBox
 
-    local thresholdSecondsLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local thresholdSecondsLabel = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY", "GameFontNormalSmall")
     thresholdSecondsLabel:SetPoint("LEFT", thresholdSecondsBox, "RIGHT", 4, 0)
     thresholdSecondsLabel:SetText("sec")
     frame.thresholdSecondsLabel = thresholdSecondsLabel
@@ -436,7 +437,7 @@ local function CreateConfigFrame()
             local widget = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate")
             widget:SetSize(22, 22)
             widget:SetPoint("TOPLEFT", frame, "TOPLEFT", x, y)
-            local text = widget:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            local text = (_G.FluxThemeText or widget.CreateFontString)(widget, nil, "OVERLAY", "GameFontHighlightSmall")
             text:SetPoint("LEFT", widget, "RIGHT", 2, 0)
             text:SetText(label)
             widget:SetScript("OnClick", onClick)
@@ -1055,6 +1056,8 @@ function Config.Show(anchorButton)
     -- Initialize SuperCharged buff state tracking for live updates
     if FluxNCConsumables and FluxNCConsumables.HasSuperchargedChronoboonBuff then
         lastSuperchargedBuffState = FluxNCConsumables.HasSuperchargedChronoboonBuff()
+    else
+        lastSuperchargedBuffState = false
     end
     
     -- Start cooldown update ticker
@@ -1198,8 +1201,6 @@ end
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
 pcall(function() eventFrame:RegisterUnitEvent("UNIT_AURA", "player") end)
--- Track last SuperCharged buff state for live updates
-local lastSuperchargedBuffState = nil
 
 eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
     if event == "PLAYER_REGEN_DISABLED" then
@@ -1208,7 +1209,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
             Config.Hide()
         end
     elseif event == "UNIT_AURA" then
-        if arg1 == "player" then
+        if arg1 == "player" and Config._frame and Config._frame:IsShown() then
             local S = _G.Flux and _G.Flux.Secrets
             if S and S.AuraUpdateInfoIsNoop and S.AuraUpdateInfoIsNoop(arg2) then
                 return

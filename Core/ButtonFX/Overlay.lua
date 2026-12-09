@@ -1923,22 +1923,26 @@ local function SkinCheckedTexture(tex, widget)
 	if not tex or not widget then
 		return
 	end
-	local w = (widget.GetWidth and widget:GetWidth()) or 36
-	local h = (widget.GetHeight and widget:GetHeight()) or w
-	if tex._fluxSkinOwner == widget and tex._fluxSkinW == w and tex._fluxSkinH == h then
+	local blockArt = widget._fluxBlockSlot and Flux.Theme and Flux.Theme.Slots.pushed
+	local w = (blockArt and widget._fluxLayoutW) or (widget.GetWidth and widget:GetWidth()) or 36
+	local h = (blockArt and widget._fluxLayoutH) or (widget.GetHeight and widget:GetHeight()) or w
+	local art = blockArt or CHECKED_HILIGHT
+	if tex._fluxSkinOwner == widget and tex._fluxSkinW == w and tex._fluxSkinH == h and tex._fluxSkinArt == art then
 		return
 	end
 	tex._fluxSkinOwner = widget
 	tex._fluxSkinW = w
 	tex._fluxSkinH = h
+	tex._fluxSkinArt = art
 	if tex.SetTexture then
-		tex:SetTexture(CHECKED_HILIGHT)
+		tex:SetTexture(art)
 	end
 	if tex.SetBlendMode then
-		tex:SetBlendMode("ADD")
+		tex:SetBlendMode(blockArt and "BLEND" or "ADD")
 	end
 	if tex.SetVertexColor then
-		tex:SetVertexColor(CHECKED_R, CHECKED_G, CHECKED_B, CHECKED_A)
+		if blockArt then tex:SetVertexColor(1, 1, 1, 1)
+		else tex:SetVertexColor(CHECKED_R, CHECKED_G, CHECKED_B, CHECKED_A) end
 	end
 	if tex.SetDrawLayer then
 		tex:SetDrawLayer("OVERLAY", 6)

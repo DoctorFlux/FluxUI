@@ -1037,7 +1037,9 @@ local function SlotsForEntry(entry, barIndex)
         -- for this learned ability.
         local Eng = ns.FluxBindingEngraving
         local learned = tonumber(a.id)
-        if Eng and Eng.ResolveLearnedSpellId and type(barIndex.spell) == "table" then
+        local inactive = ns.FluxBindingDefaultEngravingResolverInactive
+        if Eng and Eng.ResolveLearnedSpellId and type(barIndex.spell) == "table"
+            and not (inactive and inactive(Eng)) then
             for rawId in pairs(barIndex.spell) do
                 rawId = tonumber(rawId)
                 if rawId and rawId ~= want then
@@ -1082,28 +1084,48 @@ function SpellLibrary.GetCatalog(opts)
     for i = 1, #items do out[#out + 1] = items[i] end
     for i = 1, #macros do out[#out + 1] = macros[i] end
 
+    -- Check each existing catalog entry at most once while filling missing placements.
+    -- A pending spell name can still change its rank-sync key during this build.
+    local knownKeys, pendingNames, scanned = nil, nil, 0
+    local function FamilyKey(action)
+        return (Action.FamilyKey and Action.FamilyKey(action)) or Action.Key(action)
+    end
+    local function HasActionKey(key)
+        if not knownKeys then knownKeys = {} end
+        if knownKeys[key] then return true end
+        if pendingNames then
+            for _, action in ipairs(pendingNames) do
+                if FamilyKey(action) == key then return true end
+            end
+        end
+        for i = scanned + 1, #out do
+            scanned = i
+            local action = out[i].action
+            if action then
+                local actual = FamilyKey(action)
+                if action.type == "spell" and action.id and not action.name
+                    and Action.ShouldOfferRankSync and Action.ShouldOfferRankSync() then
+                    pendingNames = pendingNames or {}
+                    pendingNames[#pendingNames + 1] = action
+                elseif actual then
+                    knownKeys[actual] = true
+                end
+                if actual == key then return true end
+            end
+        end
+        return false
+    end
+
     -- Also surface items/spells that only exist on EBS buttons (not spellbook / bars).
     local function EnsureEntryForActionKey(ak, seed)
-        if not ak then return end
-        for i = 1, #out do
-            local e = out[i]
-            local eak = e.action and ((Action.FamilyKey and Action.FamilyKey(e.action)) or Action.Key(e.action))
-            if eak == ak then return end
-        end
-        if seed then
+        if ak and seed and not HasActionKey(ak) then
             out[#out + 1] = seed
         end
     end
 
     local function SynthesizeFromPlaces(placeMap, defaultTab, defaultIcon)
         for ak, places in pairs(placeMap) do
-            local found = false
-            for i = 1, #out do
-                local e = out[i]
-                local eak = e.action and ((Action.FamilyKey and Action.FamilyKey(e.action)) or Action.Key(e.action))
-                if eak == ak then found = true break end
-            end
-            if not found and type(places) == "table" and places[1] then
+            if type(places) == "table" and places[1] and not HasActionKey(ak) then
                 local sid = ak:match("^s(%d+)$")
                 local iid = ak:match("^i(%d+)$")
                 local mname = ak:match("^m:(.+)$")
@@ -1168,13 +1190,7 @@ function SpellLibrary.GetCatalog(opts)
     -- equip-slot extras under Equipment slots (never Items).
     do
         for ak, places in pairs(multiCastIndex) do
-            local found = false
-            for i = 1, #out do
-                local e = out[i]
-                local eak = e.action and ((Action.FamilyKey and Action.FamilyKey(e.action)) or Action.Key(e.action))
-                if eak == ak then found = true break end
-            end
-            if not found and type(places) == "table" and places[1] then
+            if type(places) == "table" and places[1] and not HasActionKey(ak) then
                 local sid = ak:match("^s(%d+)$")
                 local iid = ak:match("^i(%d+)$")
                 local slotId = ak:match("^slot:(%d+)$")

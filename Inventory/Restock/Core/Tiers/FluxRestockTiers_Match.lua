@@ -185,8 +185,32 @@ local function ForEachLiveBagStack(inv, fn, liveSlots, readSlot, getGeneration)
     end
 end
 
+local function IsPotionTier(kind)
+    return kind == "healPotion" or kind == "manaPotion"
+end
+
+local function IsHybridRestorePotion(record)
+    if type(record) ~= "table" then return false end
+    if record.isHybridRestore == true then return true end
+    local classifier = P.ClassifyMod()
+    if classifier and classifier.IsHybridRestorePotion then
+        return classifier.IsHybridRestorePotion(record)
+    end
+    return ((IsPotionTier(record.kind) or record.isPotion == true)
+            and (tonumber(record.health) or 0) > 0 and (tonumber(record.mana) or 0) > 0)
+        or ((tonumber(record.healPotion) or 0) > 0 and (tonumber(record.manaPotion) or 0) > 0)
+end
+
+local function IsHybridPotionSelection(kind, record)
+    if not IsPotionTier(kind) or not record or not record.itemID then return false end
+    if IsHybridRestorePotion(record) then return true end
+    local classifier = P.ClassifyMod()
+    return classifier and classifier.Classify
+        and IsHybridRestorePotion(classifier.Classify(record.itemID, record.link))
+end
+
 local function AxisFromClassify(kind, cls)
-    if not cls then
+    if not cls or (IsPotionTier(kind) and IsHybridRestorePotion(cls)) then
         return 0
     end
     if kind == "water" or kind == "manaPotion" then
@@ -220,6 +244,8 @@ local function ClassifyItem(itemID, itemLink, wantedKind)
                 health = cls.health or 0,
                 mana = cls.mana or 0,
                 effective = effective,
+                restoreKnown = cls.restoreKnown,
+                isHybridRestore = IsPotionTier(cls.kind) and IsHybridRestorePotion(cls),
                 isPercent = cls.isPercent and true or false,
                 isConjured = cls.isConjured and true or false,
                 wellFed = cls.wellFed and true or false,
@@ -235,24 +261,29 @@ local function ClassifyItem(itemID, itemLink, wantedKind)
             return nil
         end
         if (rec.bandage or 0) > 0 then
-            return { kind = "bandage", health = rec.bandage, mana = 0, effective = rec.bandage, isConjured = false }
+            return { kind = "bandage", health = rec.bandage, mana = 0, effective = rec.bandage, isConjured = false,
+                restoreKnown = rec.stable }
         end
         if (rec.healPotion or 0) > 0 then
-            return { kind = "healPotion", health = rec.healPotion, mana = 0, effective = rec.healPotion, isConjured = false }
+            return { kind = "healPotion", health = rec.healPotion, mana = 0, effective = rec.healPotion, isConjured = false,
+                restoreKnown = rec.stable, isHybridRestore = IsHybridRestorePotion(rec) }
         end
         if (rec.manaPotion or 0) > 0 then
-            return { kind = "manaPotion", health = 0, mana = rec.manaPotion, effective = rec.manaPotion, isConjured = false }
+            return { kind = "manaPotion", health = 0, mana = rec.manaPotion, effective = rec.manaPotion, isConjured = false,
+                restoreKnown = rec.stable, isHybridRestore = IsHybridRestorePotion(rec) }
         end
         if (rec.food or 0) > 0 then
             return {
                 kind = "food", health = rec.food, mana = rec.water or 0, effective = rec.food,
                 isConjured = rec.conjured == true, wellFed = rec.wellFed == true,
+                restoreKnown = rec.stable,
             }
         end
         if (rec.water or 0) > 0 then
             return {
                 kind = "water", health = 0, mana = rec.water, effective = rec.water,
                 isConjured = rec.conjured == true, wellFed = false,
+                restoreKnown = rec.stable,
             }
         end
     end
@@ -286,6 +317,7 @@ function P.ClassificationForTierCount(kind, itemID, itemLink)
             health = 0,
             mana = cls.mana,
             effective = cls.mana,
+            restoreKnown = cls.restoreKnown,
             isConjured = cls.isConjured,
             wellFed = false,
         }
@@ -328,6 +360,7 @@ function P.ClassifyMerchantItem(kind, itemID, meta)
     local link = P.MerchantItemLink(meta)
     local cls = P.ClassificationForTierCount(kind, itemID, link)
     if cls then
+        if IsPotionTier(kind) and IsHybridRestorePotion(cls) then return nil end
         return cls
     end
     local IC = P.IC()
@@ -336,6 +369,7 @@ function P.ClassifyMerchantItem(kind, itemID, meta)
     end
     if link and IC.GetRestore then
         local restore = IC.GetRestore(itemID, link)
+        if IsPotionTier(kind) and IsHybridRestorePotion(restore) then return nil end
         if restore and restore.ready and not restore.wellFed and not restore.bandage then
             if kind == "food" and restore.isFoodWater and (restore.health or 0) > 0 then
                 return {
@@ -373,7 +407,7 @@ function P.ClassifyMerchantItem(kind, itemID, meta)
     end
     if link and IC.ClassifyConsumable then
         local rec = IC.ClassifyConsumable(itemID, link)
-        if not rec then
+        if not rec or (IsPotionTier(kind) and IsHybridRestorePotion(rec)) then
             return nil
         end
         if kind == "bandage" and (rec.bandage or 0) > 0 then
@@ -433,7 +467,7 @@ function Tiers.GetItemTierValue(kind, itemID)
 end
 
 --- Best non-conjured restore actually sitting in bags (never vendor memory / Best.ref).
-function Tiers.GetBagOwnedTier(kind)
+local function GetBagOwnedTier(kind, verifiedRestore)
     local inv = P.Inv()
     local bestV, bestID = 0, nil
     local function consider(itemID, n)
@@ -444,9 +478,11 @@ function Tiers.GetBagOwnedTier(kind)
         -- Only matching non-conjured restores can win this ladder. Avoid
         -- usability/tooltips for every unrelated bag item for every kind.
         -- Keep the live usable gate for every candidate; cache no verdict.
-        if cls and not cls.isConjured and not cls.wellFed then
+        if cls and not cls.isConjured and not cls.wellFed
+            and (not verifiedRestore or cls.restoreKnown ~= false) then
             local v = P.RoundTier(P.TierAxisValue(kind, cls))
-            if v > bestV and P.IsTierItemUsable(kind, itemID) then
+            if (v > bestV or (verifiedRestore and v > 0 and v == bestV and itemID < bestID))
+                and P.IsTierItemUsable(kind, itemID) then
                 bestV, bestID = v, itemID
             end
         end
@@ -459,6 +495,15 @@ function Tiers.GetBagOwnedTier(kind)
     return bestV, bestID
 end
 
+function Tiers.GetBagOwnedTier(kind)
+    return GetBagOwnedTier(kind)
+end
+
+function Tiers.GetPresetBagBest(kind)
+    if not Tiers.IsTierEligible(kind) then return 0 end
+    return GetBagOwnedTier(kind, true)
+end
+
 --- Reference restore bar from Best (non-conjured) + bag scan.
 --- Best.GetBest may be vendor-sourced (count 0); only trust it when truly owned.
 function Tiers.GetOwnedTier(kind)
@@ -469,7 +514,7 @@ function Tiers.GetOwnedTier(kind)
         if count <= 0 then
             count = LiveBagCount(P.Inv(), best.itemID)
         end
-        if count > 0 and P.IsTierItemUsable(kind, best.itemID) then
+        if count > 0 and not IsHybridPotionSelection(kind, best) and P.IsTierItemUsable(kind, best.itemID) then
             return P.RoundTier(best.effective), best.itemID
         end
     end
@@ -570,7 +615,7 @@ function Tiers.GetEffectiveReferenceTier(kind)
     local owned = Tiers.GetOwnedTier(kind)
     local Best = P.Best()
     local ref = Best and Best.GetBestRef and Best.GetBestRef(kind)
-    local refV = ref and P.RoundTier(ref.effective) or 0
+    local refV = ref and not IsHybridPotionSelection(kind, ref) and P.RoundTier(ref.effective) or 0
     local live = math.max(owned, refV)
     -- Drop saved bars that were ratcheted from items we cannot use yet.
     if saved > live then
@@ -752,6 +797,30 @@ function P.ItemMatchesTierLooseForBank(kind, cls)
     return P.RoundTier(P.TierAxisValue(kind, cls)) > 0
 end
 
+local function IsBankTierItemUsable(kind, itemID)
+    if P.IsTierItemUsable(kind, itemID) then
+        return true
+    end
+    -- The native usability check can report false for items outside carried bags.
+    local best, ic = P.Best(), P.IC()
+    local score = best and best.Score
+    return score and score.IsKnownUnusable and ic and ic.IsLoaded and ic.IsLoaded(itemID)
+        and not (score.IsExcludedFromBest and score.IsExcludedFromBest(itemID))
+        and not score.IsKnownUnusable(itemID, kind)
+end
+
+function P.GetBankRestockItemTier(kind, itemID, cls, reference)
+    -- Cold presets need a parsed restore to establish their first bank tier.
+    if reference <= 0 and cls and cls.restoreKnown == false then
+        return 0
+    end
+    if not P.ItemMatchesTierForBank(kind, cls, math.max(1, reference))
+        or not IsBankTierItemUsable(kind, itemID) then
+        return 0
+    end
+    return P.RoundTier(P.TierAxisValue(kind, cls))
+end
+
 local tierItemClass = P.IC()
 local tierClassifier = P.ClassifyMod()
 local tierGetStatic = tierItemClass and tierItemClass.GetStatic
@@ -823,15 +892,19 @@ end
 
 function Tiers.StackMatchesBankRestockKind(kind, itemID, itemLink)
     itemID = tonumber(itemID)
-    if not itemID or not P.IsTierItemUsable(kind, itemID) then
+    if not itemID then
         return false
     end
     local ref = P.GetTierRestockThreshold(kind)
-    if ref <= 0 then
+    local cls = P.ClassificationForTierCount(kind, itemID, itemLink)
+    local tier = P.GetBankRestockItemTier(kind, itemID, cls, ref)
+    if tier <= 0 then
         return false
     end
-    local cls = P.ClassificationForTierCount(kind, itemID, itemLink)
-    return P.ItemMatchesTierForBank(kind, cls, ref)
+    if ref > 0 then
+        return true
+    end
+    return P.GetLiveBankRestockFallbackTier ~= nil and tier == P.GetLiveBankRestockFallbackTier(kind)
 end
 
 local function SumUniqueMap(countsOrUnique, kind, matcher)
@@ -992,30 +1065,16 @@ local function TierBagTotalForBankRestock(inv, kind, positiveCounts)
     local Best = P.Best()
     local known = {}
     if Best then
-        local rec = Best.GetBest and Best.GetBest(kind)
-        if rec and rec.itemID then
-            local id = NumericItemID(rec.itemID)
-            if id then
+        local function addKnown(record)
+            local id = record and NumericItemID(record.itemID)
+            if id and not known[id] and not IsHybridPotionSelection(kind, record) then
                 known[id] = true
                 add(id, 0)
             end
         end
-        local owned = Best.GetBestOwned and Best.GetBestOwned(kind)
-        if owned and owned.itemID then
-            local id = NumericItemID(owned.itemID)
-            if id then
-                known[id] = true
-                add(id, 0)
-            end
-        end
-        local ref = Best.GetBestRef and Best.GetBestRef(kind)
-        if ref and ref.itemID then
-            local id = NumericItemID(ref.itemID)
-            if id then
-                known[id] = true
-                add(id, 0)
-            end
-        end
+        addKnown(Best.GetBest and Best.GetBest(kind))
+        addKnown(Best.GetBestOwned and Best.GetBestOwned(kind))
+        addKnown(Best.GetBestRef and Best.GetBestRef(kind))
     end
     local S = _G.FluxRestockSettings
     local settings = S and S.Get and S.Get()
@@ -1096,7 +1155,7 @@ function P.GetBankTierBagTotal(kind, positiveCounts)
     return read(kind)
 end
 
-local function BankCountForKind(kind, merchantIndex, minimumTier, strictOnly, closedCounts, skipStock)
+local function BankCountForKind(kind, merchantIndex, minimumTier, strictOnly, closedCounts, skipStock, preset, readRestoreTier)
     if not Tiers.IsTierEligible(kind) then
         return 0
     end
@@ -1104,9 +1163,13 @@ local function BankCountForKind(kind, merchantIndex, minimumTier, strictOnly, cl
     if not inv or not inv.Bank then
         return 0
     end
-    local ref = math.max(P.GetTierRestockThreshold(kind, merchantIndex), tonumber(minimumTier) or 0)
+    local ref = readRestoreTier and 0
+        or math.max(P.GetTierRestockThreshold(kind, merchantIndex), tonumber(minimumTier) or 0)
     if skipStock then return 0 end
-    local strict, loose = 0, 0
+    local coldPreset = ref <= 0 and (strictOnly or preset or readRestoreTier)
+    local isUsable = preset and IsBankTierItemUsable or P.IsTierItemUsable
+    local strict, loose, strongest = 0, 0, 0
+    local strongestItemID
     local function consider(itemID, n, itemLink)
         itemID = tonumber(itemID)
         n = tonumber(n) or 0
@@ -1114,11 +1177,26 @@ local function BankCountForKind(kind, merchantIndex, minimumTier, strictOnly, cl
             return
         end
         local cls = P.ClassificationForTierCount(kind, itemID, itemLink)
+        if coldPreset and P.TrackBankRestockItemData then
+            P.TrackBankRestockItemData(itemID, cls)
+        end
+        if coldPreset then
+            local tier = P.GetBankRestockItemTier(kind, itemID, cls, ref)
+            if tier > strongest then
+                strongest = tier
+                strongestItemID = itemID
+                strict = n
+            elseif tier > 0 and tier == strongest then
+                strongestItemID = math.min(strongestItemID, itemID)
+                strict = strict + n
+            end
+            return
+        end
         local strictMatch = P.ItemMatchesTierForBank(kind, cls, ref)
         if not strictMatch and not P.ItemMatchesTierLooseForBank(kind, cls) then
             return
         end
-        if not P.IsTierItemUsable(kind, itemID) then
+        if not isUsable(kind, itemID) then
             return
         end
         if strictMatch then
@@ -1165,6 +1243,7 @@ local function BankCountForKind(kind, merchantIndex, minimumTier, strictOnly, cl
         end
         if n then consider(itemID, n) end
     end
+    if readRestoreTier then return strongest, strongestItemID end
     if strictOnly then return strict end
     if strict > 0 then
         return strict + loose
@@ -1174,6 +1253,22 @@ end
 
 function Tiers.GetBankCountForKind(kind, merchantIndex, minimumTier, strictOnly)
     return BankCountForKind(kind, merchantIndex, minimumTier, strictOnly)
+end
+
+function Tiers.GetPresetBankCountForKind(kind, minimumTier, strictOnly)
+    return BankCountForKind(kind, nil, minimumTier, strictOnly, nil, nil, true)
+end
+
+function Tiers.GetPresetBankBest(kind)
+    return BankCountForKind(kind, nil, nil, nil, nil, nil, nil, true)
+end
+
+function Tiers.GetPresetTooltipTiers(kind)
+    local reference = Tiers.GetEffectiveReferenceTier(kind)
+    local bagTier = GetBagOwnedTier(kind, true)
+    local bankTier = BankCountForKind(kind, nil, nil, nil, nil, nil, nil, true)
+    local ownedTier = math.max(bagTier, bankTier)
+    return reference > 0 and reference or ownedTier, ownedTier
 end
 
 local readTierBankCount = Tiers.GetBankCountForKind

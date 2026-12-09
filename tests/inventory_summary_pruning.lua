@@ -7,16 +7,21 @@ local function check(ok, label)
     if not ok then failures = failures + 1; print("FAIL " .. label) end
 end
 
-local function fixture()
+local function fixture(regional)
     local env = setmetatable({}, {__index = _G}); env._G = env
-    local ns = {Flux = {Inventory = {snapshots = {}}}}
+    local ns = {Flux = {Inventory = {snapshots = {}, HasWarband = function() return not regional end}}}
     env.UnitName = function() return "Main" end
     env.GetNormalizedRealmName = function() return "Realm" end
-    env.UnitFactionGroup = function() return "Alliance" end
+    local factionReads = 0
+    env.UnitFactionGroup = function()
+        factionReads = factionReads + 1
+        return "Alliance"
+    end
     env.GetAutoCompleteRealms = function() return {"Realm"} end
-    local visits = 0
+    local visits, profileWalks = 0, 0
     env.pairs = function(tbl)
         local db = env.FluxUIInventoryDB
+        if db and tbl == db.Characters then profileWalks = profileWalks + 1 end
         local main = db and db.Summaries.Characters.ByRealm.Realm
         local summary = main and main.Main
         local iter, state, key = pairs(tbl)
@@ -27,10 +32,25 @@ local function fixture()
             return k, value
         end, state, key
     end
-    assert(loadfile("Inventory/Store.lua", "t", env))("_FluxUI", ns)
+    if regional then
+        ns.Flux.PlayerName = {
+            UsesRegionalUniqueNames = function() return true end,
+            GetFullName = function() return "Teller Example" end,
+            GetRealmToken = function() return "Forever" end,
+            GetSurnameSeparator = function() return " " end,
+        }
+        env.GetRealmName = function() return "Forever" end
+    end
+    assert(loadfile(arg[2] or "Inventory/Store.lua", "t", env))("_FluxUI", ns)
+    if regional then assert(loadfile("Inventory/Ledger.lua", "t", env))("_FluxUI", ns) end
     assert(loadfile(source, "t", env))("_FluxUI", ns)
     local store, summaries = ns.Flux.Inventory.Store, ns.Flux.Inventory.Summaries
     local db = store.GetDB()
+    local getGuild, guildReads = store.GetGuild, 0
+    store.GetGuild = function(fullName)
+        guildReads = guildReads + 1
+        return getGuild(fullName)
+    end
     local function character(name, realm, faction)
         local char = {details = {character = name, realmNormalized = realm,
             faction = faction or "Alliance", show = {inventory = true}},
@@ -51,7 +71,8 @@ local function fixture()
     end
     return {env = env, store = store, summaries = summaries, db = db,
         character = character, item = item, generate = generate, rows = rows,
-        visits = function() return visits end}
+        visits = function() return visits end,
+        tooltipWork = function() return profileWalks, guildReads, factionReads end}
 end
 
 local function rowCounts(rows)
@@ -184,6 +205,127 @@ info = f.summaries.GetTooltipInfoByItemID(60)
 check(f.rows()["item:50"] == nil and info.characters[1].bags == 6, "builtin handoff processes pending facts and prunes departed bags")
 local empty = f.summaries.GetTooltipInfo(nil)
 check(#empty.characters == 0 and #empty.guilds == 0 and empty.warband[1] == 0, "nil key keeps empty API result shape")
+
+-- A tooltip over a populated account visits its ordinary owner list once.
+-- Guilds whose summary has no matching item must not re-open the Store.
+local roster = fixture()
+local characterSummaries, guildSummaries = {}, {}
+roster.db.Summaries.Characters.ByRealm.Realm = characterSummaries
+roster.db.Summaries.Guilds.ByRealm.Realm = guildSummaries
+for i = 1, 40 do
+    local name = "Alt" .. i
+    roster.character(name, "Realm")
+    characterSummaries[name] = {["item:123"] = {bags = i}}
+end
+for i = 1, 24 do
+    local name = "Guild" .. i
+    roster.db.Guilds[name .. "-Realm"] = {
+        details = {guild = name, realm = "Realm", faction = "Alliance", show = {inventory = true}},
+    }
+    guildSummaries[name] = {["item:" .. i] = {bank = i}}
+end
+guildSummaries.Guild15["item:123"] = {bank = 12}
+local profilesBefore, guildsBefore, factionBefore = roster.tooltipWork()
+for _ = 1, 50 do
+    local hit = roster.summaries.GetTooltipInfoByLink("item:123")
+    check(#hit.characters == 40 and #hit.guilds == 1 and hit.guilds[1].bank == 12,
+        "tooltip preserves all matching character and guild records")
+    local miss = roster.summaries.GetTooltipInfoByLink("item:124")
+    check(#miss.characters == 0 and #miss.guilds == 0, "tooltip preserves an item with no owners")
+end
+local profilesAfter, guildsAfter, factionAfter = roster.tooltipWork()
+check(profilesAfter - profilesBefore == 100, "each canonical tooltip traverses the profile map once")
+check(guildsAfter - guildsBefore == 50, "only matching guild rows look up current guild details")
+check(factionAfter == factionBefore, "the native faction reader runs only when faction filtering is enabled")
+roster.db.Guilds["Guild15-Realm"].details.faction = "Horde"
+check(#roster.summaries.GetTooltipInfoByLink("item:123", false, true).guilds == 0,
+    "matching stored guild rows still respect the current faction filter")
+roster.db.Guilds["Guild15-Realm"].details.show.inventory = false
+check(#roster.summaries.GetTooltipInfoByLink("item:123").guilds == 0,
+    "matching stored guild rows still respect current visibility")
+
+-- A normalized legacy bucket is only valid for a unique physical owner.
+-- Hiding one duplicate does not make the other compatible with that cache.
+local alias = fixture()
+local legacy = alias.character("Legacy", "Realm")
+local mirror = alias.character("Mirror", "Realm")
+legacy.details.character, mirror.details.character = "Resolved", "Resolved"
+alias.db.Summaries.Characters.ByRealm.Realm = {
+    Resolved = {["item:123"] = {bags = 91}},
+    Legacy = {["item:123"] = {bags = 2}},
+    Mirror = {["item:123"] = {bags = 3}},
+}
+local ambiguous = alias.summaries.GetTooltipInfoByItemID(123).characters
+check(#ambiguous == 2 and ambiguous[1].bags + ambiguous[2].bags == 5,
+    "ambiguous normalized bucket keeps separate physical-key counts")
+mirror.details.show.inventory = false
+local hiddenMirror = alias.summaries.GetTooltipInfoByItemID(123).characters
+check(#hiddenMirror == 1 and hiddenMirror[1].bags == 2, "hidden aliases still reserve the shared key")
+alias.db.Characters["Mirror-Realm"] = nil
+local uniqueAlias = alias.summaries.GetTooltipInfoByItemID(123).characters
+check(#uniqueAlias == 1 and uniqueAlias[1].bags == 91, "removing the other owner makes the normalized bucket usable")
+alias.character("Resolved", "Realm")
+local physicalOwner = alias.summaries.GetTooltipInfoByItemID(123).characters
+check(#physicalOwner == 2 and physicalOwner[1].bags + physicalOwner[2].bags == 93,
+    "physical owner reserves the normalized bucket for its own record")
+alias.db.Characters["Resolved-Realm"] = nil
+alias.db.Summaries.Characters.ByRealm.Realm.Resolved = {}
+check(#alias.summaries.GetTooltipInfoByItemID(123).characters == 0,
+    "an empty authoritative normalized bucket does not revive stale physical-key stock")
+
+-- The built-in tracker can inherit a provider key and later write the same
+-- active profile using the client's native display identity.
+local forever = fixture(true)
+local owner = forever.character("Teller Example", "PvP")
+owner.goldSeenAt = 2
+local otherRuleset = forever.character("Teller Example", "PvE")
+otherRuleset.goldSeenAt = 1
+local differentOwner = forever.character("Keeper Example", "PvP")
+owner.bank = {[-1] = {[1] = forever.item(2512, 1998)}}
+otherRuleset.bank = {[-1] = {[1] = forever.item(2512, 17)}}
+differentOwner.bank = {[-1] = {[1] = forever.item(2512, 23)}}
+forever.generate("Teller Example-PvP", "all", 2512)
+forever.generate("Teller Example-PvE", "all", 2512)
+forever.generate("Keeper Example-PvP", "all", 2512)
+check(forever.store.EnsureCurrentCharacter() == owner, "regional login selects the provider-born PvP record")
+check(forever.store.GetCharacter("Teller-Example-Forever") == owner,
+    "native full key is a lookup alias for the selected physical record")
+check(forever.db.Characters["Teller-Example-Forever"] == nil, "native alias has no second physical record")
+
+local function checkRegionalRows(info, expectedRows, count, label)
+    local total, otherCounts = 0, {}
+    for _, row in ipairs(info.characters) do
+        total = total + row.bank
+        otherCounts[row.bank] = true
+    end
+    check(#info.characters == expectedRows and total == count and otherCounts[17] and otherCounts[23], label)
+end
+
+info = forever.generate("Teller Example-PvP", "all", 2512)
+checkRegionalRows(info, 3, 2038, "shared regional record contributes its 1998 bank arrows only once")
+owner.bank[-1][1].count = 1740
+info = forever.generate("Teller Example-PvP", "all", 2512)
+checkRegionalRows(info, 3, 1780, "active regional bank refresh beats a stale provider summary")
+owner.bank = {}
+info = forever.generate("Teller Example-PvP", "all", 2512)
+checkRegionalRows(info, 2, 40, "an authoritative empty regional bank suppresses stale alias stock")
+checkRegionalRows(forever.summaries.GetTooltipInfoByLink("item:2512"), 2, 40,
+    "link tooltip preserves both independent profiles and omits departed stock")
+
+forever.db.Summaries.Warband.Summary["item:2512"] = 99
+local cached = forever.summaries.GetTooltipInfoByItemID(2512)
+check(cached.warband == nil and forever.store.GetWarband() == nil,
+    "Forever ignores saved Warband stock even while preserving normal character bank stock")
+local providerInfo = {characters = cached.characters, guilds = {}, warband = {99}}
+forever.env.Syndicator = {API = {
+    GetInventoryInfo = function() return providerInfo end,
+    GetInventoryInfoByItemID = function() return providerInfo end,
+}}
+forever.store.SetUsesSyndicator(true)
+check(forever.summaries.GetTooltipInfoByLink("item:2512").warband == nil
+    and forever.summaries.GetTooltipInfoByItemID(2512).warband == nil
+    and providerInfo.warband[1] == 99,
+    "unsupported provider rows are filtered without changing Syndicator's result")
 
 print(string.format("inventory summary pruning: %d checks, %d failures; replacement rows=%d zero=%d row walks=%d",
     checks, failures, retained, zero, walks))

@@ -70,6 +70,17 @@ end
 -- ANCHORING LOGIC
 -- ============================================================================
 
+local function AnchorMatches(host, point, target, relativePoint, x, y)
+    local count = host:GetNumPoints()
+    if issecretvalue and issecretvalue(count) then return false end
+    if not point then return count == 0 end
+    if count ~= 1 then return false end
+    local p, relative, rp, offsetX, offsetY = host:GetPoint(1)
+    if issecretvalue and (issecretvalue(p) or issecretvalue(relative)
+        or issecretvalue(rp) or issecretvalue(offsetX) or issecretvalue(offsetY)) then return false end
+    return p == point and relative == target and rp == relativePoint and offsetX == x and offsetY == y
+end
+
 function Manager:UpdateAnchor()
     if InCombatLockdown() then
         Manager._pendingAnchor = true
@@ -78,42 +89,31 @@ function Manager:UpdateAnchor()
     if not TM.Frame then return end
     Manager._pendingAnchor = nil
     
-    local anchorFrame = TM.ScaleHost or TM.Frame
-    anchorFrame:ClearAllPoints()
-
     local strip = ActionStripFrame()
+    local sensing = not strip and ActionStripSensing()
+    local point, target, relativePoint, x, y
     if strip then
-        -- Anchor Grid's BOTTOMLEFT to ActionBar's BOTTOMRIGHT
-        -- Moved 4px to the left: ANCHOR_OFFSET_X - 2 - 4 = -2
-        anchorFrame:SetPoint("BOTTOMLEFT", strip, "BOTTOMRIGHT", ANCHOR_OFFSET_X - 6, 0)
-
-    -- Fallback: sensing envelope
-    elseif ActionStripSensing() then
-        -- Moved 4px to the left
-        anchorFrame:SetPoint("BOTTOMLEFT", ActionStripSensing(), "BOTTOMRIGHT", ANCHOR_OFFSET_X - 4, 50)
-    
-    -- Strip hidden: non-combat, then combat, then trinkets, left to right.
+        point, target, relativePoint, x, y = "BOTTOMLEFT", strip, "BOTTOMRIGHT", ANCHOR_OFFSET_X - 6, 0
+    elseif sensing then
+        point, target, relativePoint, x, y = "BOTTOMLEFT", sensing, "BOTTOMRIGHT", ANCHOR_OFFSET_X - 4, 50
     elseif FluxCombatManager and FluxCombatManager.Grid and FluxCombatManager.Grid.Frame and FluxCombatManager.Grid.Frame:IsShown() then
-        local combatGridFrame = FluxCombatManager.Grid.Frame
-        anchorFrame:SetPoint("BOTTOMLEFT", combatGridFrame, "BOTTOMRIGHT", 8, 0)
-    
-    -- 3. Right of NonCombatGrid when visible
+        point, target, relativePoint, x, y = "BOTTOMLEFT", FluxCombatManager.Grid.Frame, "BOTTOMRIGHT", 8, 0
     elseif FluxNonCombatAPI and FluxNonCombatAPI.DefaultGrid and FluxNonCombatAPI.DefaultGrid.Frame and FluxNonCombatAPI.DefaultGrid.Frame:IsShown() then
-        local ncFrame = FluxNonCombatAPI.DefaultGrid.Frame
-        anchorFrame:SetPoint("BOTTOMLEFT", ncFrame, "BOTTOMRIGHT", 8, 0)
-    
-    -- Fallback: Attach to FluxWindowFrame's left bottom corner
+        point, target, relativePoint, x, y = "BOTTOMLEFT", FluxNonCombatAPI.DefaultGrid.Frame, "BOTTOMRIGHT", 8, 0
     elseif FluxWindowFrame and FluxWindowFrame.GetFrame then
         local windowFrame = FluxWindowFrame:GetFrame()
         if windowFrame and windowFrame.GetPoint then
-            -- Anchor TrinketMenu's BOTTOMRIGHT to FluxWindowFrame's BOTTOMLEFT
-            -- This places TrinketMenu to the LEFT of the window frame
-            anchorFrame:SetPoint("BOTTOMRIGHT", windowFrame, "BOTTOMLEFT", -4, 0)
+            point, target, relativePoint, x, y = "BOTTOMRIGHT", windowFrame, "BOTTOMLEFT", -4, 0
         end
-    
     else
-        -- Ultimate Fallback: Bottom right of screen on the shared action-strip baseline.
-        anchorFrame:SetPoint("BOTTOM", UIParent, "BOTTOM", 200, GetActionStripBottomY())
+        point, target, relativePoint, x, y = "BOTTOM", UIParent, "BOTTOM", 200, GetActionStripBottomY()
+    end
+
+    local anchorFrame = TM.ScaleHost or TM.Frame
+    local ok, matches = pcall(AnchorMatches, anchorFrame, point, target, relativePoint, x, y)
+    if not ok or not matches then
+        anchorFrame:ClearAllPoints()
+        if point then anchorFrame:SetPoint(point, target, relativePoint, x, y) end
     end
 
     if TM.ApplyHorizontalSqueeze then
@@ -121,21 +121,11 @@ function Manager:UpdateAnchor()
     end
 end
 
-local function StripAnchorMatches(host, strip)
-    local n = host:GetNumPoints()
-    if (issecretvalue and issecretvalue(n)) or n ~= 1 then return false end
-    local point, relative, relativePoint, x, y = host:GetPoint(1)
-    if issecretvalue and (issecretvalue(point) or issecretvalue(relative)
-        or issecretvalue(relativePoint) or issecretvalue(x) or issecretvalue(y)) then return false end
-    return point == "BOTTOMLEFT" and relative == strip and relativePoint == "BOTTOMRIGHT"
-        and x == ANCHOR_OFFSET_X - 6 and y == 0
-end
-
 function Manager:UpdateStripAnchor()
     if InCombatLockdown() or not TM.Frame then return self:UpdateAnchor() end
     local strip = ActionStripFrame()
     if not strip then return self:UpdateAnchor() end
-    local ok, matches = pcall(StripAnchorMatches, TM.ScaleHost or TM.Frame, strip)
+    local ok, matches = pcall(AnchorMatches, TM.ScaleHost or TM.Frame, "BOTTOMLEFT", strip, "BOTTOMRIGHT", ANCHOR_OFFSET_X - 6, 0)
     if not ok or not matches then return self:UpdateAnchor() end
     -- The native point follows the strip. Apply the current squeeze once,
     -- after the surrounding grids and the strip have settled.

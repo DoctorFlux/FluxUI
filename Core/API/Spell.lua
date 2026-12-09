@@ -311,6 +311,11 @@ function Spell.GetCount(spellId)
 	return 0
 end
 
+local function ReadChargeFields(chargeInfo)
+	return chargeInfo.currentCharges, chargeInfo.maxCharges, chargeInfo.cooldownStartTime,
+		chargeInfo.cooldownDuration, chargeInfo.chargeModRate
+end
+
 -- current, max, cooldownStart, cooldownDuration, chargeModRate.
 -- Nil if the spell has no charges. Pass Midnight secrets / duration objects through.
 function Spell.GetCharges(spellId)
@@ -326,9 +331,7 @@ function Spell.GetCharges(spellId)
 				-- isActive is NeverSecret. Read it even when charge counts are
 				-- secret so combat still fetches GetSpellChargeDuration.
 				local chargeActive = a.isActive
-				local okF, cur, maxC, start, duration, rate = pcall(function()
-					return a.currentCharges, a.maxCharges, a.cooldownStartTime, a.cooldownDuration, a.chargeModRate
-				end)
+				local okF, cur, maxC, start, duration, rate = pcall(ReadChargeFields, a)
 				if okF then
 					return cur, maxC, start, duration, rate, chargeActive
 				end

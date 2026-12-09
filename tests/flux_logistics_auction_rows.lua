@@ -5,6 +5,11 @@ local function check(ok, label)
     checks = checks + 1
     assert(ok, label)
 end
+local function mouseRelease(cell, script, button)
+    cell:Fire("OnMouseDown", button)
+    cell:Fire("OnMouseUp", button)
+    cell:Fire(script, button)
+end
 local function cellFor(frame, id, job)
     for _, cell in ipairs(frame.cells) do
         local row = cell.row
@@ -124,6 +129,105 @@ for _, legacy in ipairs({false, true}) do
         check(#calls == before and not frame.logisticsChoice, "recycled row rejects a previous mouse capture")
         check(A.RegisterLogisticsRows(nil) and not cellFor(frame, 100, 9) and cellFor(frame, 100), "optional projection can be removed")
     end
+end
+
+
+for _, legacy in ipairs({false, true}) do
+    local A, st = boot(legacy, false, false)
+    st.bags[100] = 10
+    st.books = {[200] = {offers = {legacy and {quantity = 2, total = 120} or {quantity = 2, unitPrice = 60}}}}
+    local queued = {itemID = 200, quantity = 2, incoming = 0, jobId = 8, id = 2,
+        planRevision = "initial", price = 70}
+    local selected, submitted = 0, 0
+    st.emit("AUCTION_HOUSE_SHOW"); A.Toggle(); st.drain()
+    check(A.RegisterLogisticsRows({GetRows = function() return {queued} end, Select = function(row)
+        selected = selected + 1
+        return prepare(A, row, function(request)
+            return request.planRevision == queued.planRevision and queued.quantity > 0
+        end, function(event, receipt)
+            if event == "submitted" then
+                check(receipt.jobId == queued.jobId and receipt.id == queued.id and receipt.itemID == queued.itemID,
+                    "queued double-click submits only the expected job, requirement and item")
+                submitted = submitted + 1
+            end
+        end)
+    end}), "registers a queued target for exact-cell double-click")
+    local frame = A.frame
+    local cell = cellFor(frame, queued.itemID, queued.jobId)
+    mouseRelease(cell, "OnClick", "LeftButton")
+    local search = A.search
+    mouseRelease(cell, "OnDoubleClick", "LeftButton")
+    check(search and A.search == search and selected >= 1 and submitted == 0
+        and not st.calls.quote and not st.calls.buyStack,
+        "cold queued double-click prepares its row without submitting")
+    st.result()
+    check(A.IsLogisticsPrimaryReady(queued), "cold queued target becomes ready after the modeled result")
+    mouseRelease(cell, "OnClick", "LeftButton")
+    queued.planRevision = "revised"
+    mouseRelease(cell, "OnDoubleClick", "LeftButton")
+    check(submitted == 0 and not st.calls.quote and not st.calls.buyStack,
+        "a queued double-click revalidates an unpainted plan revision")
+    A.RefreshLogisticsRows()
+    cell = cellFor(frame, queued.itemID, queued.jobId)
+    mouseRelease(cell, "OnClick", "LeftButton")
+    st.result()
+    check(A.IsLogisticsPrimaryReady(queued), "a fresh queued selection prepares the revised requirement")
+    if not legacy then st.syncQuote, st.syncSuccess = {60, 120}, true end
+    mouseRelease(cell, "OnClick", "LeftButton")
+    st.hardware, st.origin = true, cell
+    mouseRelease(cell, "OnDoubleClick", "LeftButton")
+    st.hardware, st.origin = false, nil
+    check(submitted == 1, "a warm queued double-click submits the exact ready offer once")
+end
+
+for _, legacy in ipairs({false, true}) do
+    local A, st = boot(legacy, false, false)
+    local rune, pendingRune = 17031, 17032
+    st.bags[100] = 10
+    st.settings.merchantSources = {
+        [rune] = {unlimited = true, unitPrice = 10},
+        [pendingRune] = {unlimited = true, unitPrice = 10},
+    }
+    st.books = {[rune] = {offers = {legacy and {quantity = 10, total = 80} or {quantity = 10, unitPrice = 8}}}}
+    local queued = {itemID = rune, quantity = 10, incoming = 0, jobId = 8, id = 1,
+        planRevision = "live-vendor", price = 7}
+    local pending = {itemID = pendingRune, quantity = 0, incoming = 2, jobId = 8, id = 2,
+        planRevision = "pending-vendor", price = 7}
+    local selected, submissions = 0, 0
+    local function Authorize() return true end
+    local function Observe(event) if event == "submitted" then submissions = submissions + 1 end end
+    st.emit("AUCTION_HOUSE_SHOW"); A.Toggle(); st.drain()
+    check(A.RegisterLogisticsRows({GetRows = function() return {queued, pending} end, Select = function(row)
+        selected = selected + 1
+        return prepare(A, row, Authorize, Observe)
+    end}), "registers both offered and incoming vendor queue rows")
+    local frame = assert(A.frame)
+    check(not cellFor(frame, rune, 8) and not cellFor(frame, pendingRune, 8),
+        "queue projections and incoming mail alone cannot add vendor rows to the AH list")
+    local order = {itemID = rune, quantity = 10, jobId = 8, id = 1, planRevision = queued.planRevision, price = 12}
+    check(prepare(A, order, Authorize, Observe), "the separate Shopping List route can still look for a vendor item")
+    st.result()
+    check(cellFor(frame, rune, 8) and not cellFor(frame, pendingRune, 8) and frame.primary:IsEnabled(),
+        "an exact cheaper native quote admits its vendor row above an older display estimate")
+    st.settings.merchantSources[rune].unitPrice = 8
+    st.press(frame.primary)
+    check(submissions == 0 and selected == 0 and not cellFor(frame, rune, 8),
+        "an unpainted equal vendor price cannot act on, search, or keep showing its old row")
+end
+
+do
+    local A, st = boot(false, false, false)
+    local rune = 17031
+    st.settings.merchantSources = {[rune] = {unlimited = true, unitPrice = 10}}
+    st.entries = {{itemID = rune, target = 10, name = "Rune", restockSource = "spellReagent"}}
+    st.books = {[rune] = {offers = {{quantity = 10, unitPrice = 8}}}}
+    st.emit("AUCTION_HOUSE_SHOW"); A.Toggle(); st.drain()
+    check(A.offer and A.offer.itemID == rune and A.frame.primary:GetText():find("10", 1, true),
+        "the standalone native vendor-discount quote shows the actual offered amount")
+    local previous = A.frame.primary:GetText()
+    st.advance(30)
+    check(not cellFor(A.frame, rune) and A.frame.primary:GetText() ~= previous,
+        "vendor evidence expiry retires both the standalone row and its Buy caption")
 end
 
 for _, legacy in ipairs({false, true}) do

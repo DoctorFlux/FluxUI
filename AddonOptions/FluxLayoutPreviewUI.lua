@@ -130,9 +130,9 @@ end
 local function ResolveRect(fallback, frame)
     local live = FrameToCanvasFrac(frame)
     if live then
-        return live
+        return live, true
     end
-    return Rect4(fallback)
+    return Rect4(fallback), false
 end
 
 --- Collect ExtraButtonSystem / ActionBar / Raid frames (same sources as UnifiedBorder.lua GetComponents).
@@ -178,19 +178,11 @@ end
 --- Axis-aligned union of strip widgets, extended to Flux window left when possible (matches UnifiedBorder: NC left -> window left).
 local STRIP_COMPONENT_KEYS = { "ncGrid", "combatGrid", "actionBar", "infoFrame", "trinketMenu" }
 
-local function ExtendStripRectToFluxWindowLeft(rect, bundle)
-    if not rect or not bundle then
+local function ExtendStripRectToFluxWindowLeft(rect, windowRect)
+    if not rect or not windowRect then
         return rect
     end
-    local wf = bundle.fluxWindow
-    if not wf or not wf.IsShown or not wf:IsShown() then
-        return rect
-    end
-    local wr = FrameToCanvasFrac(wf)
-    if not wr then
-        return rect
-    end
-    local winLeft = wr[1]
+    local winLeft = windowRect[1]
     local gap = 0.002
     local targetRight = math.max(0, winLeft - gap)
     local left = rect[1]
@@ -201,14 +193,11 @@ local function ExtendStripRectToFluxWindowLeft(rect, bundle)
     return rect
 end
 
-local function ComputeActionStripUnionRect(bundle)
+local function ComputeActionStripUnionRect(bundle, windowRect)
     -- Prefer FluxUnifiedBorderFrame: in-game it spans NonCombatGrid left -> FluxWindowFrame left (not just NC...trinket union).
-    local ub = bundle.unifiedStrip
-    if ub and ub.IsShown and ub:IsShown() then
-        local r = FrameToCanvasFrac(ub)
-        if r then
-            return r, true
-        end
+    local unified = FrameToCanvasFrac(bundle.unifiedStrip)
+    if unified then
+        return unified, true
     end
 
     local parts = {}
@@ -236,7 +225,7 @@ local function ComputeActionStripUnionRect(bundle)
         maxB = math.min(1, maxB)
         local wf = math.max(0.008, maxR - minL)
         local hf = math.max(0.008, maxB - minT)
-        local merged = ExtendStripRectToFluxWindowLeft({ minL, minT, wf, hf }, bundle)
+        local merged = ExtendStripRectToFluxWindowLeft({ minL, minT, wf, hf }, windowRect)
         return merged, true
     end
 
@@ -746,7 +735,7 @@ local function GetOrCreateBox(parent, idx)
     f.border:SetPoint("TOPLEFT", -1, 1)
     f.border:SetPoint("BOTTOMRIGHT", 1, -1)
     f.border:SetColorTexture(1, 1, 1, 0.5)
-    f.label = f:CreateFontString(nil, "OVERLAY")
+    f.label = (_G.FluxThemeText or f.CreateFontString)(f, nil, "OVERLAY")
     f.label:SetFont("Fonts\\FRIZQT__.TTF", 9, "OUTLINE")
     f.label:SetPoint("CENTER")
     f.label:SetJustifyH("CENTER")
@@ -767,7 +756,7 @@ local function GetOrCreateGhost(parent, idx)
     f.border = f:CreateTexture(nil, "BORDER")
     f.border:SetPoint("TOPLEFT", -1, 1)
     f.border:SetPoint("BOTTOMRIGHT", 1, -1)
-    f.label = f:CreateFontString(nil, "OVERLAY")
+    f.label = (_G.FluxThemeText or f.CreateFontString)(f, nil, "OVERLAY")
     f.label:SetFont("Fonts\\FRIZQT__.TTF", 8, "OUTLINE")
     f.label:SetPoint("CENTER")
     f.label:SetJustifyH("CENTER")
@@ -1091,6 +1080,48 @@ local function SetInteractiveBoxLayer(box, elementKey, selected)
     end
 end
 
+local function OnPreviewTileEnter(tile)
+    local owner, key, value = tile._fluxPreviewOwner, tile._fluxPreviewKey, tile._fluxPreviewValue
+    if not owner then
+        ShowRefTooltip(tile, key)
+    elseif tile._fluxPreviewGhost then
+        ShowGhostTooltip(tile, key, value)
+    else
+        ShowBoxTooltip(tile, key, value)
+    end
+end
+
+local function OnPreviewTileLeave()
+    GameTooltip:Hide()
+end
+
+local function OnPreviewTileClick(tile)
+    local owner, key, value = tile._fluxPreviewOwner, tile._fluxPreviewKey, tile._fluxPreviewValue
+    if not owner then
+        Deselect()
+    elseif tile._fluxPreviewGhost then
+        ApplyPosition(key, value)
+        owner.selectedElement = nil
+        owner:DrawPreview()
+    elseif owner.selectedElement == key then
+        Deselect()
+    else
+        owner.selectedElement = key
+        owner:DrawPreview()
+    end
+end
+
+local function SetPreviewTileInteraction(tile, owner, key, value, isGhost)
+    tile._fluxPreviewOwner, tile._fluxPreviewKey, tile._fluxPreviewValue = owner, key, value
+    tile._fluxPreviewGhost = isGhost
+    if not tile._fluxPreviewHandlers then
+        tile:SetScript("OnEnter", OnPreviewTileEnter)
+        tile:SetScript("OnLeave", OnPreviewTileLeave)
+        tile:SetScript("OnClick", OnPreviewTileClick)
+        tile._fluxPreviewHandlers = true
+    end
+end
+
 local function PlaceRefBox(canvas, rect, color, alpha, label, refKey, sourceFrame, liveOverride)
     if not rect then return nil end
     local isLive
@@ -1103,15 +1134,7 @@ local function PlaceRefBox(canvas, rect, color, alpha, label, refKey, sourceFram
     box:SetFrameLevel(canvas:GetFrameLevel() + LEVEL_REFERENCE)
     box:EnableMouse(true)
     box._fluxLiveRect = isLive and true or nil
-    box:SetScript("OnEnter", function(b)
-        ShowRefTooltip(b, refKey)
-    end)
-    box:SetScript("OnLeave", function()
-        GameTooltip:Hide()
-    end)
-    box:SetScript("OnClick", function()
-        Deselect()
-    end)
+    SetPreviewTileInteraction(box, nil, refKey)
     return box
 end
 
@@ -1144,21 +1167,22 @@ function UI:DrawPreview()
     local ghostStrength = placementPicking and 1.72 or 1
 
     -- ── Core screen landmarks (hidden while picking a placement - reduces overlap with ghost zones) ──
-    local minimapSch = ResolveRect(REF_RECTS.minimap, bundle.minimap)
-    local stripRect, stripLive = ComputeActionStripUnionRect(bundle)
+    -- Use one live sample for layout, its reference marker, and the strip edge.
+    local minimapSch, minimapLive = ResolveRect(REF_RECTS.minimap, bundle.minimap)
+    local fluxResolved, fluxLive = ResolveRect(FALLBACK_STRIP.fluxWindow, bundle.fluxWindow)
+    local stripRect, stripLive = ComputeActionStripUnionRect(bundle, fluxLive and fluxResolved)
 
     local chatSch, microBesideSch, raidSch = GetChatAreaSchematics(stripRect, pos.microMenu)
     local microMenuPr = GetMicroMenuSchematicRect(pos.microMenu, microBesideSch, minimapSch)
     local statusBarPr = GetStatusBarSchematicRect(pos.statusBar, pos.microMenu, stripRect, pos.infoFramePlacement)
     local pvpSch = GetPVPObjectiveSchematicRect(pos, stripRect, microMenuPr, statusBarPr)
     local talkingHeadSch = PreviewHasTalkingHead() and GetTalkingHeadSchematicRect(pos, microMenuPr, statusBarPr) or nil
-    local fluxResolved = ResolveRect(FALLBACK_STRIP.fluxWindow, bundle.fluxWindow)
     local ptRects = GetPlayerTargetRects(pos.playerTarget, stripRect, pos.statusBar)
     local stanceSch = GetStanceBarSchematicRect(pos.stanceBar, ptRects.player, fluxResolved, stripRect, pos.statusBar)
     local petSchematic = GetPetBarSchematicRect(fluxResolved, pos.stanceBar, stanceSch, stripRect, pos.statusBar)
 
     if not placementPicking then
-        PlaceRefBox(canvas, minimapSch, COLORS.minimap, REFERENCE_ALPHA, "Minimap", "minimap", bundle.minimap)
+        PlaceRefBox(canvas, minimapSch, COLORS.minimap, REFERENCE_ALPHA, "Minimap", "minimap", nil, minimapLive)
         PlaceRefBox(canvas, Rect4(pvpSch), COLORS.pvpObjective, REFERENCE_ALPHA, "PVP\nobj", "pvpObjective", bundle.pvpObjective, false)
         if talkingHeadSch then
             PlaceRefBox(canvas, Rect4(talkingHeadSch), COLORS.talkingHead, REFERENCE_ALPHA, "Talking\nHead", "talkingHead", nil, false)
@@ -1178,7 +1202,7 @@ function UI:DrawPreview()
             stripBox:SetFrameLevel(canvas:GetFrameLevel() + 1)
         end
 
-        PlaceRefBox(canvas, fluxResolved, COLORS.fluxWindow, REFERENCE_ALPHA, "Flux\nwindow", "fluxWindow", bundle.fluxWindow)
+        PlaceRefBox(canvas, fluxResolved, COLORS.fluxWindow, REFERENCE_ALPHA, "Flux\nwindow", "fluxWindow", nil, fluxLive)
         PlaceRefBox(canvas, Rect4(chatSch), COLORS.chat, REFERENCE_ALPHA, "Chat", "chat", bundle.chat)
 
         local raidFrame = bundle.raidStack
@@ -1189,7 +1213,7 @@ function UI:DrawPreview()
 
         if FluxFocusShownInPreview() then
             local schF = GetFocusSchematicRect(chatSch, raidSch, pos.playerTarget)
-            local focusResolved = ResolveRect(schF, bundle.fluxFocus)
+            local focusResolved, focusLive = ResolveRect(schF, bundle.fluxFocus)
             PlaceRefBox(
                 canvas,
                 Rect4(focusResolved),
@@ -1197,7 +1221,8 @@ function UI:DrawPreview()
                 REFERENCE_ALPHA,
                 "Focus",
                 "focusFrame",
-                bundle.fluxFocus
+                nil,
+                focusLive
             )
         end
 
@@ -1216,29 +1241,14 @@ function UI:DrawPreview()
         local box = PlaceBox(canvas, rect, COLORS[key], alpha, "Status Bar", isSel)
         box:SetHitRectInsets(-6, -6, -6, -6)
         SetInteractiveBoxLayer(box, key, selected)
-        box:SetScript("OnClick", function()
-            if self.selectedElement == key then
-                Deselect()
-            else
-                self.selectedElement = key
-                self:DrawPreview()
-            end
-        end)
-        box:SetScript("OnEnter", function(b) ShowBoxTooltip(b, key, cur) end)
-        box:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        SetPreviewTileInteraction(box, self, key, cur)
 
         if isSel then
             for posVal = 1, 3 do
                 if posVal ~= cur then
                     local gr = GetStatusBarSchematicRect(posVal, pos.microMenu, stripRect, pos.infoFramePlacement)
                     local ghost = PlaceGhost(canvas, Rect4(gr), COLORS[key], gr[5] or "", ghostStrength)
-                    ghost:SetScript("OnClick", function()
-                        ApplyPosition(key, posVal)
-                        self.selectedElement = nil
-                        self:DrawPreview()
-                    end)
-                    ghost:SetScript("OnEnter", function(g) ShowGhostTooltip(g, key, posVal) end)
-                    ghost:SetScript("OnLeave", function() GameTooltip:Hide() end)
+                    SetPreviewTileInteraction(ghost, self, key, posVal, true)
                 end
             end
         end
@@ -1259,21 +1269,8 @@ function UI:DrawPreview()
         SetInteractiveBoxLayer(pBox, key, selected)
         SetInteractiveBoxLayer(tBox, key, selected)
 
-        local function onClick()
-            if self.selectedElement == key then
-                Deselect()
-            else
-                self.selectedElement = key
-                self:DrawPreview()
-            end
-        end
-
-        pBox:SetScript("OnClick", onClick)
-        tBox:SetScript("OnClick", onClick)
-        pBox:SetScript("OnEnter", function(b) ShowBoxTooltip(b, key, cur) end)
-        pBox:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        tBox:SetScript("OnEnter", function(b) ShowBoxTooltip(b, key, cur) end)
-        tBox:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        SetPreviewTileInteraction(pBox, self, key, cur)
+        SetPreviewTileInteraction(tBox, self, key, cur)
 
         if isSel then
             local ghostSets = GetPlayerTargetGhostRects(cur, stripRect, pos.statusBar)
@@ -1281,18 +1278,8 @@ function UI:DrawPreview()
                 local pg = PlaceGhost(canvas, ghostData.player, COLORS.player, ghostData.label or "", ghostStrength)
                 local tg = PlaceGhost(canvas, ghostData.target, COLORS.target, "", ghostStrength)
 
-                local function onGhostClick()
-                    ApplyPosition(key, posVal)
-                    self.selectedElement = nil
-                    self:DrawPreview()
-                end
-
-                pg:SetScript("OnClick", onGhostClick)
-                tg:SetScript("OnClick", onGhostClick)
-                pg:SetScript("OnEnter", function(g) ShowGhostTooltip(g, key, posVal) end)
-                pg:SetScript("OnLeave", function() GameTooltip:Hide() end)
-                tg:SetScript("OnEnter", function(g) ShowGhostTooltip(g, key, posVal) end)
-                tg:SetScript("OnLeave", function() GameTooltip:Hide() end)
+                SetPreviewTileInteraction(pg, self, key, posVal, true)
+                SetPreviewTileInteraction(tg, self, key, posVal, true)
             end
         end
     end
@@ -1307,28 +1294,13 @@ function UI:DrawPreview()
         local box = PlaceBox(canvas, rect, COLORS[key], alpha, "Stance", isSel)
         box:SetHitRectInsets(-6, -6, -6, -6)
         SetInteractiveBoxLayer(box, key, selected)
-        box:SetScript("OnClick", function()
-            if self.selectedElement == key then
-                Deselect()
-            else
-                self.selectedElement = key
-                self:DrawPreview()
-            end
-        end)
-        box:SetScript("OnEnter", function(b) ShowBoxTooltip(b, key, cur) end)
-        box:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        SetPreviewTileInteraction(box, self, key, cur)
 
         if isSel then
             local ghosts = GetStanceBarGhostRects(cur, ptRects.player, fluxResolved, stripRect, pos.statusBar)
             for posVal, ghostRect in pairs(ghosts) do
                 local ghost = PlaceGhost(canvas, ghostRect, COLORS[key], ghostRect[5], ghostStrength)
-                ghost:SetScript("OnClick", function()
-                    ApplyPosition(key, posVal)
-                    self.selectedElement = nil
-                    self:DrawPreview()
-                end)
-                ghost:SetScript("OnEnter", function(g) ShowGhostTooltip(g, key, posVal) end)
-                ghost:SetScript("OnLeave", function() GameTooltip:Hide() end)
+                SetPreviewTileInteraction(ghost, self, key, posVal, true)
             end
         end
     end
@@ -1344,29 +1316,14 @@ function UI:DrawPreview()
         local box = PlaceBox(canvas, rect, COLORS[key], alpha, "Micro\nMenu", isSel)
         box:SetHitRectInsets(-6, -6, -6, -6)
         SetInteractiveBoxLayer(box, key, selected)
-        box:SetScript("OnClick", function()
-            if self.selectedElement == key then
-                Deselect()
-            else
-                self.selectedElement = key
-                self:DrawPreview()
-            end
-        end)
-        box:SetScript("OnEnter", function(b) ShowBoxTooltip(b, key, cur) end)
-        box:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        SetPreviewTileInteraction(box, self, key, cur)
 
         if isSel then
             for posVal = 1, 3 do
                 if posVal ~= cur then
                     local gRect = GetMicroMenuSchematicRect(posVal, microBesideSch, minimapSch)
                     local ghost = PlaceGhost(canvas, Rect4(gRect), COLORS[key], gRect[5] or "", ghostStrength)
-                    ghost:SetScript("OnClick", function()
-                        ApplyPosition(key, posVal)
-                        self.selectedElement = nil
-                        self:DrawPreview()
-                    end)
-                    ghost:SetScript("OnEnter", function(g) ShowGhostTooltip(g, key, posVal) end)
-                    ghost:SetScript("OnLeave", function() GameTooltip:Hide() end)
+                    SetPreviewTileInteraction(ghost, self, key, posVal, true)
                 end
             end
         end
@@ -1387,16 +1344,7 @@ function UI:DrawPreview()
         if infoPlace == "statusIntegrated" or infoPlace == "screenTopLeft" then
             box:SetFrameLevel(canvas:GetFrameLevel() + LEVEL_INFO_OVER_STATUS_BAR_SCHEMATIC)
         end
-        box:SetScript("OnClick", function()
-            if self.selectedElement == key then
-                Deselect()
-            else
-                self.selectedElement = key
-                self:DrawPreview()
-            end
-        end)
-        box:SetScript("OnEnter", function(b) ShowBoxTooltip(b, key, cur) end)
-        box:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        SetPreviewTileInteraction(box, self, key, cur)
 
         if isSel then
             for _, mode in ipairs({ "actionStrip", "statusIntegrated", "minimapTop", "screenTopLeft" }) do
@@ -1407,13 +1355,7 @@ function UI:DrawPreview()
                         or (mode == "screenTopLeft" and "Top left")
                         or "Minimap"
                     local ghost = PlaceGhost(canvas, gRect, COLORS.infoFrame, ghostLabel, ghostStrength)
-                    ghost:SetScript("OnClick", function()
-                        ApplyPosition(key, mode)
-                        self.selectedElement = nil
-                        self:DrawPreview()
-                    end)
-                    ghost:SetScript("OnEnter", function(g) ShowGhostTooltip(g, key, mode) end)
-                    ghost:SetScript("OnLeave", function() GameTooltip:Hide() end)
+                    SetPreviewTileInteraction(ghost, self, key, mode, true)
                 end
             end
         end
@@ -1464,7 +1406,7 @@ function UI:AttachToAceWidget(widget)
     canvas:Show()
 
     if not self.instructionLabel then
-        self.instructionLabel = parent:CreateFontString(nil, "OVERLAY")
+        self.instructionLabel = (_G.FluxThemeText or parent.CreateFontString)(parent, nil, "OVERLAY")
         self.instructionLabel:SetFont("Fonts\\FRIZQT__.TTF", 10, "")
         self.instructionLabel:SetJustifyH("LEFT")
         self.instructionLabel:SetWordWrap(true)

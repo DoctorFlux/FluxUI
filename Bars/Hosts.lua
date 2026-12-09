@@ -1,6 +1,6 @@
 -- Bars/Hosts.lua — 19 Flux secure mains plus column registry.
 --
--- Own ActionBarButtonTemplate (post-DF) / ActionButtonTemplate (Classic) hosts.
+-- Use ActionButtonTemplate art with separately owned secure action buttons.
 -- Stock ActionButton1-12 stay hidden; keys click-route onto these widgets.
 local addonName, ns = ...
 local Flux = ns.Flux
@@ -82,6 +82,13 @@ function Hosts.ResolveParts(host)
 	host.WHotKey = (overlay and AsRegion(overlay.HotKey)) or ResolveChild(widget, "HotKey", "HotKey")
 	host.WBorder = ResolveChild(widget, "Border", "Border")
 	host.WName = (overlay and AsRegion(overlay.Name)) or ResolveChild(widget, "Name", "Name")
+	local theme = Flux.Theme
+	if theme then
+		theme.TrackText(host.WHotKey)
+		theme.TrackText(host.WCount)
+		theme.TrackText(host.WName)
+		if theme.TrackCountdown then theme.TrackCountdown(host.WCooldown, true) end
+	end
 	host.WNormalTexture = widget.NormalTexture
 		or (widget.GetNormalTexture and widget:GetNormalTexture())
 		or ResolveChild(widget, "NormalTexture", "NormalTexture")
@@ -257,8 +264,8 @@ local function DetachMixinEvents(widget)
 		pcall(widget.UnregisterEvent, widget, "SPELL_ACTIVATION_OVERLAY_GLOW_SHOW")
 		pcall(widget.UnregisterEvent, widget, "SPELL_ACTIVATION_OVERLAY_GLOW_HIDE")
 	end
-	-- Forever: the widget was never inserted. Niling the shared collector taints
-	-- gamepad buttons' pressAndHoldAction, then UseAction is forbidden.
+	-- Modern widgets never enter the native collector. Its other members keep
+	-- Blizzard's protected press-and-hold and cooldown event paths.
 	if not (Flux.Action.LeaveBlizzardCollector and Flux.Action.LeaveBlizzardCollector()) then
 		Flux.Action.DetachFromCollectors(widget)
 	end
@@ -267,16 +274,6 @@ local function DetachMixinEvents(widget)
 	if widget.SetScript then
 		widget:SetScript("OnEvent", nil)
 	end
-end
-
-local function ButtonTemplate()
-	local C = Flux.Client
-	-- Forever's art-only template avoids touching Blizzard's shared event
-	-- collectors. The secure OnClick and v8 input registration stay the same.
-	if C and C.isPostDF and not C.isAnyClassic and not (C.isCamelot or C.isForever) then
-		return "ActionBarButtonTemplate, SecureActionButtonTemplate"
-	end
-	return "ActionButtonTemplate, SecureActionButtonTemplate"
 end
 
 local function CurrentSlot(widget)
@@ -519,11 +516,10 @@ function Hosts.CreateSurface(column, row, name, parent)
 	if widget and widget._fluxSurfaceReady then return widget end
 	if not widget then
 		local function create()
-			local ok, created = pcall(CreateFrame, "CheckButton", name, parent, ButtonTemplate())
-			if not ok or not created then
-				ok, created = pcall(CreateFrame, "CheckButton", name, parent,
-					"ActionButtonTemplate, SecureActionButtonTemplate")
-			end
+			-- ActionBarButtonCodeTemplate registers with Blizzard during OnLoad.
+			-- Use the same artwork without inheriting that event handler.
+			local ok, created = pcall(CreateFrame, "CheckButton", name, parent,
+				"ActionButtonTemplate, SecureActionButtonTemplate")
 			if ok and created then
 				-- Before any later Update() can RegisterFrame.
 				created.eventsRegistered = true

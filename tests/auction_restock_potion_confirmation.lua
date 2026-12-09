@@ -125,4 +125,31 @@ for _, client in ipairs({ 'Retail', 'Forever', 'MoP', 'Era', 'Anniversary' }) do
         'tier acceptance does not require or bypass the separate global junk service')
  end end
 end
+
+for _, legacy in ipairs({false, true}) do
+    for _, invalidate in ipairs({"expire", "vendor price"}) do
+        local A, s, _, best, open = boot(legacy, false, false)
+        s.settings.merchantSources[100] = {unlimited = true, unitPrice = 15}
+        s.settings.merchantSources[205].unitPrice = 11
+        open()
+        check(A.DiscoverPotionUpgrades(A.potionTargets, function() end), "explicitly checks upgrades for the hidden vendor source")
+        s.drain()
+        local proposal = A.GetUpgradeProposals()[1]
+        check(proposal and proposal.candidate.itemID == 205 and A.state == "upgrade",
+            "a vendor potion upgrade requires a matching current native discount")
+        local sourceShown, upgradeShown = false, false
+        for _, cell in ipairs(A.frame.cells) do
+            sourceShown = sourceShown or cell.row and cell.row.itemID == 100
+            upgradeShown = upgradeShown or cell.row and cell.row.itemID == 205 and cell.row.upgradeOnly
+        end
+        check(not sourceShown and upgradeShown,
+            "a hidden vendor source never leaks back as a synthetic row for a valid upgrade")
+        if invalidate == "expire" then s.advance(30)
+        else s.settings.merchantSources[205].unitPrice = 10 end
+        check(not A.ResolveUpgrade(proposal, "upgrade"), "an expired or newly equal vendor quote cannot promote a tier")
+        s.advance(0); s.drain()
+        check(A.state ~= "upgrade" and not A.GetUpgradeProposals()[1] and best.GetBestRef("healPotion").itemID == 100
+            and buys(s) == 0, "retiring the only vendor proposal unpauses restock without altering the tier")
+    end
+end
 print(('AH potion confirmation: %d checks PASS/%d client-addon-provider profiles; native inline controls/input tested separately'):format(checks, profiles))

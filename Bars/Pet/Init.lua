@@ -115,6 +115,30 @@ local function WindowFrame()
 	return nil
 end
 
+local function ReadGeometryNumber(getter)
+	if type(getter) ~= "function" or (issecretvalue and issecretvalue(getter)) then return end
+	local ok, value = pcall(getter, frame)
+	if ok and type(value) == "number" and not (issecretvalue and issecretvalue(value)) then
+		return value
+	end
+end
+
+local function SetPositionPoint(point, relative, relativePoint, x, y)
+	local getter = frame.GetPoint
+	-- Read the native anchor each time so another owner can move or clear it.
+	if ReadGeometryNumber(frame.GetNumPoints) == 1 and type(getter) == "function"
+		and not (issecretvalue and issecretvalue(getter)) then
+		local ok, p, anchor, rp, ox, oy = pcall(getter, frame, 1)
+		if ok and not (issecretvalue and (issecretvalue(p) or issecretvalue(anchor) or issecretvalue(rp)
+			or issecretvalue(ox) or issecretvalue(oy) or issecretvalue(relative)))
+			and p == point and anchor == relative and rp == relativePoint and ox == x and oy == y then
+			return
+		end
+	end
+	frame:ClearAllPoints()
+	frame:SetPoint(point, relative, relativePoint, x, y)
+end
+
 function Pet.UpdatePosition()
 	if not frame then
 		return
@@ -123,7 +147,12 @@ function Pet.UpdatePosition()
 		Defer("bars.pet.pos", Pet.UpdatePosition)
 		return
 	end
-	frame:SetScale(Pet.CONFIG.scale)
+	local scale = Pet.CONFIG.scale
+	local currentScale = ReadGeometryNumber(frame.GetScale)
+	if currentScale == nil or type(scale) ~= "number" or (issecretvalue and issecretvalue(scale))
+		or currentScale ~= scale then
+		frame:SetScale(scale)
+	end
 	local statusStrip = _G.FluxStatusBarContainer
 	local statusLoc2 = FluxOptions and FluxOptions.GetStatusBarPosition and FluxOptions:GetStatusBarPosition() == 2
 	local stripShown = statusStrip and statusStrip.IsShown and statusStrip:IsShown()
@@ -137,31 +166,26 @@ function Pet.UpdatePosition()
 		and stanceFrame.GetHeight and (stanceFrame:GetHeight() or 0) > 1
 
 	if statusLoc2 and stripShown then
-		frame:ClearAllPoints()
 		if UsePetBarDetachedStanceLayout() and stanceRow then
-			frame:SetPoint("TOPRIGHT", stanceFrame, "TOPLEFT", -PETBAR_TO_STANCE_GAP, 0)
+			SetPositionPoint("TOPRIGHT", stanceFrame, "TOPLEFT", -PETBAR_TO_STANCE_GAP, 0)
 		else
-			frame:SetPoint("BOTTOMRIGHT", statusStrip, "TOPRIGHT", FLUX_WINDOW_GAP_X, STATUS_LOC2_STACK_GAP)
+			SetPositionPoint("BOTTOMRIGHT", statusStrip, "TOPRIGHT", FLUX_WINDOW_GAP_X, STATUS_LOC2_STACK_GAP)
 		end
 		return
 	end
 
 	local windowFrame = WindowFrame()
 	if windowFrame then
-		frame:ClearAllPoints()
-		if not UsePetBarDetachedStanceLayout() then
-			-- Pos 1 + Flux player: pet at window top-left, not beside player-docked stance.
-			frame:SetPoint("TOPRIGHT", windowFrame, "TOPLEFT", FLUX_WINDOW_GAP_X, FLUX_WINDOW_GAP_Y)
-		elseif stanceRow then
-			frame:SetPoint("TOPRIGHT", stanceFrame, "TOPLEFT", -PETBAR_TO_STANCE_GAP, 0)
+		-- Pos 1 + Flux player: pet at window top-left, not beside player-docked stance.
+		if UsePetBarDetachedStanceLayout() and stanceRow then
+			SetPositionPoint("TOPRIGHT", stanceFrame, "TOPLEFT", -PETBAR_TO_STANCE_GAP, 0)
 		else
-			frame:SetPoint("TOPRIGHT", windowFrame, "TOPLEFT", FLUX_WINDOW_GAP_X, FLUX_WINDOW_GAP_Y)
+			SetPositionPoint("TOPRIGHT", windowFrame, "TOPLEFT", FLUX_WINDOW_GAP_X, FLUX_WINDOW_GAP_Y)
 		end
 		return
 	end
 
-	frame:ClearAllPoints()
-	frame:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -22, -22)
+	SetPositionPoint("TOPRIGHT", UIParent, "TOPRIGHT", -22, -22)
 end
 
 function Pet.SetBindingModeFrameOverride(active)

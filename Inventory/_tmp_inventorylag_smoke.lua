@@ -119,6 +119,7 @@ local function boot(family, syndicator, cold)
     Inv.Store = { UsesSyndicator = function() return s.syn end,
         SetUsesSyndicator = function(v) s.syn = v end,
         EnsureCurrentCharacter = function() return char end,
+        GetCurrentCharacter = function() return char end,
         GetCurrentCharacterName = function() return "Player-Realm" end,
         BindLive = function() end, MarkPending = function() s.writes = s.writes + 1 end }
     Inv.Builtin.Bank = { Refresh = function() end, IsOpen = function() return false end }

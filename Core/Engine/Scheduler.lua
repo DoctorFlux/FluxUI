@@ -120,8 +120,9 @@ local function ObserveStop(observer, token, began, key, fn, ok, tokens)
 	end
 end
 
+local emptyCallbacks = {}
 local function NewBucket()
-	return { tokens = {}, fns = {}, reasons = {} }
+	return { tokens = {}, fns = emptyCallbacks, reasons = {} }
 end
 
 local function ScheduleFlush()
@@ -146,7 +147,12 @@ local function Merge(tier, token, fn, reason)
 		bucket.tokens[token] = true
 	end
 	if type(fn) == "function" then
-		bucket.fns[#bucket.fns + 1] = fn
+		local fns = bucket.fns
+		if fns == emptyCallbacks then
+			bucket.fns = { fn }
+		else
+			fns[#fns + 1] = fn
+		end
 	end
 	if reason then
 		bucket.reasons[reason] = true
@@ -218,8 +224,8 @@ function Scheduler.HasPending(tier)
 end
 
 local RunBucket
-local function PauseStructural(tier, bucket)
-	if tier ~= "structural" or not (Flux.Combat and Flux.Combat.InLockdown()) then return false end
+local function PauseStructural(bucket)
+	if not (Flux.Combat and Flux.Combat.InLockdown()) then return false end
 	-- Keep the detached older batch authoritative. New requests retain their
 	-- own bucket and cannot overtake it through a differently keyed wake.
 	pausedStructural = bucket
@@ -228,31 +234,29 @@ local function PauseStructural(tier, bucket)
 end
 
 RunBucket = function(tier, bucket)
-	if not bucket then
-		return
-	end
+	local structural = tier == "structural"
 	stats.tierFlushes[tier] = (stats.tierFlushes[tier] or 0) + 1
 
 	local fns = bucket.fns
 	for i = bucket.nextFn or 1, #fns do
-		if PauseStructural(tier, bucket) then return end
+		if structural and PauseStructural(bucket) then return end
 		local observer, token, began = timingObserver
 		if observer then token, began = timingToken, Clock() end
 		local fn = fns[i]
 		local ok = Flux.Safecall(fn, bucket.tokens, bucket.reasons)
 		if observer then ObserveStop(observer, token, began, tier .. ".callback", fn, ok, bucket.tokens) end
-		if tier == "structural" then bucket.nextFn = i + 1 end
+		if structural then bucket.nextFn = i + 1 end
 	end
 
 	local list = listeners[tier]
 	for i = bucket.nextListener or 1, #list do
-		if PauseStructural(tier, bucket) then return end
+		if structural and PauseStructural(bucket) then return end
 		local observer, token, began = timingObserver
 		if observer then token, began = timingToken, Clock() end
 		local fn = list[i]
 		local ok = Flux.Safecall(fn, bucket.tokens, bucket.reasons)
 		if observer then ObserveStop(observer, token, began, tier .. ".listener", fn, ok, bucket.tokens) end
-		if tier == "structural" then bucket.nextListener = i + 1 end
+		if structural then bucket.nextListener = i + 1 end
 	end
 end
 
@@ -307,21 +311,21 @@ function Scheduler.Flush()
 
 	local layout = pending.layout
 	pending.layout = nil
-	RunBucket("layout", layout)
 	if layout then
+		RunBucket("layout", layout)
 		paging = false
 	end
 
 	-- Display is icon/usable/badge paint. It must not become eval.
 	local display = pending.display
 	pending.display = nil
-	RunBucket("display", display)
+	if display then RunBucket("display", display) end
 
 	-- Layout may dirty hosts as it runs; those land in pending.eval and are
 	-- picked up here, so one form change is one layout plus one paint.
 	local eval = pending.eval
 	pending.eval = nil
-	RunBucket("eval", eval)
+	if eval then RunBucket("eval", eval) end
 
 	local structural = pausedStructural or pending.structural
 	if structural then

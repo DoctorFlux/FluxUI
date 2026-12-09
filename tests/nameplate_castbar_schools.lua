@@ -1,13 +1,14 @@
 -- Nameplate lifecycle and native ownership model; no native taint/pixel claim.
 local checks = 0
 local function check(value, label) checks = checks + 1; assert(value, label) end
+local before = arg and arg[2] == "--before"
 
-for _, branch in ipairs({"retail", "forever", "era", "anniversary"}) do
+for _, branch in ipairs({"retail", "forever", "era", "anniversary", "classic"}) do
     local secret = {}
-    local calls = {begin = {}, reset = 0, finish = 0, hooks = 0, frames = 0}
+    local calls = {begin = {}, reset = 0, finish = 0, hooks = 0, frames = 0, visibility = 0}
     local plate = {}
     local bar = {shown = false, casting = false, level = 100, fill = {}, nativeWrites = 0}
-    function bar:IsShown() return self.shown end
+    function bar:IsShown() calls.visibility = calls.visibility + 1; return self.shown end
     function bar:GetStatusBarTexture() return self.fill end
     function bar:GetFrameLevel() return self.level end
     local uf = {CastBarsContainer = {castBar = bar}}
@@ -67,11 +68,15 @@ for _, branch in ipairs({"retail", "forever", "era", "anniversary"}) do
         CastBarThemes = fx,
         CastBarSchools = {Plain = function(value) if value == secret then return nil end; return value end},
     }
-    local loader = assert(loadfile("NamePlates/CastBarSchools.lua", "t", env))
+    local loader = assert(loadfile((arg and arg[1]) or "NamePlates/CastBarSchools.lua", "t", env))
     loader("_FluxUI", ns)
 
     module.Added("nameplate1")
     check(calls.frames == 1 and calls.hooks == 3, branch .. " installs one Flux host and native post-hooks")
+    local afterAdd = calls.visibility
+    for _ = 1, 600 do module.Poll() end
+    check(calls.visibility == afterAdd + (before and 600 or 0),
+        branch .. " 600 idle polls count native queries for an unthemed bar")
     local start = bar.HandleCastStart
     start(bar, "UNIT_SPELLCAST_START")
     local first = calls.begin[#calls.begin]
@@ -104,8 +109,10 @@ for _, branch in ipairs({"retail", "forever", "era", "anniversary"}) do
     currentName, currentID = "Frostbolt", 116
     start(bar, "UNIT_SPELLCAST_START")
     bar.shown = false
+    local beforeHide = calls.visibility
     module.Poll()
-    check(first[1]._fluxSchoolCast == nil, branch .. " hidden bar clears theme")
+    check(first[1]._fluxSchoolCast == nil and calls.visibility == beforeHide + 1,
+        branch .. " hidden active bar still receives its next-poll cleanup")
     module.Removed("nameplate1")
     check(first[1].shown == false, branch .. " removal hides Flux host")
     module.Added("nameplate2")
@@ -113,4 +120,4 @@ for _, branch in ipairs({"retail", "forever", "era", "anniversary"}) do
     check(first[1].shown == true, branch .. " recycled host becomes visible")
 
 end
-print("PASS nameplate cast-bar themes: " .. checks .. " checks; native taint/pixels pending")
+print("PASS nameplate cast-bar themes: " .. checks .. " checks; idle native reads per bar " .. (before and 600 or 0) .. "/600")

@@ -390,13 +390,15 @@ function Charges.Apply(widget, opts)
 		end
 	end
 
-	local chargeDurationObject = AsDurationObject(opts.chargeDurationObject)
-	if not chargeDurationObject then
-		chargeDurationObject = AsDurationObject(opts.chargeDuration)
-	end
-	if not chargeDurationObject and opts.chargeIsActive ~= false and opts.spellId
-		and Flux.Spell and Flux.Spell.GetChargeDuration then
-		chargeDurationObject = Flux.Spell.GetChargeDuration(opts.spellId)
+	local chargeDurationObject
+	if opts.chargeIsActive ~= false then
+		chargeDurationObject = AsDurationObject(opts.chargeDurationObject)
+		if not chargeDurationObject then
+			chargeDurationObject = AsDurationObject(opts.chargeDuration)
+		end
+		if not chargeDurationObject and opts.spellId and Flux.Spell and Flux.Spell.GetChargeDuration then
+			chargeDurationObject = Flux.Spell.GetChargeDuration(opts.spellId)
+		end
 	end
 
 	local charging

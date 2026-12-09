@@ -281,7 +281,7 @@ function Strip.SyncVisibility()
 	end
 	if GamepadHudOn() then
 		if InLockdown() then
-			if Flux.Combat and Flux.Combat.Defer then
+			if not Strip.combatExitOwnsVisibility and Flux.Combat and Flux.Combat.Defer then
 				Flux.Combat.Defer("bars.strip.gamepad", Strip.ApplyGamepadHud)
 			end
 			return
@@ -295,7 +295,7 @@ function Strip.SyncVisibility()
 	frame:SetAlpha(1)
 	if not InLockdown() then
 		frame:Show()
-	elseif Flux.Combat and Flux.Combat.Defer then
+	elseif not Strip.combatExitOwnsVisibility and Flux.Combat and Flux.Combat.Defer then
 		Flux.Combat.Defer("bars.strip.gamepad", Strip.ApplyGamepadHud)
 	end
 	if Bars.started and Flux.Startup then

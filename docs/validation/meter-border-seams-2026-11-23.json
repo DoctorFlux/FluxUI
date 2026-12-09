@@ -1,0 +1,41 @@
+{
+  "change": "METER-BORDER-SEAMS-20261123",
+  "scope": "Draw one vertical divider per shared column edge. Join the two rows at the active FluxBorder stroke centers. Keep the original title plates and the saved column splits.",
+  "checkpoint": {
+    "directory": "meter-border-seams-before-20261123T101544Z",
+    "main": "920d0d8c4fb203673190bf532b38d744084f2534",
+    "sourceFilesVerified": 167,
+    "sourceArchiveSha256": "f96a5b3f73be3a9e20d8122ca3a935d5221c1b8ce664a5ba6f98cc848942a00b",
+    "historyBundleSha256": "66a4e0ce24c8ee56ee8c73faf8d6bc5821bba1634101e1da69d4182b6b049435",
+    "settingsMetadata": {"Retail": 6, "Forever": 10, "Classic": 6, "Era": 12, "Anniversary": 29}
+  },
+  "baseline": {
+    "foreverScreenshotSha256": "31f5bff7a1b02b3dbce6476bd94a7df022d51cf958291204a4a13560c28198a5",
+    "observation": "The center divider in the four-pane Blizzard, Threat, and owned Dispels layout steps 2–3 px at the row seam.",
+    "sourceSha256": {
+      "FluxBorder.lua": "377a20977c271f5064c10126aaa8555d2563cbf92a3ecc307fcc7c707aefbeec",
+      "Battlezonemap/FluxBlizzardMeter.lua": "8fa4f8d84c5a0bd333f4be78b513d53ff8e75c67f68949a2b61ec55120295fe9",
+      "Battlezonemap/FluxMeterSkin.lua": "6809782b53370102d009e0d0d7c14ca9ba727060759f6bafd2ebe5d8838204d9",
+      "Battlezonemap/FluxDetails.lua": "9605114d4062d03b41da4667763fffed89167c173bba3a611cea571686f43b7d"
+    }
+  },
+  "candidateSha256": {
+    "FluxBorder.lua": "f48e28bd422e3a13a266f72d267c9b7aa3a3e719872fba55c54416dfd03a8ca1",
+    "Battlezonemap/FluxBlizzardMeter.lua": "90c71405a76e0f3f484564a5aea0449d6333e68fc8d5f27f89ff00428afb36a7",
+    "Battlezonemap/FluxMeterSkin.lua": "210c814cf6bfcb689ee50810b67fe79f98c32e1baa189fc8dbec1b32f384b3fd",
+    "Battlezonemap/FluxDetails.lua": "32943434e9d37b428c997777c1c49a448c08e3e350c57b1371f3200463132a1a",
+    "tests/border_types.lua": "0bc55843918acfd9fe1fe597a42fb9ad1b05ef3b4936cdce2061bcce96415bcf",
+    "tests/native_meter_skin.lua": "98e366b43d5e9d62008e4b1b0b44c836dfd3b2da263adf409bbb403e5000d22b",
+    "tests/native_threat_layout.lua": "0c420203aa0c1294321da5c033ff89d128c59640e7eaac881bed4ee43726a594",
+    "tests/details_meter_borders.lua": "f2e0056e55531c08ae72f4b4f27662b0b1867c35ad06ce3a62a13a034564aef0"
+  },
+  "installedRuntimeFileMatches": ["_retail_", "_forever_", "_classic_", "_classic_era_", "_anniversary_"],
+  "desktop": {
+    "runtime": "Lua 5.4.6",
+    "focusedScriptsPassed": 15,
+    "changedLuaFilesSyntaxPassed": 8,
+    "checks": {"border_types": 891, "native_meter_skin": 225, "native_threat_layout": 107, "details_meter_borders": 32, "native_meter_grid_parity": 28992},
+    "negativeControls": "The seam checks reject a duplicate rail, uncalibrated divider centers, disconnected row endpoints, and a shared top stroke covering the title. The Details fixture rejects the checkpoint's layout callsite."
+  },
+  "nativeAcceptance": "Confirm Forever and Retail pixels after reload, plus controller and combat behavior."
+}

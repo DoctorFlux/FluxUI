@@ -308,6 +308,56 @@ for _, branch in ipairs({ "live", "classic_era", "classic_anniversary", "classic
     -- Capability detection also supports characters on another branch if its API arrives.
     if branch ~= "live" and branch ~= "forever" then exercise(branch, true) end
 end
+
+do
+    local s, _, action, _, env = fixture("forever", false)
+    local button = s.button()
+    action.OnReceiveDrag(button)
+    env.SpellFlyout = { buttonPool = {}, buttons = {} }
+    function env.SpellFlyout:HookScript()
+        error("pooled native flyout must retain ownership of its lifecycle")
+    end
+
+    s.cursor = { "spell", 55 }
+    action.OnReceiveDrag(button)
+    check(button.saved.type == "spell" and button.saved.id == 55,
+        "late pooled flyout's native spell pickup reaches an extra button")
+    s.cursor = { "spell", 56, "flyout", 901 }
+    action.OnReceiveDrag(button)
+    check(button.saved.type == "spell" and button.saved.id == 56,
+        "pooled child spell cursor stays distinct from the flyout")
+    s.cursor = { "flyout", 901 }
+    action.OnReceiveDrag(button)
+    check(button.saved.type == "flyout" and button.saved.id == 901,
+        "dropping a whole flyout still stores its flyout identity")
+    check(env.SpellFlyout._fluxFlyoutPopupWired == nil, "pooled native flyout metadata stays untouched")
+end
+
+do
+    local s, _, action, _, env = fixture("live", false)
+    local button = s.button()
+    local function MockHookFrame(fields)
+        fields.scripts = {}
+        function fields:HookScript(event, listener)
+            check(self.scripts[event] == nil, "legacy flyout hook installs once")
+            self.scripts[event] = listener
+        end
+        return fields
+    end
+    env.SpellFlyout = MockHookFrame({})
+    action.OnReceiveDrag(button)
+    local popup = MockHookFrame({ spellID = 55, overrideSpellID = 57 })
+    env.SpellFlyoutPopupButton1 = popup
+    env.SpellFlyout.scripts.OnShow()
+    env.SpellFlyout.scripts.OnShow()
+    popup.scripts.OnDragStart(popup)
+    check(s.cursor[2] == 57, "late named popup corrects native pickup to the displayed override")
+    s.cursor = { "flyout", 901 }
+    action.OnReceiveDrag(button)
+    check(button.saved.type == "spell" and button.saved.id == 57,
+        "named popup stash retains the exact child when native cursor describes the flyout")
+end
+
 -- Negative controls demonstrate that the behavioral assertions reject regressions.
 local mutants = {
     { api = apiSource:gsub('if outfitID == 0 then', 'if outfitID == -1 then', 1) },

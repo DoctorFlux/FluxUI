@@ -28,6 +28,8 @@ local editorFrame = nil
 local editorActive = false
 local reembedTimer = nil
 local liveGeomTimer = nil
+local reembedDeferred, liveGeomDeferred = false, false
+local pendingLiveLayout
 local PREVIEW_PAD = 4
 
 local function CancelableAfter(delay, callback)
@@ -148,10 +150,7 @@ local function IsNamedAddOnPresent(name)
 end
 
 local function IsDetailsAddonLoaded()
-    if not IsNamedAddOnLoaded("Details") then
-        return false
-    end
-    return type(_G.Details) == "table"
+    return type(_G.Details) == "table" and IsNamedAddOnLoaded("Details")
 end
 
 function FluxMeterLayout.IsDetailsAddonLoaded()
@@ -871,6 +870,7 @@ function FluxMeterLayout.SetTopColCount(n)
     end
     local slots = workingLayout.topSlots or {}
     local previousCount = #slots
+    if previousCount == n then return false end
     local defaultSlot = FluxMeterLayout.IsBlizzardBackend()
         and BlizzardSlot(DefaultDamageMeterType())
         or { kind = "attr", attribute = 1, subAttribute = 1 }
@@ -881,6 +881,7 @@ function FluxMeterLayout.SetTopColCount(n)
     workingLayout.topSlots = slots
     FillFourthThreatSlot(slots, previousCount)
     workingLayout.topColFracs = EqualColFracs(n)
+    return true
 end
 
 function FluxMeterLayout.SetBottomColCount(n)
@@ -893,10 +894,11 @@ function FluxMeterLayout.SetBottomColCount(n)
     end
     local slots = workingLayout.bottomSlots or {}
     local previousCount = #slots
+    if previousCount == n then return false end
     if n == 0 then
         workingLayout.bottomSlots = {}
         workingLayout.bottomColFracs = { 1 }
-        return
+        return true
     end
     local defaultSlot = FluxMeterLayout.IsBlizzardBackend()
         and BlizzardSlot(DefaultHealingMeterType())
@@ -908,6 +910,7 @@ function FluxMeterLayout.SetBottomColCount(n)
     workingLayout.bottomSlots = slots
     FillFourthThreatSlot(slots, previousCount)
     workingLayout.bottomColFracs = EqualColFracs(n)
+    return true
 end
 
 function FluxMeterLayout.CanSetTopColCount(n)
@@ -940,11 +943,13 @@ function FluxMeterLayout.SetSlot(row, index, slot)
         return false -- A fourth native pane is not supported by Blizzard.
     end
     if s.kind == "plugin" and s.plugin then
+        local replacement = FluxMeterLayout.IsBlizzardBackend()
+            and (FluxMeterLayout.IsThreatSlot(s) and list[index] or BlizzardSlot(DefaultDamageMeterType()))
+            or DeepCopySlot({ kind = "attr", attribute = 1, subAttribute = 1 })
         local function scrub(arr)
             for i = 1, #arr do
-                if arr[i].kind == "plugin" and arr[i].plugin == s.plugin then
-                    arr[i] = FluxMeterLayout.IsBlizzardBackend() and BlizzardSlot(DefaultDamageMeterType())
-                        or DeepCopySlot({ kind = "attr", attribute = 1, subAttribute = 1 })
+                if arr[i].kind == "plugin" and arr[i].plugin == s.plugin and (arr ~= list or i ~= index) then
+                    arr[i] = replacement
                 end
             end
         end
@@ -957,7 +962,10 @@ end
 
 function FluxMeterLayout.SetTopRowFrac(frac)
     if not workingLayout then return end
-    workingLayout.topRowFrac = ClampTopRowFrac(frac)
+    frac = ClampTopRowFrac(frac)
+    if workingLayout.topRowFrac == frac then return false end
+    workingLayout.topRowFrac = frac
+    return true
 end
 
 function FluxMeterLayout.SetColFracs(row, fracs)
@@ -965,11 +973,16 @@ function FluxMeterLayout.SetColFracs(row, fracs)
     local n = (row == "top") and #(workingLayout.topSlots or {}) or #(workingLayout.bottomSlots or {})
     if n < 1 then return end
     local norm = NormalizeColFracs(fracs, n)
-    if row == "top" then
-        workingLayout.topColFracs = norm
-    else
-        workingLayout.bottomColFracs = norm
+    local key = row == "top" and "topColFracs" or "bottomColFracs"
+    local previous = workingLayout[key]
+    local changed = not previous or #previous ~= n
+    if not changed then
+        for i = 1, n do
+            if math.abs(norm[i] - previous[i]) > .000001 then changed = true; break end
+        end
     end
+    if changed then workingLayout[key] = norm end
+    return changed
 end
 
 local function AttrGroupLabel(attr)
@@ -1239,14 +1252,26 @@ function FluxMeterLayout.SlotColor(slot)
     return SLOT_COLORS.attr[slot.attribute or 1] or { 0.4, 0.4, 0.4, 0.9 }
 end
 
+local function IsMeterActive()
+    return FluxWindowFrame and FluxWindowFrame.GetActiveTab and FluxWindowFrame:GetActiveTab() == "Meter"
+end
+
 local function ReembedQuiet()
     SaveLibrary()
-    if not FluxWindowFrame or not FluxWindowFrame.GetActiveTab
-        or FluxWindowFrame:GetActiveTab() ~= "Meter" then return end
+    if not IsMeterActive() then return end
     if InCombatLockdown() then
-        if Flux and Flux.Combat then Flux.Combat.Defer("meterlayout.reembed", ReembedQuiet) end
+        if not reembedDeferred and Flux and Flux.Combat and Flux.Combat.Defer then
+            reembedDeferred = true
+            Flux.Combat.Defer("meterlayout.reembed", function()
+                if not reembedDeferred then return end
+                reembedDeferred = false
+                ReembedQuiet()
+            end)
+        end
         return
     end
+    reembedDeferred = false
+    pendingLiveLayout = nil
     local layout = FluxMeterLayout.GetWorkingLayout()
     if FluxMeterLayout.IsBlizzardBackend() then
         if not (FluxBlizzardMeter and FluxBlizzardMeter.Embed and FluxWindowFrame and FluxWindowFrame.GetFrame) then
@@ -1282,28 +1307,45 @@ local function ScheduleReembed()
     end)
 end
 
---- Push only geometry into the live embed (no full Embed) — used while dragging splitters.
+local function ApplyLiveGeometry()
+    if not pendingLiveLayout or reembedTimer or reembedDeferred then return end
+    if not IsMeterActive() or pendingLiveLayout ~= workingLayout then
+        pendingLiveLayout = nil
+        return
+    end
+    if InCombatLockdown() then
+        if not liveGeomDeferred and Flux and Flux.Combat and Flux.Combat.Defer then
+            liveGeomDeferred = true
+            Flux.Combat.Defer("meterlayout.geometry", function()
+                liveGeomDeferred = false
+                ApplyLiveGeometry()
+            end)
+        end
+        return
+    end
+    pendingLiveLayout = nil
+    local meter = FluxDetails
+    if FluxMeterLayout.IsBlizzardBackend() then meter = FluxBlizzardMeter end
+    if meter and meter.SyncGeometryFromLayout then meter:SyncGeometryFromLayout(workingLayout) end
+end
+
+--- Push geometry at most once per debounce window while a splitter moves.
 local function PushLiveGeometry()
-    if liveGeomTimer then return end
+    if not IsMeterActive() then return end
+    pendingLiveLayout = workingLayout
+    if liveGeomTimer or liveGeomDeferred or reembedTimer or reembedDeferred then return end
+    if InCombatLockdown() then ApplyLiveGeometry(); return end
     liveGeomTimer = CancelableAfter(0.03, function()
         liveGeomTimer = nil
-        if not FluxWindowFrame or FluxWindowFrame:GetActiveTab() ~= "Meter" then return end
-        if not workingLayout then return end
-        if FluxMeterLayout.IsBlizzardBackend() then
-            if FluxBlizzardMeter and FluxBlizzardMeter.SyncGeometryFromLayout then
-                FluxBlizzardMeter:SyncGeometryFromLayout(workingLayout)
-            end
-            return
-        end
-        if FluxDetails and FluxDetails.SyncGeometryFromLayout then
-            FluxDetails:SyncGeometryFromLayout(workingLayout)
-        end
+        ApplyLiveGeometry()
     end)
 end
 
 function FluxMeterLayout.CancelPendingWork()
     if reembedTimer then reembedTimer:Cancel(); reembedTimer = nil end
     if liveGeomTimer then liveGeomTimer:Cancel(); liveGeomTimer = nil end
+    reembedDeferred = false
+    pendingLiveLayout = nil
 end
 
 local function FlushLiveGeometry()
@@ -1311,23 +1353,7 @@ local function FlushLiveGeometry()
         liveGeomTimer:Cancel()
         liveGeomTimer = nil
     end
-    if workingLayout then
-        if FluxMeterLayout.IsBlizzardBackend() then
-            if FluxBlizzardMeter and FluxBlizzardMeter.SyncGeometryFromLayout then
-                FluxBlizzardMeter:SyncGeometryFromLayout(workingLayout)
-            end
-            if FluxBlizzardMeter and FluxBlizzardMeter.RefreshEmbeddedLayout then
-                FluxBlizzardMeter:RefreshEmbeddedLayout()
-            end
-        else
-            if FluxDetails and FluxDetails.SyncGeometryFromLayout then
-                FluxDetails:SyncGeometryFromLayout(workingLayout)
-            end
-            if FluxDetails and FluxDetails.RefreshEmbeddedLayout then
-                FluxDetails:RefreshEmbeddedLayout()
-            end
-        end
-    end
+    ApplyLiveGeometry()
     SaveLibrary()
 end
 
@@ -1372,7 +1398,6 @@ function FluxMeterLayout.OpenNativeMenu(row, index, kind)
 end
 
 function FluxMeterLayout.SelectNativeType(row, index, meterType)
-    if InCombatLockdown and InCombatLockdown() then return false, "Meter settings are available outside combat." end
     if not FluxMeterLayout.IsBlizzardBackend() or not FluxBlizzardMeter or not FluxBlizzardMeter.SelectNativeType then
         return false, "Blizzard meter settings are unavailable."
     end
@@ -1381,23 +1406,26 @@ function FluxMeterLayout.SelectNativeType(row, index, meterType)
     end
     LoadLibrary()
     local slots = row == "top" and workingLayout.topSlots or row == "bottom" and workingLayout.bottomSlots
-    local slot = slots and slots[index]
-    if not slot or slot.kind == "plugin" then return false, "Select a Blizzard meter window first." end
-    FluxMeterLayout.SetSlot(row, index, BlizzardSlot(meterType))
+    if not (slots and slots[index]) then return false, "Select a layout pane first." end
+    if not FluxMeterLayout.SetSlot(row, index, BlizzardSlot(meterType)) then
+        return false, "The layout already has three Blizzard panes."
+    end
+    FluxMeterLayout.CancelPendingWork()
+    if InCombatLockdown and InCombatLockdown() then ReembedQuiet(); return true end
     if FluxWindowFrame and FluxWindowFrame.GetActiveTab and FluxWindowFrame.SwitchToTab
         and FluxWindowFrame:GetActiveTab() ~= "Meter" then FluxWindowFrame:SwitchToTab("Meter") end
-    FluxMeterLayout.CancelPendingWork()
     ReembedQuiet()
-    local ok, reason = FluxBlizzardMeter:SelectNativeType(row, index, meterType)
+    local ok, reason, setupOnStartup = FluxBlizzardMeter:SelectNativeType(row, index, meterType)
     if not ok then return false, reason end
+    if setupOnStartup then return true end
     return FluxBlizzardMeter:ApplyCurrentSegments()
 end
 
 function FluxMeterLayout.CommitUserLayout()
-    if not FluxMeterLayout.IsBlizzardBackend() then ScheduleReembed(); return true end
-    if InCombatLockdown and InCombatLockdown() then return false, "Meter layout choices are available outside combat." end
-    if not FluxBlizzardMeter or not FluxBlizzardMeter.ApplyRequestedTypes then return false, "Blizzard meter settings are unavailable." end
     FluxMeterLayout.CancelPendingWork()
+    if not FluxMeterLayout.IsBlizzardBackend() then ScheduleReembed(); return true end
+    if not FluxBlizzardMeter or not FluxBlizzardMeter.ApplyRequestedTypes then return false, "Blizzard meter settings are unavailable." end
+    if InCombatLockdown and InCombatLockdown() then ReembedQuiet(); return true end
     local waiting = FluxBlizzardMeter.IsMeterReady and not FluxBlizzardMeter:IsMeterReady()
     if waiting and FluxBlizzardMeter.QueueUserLayoutApply then FluxBlizzardMeter:QueueUserLayoutApply() end
     if FluxWindowFrame and FluxWindowFrame.GetActiveTab and FluxWindowFrame.SwitchToTab
@@ -1409,40 +1437,67 @@ function FluxMeterLayout.CommitUserLayout()
     return ok, reason
 end
 
+local function NativePaneDisplay(layout, row, index, slot)
+    if slot and slot.kind == "blizzard" and FluxBlizzardMeter and FluxBlizzardMeter.GetPaneDisplay then
+        return FluxBlizzardMeter:GetPaneDisplay(layout.id, row, index, slot.damageMeterType)
+    end
+end
+
+local function PreviewSlotLabel(layout, row, index, slot)
+    local label = FluxMeterLayout.SlotShortLabel(slot)
+    local shown, actual, setupOnStartup = NativePaneDisplay(layout, row, index, slot)
+    if shown == false then return label .. (setupOnStartup and "\nAfter reload" or "\nAdd Blizzard window") end
+    if actual and actual ~= slot.damageMeterType then return label .. "\nLive: " .. BlizzardTypeName(actual) end
+    return label
+end
+
 function FluxMeterLayout.GetPickerGroups(row, index)
     local groups = FluxMeterLayout.BuildCatalog()
     if not FluxMeterLayout.IsBlizzardBackend() then return groups end
     local layout = FluxMeterLayout.GetWorkingLayout()
+    row, index = row or "top", index or 1
     local list = row == "bottom" and layout.bottomSlots or layout.topSlots
-    local selected = list and list[index or 1]
+    local selected = list and list[index]
+    local selectedThreat = FluxMeterLayout.IsThreatSlot(selected)
+    local canChooseNative = selected and (not selectedThreat or #layout.topSlots + #layout.bottomSlots <= BLIZZARD_MAX_PANES)
     local nativeGroups = {}
-    if selected and not FluxMeterLayout.IsThreatSlot(selected) then
-        local choices = FluxBlizzardMeter and FluxBlizzardMeter.GetNativeTypeChoices
-            and FluxBlizzardMeter:GetNativeTypeChoices(row or "top", index or 1) or {}
-        for _, group in ipairs(choices) do
-            for _, item in ipairs(group.items) do item.icon = BlizzardTypeIcon(item.nativeType) end
+    local threatGroup
+    for _, group in ipairs(groups) do
+        if group.items[1] and FluxMeterLayout.IsThreatSlot(group.items[1].slot) then
+            threatGroup = { label = "FluxUI", items = group.items }
+        elseif canChooseNative and #group.items > 0 then
+            -- Layout requests use the supported type catalog while Blizzard owns native selections.
+            for _, item in ipairs(group.items) do item.nativeType = item.slot.damageMeterType end
             nativeGroups[#nativeGroups + 1] = group
         end
+    end
+    local displayed, _, setupOnStartup = NativePaneDisplay(layout, row, index, selected)
+    if displayed == false then
+        nativeGroups[#nativeGroups + 1] = {
+            label = "Blizzard setup",
+            emptyHint = setupOnStartup and "Applies on reload\nor next login."
+                or "Meter settings\n→ " .. (DAMAGE_METER_SHOW_NEW_WINDOW or "New Window"),
+        }
+    elseif selected and not selectedThreat then
         nativeGroups[#nativeGroups + 1] = { label = "Window options", items = {
             { label = "Blizzard type menu...", nativeMenu = "type" },
             { label = "Combat session...", nativeMenu = "session" },
             { label = "Window settings...", nativeMenu = "settings" },
         } }
     end
-    for _, group in ipairs(groups) do
-        local plugins = {}
-        for _, item in ipairs(group.items or {}) do
-            if FluxMeterLayout.IsThreatSlot(item.slot) then plugins[#plugins + 1] = item end
-        end
-        if #plugins > 0 then nativeGroups[#nativeGroups + 1] = { label = "FluxUI", items = plugins } end
-    end
-    if FluxMeterLayout.IsThreatSlot(selected) then
-        local canReplace = #(layout.topSlots or {}) + #(layout.bottomSlots or {}) <= BLIZZARD_MAX_PANES
-        nativeGroups[#nativeGroups + 1] = { label = "Blizzard meter", items = canReplace and {
-            { label = "Use native meter", slot = BlizzardSlot(DefaultDamageMeterType()) },
-        } or {}, emptyHint = "Blizzard supports three windows." }
+    if selectedThreat and threatGroup then
+        nativeGroups[#nativeGroups + 1] = { label = "Move FluxUI Threat", emptyHint = "Select another pane, then choose Threat." }
+    elseif threatGroup then
+        nativeGroups[#nativeGroups + 1] = threatGroup
     end
     return nativeGroups
+end
+
+local function EditorSubtitle(embedded)
+    if FluxMeterLayout.IsBlizzardBackend() then
+        return FluxMeterLayout.HasStandaloneThreat() and "Up to 3 Blizzard panes + FluxUI Threat" or "Up to 3 Blizzard panes"
+    end
+    return embedded and "edit in options · drag bars to resize" or "presets · custom layouts · drag to split"
 end
 
 local function ExitEditor()
@@ -1494,7 +1549,7 @@ local function PaintMiniPreview(host, layout, withIcons)
             })
             cell.icon = cell:CreateTexture(nil, "ARTWORK")
             cell.icon:SetPoint("CENTER", 0, 4)
-            cell.label = cell:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            cell.label = (_G.FluxThemeText or cell.CreateFontString)(cell, nil, "OVERLAY", "GameFontHighlightSmall")
             cell.label:SetPoint("BOTTOM", 0, 2)
             if cell.label.SetTextScale then cell.label:SetTextScale(0.65) end
             host._cells[idx] = cell
@@ -1563,7 +1618,7 @@ local function MakePanel(parent, titleText)
     hdr:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
     hdr:SetBackdropColor(0.14, 0.14, 0.18, 1)
 
-    local title = hdr:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local title = (_G.FluxThemeText or hdr.CreateFontString)(hdr, nil, "OVERLAY", "GameFontNormal")
     title:SetPoint("LEFT", 8, 0)
     title:SetText(titleText or "")
     panel.header = hdr
@@ -1632,8 +1687,6 @@ local function EnsureEditor()
             self:SetPropagateKeyboardInput(true)
         end
     end)
-    f:SetScript("OnHide", function() editorActive = false end)
-
     -- Title bar
     local titleBar = CreateFrame("Frame", nil, f, "BackdropTemplate")
     titleBar:SetPoint("TOPLEFT", 1, -1)
@@ -1651,16 +1704,14 @@ local function EnsureEditor()
     brandIcon:SetPoint("LEFT", 10, 0)
     brandIcon:SetTexture("Interface\\Icons\\Ability_DualWield")
 
-    local title = titleBar:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    local title = (_G.FluxThemeText or titleBar.CreateFontString)(titleBar, nil, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("LEFT", brandIcon, "RIGHT", 8, 0)
     title:SetText("Meter Layout")
     title:SetTextColor(1, 0.86, 0.45)
 
-    local subtitle = titleBar:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local subtitle = (_G.FluxThemeText or titleBar.CreateFontString)(titleBar, nil, "OVERLAY", "GameFontDisableSmall")
     subtitle:SetPoint("LEFT", title, "RIGHT", 10, 0)
-    subtitle:SetText((FluxMeterLayout.IsBlizzardBackend and FluxMeterLayout.IsBlizzardBackend())
-        and "blizzard · max 3 panes · drag to split"
-        or "presets · custom layouts · drag to split")
+    subtitle:SetText(EditorSubtitle(false))
 
     local doneBtn = CreateFrame("Button", nil, titleBar, "UIPanelButtonTemplate")
     doneBtn:SetSize(70, 24)
@@ -1766,11 +1817,10 @@ local function EnsureEditor()
     tabUser:SetScript("OnClick", function() f.libTab = "user"; f:Refresh() end)
 
     -- CENTER: canvas panel (sized around 1:1 Flux window preview)
-    local canvas = MakePanel(f, "Layout canvas · 1:1 Flux window")
+    local canvas = MakePanel(f, "Layout preview · Flux window size")
     canvas:SetPoint("TOPLEFT", libPanel, "TOPRIGHT", 10, 0)
     canvas:SetPoint("BOTTOM", f, "BOTTOM", 0, 10)
     canvas:SetWidth(CANVAS_PAD_X + previewW + CANVAS_PAD_X)
-    canvas.title:SetText("Layout canvas · 1:1 Flux window")
 
     local struct = CreateFrame("Frame", nil, canvas)
     struct:SetPoint("TOPLEFT", 8, -28)
@@ -1787,7 +1837,7 @@ local function EnsureEditor()
         })
         b:SetBackdropColor(0.16, 0.16, 0.2, 1)
         b:SetBackdropBorderColor(0.35, 0.35, 0.4, 1)
-        b.label = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        b.label = (_G.FluxThemeText or b.CreateFontString)(b, nil, "OVERLAY", "GameFontHighlightSmall")
         b.label:SetPoint("CENTER")
         b.label:SetText(label)
         b:SetScript("OnEnter", function(self)
@@ -1809,14 +1859,14 @@ local function EnsureEditor()
         return b
     end
 
-    local topLabel = struct:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local topLabel = (_G.FluxThemeText or struct.CreateFontString)(struct, nil, "OVERLAY", "GameFontDisableSmall")
     topLabel:SetPoint("TOPLEFT", 0, 0)
     topLabel:SetText("Top row")
     local t1 = Chip(struct, "Top 1"); t1:SetPoint("TOPLEFT", 52, 2)
     local t2 = Chip(struct, "Top 2"); t2:SetPoint("LEFT", t1, "RIGHT", 4, 0)
     local t3 = Chip(struct, "Top 3"); t3:SetPoint("LEFT", t2, "RIGHT", 4, 0)
 
-    local botLabel = struct:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local botLabel = (_G.FluxThemeText or struct.CreateFontString)(struct, nil, "OVERLAY", "GameFontDisableSmall")
     botLabel:SetPoint("TOPLEFT", 0, -28)
     botLabel:SetText("Bottom")
     local b0 = Chip(struct, "No Bot"); b0:SetPoint("TOPLEFT", 52, -26)
@@ -1827,30 +1877,30 @@ local function EnsureEditor()
 
     t1:SetScript("OnClick", function()
         if FluxMeterLayout.CanSetTopColCount and not FluxMeterLayout.CanSetTopColCount(1) then return end
-        FluxMeterLayout.SetTopColCount(1); FluxMeterLayout.CommitUserLayout(); f:Refresh()
+        if FluxMeterLayout.SetTopColCount(1) then FluxMeterLayout.CommitUserLayout(); f:Refresh() end
     end)
     t2:SetScript("OnClick", function()
         if FluxMeterLayout.CanSetTopColCount and not FluxMeterLayout.CanSetTopColCount(2) then return end
-        FluxMeterLayout.SetTopColCount(2); FluxMeterLayout.CommitUserLayout(); f:Refresh()
+        if FluxMeterLayout.SetTopColCount(2) then FluxMeterLayout.CommitUserLayout(); f:Refresh() end
     end)
     t3:SetScript("OnClick", function()
         if FluxMeterLayout.CanSetTopColCount and not FluxMeterLayout.CanSetTopColCount(3) then return end
-        FluxMeterLayout.SetTopColCount(3); FluxMeterLayout.CommitUserLayout(); f:Refresh()
+        if FluxMeterLayout.SetTopColCount(3) then FluxMeterLayout.CommitUserLayout(); f:Refresh() end
     end)
     b0:SetScript("OnClick", function()
-        FluxMeterLayout.SetBottomColCount(0); FluxMeterLayout.CommitUserLayout(); f:Refresh()
+        if FluxMeterLayout.SetBottomColCount(0) then FluxMeterLayout.CommitUserLayout(); f:Refresh() end
     end)
     b1:SetScript("OnClick", function()
         if FluxMeterLayout.CanSetBottomColCount and not FluxMeterLayout.CanSetBottomColCount(1) then return end
-        FluxMeterLayout.SetBottomColCount(1); FluxMeterLayout.CommitUserLayout(); f:Refresh()
+        if FluxMeterLayout.SetBottomColCount(1) then FluxMeterLayout.CommitUserLayout(); f:Refresh() end
     end)
     b2:SetScript("OnClick", function()
         if FluxMeterLayout.CanSetBottomColCount and not FluxMeterLayout.CanSetBottomColCount(2) then return end
-        FluxMeterLayout.SetBottomColCount(2); FluxMeterLayout.CommitUserLayout(); f:Refresh()
+        if FluxMeterLayout.SetBottomColCount(2) then FluxMeterLayout.CommitUserLayout(); f:Refresh() end
     end)
     b3:SetScript("OnClick", function()
         if FluxMeterLayout.CanSetBottomColCount and not FluxMeterLayout.CanSetBottomColCount(3) then return end
-        FluxMeterLayout.SetBottomColCount(3); FluxMeterLayout.CommitUserLayout(); f:Refresh()
+        if FluxMeterLayout.SetBottomColCount(3) then FluxMeterLayout.CommitUserLayout(); f:Refresh() end
     end)
 
     local bigPreview = CreateFrame("Frame", nil, canvas, "BackdropTemplate")
@@ -1866,16 +1916,16 @@ local function EnsureEditor()
     f.bigPreview = bigPreview
     f.previewBaseW, f.previewBaseH = previewW, previewH
 
-    local sizeTag = canvas:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local sizeTag = (_G.FluxThemeText or canvas.CreateFontString)(canvas, nil, "OVERLAY", "GameFontDisableSmall")
     sizeTag:SetPoint("TOP", bigPreview, "BOTTOM", 0, -6)
     sizeTag:SetText(string.format("%d × %d px (Flux window)", previewW, previewH))
     f.sizeTag = sizeTag
 
-    local hint = canvas:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local hint = (_G.FluxThemeText or canvas.CreateFontString)(canvas, nil, "OVERLAY", "GameFontDisableSmall")
     hint:SetPoint("BOTTOMLEFT", 10, 10)
     hint:SetPoint("BOTTOMRIGHT", -10, 10)
     hint:SetJustifyH("LEFT")
-    hint:SetText("Preview is 1:1 with Flux window · click a pane · drag bars to resize")
+    hint:SetText("Click a pane to edit · drag dividers to resize")
     f.slotButtons = { top = {}, bottom = {} }
     for _, row in ipairs({ "top", "bottom" }) do
         for i = 1, MAX_COLS do
@@ -1889,7 +1939,7 @@ local function EnsureEditor()
             btn.icon = btn:CreateTexture(nil, "ARTWORK")
             btn.icon:SetSize(28, 28)
             btn.icon:SetPoint("TOP", 0, -10)
-            btn.label = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            btn.label = (_G.FluxThemeText or btn.CreateFontString)(btn, nil, "OVERLAY", "GameFontHighlightSmall")
             btn.label:SetPoint("TOP", btn.icon, "BOTTOM", 0, -4)
             btn.label:SetPoint("LEFT", 4, 0)
             btn.label:SetPoint("RIGHT", -4, 0)
@@ -1930,6 +1980,7 @@ local function EnsureEditor()
         f._dragging = nil
         f._dragRow = nil
         f._dragSplit = nil
+        f._dragLayout = nil
         f:SetScript("OnUpdate", nil)
         if f.heightHandle and f.heightHandle.tex then
             f.heightHandle.tex:SetColorTexture(0.35, 0.8, 1, 0.95)
@@ -1945,12 +1996,18 @@ local function EnsureEditor()
         FlushLiveGeometry()
     end
 
+    f:SetScript("OnHide", function()
+        editorActive = false
+        EndSplitterDrag()
+    end)
+
     local function BeginSplitterDrag(kind, row, splitIndex)
         f._dragging = kind
         f._dragRow = row
         f._dragSplit = splitIndex
+        f._dragLayout = workingLayout
         f:SetScript("OnUpdate", function()
-            if not IsMouseButtonDown("LeftButton") then
+            if not IsMouseButtonDown("LeftButton") or workingLayout ~= f._dragLayout then
                 EndSplitterDrag()
                 return
             end
@@ -1959,6 +2016,7 @@ local function EnsureEditor()
             local mx, my, left, top, width, height = CursorInPreview()
             if not mx then return end
             local pad = PREVIEW_PAD
+            local changed
 
             if f._dragging == "col" then
                 local slots = (f._dragRow == "top") and lay.topSlots or lay.bottomSlots
@@ -1981,7 +2039,7 @@ local function EnsureEditor()
                 local leftFrac = math.max(COL_FRAC_MIN, math.min(available - COL_FRAC_MIN, (mx - bandLeft) / usable))
                 fracs[splitIndex] = leftFrac
                 fracs[splitIndex + 1] = available - leftFrac
-                FluxMeterLayout.SetColFracs(f._dragRow, fracs)
+                changed = FluxMeterLayout.SetColFracs(f._dragRow, fracs)
             elseif f._dragging == "row" then
                 local botN = #(lay.bottomSlots or {})
                 if botN < 1 then return end
@@ -1989,11 +2047,13 @@ local function EnsureEditor()
                 local innerH = height - pad * 3
                 if innerH < 1 then return end
                 local y = innerTop - my
-                FluxMeterLayout.SetTopRowFrac(y / innerH)
+                changed = FluxMeterLayout.SetTopRowFrac(y / innerH)
             end
 
-            f:RefreshCanvas()
-            PushLiveGeometry()
+            if changed then
+                f:RefreshCanvas()
+                PushLiveGeometry()
+            end
         end)
     end
 
@@ -2091,7 +2151,7 @@ local function EnsureEditor()
                 row.icon = row:CreateTexture(nil, "ARTWORK")
                 row.icon:SetSize(16, 16)
                 row.icon:SetPoint("LEFT", 4, 0)
-                row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+                row.label = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontHighlightSmall")
                 row.label:SetPoint("LEFT", row.icon, "RIGHT", 4, 0)
                 row.label:SetPoint("RIGHT", -3, 0)
                 row.label:SetJustifyH("LEFT")
@@ -2160,7 +2220,8 @@ local function EnsureEditor()
                     yOff = yOff + 23
                 end
             else
-                local empty = takeRow(20)
+                local height = group.emptyHint and 36 or 20
+                local empty = takeRow(height)
                 empty:SetBackdropColor(0.1, 0.1, 0.1, 1)
                 empty:SetBackdropBorderColor(0.15, 0.15, 0.15, 1)
                 empty.icon:Hide()
@@ -2169,7 +2230,7 @@ local function EnsureEditor()
                 empty:SetScript("OnClick", nil)
                 empty:ClearAllPoints()
                 empty:SetPoint("TOPLEFT", 0, -yOff)
-                yOff = yOff + 22
+                yOff = yOff + height + 2
             end
         end
         for i = rowIdx + 1, #child._rows do child._rows[i]:Hide() end
@@ -2208,7 +2269,7 @@ local function EnsureEditor()
             thumb._w, thumb._h = 56, 38
             btn.thumb = thumb
             PaintMiniPreview(thumb, thumbLayout, true)
-            local text = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            local text = (_G.FluxThemeText or btn.CreateFontString)(btn, nil, "OVERLAY", "GameFontHighlightSmall")
             text:SetPoint("TOPLEFT", thumb, "TOPRIGHT", 6, -4)
             text:SetPoint("BOTTOMRIGHT", -4, 4)
             text:SetJustifyH("LEFT")
@@ -2223,7 +2284,7 @@ local function EnsureEditor()
         if self.libTab == "user" then
             if #userLayouts == 0 then
                 if not self.emptyUserLabel then
-                    self.emptyUserLabel = self.libChild:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+                    self.emptyUserLabel = (_G.FluxThemeText or self.libChild.CreateFontString)(self.libChild, nil, "OVERLAY", "GameFontDisable")
                     self.emptyUserLabel:SetPoint("TOPLEFT", 4, -8)
                     self.emptyUserLabel:SetWidth(160)
                     self.emptyUserLabel:SetJustifyH("LEFT")
@@ -2333,7 +2394,7 @@ local function EnsureEditor()
                 -- Skip icon churn while dragging for smoother splits.
                 if not self._dragging then
                     ApplyIconToTexture(btn.icon, slots[i], math.min(32, math.max(18, rowH * 0.35)))
-                    btn.label:SetText(FluxMeterLayout.SlotShortLabel(slots[i]))
+                    btn.label:SetText(PreviewSlotLabel(lay, row, i, slots[i]))
                 end
                 btn:EnableMouse(not self._dragging)
                 btn:Show()
@@ -2394,13 +2455,14 @@ local function EnsureEditor()
             end
         end
 
-        self:RefreshCanvas()
-
-        local list = (self.selectedRow == "top") and lay.topSlots or lay.bottomSlots
-        if not list or #list < 1 or self.selectedIndex > #list then
+        local list = self.selectedRow == "bottom" and lay.bottomSlots or lay.topSlots
+        if not list or #list < 1 then
             self.selectedRow, self.selectedIndex = "top", 1
             list = lay.topSlots
+        else
+            self.selectedIndex = math.min(self.selectedIndex or 1, #list)
         end
+        self:RefreshCanvas()
 
         local selSlot = list and list[self.selectedIndex]
         if selSlot then
@@ -2440,11 +2502,7 @@ local function RestoreStandaloneChrome(editor)
         editor.doneBtn:Show()
     end
     if editor.subtitle then
-        if FluxMeterLayout.IsBlizzardBackend and FluxMeterLayout.IsBlizzardBackend() then
-            editor.subtitle:SetText("blizzard · max 3 panes · drag to split")
-        else
-            editor.subtitle:SetText("presets · custom layouts · drag to split")
-        end
+        editor.subtitle:SetText(EditorSubtitle(false))
     end
     editor:SetScript("OnKeyDown", function(self, key)
         if key == "ESCAPE" then
@@ -2470,7 +2528,6 @@ end
 --- Mount the meter layout editor inside an AceGUI / options host frame.
 function FluxMeterLayout.AttachToHost(host)
     if not host then return nil end
-    loadedBackend = nil -- force reload for current backend when opening options
     LoadLibrary()
     local editor = EnsureEditor()
     if not editor then return nil end
@@ -2508,11 +2565,7 @@ function FluxMeterLayout.AttachToHost(host)
         editor.doneBtn:Hide()
     end
     if editor.subtitle then
-        if FluxMeterLayout.IsBlizzardBackend and FluxMeterLayout.IsBlizzardBackend() then
-            editor.subtitle:SetText("blizzard · max 3 panes · edit in options")
-        else
-            editor.subtitle:SetText("edit in options · drag bars to resize")
-        end
+        editor.subtitle:SetText(EditorSubtitle(true))
     end
     editorActive = true
     editor:Show()

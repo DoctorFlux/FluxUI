@@ -1,5 +1,8 @@
 # Idle follow-up — 23 October 2026
 
+The [24 November idle audit](PASSIVE_IDLE_2026-11-24.md) covers the later
+120-versus-190 FPS report and current candidate.
+
 This continues the [idle investigation](45-idle-performance.md). It preserves all features and settings; the remaining FPS difference is not yet resolved.
 
 The latest [Retail capture and shared trinket/tier changes](52-retail-idle-hotspots.md) identify two further source-supported targets. The new deterministic controls preserve frame-synchronous input and live item usability. Repeated native profiling records lower CPU readings without an FPS improvement; the wider gap remains unresolved.

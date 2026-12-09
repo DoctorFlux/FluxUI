@@ -87,6 +87,11 @@ function Action.IsEquipped(slot)
 	return _IsEquippedAction(slot)
 end
 
+local function ReadChargeFields(chargeInfo)
+	return chargeInfo.currentCharges, chargeInfo.maxCharges, chargeInfo.cooldownStartTime,
+		chargeInfo.cooldownDuration, chargeInfo.chargeModRate
+end
+
 -- Midnight C_ActionBar.GetActionCharges returns a SpellChargeInfo table.
 -- Classic GetActionCharges returns current, max, start, duration, chargeModRate.
 -- Pass values through (including secrets / duration objects). Do not compare here.
@@ -94,9 +99,7 @@ function Action.UnpackCharges(a, b, c, d, e, f)
 	if type(a) == "table" then
 		-- isActive is NeverSecret. Charge counts / start / duration may be.
 		local chargeActive = a.isActive
-		local ok, cur, maxC, start, duration, rate = pcall(function()
-			return a.currentCharges, a.maxCharges, a.cooldownStartTime, a.cooldownDuration, a.chargeModRate
-		end)
+		local ok, cur, maxC, start, duration, rate = pcall(ReadChargeFields, a)
 		if ok then
 			return cur, maxC, start, duration, rate, chargeActive
 		end
@@ -341,18 +344,18 @@ local COLLECTORS = {
 	"ActionBarButtonUpdateFrame",
 }
 
---- Forever gamepad buttons share these collectors. Addon tinsert/nil taints
---- frames, then UpdatePressAndHoldAction taints UseAction on every click.
+--- Modern Flux surfaces use the art template and stay outside the native
+--- collectors. Keep Blizzard's protected slot and cooldown dispatch intact.
 local function LeaveBlizzardCollector()
 	local C = Flux.Client
-	return C and (C.isCamelot or C.isForever) and true or false
+	return C and (C.isCamelot or C.isForever or (C.isRetail and C.isPostDF)) and true or false
 end
 
 function Action.LeaveBlizzardCollector()
 	return LeaveBlizzardCollector()
 end
 
---- Forever strip hosts use the art-only base template. Temporarily replacing
+--- Modern strip hosts use the art-only base template. Temporarily replacing
 --- RegisterFrame taints that method even after restoring the original value.
 function Action.WithRegistrationSuppressed(fn)
 	return fn()

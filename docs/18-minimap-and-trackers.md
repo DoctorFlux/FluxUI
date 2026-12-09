@@ -126,6 +126,8 @@ Late addon/frame creation is handled by addon events and Questie's real updates;
 
 Map embedding/tab selection belongs to Flux Window; placement and surrounding tracker geometry use Layout/General settings. The minimap action strip is per character. Questie is detected automatically. Exact settings and commands are indexed in [options](26-options-map.md) and [commands](31-commands-and-bindings.md).
 
+Pooled Questie overlay visibility and native timer anchors are checked against live frame state on refresh. Recycled rows and changed timer geometry are restored while settled updates skip the duplicate writes. [Questie overlay and quest timer refreshes](PERFORMANCE_REVIEW_2026-12-05.md#questie-overlay-and-quest-timer-refreshes)
+
 Test normal→embedded→other-tab→restored transitions, resizing/scale, combat entry/exit with pending positions, minimap ping/zoom, difficulty/mail/queue indicators, zone text overflow, saved actions above and below slot 15, both optional side starts/columns/combat hiding, long/empty objective lists, late tracker load, collapse/expand, timers, Questie absent/present and Forever's first login/level-up. Source hooks and mock layout tests do not establish live taint safety.
 
 ## Tracker ownership and combat flow

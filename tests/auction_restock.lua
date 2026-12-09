@@ -409,11 +409,13 @@ local function queuedAuctionFixture(legacy, syndicator, requestedItem)
     local entry = {kind = "auction", jobId = 31, id = "materials:777", planRevision = 8,
         itemID = itemID, quantity = 6, maxUnitPrice = 100, maxTotalPrice = 400}
     local qty, ok, result = 4
-    local function authorize(scope, quantity, total)
+    local function authorize(scope, quantity, total, exact)
         check(scope.jobId == 31 and scope.id == entry.id and scope.itemID == itemID,
             "owner validates the exact job and SKU")
-        return authorized and scope.planRevision == entry.planRevision and quantity <= 4
-            and (not total or total <= 400)
+        return authorized and scope.planRevision == entry.planRevision
+            and (quantity <= 4 or (scope.allowSurplus == true or scope.craftingOrder == true)
+                and exact and exact.allowSurplus == true)
+            and (scope.craftingOrder == true or not total or total <= 400)
     end
     local function observe(phase, receipt)
         if phase == "state" then
@@ -434,6 +436,124 @@ local function queuedAuctionFixture(legacy, syndicator, requestedItem)
         return ok, result
     end, function(value) authorized = value end, function(quantity, explicit)
         return A.PrepareLogistics(entry, quantity or 4, authorize, observe, explicit)
+    end
+end
+
+do
+    local function page(first)
+        local rows = {first}
+        for index = 2, 50 do rows[index] = {quantity = 8, total = 100, owned = true} end
+        return rows
+    end
+
+    local A, st, _, itemID, entry, receipts, press, _, prepare = queuedAuctionFixture(true)
+    entry.allowSurplus = true
+    st.pages = {
+        [0] = page({itemID = itemID, quantity = 5, total = 250}),
+        [1] = {{itemID = itemID, quantity = 3, total = 180}},
+    }
+    st.total = 51
+    check(prepare(4, true), "explicit Classic search starts with excess allowed")
+    st.emit("AUCTION_ITEM_LIST_UPDATE")
+    check(st.page == 1 and A.GetLogisticsState(entry, 4) == "searching" and not st.calls.buyStack,
+        "oversized page-zero lot waits until fitting listings on later pages are checked")
+    st.emit("AUCTION_ITEM_LIST_UPDATE")
+    local state, _, quote = A.GetLogisticsState(entry, 4)
+    check(state == "ready" and quote.quantity == 3 and not quote.allowSurplus,
+        "a more expensive fitting lot still takes priority over an oversized lot")
+
+    A, st, _, itemID, entry, receipts, press, _, prepare = queuedAuctionFixture(true)
+    entry.allowSurplus = true
+    st.pages = {
+        [0] = page({itemID = itemID, quantity = 5, total = 300}),
+        [1] = {{itemID = itemID, quantity = 6, total = 160}},
+    }
+    st.total = 51
+    check(prepare(4, true), "explicit Classic review can search for one surplus stack")
+    st.emit("AUCTION_ITEM_LIST_UPDATE")
+    st.emit("AUCTION_ITEM_LIST_UPDATE")
+    check(st.page == 0 and A.GetLogisticsState(entry, 4) == "searching",
+        "refresh the page of the smallest oversized lot after ruling out fitting lots")
+    st.emit("AUCTION_ITEM_LIST_UPDATE")
+    state, _, quote = A.GetLogisticsState(entry, 4)
+    check(state == "ready" and quote.quantity == 5 and quote.totalCopper == 300 and quote.allowSurplus == true,
+        "exact display quote contains the real single-stack quantity and copper")
+    check(#receipts == 0 and not st.calls.buyStack, "review alone does not submit a bid")
+    check(press() and st.calls.buyStack == 1, "one physical press buys the exact outlined whole lot")
+    st.legacyReceipt()
+    check(#receipts == 2 and receipts[1].receipt.quantity == 5 and receipts[1].receipt.totalCopper == 300,
+        "owner reports the true purchased lot quantity for receipt and surplus handling")
+
+    for _, setting in ipairs({"strict", "automatic", "incomplete"}) do
+        A, st, _, itemID, entry, receipts, press, _, prepare = queuedAuctionFixture(true)
+        entry.allowSurplus = setting ~= "strict" or nil
+        st.offers = {{itemID = itemID, quantity = 5, total = 300}}
+        if setting == "incomplete" then
+            st.offers[2] = {itemID = itemID, quantity = 3, total = 150, complete = false}
+        end
+        check(prepare(4, setting ~= "automatic"), "search starts without purchasing a strict or unverified lot")
+        st.emit("AUCTION_ITEM_LIST_UPDATE")
+        local unavailable, reason = A.GetLogisticsState(entry, 4)
+        check(not unavailable and reason == "noOffer" and not st.calls.buyStack, setting .. " never offers excess stock")
+    end
+
+    A, st, _, itemID, entry, receipts, press, _, prepare = queuedAuctionFixture(false)
+    entry.allowSurplus = true
+    st.offers = {{itemID = itemID, quantity = 10, unitPrice = 60}}
+    check(prepare(4, true), "modern review starts normally")
+    st.emit("COMMODITY_SEARCH_RESULTS_UPDATED", itemID)
+    state, _, quote = A.GetLogisticsState(entry, 4)
+    check(state == "ready" and quote.quantity == 4 and not quote.allowSurplus,
+        "modern commodity quote remains capped at the requested quantity")
+end
+
+do
+    local A, st, _, itemID, entry, receipts, press, _, prepare = queuedAuctionFixture(true)
+    entry.craftingOrder = true
+    local firstPage = {
+        {itemID = itemID, quantity = 10, total = 700},
+        {itemID = itemID, quantity = 12, total = 840},
+    }
+    for index = 3, 50 do firstPage[index] = {itemID = itemID, quantity = 8, total = 100, owned = true} end
+    st.pages = {
+        [0] = firstPage,
+        [1] = {{itemID = itemID, quantity = 4, total = 380}},
+    }
+    st.total = 51
+    check(A.SupportsLogisticsCraftingOrder and prepare(), "crafting searches have a separate auction policy")
+    st.result()
+    check(st.page == 1 and A.GetLogisticsState(entry, 4) == "searching", "crafting scans all legacy pages")
+    st.result()
+    check(st.page == 0 and A.GetLogisticsState(entry, 4) == "searching", "return to the best actual legacy listing")
+    st.result()
+    local state, _, quote = A.GetLogisticsState(entry, 4)
+    check(state == "ready" and quote.quantity == 10 and quote.totalCopper == 700 and quote.allowSurplus == true,
+        "the lowest unit cost wins over a fitting lot and equal-unit excess is minimized")
+    check(#receipts == 0 and not st.calls.buyStack, "crafting price search alone never spends gold")
+    check(press() and st.calls.buyStack == 1, "one click buys the shown legacy crafting stack")
+    st.legacyReceipt()
+    check(#receipts == 2 and receipts[1].receipt.quantity == 10 and receipts[1].receipt.totalCopper == 700,
+        "the receipt keeps the real surplus quantity and actual price")
+
+    for _, changed in ipairs({true, false}) do
+        A, st, _, itemID, entry, receipts, press, _, prepare = queuedAuctionFixture(false)
+        entry.craftingOrder = true
+        entry.maxUnitPrice, entry.maxTotalPrice = nil, nil
+        st.offers = {{itemID = itemID, quantity = 10, unitPrice = 200}}
+        check(prepare(), "modern crafting can find an offer without an estimate")
+        st.result()
+        state, _, quote = A.GetLogisticsState(entry, 4)
+        check(state == "ready" and quote.quantity == 4 and quote.totalCopper == 800 and not quote.allowSurplus,
+            "a modern craft quote is for the exact shortage at today's price")
+        st.syncQuote, st.syncSuccess = changed and {201, 804} or {200, 800}, true
+        local bought = press()
+        if changed then
+            check(not bought and st.calls.quote == 1 and not st.calls.confirm and #receipts == 0,
+                "a native quote different from the displayed price cannot spend gold")
+        else
+            check(bought and st.calls.confirm == 1 and #receipts == 2 and receipts[2].receipt.quantity == 4
+                and receipts[2].receipt.totalCopper == 800, "the matching modern quote buys the exact shown quantity")
+        end
     end
 end
 

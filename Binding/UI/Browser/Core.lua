@@ -602,6 +602,7 @@ local function EntryStatus(entry)
 end
 
 local function PassesFilter(entry)
+    if S.filter == "all" then return true end
     local status, _, customized = EntryStatus(entry)
     if S.filter == "unbound" then
         return status == "unbound"
@@ -623,16 +624,18 @@ end
 local function PassesSearch(entry)
     local q = (S.search or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
     if q == "" then return true end
-    local name = (entry.name or ""):lower()
+    local match = (entry.name or ""):lower():find(q, 1, true)
+    if match then return match end
     local _, subtitle = EntryStatus(entry)
-    local sub = (subtitle or ""):lower()
+    match = (subtitle or ""):lower():find(q, 1, true)
+    if match then return match end
     local bar = ""
     if entry.barSlots then
         for i = 1, #entry.barSlots do
             bar = bar .. " " .. tostring(entry.barSlots[i])
         end
     end
-    return name:find(q, 1, true) or sub:find(q, 1, true) or bar:find(q, 1, true)
+    return (bar:find(q, 1, true))
 end
 
 --- Respec profile.bars when previewing a profile that saved bars; otherwise nil (= live bars).
@@ -930,7 +933,7 @@ local function MakeRow(parent, entry, y, opts)
         chev:RegisterForClicks("LeftButtonUp")
         chev:EnableMouse(true)
         chev:SetFrameLevel((row:GetFrameLevel() or 1) + 5)
-        local chevFS = chev:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        local chevFS = (_G.FluxThemeText or chev.CreateFontString)(chev, nil, "OVERLAY", "GameFontNormal")
         chevFS:SetAllPoints()
         chevFS:SetJustifyH("CENTER")
         chevFS:SetText(flyoutOpen and "-" or "+")
@@ -971,7 +974,7 @@ local function MakeRow(parent, entry, y, opts)
         icon:SetVertexColor(1, 1, 1)
     end
 
-    local nameFS = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local nameFS = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontHighlightSmall")
     nameFS:SetPoint("TOPLEFT", icon, "TOPRIGHT", 4, 1)
     nameFS:SetPoint("RIGHT", row, "RIGHT", -4, 0)
     nameFS:SetJustifyH("LEFT")
@@ -991,7 +994,7 @@ local function MakeRow(parent, entry, y, opts)
     end
     nameFS:SetText(title)
 
-    local subFS = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local subFS = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontDisableSmall")
     subFS:SetPoint("BOTTOMLEFT", icon, "BOTTOMRIGHT", 4, 0)
     subFS:SetPoint("RIGHT", row, "RIGHT", -4, 0)
     subFS:SetJustifyH("LEFT")
@@ -1026,7 +1029,7 @@ local function MakeGroupHeader(parent, groupName, groupIcon, y, count)
     hdr:SetSize(math.max((S.listWidth or LIST_W) - 12, 40), HEADER_H)
     hdr:SetPoint("TOPLEFT", parent, "TOPLEFT", 2, y)
 
-    local toggle = hdr:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local toggle = (_G.FluxThemeText or hdr.CreateFontString)(hdr, nil, "OVERLAY", "GameFontNormal")
     toggle:SetPoint("LEFT", 2, 0)
     toggle:SetText(collapsed and "+" or "-")
     toggle:SetWidth(12)
@@ -1036,7 +1039,7 @@ local function MakeGroupHeader(parent, groupName, groupIcon, y, count)
     icon:SetPoint("LEFT", toggle, "RIGHT", 2, 0)
     icon:SetTexture(groupIcon or 134400)
 
-    local fs = hdr:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local fs = (_G.FluxThemeText or hdr.CreateFontString)(hdr, nil, "OVERLAY", "GameFontNormal")
     fs:SetPoint("LEFT", icon, "RIGHT", 4, 0)
     fs:SetPoint("RIGHT", hdr, "RIGHT", -4, 0)
     fs:SetJustifyH("LEFT")
@@ -1155,8 +1158,19 @@ local function ExtraCategoryRank(entry)
     return best or 9000
 end
 
+local function SortSubtitle(entry, subtitles)
+    local label = subtitles[entry]
+    if label == nil then
+        local _, subtitle = EntryStatus(entry)
+        label = (subtitle or ""):lower()
+        subtitles[entry] = label
+    end
+    return label
+end
+
 local function SortEntries(entries, groupName)
     local isExtra = (groupName == "Extra buttons")
+    local subtitles
     table.sort(entries, function(a, b)
         if isExtra then
             local ra, rb = ExtraCategoryRank(a), ExtraCategoryRank(b)
@@ -1165,10 +1179,9 @@ local function SortEntries(entries, groupName)
             end
         end
         if S.sortMode == "key" then
-            local _, sa = EntryStatus(a)
-            local _, sb = EntryStatus(b)
-            sa = (sa or ""):lower()
-            sb = (sb or ""):lower()
+            subtitles = subtitles or {}
+            local sa = SortSubtitle(a, subtitles)
+            local sb = SortSubtitle(b, subtitles)
             -- UNBOUND last in key sort (within the same Extra category)
             local ua = sa == "unbound" or sa:find("unbound", 1, true)
             local ub = sb == "unbound" or sb:find("unbound", 1, true)
@@ -1482,9 +1495,10 @@ function Browser.RefreshList()
     local totalH = 4
     for _, gName in ipairs(order) do
         local g = groups[gName]
-        SortEntries(g.entries, gName)
         totalH = totalH + HEADER_H
         if not IsGroupCollapsed(gName) then
+            SortEntries(g.entries, gName)
+            g.entriesSorted = true
             for i = 1, #g.entries do
                 totalH = totalH + EntryRowHeight(g.entries[i])
             end
@@ -1505,6 +1519,7 @@ function Browser.RefreshList()
         end
         y = y + MakeGroupHeader(S.listContent, gName, g.icon, y, visibleCount)
         if not IsGroupCollapsed(gName) then
+            if not g.entriesSorted then SortEntries(g.entries, gName) end
             for i = 1, #g.entries do
                 local entry = g.entries[i]
                 y = y + MakeRow(S.listContent, entry, y)
@@ -1559,7 +1574,7 @@ local function EnsureMain(parent)
     toolbar:SetPoint("TOPRIGHT", -4, -4)
     toolbar:SetHeight(48)
 
-    local sourceLabel = toolbar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local sourceLabel = (_G.FluxThemeText or toolbar.CreateFontString)(toolbar, nil, "OVERLAY", "GameFontNormalSmall")
     sourceLabel:SetPoint("TOPLEFT", 0, 0)
     sourceLabel:SetText(L["browser_source"] or "Bindings source")
 
@@ -1658,7 +1673,7 @@ local function EnsureMain(parent)
             self.hint:Show()
         end
     end)
-    local searchHint = search:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local searchHint = (_G.FluxThemeText or search.CreateFontString)(search, nil, "OVERLAY", "GameFontDisableSmall")
     searchHint:SetPoint("LEFT", 8, 0)
     searchHint:SetText(L["browser_search"] or "Search...")
     search.hint = searchHint
@@ -1686,7 +1701,7 @@ local function EnsureMain(parent)
     end)
     S.vizBtn = vizBtn
 
-    local previewNote = toolbar:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local previewNote = (_G.FluxThemeText or toolbar.CreateFontString)(toolbar, nil, "OVERLAY", "GameFontDisableSmall")
     previewNote:SetPoint("TOPRIGHT", 0, -4)
     previewNote:SetJustifyH("RIGHT")
     previewNote:SetText("")

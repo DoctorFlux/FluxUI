@@ -4,9 +4,8 @@
 -- Work on the vehicle event itself taints UIParent_ManageFramePositions
 -- (RightManagedFrameContainer:SetSize). Leftover alpha runs on the next tick.
 --
--- ActionBarButtonEventsFrame / ActionBarActionEventsFrame walk leftover
--- ActionButton1-12 and OverrideActionBarButtonN. Flux has written those
--- frames tables (nil leftovers / Sweep), so every later dispatch is tainted:
+-- Legacy collector suppression pairs with stock-button detachment.
+-- Its shared loops can otherwise hit protected calls:
 --   ACTIONBAR_SLOT_CHANGED → Update → SetAttribute (combat block)
 --   ACTIONBAR_UPDATE_COOLDOWN / SPELL_UPDATE_ICON → SetCooldown secrets
 -- PLAYER_REGEN_DISABLED loses the race with SLOT_CHANGED on the same frame,
@@ -14,6 +13,7 @@
 -- OverrideActionBar:Setup still updates those buttons from Blizzard's own
 -- UNIT_ENTERED_VEHICLE. Do not re-arm the collectors: that registration is
 -- ours and would taint Setup → ValidateActionBarTransition → SetShownBase.
+-- Retail and Forever use art-only surfaces and leave native dispatch intact.
 local addonName, ns = ...
 local Flux = ns.Flux
 
@@ -95,8 +95,8 @@ local function HoldCollectorEvents()
 	-- A fresh combat login must retain Blizzard's working input/update path
 	-- until Flux has finished its protected replacements.
 	if Bars.secureReady == false then return end
-	-- Forever's native controller must still receive possession/exit updates.
-	-- Its Flux hosts do not enter these shared collectors.
+	-- Modern hosts never enter these collectors. Keep native slot, cooldown
+	-- and possession updates for stock keyboard and gamepad controls.
 	if Flux.Action and Flux.Action.LeaveBlizzardCollector and Flux.Action.LeaveBlizzardCollector() then return end
 	local buttonEvents = _G.ActionBarButtonEventsFrame
 	if type(buttonEvents) == "table" and buttonEvents.UnregisterEvent then

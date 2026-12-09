@@ -1134,6 +1134,7 @@ local function ClearEmptyCooldown(host)
 		o.start = 0
 		o.duration = 0
 		o.enable = 0
+		o.chargeIsActive = false
 		o.skipDurationObject = true
 		FX.Apply(widget, o)
 	else
@@ -1946,7 +1947,7 @@ local function ModifierOverlay(widget, hotKey, outOfRange)
 	if overlay then
 		return overlay
 	end
-	overlay = widget:CreateFontString(nil, "OVERLAY")
+	overlay = (_G.FluxThemeText or widget.CreateFontString)(widget, nil, "OVERLAY")
 	overlay:SetFontObject("NumberFontNormalSmallGray")
 	local font = hotKey and hotKey.GetFont and hotKey:GetFont()
 	if font then
@@ -2230,6 +2231,10 @@ function Paint.UpdateAssistedHighlight(host, nextSpellId, spellQueried, highligh
 	if not spellQueried then
 		nextSpellId = A.GetAssistedHighlightSpell and A.GetAssistedHighlightSpell()
 	end
+	if type(nextSpellId) == "nil" then
+		HideAssistedHighlight(widget)
+		return
+	end
 	local cand = A.SpellForAssistedHighlight and A.SpellForAssistedHighlight(LiveSlot(host))
 	local show = nextSpellId and cand and cand ~= 0 and AssistHighlightIdsEqual(cand, nextSpellId)
 	if not show then
@@ -2364,7 +2369,7 @@ function Paint.HostIsLive(host)
 	if widget and widget._fluxAssistedCombat then
 		return true
 	end
-	return HasSlot(LiveSlot(host)) and true or false
+	return HasSlot(slot) and true or false
 end
 
 function Paint.MarkDirty(host)

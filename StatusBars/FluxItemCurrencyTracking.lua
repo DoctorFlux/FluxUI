@@ -328,7 +328,6 @@ end
 
 --- Public: resolve icon for a tracked currency item (bar + options). Requests load if missing.
 function FluxItemCurrencyTracking.GetItemIcon(itemId, opts)
-    opts = opts or {}
     itemId = tonumber(itemId)
     if not itemId or itemId < 1 then
         return ICON_FALLBACK
@@ -337,7 +336,7 @@ function FluxItemCurrencyTracking.GetItemIcon(itemId, opts)
     if tex then
         return tex
     end
-    if opts.requestLoad ~= false then
+    if not opts or opts.requestLoad ~= false then
         RequestIconLoad(itemId)
     end
     return ICON_FALLBACK
@@ -716,7 +715,10 @@ function FluxItemCurrencyTracking.LayoutGoldItemHovers(goldBar, onItemDrop)
             elseif GetItemCount then
                 c = GetItemCount(id) or 0
             end
-            table.insert(segments, { itemId = id, count = c, slot = s })
+            -- Read all counts before paint. Store each item, count and slot
+            -- together in this pass's existing staging array.
+            local n = #segments
+            segments[n + 1], segments[n + 2], segments[n + 3] = id, c, s
         end
     end
     if #segments < 1 then
@@ -727,10 +729,10 @@ function FluxItemCurrencyTracking.LayoutGoldItemHovers(goldBar, onItemDrop)
 
     content._goldBar = goldBar
     goldBar._fluxICOnItemDrop = onItemDrop
-    local x = 0
-    for k, seg in ipairs(segments) do
-        local id = seg.itemId
-        local c = seg.count
+    local x, k = 0, 0
+    for i = 1, #segments, 3 do
+        k = k + 1
+        local id, c, slot = segments[i], segments[i + 1], segments[i + 2]
         local btn = content._itemBtns[k]
         if not btn then
             btn = CreateFrame("Button", "FluxGBarIt" .. k, content)
@@ -746,7 +748,7 @@ function FluxItemCurrencyTracking.LayoutGoldItemHovers(goldBar, onItemDrop)
             btn._icon:SetSize(16, 16)
             btn._icon:SetPoint("RIGHT", btn, "RIGHT", 0, 0)
             btn._icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-            btn.countStr = btn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            btn.countStr = (_G.FluxThemeText or btn.CreateFontString)(btn, nil, "OVERLAY", "GameFontNormalSmall")
             btn.countStr:SetPoint("RIGHT", btn._icon, "LEFT", -2, 0)
             -- Flux idle FPS: install scripts once; read btn._itemId / _slotIdx / host drop fn.
             btn:SetScript("OnEnter", function(self)
@@ -812,15 +814,16 @@ function FluxItemCurrencyTracking.LayoutGoldItemHovers(goldBar, onItemDrop)
             content._itemBtns[k] = btn
         end
         btn._itemId = id
-        btn._slotIdx = seg.slot
+        btn._slotIdx = slot
         ApplyGoldBarFontToItemCount(goldBar, btn.countStr)
-        local btnW = 4 + 8 * (math.min(8, tostring(FormatNumber(c)):len() + 2)) + 18
+        local countText = FormatNumber(c)
+        local btnW = 4 + 8 * math.min(8, #countText + 2) + 18
         btnW = math.max(40, math.min(110, btnW))
         btn:SetSize(btnW, hBar)
         local tx = GetItemIconFileIDOrPath(id)
         btn._icon:SetTexture(tx)
         btn._icon:Show()
-        btn.countStr:SetText(FormatNumber(c))
+        btn.countStr:SetText(countText)
         btn:ClearAllPoints()
         btn:SetPoint("TOPLEFT", content, "TOPLEFT", x, 0)
         local lvl = (goldBar.GetFrameLevel and goldBar:GetFrameLevel() or 2) + 4

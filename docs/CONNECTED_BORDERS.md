@@ -1,5 +1,11 @@
 # Connected Flux Borders
 
+22 November. Live material changes update the cached setters for normal
+fragments and junction sprites. Reusing Type 2 fields after displaying
+Type 3 now reapplies the metal sheet and its UV slice. Desktop replays cover
+all three styles, both paint paths, and the connected player and strip.
+[Validation](validation/border-style-switch-2026-11-22.json).
+
 22 November. Rounded aura-stem cap fill stays in the base junction mesh.
 The unit fallback uses indexed branch triangles to choose its straight
 horizontal and vertical sources. A cap-fill triangle has no arm index,

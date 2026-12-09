@@ -238,7 +238,7 @@ local function ApplyCoinAndGlow(button, isJunk, showIcons, showGlow)
         if fluxIcon then
             fluxIcon:Hide()
         end
-    else
+    elseif showCoin or fluxIcon then
         fluxIcon = fluxIcon or NewIcon(button)
         fluxIcon:SetShown(showCoin)
     end

@@ -681,7 +681,7 @@ if btn then
     btn:RegisterForClicks("AnyUp")
     
     -- Free space sits on the button's bottom-right, not the inset icon.
-    local count = btn:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+    local count = (_G.FluxThemeText or btn.CreateFontString)(btn, nil, "OVERLAY", "NumberFontNormal")
     count:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -1, 1)
     count:SetJustifyH("RIGHT")
     count:SetText("")

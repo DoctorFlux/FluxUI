@@ -1,5 +1,9 @@
 # Tooltip and native meter ownership — 13 November 2026
 
+## Forever hover recurrence on 27 November
+
+Forever's evening log confirms both a failed native aura getter and a world-cursor secret color after a fresh launch. The installed update switches native aura placement to restricted widget methods and lets Blizzard attach world tooltips to the existing positioned container. Exact native anchor and layout replays pass on Lua 5.1 and 5.4. The first taint writer and live outcome remain open. [Evening evidence and installed changes](CLIENT_VALIDATION.md#forever-evening-tooltip-and-action-bar-taint).
+
 ## Secret class texture and tooltip provenance follow-up
 
 `TOOLTIP-VISUAL-FOLLOWUP-20261113` records the 20:38:00 texture error and the

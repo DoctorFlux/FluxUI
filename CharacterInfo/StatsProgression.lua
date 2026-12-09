@@ -424,10 +424,10 @@ function UIConfig:InitializeStatsFrames(leftParentFrame, rightParentFrame)
             local f = CreateFrame("Frame", nil, parent)
             f:SetSize(110, 16)
             f:EnableMouse(true)
-            f.Label = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            f.Label = (_G.FluxThemeText or f.CreateFontString)(f, nil, "OVERLAY", "GameFontNormalSmall")
             f.Label:SetPoint("LEFT", f, "LEFT", 0, 0)
             f.Label:SetJustifyH("LEFT")
-            f.Value = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            f.Value = (_G.FluxThemeText or f.CreateFontString)(f, nil, "OVERLAY", "GameFontHighlightSmall")
             f.Value:SetPoint("RIGHT", f.Label, "RIGHT", 0, 0)
             f.Value:SetJustifyH("RIGHT")
             f.OnEnterCallback = nil
@@ -436,7 +436,7 @@ function UIConfig:InitializeStatsFrames(leftParentFrame, rightParentFrame)
         local f = CreateFrame("Frame", nil, parent, "StatFrameTemplate")
         f:SetWidth(110)
         f.OnEnterCallback = f:GetScript("OnEnter")
-        f.Value = f:CreateFontString(nil, "BACKGROUND", "GameFontHighlightSmall")
+        f.Value = (_G.FluxThemeText or f.CreateFontString)(f, nil, "BACKGROUND", "GameFontHighlightSmall")
         f.Value:SetPoint("RIGHT", f.Label, "RIGHT", 0, 0)
         f.Value:SetJustifyH("RIGHT")
         return f
@@ -513,12 +513,12 @@ function UIConfig:InitializeSideStatsCategory(frameObject, accumulatedOffsetY, o
         frameObject.frames[i] = CreateFrame("Frame", nil, CSC_UIFrame.SideStatsFrame.ScrollChild, "StatFrameTemplate");
         frameObject.frames[i]:SetPoint("LEFT", CSC_UIFrame.SideStatsFrame.ScrollChild, "TOPLEFT", 50, -actualOffset);
         frameObject.frames[i]:SetWidth(140);
-        frameObject.frames[i].Value = frameObject.frames[i]:CreateFontString(nil, "BACKGROUND", "GameFontHighlightSmall");
+        frameObject.frames[i].Value = (_G.FluxThemeText or frameObject.frames[i].CreateFontString)(frameObject.frames[i], nil, "BACKGROUND", "GameFontHighlightSmall");
         frameObject.frames[i].Value:SetPoint("RIGHT", frameObject.frames[i].Label, "RIGHT", 0, 0);
         frameObject.frames[i].Value:SetJustifyH("RIGHT");
         
         if i == 1 then
-            frameObject.frames[i].Label = frameObject.frames[i]:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+            frameObject.frames[i].Label = (_G.FluxThemeText or frameObject.frames[i].CreateFontString)(frameObject.frames[i], nil, "OVERLAY", "GameFontNormal")
             frameObject.frames[i].Label:SetText(frameObject.frameLabel)
             frameObject.frames[i].Label:SetTextColor(1, 1, 1)
             frameObject.frames[i].Label:SetPoint("CENTER", 0, 0)
@@ -609,7 +609,7 @@ function UIConfig:InitializeSideStatsFrame()
     CSC_UIFrame.SideStatsFrame = CreateFrame("Frame", "CSC_SideStatsFrame", PaperDollItemsFrame, "BasicFrameTemplateWithInset");
     CSC_UIFrame.SideStatsFrame:SetSize(190, 423);
     CSC_UIFrame.SideStatsFrame:SetPoint("LEFT", PaperDollItemsFrame, "RIGHT", -30,  30);
-    CSC_UIFrame.SideStatsFrame.title = CSC_UIFrame.SideStatsFrame:CreateFontString(nil, "OVERLAY");
+    CSC_UIFrame.SideStatsFrame.title = (_G.FluxThemeText or CSC_UIFrame.SideStatsFrame.CreateFontString)(CSC_UIFrame.SideStatsFrame, nil, "OVERLAY");
     CSC_UIFrame.SideStatsFrame.title:SetFontObject("GameFontHighlight");
     CSC_UIFrame.SideStatsFrame.title:SetPoint("CENTER", CSC_UIFrame.SideStatsFrame.TitleBg, "CENTER", 0,  0);
     CSC_UIFrame.SideStatsFrame.title:SetText(module.settingsTitle);
@@ -921,28 +921,16 @@ dbLoader:SetScript("OnEvent", dbLoader.OnEvent);
 if not module.isRetail then
 local CharacterStatsTbcFrame = CreateFrame("Frame");
 CharacterStatsTbcFrame:RegisterEvent("PLAYER_ENTERING_WORLD");
-CharacterStatsTbcFrame:RegisterEvent("UNIT_AURA");
+module.RegisterPlayerStatUnitEvents(CharacterStatsTbcFrame);
 CharacterStatsTbcFrame:RegisterEvent("PLAYER_DAMAGE_DONE_MODS");
 CharacterStatsTbcFrame:RegisterEvent("SKILL_LINES_CHANGED");
 CharacterStatsTbcFrame:RegisterEvent("UPDATE_SHAPESHIFT_FORM");
-CharacterStatsTbcFrame:RegisterEvent("UNIT_DAMAGE");
-CharacterStatsTbcFrame:RegisterEvent("UNIT_ATTACK_SPEED");
-CharacterStatsTbcFrame:RegisterEvent("UNIT_RANGEDDAMAGE");
-CharacterStatsTbcFrame:RegisterEvent("UNIT_ATTACK");
-CharacterStatsTbcFrame:RegisterEvent("UNIT_RESISTANCES");
-CharacterStatsTbcFrame:RegisterEvent("UNIT_STATS");
-CharacterStatsTbcFrame:RegisterEvent("UNIT_MAXHEALTH");
-CharacterStatsTbcFrame:RegisterEvent("UNIT_ATTACK_POWER");
-CharacterStatsTbcFrame:RegisterEvent("UNIT_RANGED_ATTACK_POWER");
 CharacterStatsTbcFrame:RegisterEvent("COMBAT_RATING_UPDATE");
 CharacterStatsTbcFrame:RegisterEvent("GROUP_ROSTER_UPDATE");
 CharacterStatsTbcFrame:RegisterEvent("VARIABLES_LOADED");
 
 CharacterStatsTbcFrame:SetScript("OnEvent",
-    function(self, event, ...)
-
-        local args = {...};
-
+    function(self, event, unit)
         if event == "VARIABLES_LOADED" then
             core.UIConfig:UpdateStats();
             core.UIConfig:UpdateSideStats();
@@ -950,7 +938,7 @@ CharacterStatsTbcFrame:SetScript("OnEvent",
 
         if event == "COMBAT_RATING_UPDATE" or event == "PLAYER_DAMAGE_DONE_MODS" then
             module.QueuePlayerStatRefresh();
-        elseif args[1] == "player" then
+        elseif unit == "player" then
             if ( event == "UNIT_DAMAGE" or
 				event == "UNIT_ATTACK_SPEED" or
 				event == "UNIT_RANGEDDAMAGE" or

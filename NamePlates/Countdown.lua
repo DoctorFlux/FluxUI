@@ -251,7 +251,7 @@ local function EnsureHost(auraItem, fontSize)
 		return host
 	end
 	host = NP.CreateHost(28, 18)
-	local text = host:CreateFontString(nil, "OVERLAY")
+	local text = (_G.FluxThemeText or host.CreateFontString)(host, nil, "OVERLAY")
 	text:SetFont(NP.FONT, fontSize, "OUTLINE")
 	host._fluxFontSize = fontSize
 	text:SetPoint("CENTER", host, "CENTER", 0, 0)
@@ -324,7 +324,7 @@ local function CollectVisibleTypes(priority, lane)
 	if ok and valid then return types end
 end
 
-local function GetVisibleType(item, unit, auras, lane, priority, now)
+local function GetVisibleType(item, unit, auras, lane, priority)
 	local slot, spell, owner = item.layoutIndex, item.spellID, auras.unitToken
 	if not (priority and priority.Iterate and Readable(slot) and type(slot) == "number"
 		and Readable(spell) and type(spell) == "number" and Readable(owner) and owner == unit) then return end
@@ -339,11 +339,14 @@ local function GetVisibleType(item, unit, auras, lane, priority, now)
 	end
 	local cached = visibleLists[lane]
 	local combat = InCombatLockdown and InCombatLockdown()
-	if not cached or cached.unit ~= unit or cached.priority ~= priority or cached.combat ~= combat
-		or ((not cached.types or not observesRefresh) and now >= cached.retryAt) then
-		cached = { unit = unit, priority = priority, combat = combat, retryAt = now + RETRY_TYPE_AFTER,
-			types = CollectVisibleTypes(priority, lane) }
-		visibleLists[lane] = cached
+	local changed = not cached or cached.unit ~= unit or cached.priority ~= priority or cached.combat ~= combat
+	if changed or not cached.types or not observesRefresh then
+		local now = GetTime()
+		if changed or now >= cached.retryAt then
+			cached = { unit = unit, priority = priority, combat = combat, retryAt = now + RETRY_TYPE_AFTER,
+				types = CollectVisibleTypes(priority, lane) }
+			visibleLists[lane] = cached
+		end
 	end
 	local entry = cached.types and cached.types[slot]
 	if entry and entry.spell == spell then return entry.kind end
@@ -363,19 +366,21 @@ local function GetDispelType(item, unit, auras, lane)
 		source = { observes = observes }
 		auraSources[item] = source
 	end
-	local now = GetTime()
 	local getByID = C_UnitAuras and C_UnitAuras.GetAuraDataByAuraInstanceID
 	if getByID and Readable(id) and type(id) == "number" then
 		local combat = InCombatLockdown and InCombatLockdown()
-		if source.unit ~= unit or source.id ~= id or source.combat ~= combat
-			or (source.kind == nil and now >= source.retryAt) then
-			-- Public IDs remain queryable on some restricted units. Guard the
-			-- returned aura rather than gating all reads on secret access.
-			local ok, data = pcall(getByID, unit, id)
-			source.unit, source.id, source.combat = unit, id, combat
-			source.retryAt = now + RETRY_TYPE_AFTER
-			source.kind = nil
-			if ok then source.kind = ReadDispelType(data) end
+		local changed = source.unit ~= unit or source.id ~= id or source.combat ~= combat
+		if changed or source.kind == nil then
+			local now = GetTime()
+			if changed or now >= source.retryAt then
+				-- Public IDs remain queryable on some restricted units. Guard the
+				-- returned aura rather than gating all reads on secret access.
+				local ok, data = pcall(getByID, unit, id)
+				source.unit, source.id, source.combat = unit, id, combat
+				source.retryAt = now + RETRY_TYPE_AFTER
+				source.kind = nil
+				if ok then source.kind = ReadDispelType(data) end
+			end
 		end
 		return source.kind
 	end
@@ -384,14 +389,17 @@ local function GetDispelType(item, unit, auras, lane)
 		if not (Readable(owner) and owner == unit and Readable(spell) and type(spell) == "number"
 			and auras.GetLossOfControlAura) then return end
 		local combat = InCombatLockdown and InCombatLockdown()
-		if source.unit ~= unit or source.spell ~= spell or source.combat ~= combat
-			or ((source.kind == nil or not source.observes) and now >= source.retryAt) then
-			local ok, data = pcall(auras.GetLossOfControlAura, auras)
-			source.unit, source.id, source.combat, source.spell = unit, nil, combat, spell
-			source.retryAt = now + RETRY_TYPE_AFTER
-			source.kind = nil
-			if ok and ReadableAura(data) and Readable(data.spellId) and data.spellId == spell then
-				source.kind = ReadDispelType(data)
+		local changed = source.unit ~= unit or source.spell ~= spell or source.combat ~= combat
+		if changed or source.kind == nil or not source.observes then
+			local now = GetTime()
+			if changed or now >= source.retryAt then
+				local ok, data = pcall(auras.GetLossOfControlAura, auras)
+				source.unit, source.id, source.combat, source.spell = unit, nil, combat, spell
+				source.retryAt = now + RETRY_TYPE_AFTER
+				source.kind = nil
+				if ok and ReadableAura(data) and Readable(data.spellId) and data.spellId == spell then
+					source.kind = ReadDispelType(data)
+				end
 			end
 		end
 		return source.kind
@@ -399,7 +407,7 @@ local function GetDispelType(item, unit, auras, lane)
 	local priority
 	if lane == auras.DebuffListFrame then priority = auras.debuffList
 	else priority = auras.crowdControlList end
-	if ReadableAura(priority) then return GetVisibleType(item, unit, auras, lane, priority, now) end
+	if ReadableAura(priority) then return GetVisibleType(item, unit, auras, lane, priority) end
 end
 
 local function AnchorTypeHost(host, anchor)
@@ -429,16 +437,18 @@ local function IsPlayerDebuff(item, unit)
 	local filter = C_UnitAuras and C_UnitAuras.IsAuraFilteredOutByInstanceID
 	if not (id and filter) then return false end
 	local combat = InCombatLockdown and InCombatLockdown()
-	local now = GetTime()
 	local cached = ownership and ownership[item]
-	if not cached or cached.unit ~= unit or cached.id ~= id or cached.combat ~= combat
-		or (cached.matches == nil and now >= cached.retryAt) then
-		local ok, excluded = pcall(filter, unit, id, PLAYER_DEBUFF_FILTER)
-		local matches
-		if ok and type(excluded) == "boolean" and NP.IsUsable(excluded) then matches = not excluded end
-		ownership = ownership or setmetatable({}, { __mode = "k" })
-		cached = { unit = unit, id = id, combat = combat, matches = matches, retryAt = now + RETRY_TYPE_AFTER }
-		ownership[item] = cached
+	local changed = not cached or cached.unit ~= unit or cached.id ~= id or cached.combat ~= combat
+	if changed or cached.matches == nil then
+		local now = GetTime()
+		if changed or now >= cached.retryAt then
+			local ok, excluded = pcall(filter, unit, id, PLAYER_DEBUFF_FILTER)
+			local matches
+			if ok and type(excluded) == "boolean" and NP.IsUsable(excluded) then matches = not excluded end
+			ownership = ownership or setmetatable({}, { __mode = "k" })
+			cached = { unit = unit, id = id, combat = combat, matches = matches, retryAt = now + RETRY_TYPE_AFTER }
+			ownership[item] = cached
+		end
 	end
 	return cached.matches == true
 end
@@ -742,17 +752,35 @@ local function IsAuraItem(frame)
 	return type(frame) == "table" and (frame.Cooldown or (Aura and frame.Icon))
 end
 
-local function UpdateList(listFrame, plate, unit, placement, fontSize, auras, covered, onlyMine)
-	if not listFrame or not listFrame.GetChildren then
+local function UpdateListChildren(listFrame, plate, unit, placement, fontSize, auras, covered, onlyMine, ok, ...)
+	local count = select("#", ...)
+	if count == 0 then return end
+	local first, second = ...
+	if count <= 2 and (count == 1 or type(first) ~= "nil") then
+		if IsAuraItem(first) then
+			UpdateAuraItem(first, plate, unit, placement, fontSize, auras, listFrame, covered, onlyMine)
+		end
+		if count == 2 and IsAuraItem(second) then
+			UpdateAuraItem(second, plate, unit, placement, fontSize, auras, listFrame, covered, onlyMine)
+		end
 		return
 	end
-	local children = { pcall(listFrame.GetChildren, listFrame) }
+	-- Keep the original result-list handling for longer and sparse tuples.
+	local children = { ok, ... }
 	for i = 2, #children do
 		local child = children[i]
 		if IsAuraItem(child) then
 			UpdateAuraItem(child, plate, unit, placement, fontSize, auras, listFrame, covered, onlyMine)
 		end
 	end
+end
+
+local function UpdateList(listFrame, plate, unit, placement, fontSize, auras, covered, onlyMine)
+	if not listFrame or not listFrame.GetChildren then
+		return
+	end
+	UpdateListChildren(listFrame, plate, unit, placement, fontSize, auras, covered, onlyMine,
+		pcall(listFrame.GetChildren, listFrame))
 end
 
 local function UpdatePool(pool, plate, unit, placement, fontSize, auras, coveredDebuff, coveredCC, onlyMine)

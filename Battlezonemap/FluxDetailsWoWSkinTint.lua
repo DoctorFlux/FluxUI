@@ -1,6 +1,5 @@
 -- FluxDetailsWoWSkinTint.lua
--- Vertex-tints Details! "WoW Interface" skin chrome (cabecalho, side/bottom rails, rodape corners + bottom rail) with player class color.
--- Does not add borders, does not touch row/panel fills, and does not replace SuppressDetailsInstanceChrome.
+-- Embedded Details! header tint and perimeter appearance.
 
 local addonName = ...
 
@@ -9,6 +8,7 @@ FluxDetailsWoWSkinTint = FluxDetailsWoWSkinTint or {}
 local instanceColorHooked = false
 local statusBarColorHooked = false
 local eventFrame
+local sharedBorders = setmetatable({}, { __mode = "k" })
 
 local function GetAlpha(inst)
     if inst and inst.color and type(inst.color[4]) == "number" then
@@ -37,34 +37,42 @@ local function TintTexture(tex, r, g, b, a)
     end)
 end
 
-local function CollectWoWInterfaceSkinTextures(inst)
-    local bf = inst and inst.baseframe
-    if not bf then return end
-    local cab = bf.cabecalho
-    if not cab then return end
-
-    -- Top corners + header rail + side/bottom rails (Details InstanceColor set).
-    -- Bottom corners + bottom rail: rodape pins + top_bg (same skin atlas; not row panel).
-    local list = {
-        cab.ball_r,
-        cab.ball,
-        cab.emenda,
-        cab.top_bg,
+local function CollectBodyBorders(bf)
+    local rod = bf.rodape
+    return {
         bf.barra_esquerda,
         bf.barra_direita,
         bf.barra_fundo,
+        rod and rod.esquerdo,
+        rod and rod.direita,
+        rod and rod.top_bg,
+        rod and rod.esquerdo_nostatusbar,
+        rod and rod.direita_nostatusbar,
     }
+end
 
-    local rod = bf.rodape
-    if rod then
-        list[#list + 1] = rod.esquerdo
-        list[#list + 1] = rod.direita
-        list[#list + 1] = rod.top_bg
-        list[#list + 1] = rod.esquerdo_nostatusbar
-        list[#list + 1] = rod.direita_nostatusbar
+function FluxDetailsWoWSkinTint.HidePaneBorder(inst)
+    local shared = sharedBorders[inst]
+    if not shared then return end
+    sharedBorders[inst] = nil
+    if FluxMeterSkin and FluxMeterSkin.HidePaneBorder then FluxMeterSkin:HidePaneBorder(shared.frame) end
+    for texture, shown in pairs(shared.visibility) do
+        if shown then texture:Show() else texture:Hide() end
     end
+end
 
-    return list
+function FluxDetailsWoWSkinTint.ApplyPaneBorder(inst)
+    local frame = inst and inst.baseframe
+    if not frame or not (FluxMeterSkin and FluxMeterSkin.ApplyPaneBorder) then return end
+    local shared = sharedBorders[inst]
+    if shared and shared.frame ~= frame then
+        FluxDetailsWoWSkinTint.HidePaneBorder(inst)
+        shared = nil
+    end
+    -- Details positions its title plate one header above the body's top anchor.
+    if FluxMeterSkin:ApplyPaneBorder(frame, 1, FluxMeterSkin.HEADER_HEIGHT, nil, frame.cabecalho ~= nil) and not shared then
+        sharedBorders[inst] = { frame = frame, visibility = {} }
+    end
 end
 
 function FluxDetailsWoWSkinTint.ApplyToInstance(inst)
@@ -72,22 +80,28 @@ function FluxDetailsWoWSkinTint.ApplyToInstance(inst)
 
     local r, g, b = FluxDetailsWoWSkinTint.GetPlayerClassRGB()
     local a = GetAlpha(inst)
-
-    local textures = CollectWoWInterfaceSkinTextures(inst)
-    if textures then
-        for _, tex in ipairs(textures) do
+    local bf = inst.baseframe
+    local cab = bf.cabecalho
+    if cab then
+        for _, tex in pairs({cab.ball_r, cab.ball, cab.emenda, cab.top_bg}) do TintTexture(tex, r, g, b, a) end
+    end
+    local shared = sharedBorders[inst]
+    for _, tex in pairs(CollectBodyBorders(bf)) do
+        if shared and tex.IsShown and tex.Hide and tex.Show then
+            local shown = tex:IsShown()
+            if shared.visibility[tex] == nil then shared.visibility[tex] = shown end
+            if shown then tex:Hide() end
+        elseif not shared then
             TintTexture(tex, r, g, b, a)
         end
     end
 
-    local bf = inst.baseframe
     if bf.UPFrame and bf.UPFrame.SetAlpha then
         pcall(function() bf.UPFrame:SetAlpha(a) end)
     end
 
     local D = _G.Details
     local skin = D and inst.skin and D.skins and D.skins[inst.skin]
-    local cab = bf.cabecalho
     if cab and cab.atributo_icon and cab.atributo_icon.SetAlpha then
         if not (skin and skin.icon_ignore_alpha) then
             pcall(function() cab.atributo_icon:SetAlpha(a) end)

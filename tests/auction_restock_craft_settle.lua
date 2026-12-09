@@ -54,12 +54,18 @@ end
 local function AttachUI(A, st, env, F)
     local m = getmetatable(env.UIParent).__index
     function m:GetSize() return self:GetWidth(), self:GetHeight() end
+    function m:GetParent() return self.parent end
+    function m:SetParent(parent) self.parent = parent end
+    function m:IsVisible()
+        return self:IsShown() and (not self.parent or self.parent:IsVisible())
+    end
     function m:SetNormalTexture(value) self.normal = value end
     function m:SetPushedTexture(value) self.pushed = value end
     function m:SetHighlightTexture(value) self.highlight = value end
     function m:SetTextColor(...) self.textColor = { ... } end
     function m:SetShadowColor(...) self.shadowColor = { ... } end
     function m:SetShadowOffset(...) self.shadowOffset = { ... } end
+    env.UIParent:Show()
     env.FluxExtraAbilityHost = {}; st.flux.Cap.HasAtlas = function() return true end
     st.ui = { starts = 0, stops = 0, shows = 0, hides = 0 }
     local effects = {}

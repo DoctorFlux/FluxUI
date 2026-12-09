@@ -205,6 +205,7 @@ local DefaultKeyTemplate = {
 local FLUX_DEFAULTS = {
     -- Controls
     ["autoClearAFK"] = "1",
+    ["autoDismountFlying"] = "0",
     ["interactOnLeftClick"] = "0",
     ["lootUnderMouse"] = "1",
     ["autoLootDefault"] = "1",
@@ -222,12 +223,18 @@ local FLUX_DEFAULTS = {
     ["ClipCursor"] = "0",
     ["mouseInvertPitch"] = "0",
     ["mouseLookSpeed"] = "5.5",
+    -- Blizzard's Mouse Look Speed slider displays these backing CVars as 5.5.
+    ["cameraYawMoveSpeed"] = "180",
+    ["cameraPitchMoveSpeed"] = "90",
     ["enableMouseSpeed"] = "0",
     ["autointeract"] = "0",
     
     -- Camera
     ["cameraWaterCollision"] = "0",
     ["cameraFollowSpeed"] = "5.5",
+    -- Blizzard's Auto Follow Speed slider uses yaw and a quarter-speed pitch.
+    ["cameraYawSmoothSpeed"] = "180",
+    ["cameraPitchSmoothSpeed"] = "45",
     ["cameraSmoothStyle"] = "0",
     -- cameraDistanceMaxZoomFactor resolved per-client at apply time (GetMaxCameraDistanceZoomFactor).
     ["cameraDistanceMaxZoomFactor"] = "2.6",
@@ -248,26 +255,16 @@ local FLUX_DEFAULTS = {
     ["UnitNameEnemyPlayerName"] = "1",
     ["UnitNameEnemyMinionName"] = "1",
 
-    -- Nameplates (ApplyNameplateDefaultsPack on every client — scalars here are
-    -- mirrored; pack is the write path. Forever / Live use raw C_CVar and skip
-    -- Settings.NotifyUpdate so the preview does not re-enter RefreshAuras.)
-    ["nameplateShowAll"] = "1",
-    ["nameplateShowEnemies"] = "1",
-    ["nameplateShowEnemyMinions"] = "1",
-    ["nameplateShowEnemyMinus"] = "1",
-    ["nameplateShowOffscreen"] = "1",
-    ["nameplateShowFriendlyPlayers"] = "0",
-    ["nameplateShowSelf"] = "0", -- Personal resource display off
-    ["nameplateSize"] = "2", -- Enum.NamePlateSize.Medium
-    ["nameplateAuraScale"] = "1.2", -- 120%
-    ["nameplateStyle"] = "2", -- Enum.NamePlateStyle.Block (Blocky bars / Forever Block)
-    ["nameplateShowClassColor"] = "1", -- enemy players
-    ["nameplateShowFriendlyClassColor"] = "0",
-
     -- Display
     ["showTutorials"] = "0",
+    ["Outline"] = "2",
     ["statusTextDisplay"] = "BOTH",
+    ["statusText"] = "1",
+    ["chatBubbles"] = "1",
     ["chatBubblesParty"] = "1",
+    ["chatBubblesRaid"] = "0",
+    ["ReplaceOtherPlayerPortraits"] = "0",
+    ["ReplaceMyPlayerPortrait"] = "0",
     ["displayHelm"] = "1",
     ["displayCloak"] = "1",
     ["instantQuestText"] = "1",
@@ -277,6 +274,8 @@ local FLUX_DEFAULTS = {
     ["hideOutdoorWorldState"] = "0",
     ["rotateMinimap"] = "0",
     ["showMinimapClock"] = "1",
+    ["showNewbieTips"] = "1",
+    ["showLoadingScreenTips"] = "1",
     ["showDetailedTooltips"] = "1",
     ["threatShowNumeric"] = "1",
     ["threatWarning"] = "3",
@@ -333,8 +332,13 @@ local FLUX_DEFAULTS = {
     
     -- Combat
     ["raidSelfHighlight"] = "0",
+    ["findYourselfAnywhere"] = "0",
+    ["findYourselfModeCircle"] = "0",
+    ["findYourselfModeIcon"] = "0",
+    ["findYourselfModeOutline"] = "0",
     ["showTargetOfTarget"] = "1",
     ["doNotFlashLowHealthWarning"] = "0",
+    ["lossOfControl"] = "1",
     ["autoSelfCast"] = "1", -- Self Cast = Auto (no modifier key)
     ["occludedSilhouettePlayer"] = "1", -- Show silhouette when obscured
     ["assistedCombatHighlight"] = "0",
@@ -364,10 +368,24 @@ local FLUX_DEFAULTS = {
     
     -- Floating Combat Text (retail uses *_v2 CVars since Jan 2026)
     ["enableFloatingCombatText"] = "0",
+    ["floatingCombatTextFloatMode_v2"] = "1",
+    ["floatingCombatTextLowManaHealth_v2"] = "1",
+    ["floatingCombatTextAuras_v2"] = "0",
+    ["floatingCombatTextAuraFade_v2"] = "0",
+    ["floatingCombatTextCombatState_v2"] = "0",
+    ["floatingCombatTextDodgeParryMiss_v2"] = "0",
+    ["floatingCombatTextDamageReduction_v2"] = "0",
+    ["floatingCombatTextRepChanges_v2"] = "0",
+    ["floatingCombatTextReactives_v2"] = "1",
+    ["floatingCombatTextFriendlyHealers_v2"] = "0",
+    ["floatingCombatTextComboPoints_v2"] = "0",
+    ["floatingCombatTextEnergyGains_v2"] = "0",
+    ["floatingCombatTextHonorGains_v2"] = "0",
     ["floatingCombatTextCombatDamage_v2"] = "1",
     ["floatingCombatTextCombatLogPeriodicSpells_v2"] = "1",
     ["floatingCombatTextPetMeleeDamage_v2"] = "1",
     ["floatingCombatTextCombatHealing_v2"] = "1", -- Show Healing (world floating heal numbers)
+    ["autoRangedCombat"] = "1",
 }
 
 
@@ -782,12 +800,28 @@ function FluxUILayoutSqueeze.ComputeEmulatedFullMainBarSqueezeFactors()
     return FluxUILayoutSqueeze.ClampUnitFrameIndependentXSqueeze(barXFactor)
 end
 
+local emulatedKey, emulatedKeyUI, emulatedKeyWidth, emulatedKeyHeight
+local emulatedKeyWidthType, emulatedKeyHeightType
+local numberType = math.type
+
 --- Cache key for UI scale + resolution (invalidate on UI_SCALE_CHANGED / DISPLAY_SIZE_CHANGED / InvalidateEmulatedDependentCache).
 function FluxUILayoutSqueeze.GetEmulatedDependentCacheKey()
     local ui = tostring(GetCVar("uiScale") or "")
     local sw = tonumber(GetScreenWidth()) or 0
     local sh = tonumber(GetScreenHeight()) or 0
-    return ui .. "\0" .. tostring(sw) .. "\0" .. tostring(sh)
+    local widthType = numberType and numberType(sw)
+    local heightType = numberType and numberType(sh)
+    if ui == emulatedKeyUI and sw == emulatedKeyWidth and sh == emulatedKeyHeight
+        and widthType == emulatedKeyWidthType and heightType == emulatedKeyHeightType then
+        return emulatedKey
+    end
+    local key = ui .. "\0" .. tostring(sw) .. "\0" .. tostring(sh)
+    -- Zero can have a sign in the public Lua representation. Leave unusual dimensions on their original path.
+    if sw > 0 and sh > 0 then
+        emulatedKey, emulatedKeyUI, emulatedKeyWidth, emulatedKeyHeight = key, ui, sw, sh
+        emulatedKeyWidthType, emulatedKeyHeightType = widthType, heightType
+    end
+    return key
 end
 
 function FluxUILayoutSqueeze.InvalidateEmulatedDependentCache()
@@ -1323,14 +1357,11 @@ local function FluxDisarmPendingCombatFlushIfIdle()
     f:UnregisterEvent("PLAYER_REGEN_ENABLED")
 end
 
+local softTargetSettingsWatch
 local function FluxEnsureSettingsPanelNameplateFlushHook()
-    if FluxDefaultSettings._softTargetSettingsFlushHooked then
-        return
-    end
     if not SettingsPanel then
         return
     end
-    FluxDefaultSettings._softTargetSettingsFlushHooked = true
     local function FlushPending()
         if FluxDefaultSettings._pendingSoftTargetReassert then
             C_Timer.After(0, function()
@@ -1345,27 +1376,26 @@ local function FluxEnsureSettingsPanelNameplateFlushHook()
         forever = api and (api.isCamelot or api.isForever)
     end
     if forever then
-        local was = SettingsPanel:IsShown() and true or false
-        local watch = CreateFrame("Frame")
-        watch:SetScript("OnUpdate", function()
-            if not SettingsPanel or not SettingsPanel.IsShown then
+        if not FluxDefaultSettings._pendingSoftTargetReassert or not FluxSettingsPanelOpen() then return end
+        -- Forever must observe the completed close outside Blizzard's hide stack.
+        -- Reuse one private watch and attach its update only for an open pending edit.
+        if not softTargetSettingsWatch then softTargetSettingsWatch = CreateFrame("Frame") end
+        local watch = softTargetSettingsWatch
+        if watch:GetScript("OnUpdate") then return end
+        watch:SetScript("OnUpdate", function(self)
+            if not FluxDefaultSettings._pendingSoftTargetReassert then
+                self:SetScript("OnUpdate", nil)
                 return
             end
-            local shown = SettingsPanel:IsShown() and true or false
-            if shown == was then
-                return
-            end
-            was = shown
-            if not shown then
-                FlushPending()
-            end
+            local panel = SettingsPanel
+            if not panel or not panel.IsShown or panel:IsShown() then return end
+            self:SetScript("OnUpdate", nil)
+            FlushPending()
         end)
         return
     end
-    if not SettingsPanel.HookScript then
-        FluxDefaultSettings._softTargetSettingsFlushHooked = nil
-        return
-    end
+    if FluxDefaultSettings._softTargetSettingsFlushHooked or not SettingsPanel.HookScript then return end
+    FluxDefaultSettings._softTargetSettingsFlushHooked = true
     SettingsPanel:HookScript("OnHide", FlushPending)
 end
 
@@ -1412,14 +1442,14 @@ local function FluxClickLegacyOptionsCheckbox(widget)
     widget:Click()
 end
 
-function FluxDefaultSettings.ApplySpecialCVarSettings()
+function FluxDefaultSettings.ApplySpecialCVarSettings(force)
     local st = FluxDefaultSettings._specialCVarApply
     if not st then
         st = { pending = false, lastStart = 0 }
         FluxDefaultSettings._specialCVarApply = st
     end
     local now = (GetTime and GetTime()) or 0
-    if st.pending and (now - (st.lastStart or 0)) < 8 then
+    if not force and st.pending and (now - (st.lastStart or 0)) < 8 then
         return -- already scheduled; do not stack bitfield / UI timers
     end
     st.pending = true
@@ -1449,8 +1479,8 @@ end
 
 -- Raid / arena frame defaults and tutorials live in BlizzardSettings/Raid.lua.
 -- Never call CompactUnitFrameProfiles:ApplyCurrentSettings from addon code.
-function FluxDefaultSettings.ApplyRaidFrameSettings()
-    return BlizzardSettings.Raid.Apply(true)
+function FluxDefaultSettings.ApplyRaidFrameSettings(includeCVar)
+    return BlizzardSettings.Raid.Apply(true, includeCVar)
 end
 
 -- Migrate only the previous Large default; retain other user choices.
@@ -1484,8 +1514,31 @@ function FluxDefaultSettings.ApplyRaidArenaFrameDefaultsPack(force)
     return false
 end
 
+-- The native Classic proxies use the helm and cloak APIs.
+local ClassicDisplayProxies = { "PROXY_SHOW_HELM", "PROXY_SHOW_CLOAK" }
+
+local function FluxApplyDefaultDisplayProxies(variables)
+    if not (Settings and Settings.GetSetting) then return end
+    local Write = BlizzardSettings.Write
+    if not Write.MayUseSettingsAPI() then return end
+    for _, variable in ipairs(ClassicDisplayProxies) do
+        if (not variables or variables[variable:lower()]) and Settings.GetSetting(variable) then
+            Write.SetSetting(variable, true)
+        end
+    end
+end
+
+local function FluxFindDisplayProxyMismatch()
+    if not (Settings and Settings.GetSetting) then return end
+    for _, variable in ipairs(ClassicDisplayProxies) do
+        local setting = Settings.GetSetting(variable)
+        if setting and setting:GetValue() ~= true then return variable end
+    end
+end
+
 --- Interface category: tutorials off + raid/arena pack.
 function FluxDefaultSettings.ApplyInterfaceDefaultsPack(force)
+    BlizzardSettings.Write.Run("interfaceDisplayDefaults", FluxApplyDefaultDisplayProxies)
     return BlizzardSettings.Raid.Apply(force)
 end
 
@@ -1578,6 +1631,38 @@ function FluxDefaultSettings.ApplyMaxCameraDistance(force)
 end
 
 --- Controls: sticky off, auto loot on, combined bags, interact key, camera never adjust + max zoom.
+local DefaultModifiedClicks = {
+    AUTOLOOTTOGGLE = "SHIFT",
+    PICKUPACTION = "SHIFT",
+    SELFCAST = "NONE",
+    FOCUSCAST = "NONE",
+}
+
+local function FluxSetDefaultModifiedClick(action, forcePersist)
+    if not SetModifiedClick then return false end
+    local value = DefaultModifiedClicks[action]
+    local changed = not GetModifiedClick or GetModifiedClick(action) ~= value
+    if changed then
+        local ok, result = pcall(SetModifiedClick, action, value)
+        if not ok or result == false then return false end
+    elseif not forcePersist then
+        return false
+    end
+
+    local pending = FluxDefaultSettings._pendingModifiedClickSave
+    if not pending then
+        pending = {}
+        FluxDefaultSettings._pendingModifiedClickSave = pending
+        if FluxDefaultSettings._worldEntered then
+            C_Timer.After(0, function()
+                BlizzardSettings.Write.Run("saveModifiedClicks", FluxDefaultSettings.SavePendingModifiedClicks)
+            end)
+        end
+    end
+    pending[action] = value
+    return changed
+end
+
 function FluxDefaultSettings.ApplyControlsDefaultsPack(force)
     if InCombatLockdown and InCombatLockdown() then
         C_Timer.After(2, function()
@@ -1625,6 +1710,7 @@ function FluxDefaultSettings.ApplyControlsDefaultsPack(force)
     setCVar("lootUnderMouse", "1")
     setCVar("autoLootDefault", "1")
     setCVar("autoLootKey", "3")
+    wrote = FluxSetDefaultModifiedClick("AUTOLOOTTOGGLE", force) or wrote
     setCVar("combinedBags", "1")
     setCVar("softTargetInteract", "3") -- Enable Interact Key = Any
     setCVar("softTargettingInteractKeySound", "0")
@@ -1780,22 +1866,8 @@ function FluxDefaultSettings.ApplyCombatDefaultsPack(force)
     end
     writeCoupledCombat()
 
-    pcall(function()
-        if not SetModifiedClick then
-            return
-        end
-        SetModifiedClick("SELFCAST", "NONE")
-        SetModifiedClick("FOCUSCAST", "NONE")
-        -- PLAYER_LOGIN can run before native bindings are loaded. Saving here
-        -- can replace the account binding cache with only modified-click rows.
-        -- The first-account keyboard pass persists these clicks with its final
-        -- SaveBindings after the native binding set is ready.
-        FluxDefaultSettings._pendingModifiedClickSave = true
-        if FluxDefaultSettings._worldEntered and C_Timer and C_Timer.After then
-            C_Timer.After(0, FluxDefaultSettings.SavePendingModifiedClicks)
-        end
-        wrote = true
-    end)
+    wrote = FluxSetDefaultModifiedClick("SELFCAST", force) or wrote
+    wrote = FluxSetDefaultModifiedClick("FOCUSCAST", force) or wrote
 
     local Write = BlizzardSettings.Write
     local auto = (SELF_CAST_SETTING_VALUES and SELF_CAST_SETTING_VALUES.AUTO) or 2
@@ -1885,6 +1957,7 @@ function FluxDefaultSettings.ApplyActionBarDefaultsPack(force)
     setCVar("multiBarBottomLeft", "0")
     setCVar("multiBarBottomRight", "0")
     setCVar("ActionButtonUseKeyDown", "1")
+    wrote = FluxSetDefaultModifiedClick("PICKUPACTION", force) or wrote
 
     -- Toggles only. MultiActionBar_Update and the PROXY_SHOW_ACTIONBAR_* setting
     -- callbacks SetShown every multi-bar as Flux; Edit Mode's SetupActionBar then
@@ -2025,6 +2098,14 @@ local FLUX_BINDING_ATTEMPTED = "attempted6"
 local FLUX_BINDING_FAILED = "failed6"
 local FLUX_BINDING_SAVED = "saved6"
 
+local function FluxReapplyPendingModifiedClicks(pending)
+    if pending and SetModifiedClick then
+        for action, value in pairs(pending) do
+            pcall(SetModifiedClick, action, value)
+        end
+    end
+end
+
 function FluxDefaultSettings.SavePendingModifiedClicks()
     if not FluxDefaultSettings._pendingModifiedClickSave or not FluxDefaultSettings._worldEntered then
         return false
@@ -2046,8 +2127,11 @@ function FluxDefaultSettings.SavePendingModifiedClicks()
     -- Never persist an unloaded empty keyboard just to save modified clicks.
     local hasKeys = false
     for i = 1, GetNumBindings() do
-        local _, key1, key2 = GetBinding(i)
-        if key1 or key2 then hasKeys = true; break end
+        local _, _, key1, key2 = GetBinding(i)
+        if (key1 and key1 ~= "") or (key2 and key2 ~= "") then
+            hasKeys = true
+            break
+        end
     end
     if not hasKeys then return false end
     local ok, result = pcall(SaveBindings, set)
@@ -2058,15 +2142,11 @@ function FluxDefaultSettings.SavePendingModifiedClicks()
     return false
 end
 
--- Use the account binding set for the one automatic setup. Blizzard's own
--- Settings.SelectAccountBindings uses LoadBindings(Account) before SaveBindings.
-local function FluxSelectAccountBindingSet()
-    if not GetCurrentBindingSet then return false end
-    local current = GetCurrentBindingSet()
-    if current == 1 then return true end
-    if current ~= 2 or not LoadBindings then return false end
-    local ok, result = pcall(LoadBindings, 1)
-    return ok and result ~= false and GetCurrentBindingSet() == 1
+local function FluxLoadBindingSet(bindingSet)
+    if GetCurrentBindingSet() == bindingSet then return true end
+    if not LoadBindings then return false end
+    local ok, result = pcall(LoadBindings, bindingSet)
+    return ok and result ~= false and GetCurrentBindingSet() == bindingSet
 end
 
 local function FluxBindingContext(command)
@@ -2074,6 +2154,23 @@ local function FluxBindingContext(command)
         or not C_KeyBindings.GetBindingContextForAction then return nil end
     local ok, context = pcall(C_KeyBindings.GetBindingContextForAction, command)
     return ok and context or nil
+end
+
+local function FluxBindingKeyID(key, context)
+    return key .. ":" .. tostring(context)
+end
+
+local function FluxFlushPendingKeybindReapply(quiet)
+    local detection = FluxDefaultSettings._resetDetection
+    if not detection._pendingKeybindReapply then return end
+    if InCombatLockdown() then
+        FluxArmPendingCombatFlush()
+        return
+    end
+    if detection._keybindBatchActive then return end
+
+    detection._pendingKeybindReapply = false
+    FluxDefaultSettings.ApplyKeybinds(nil, quiet)
 end
 
 function FluxDefaultSettings.ApplyKeybinds(onComplete, quiet)
@@ -2098,18 +2195,25 @@ function FluxDefaultSettings.ApplyKeybinds(onComplete, quiet)
 
     -- One registry scan captures every key for the clear phase and a rollback
     -- snapshot. No native binding is changed until all Flux commands exist.
-    local supported, clearSeen, clearList, clearContext, original = {}, {}, {}, {}, {}
-    for i = 1, GetNumBindings() do
-        local command, key1, key2 = GetBinding(i)
-        if command then supported[command] = true end
-        for _, key in ipairs({ key1, key2 }) do
-            if key and key ~= "" and not clearSeen[key] then
-                clearSeen[key] = true
-                clearList[#clearList + 1] = key
-                clearContext[key] = FluxBindingContext(command)
-                original[#original + 1] = { key, command, clearContext[key] }
+    local supported, originalKeys, original = {}, {}, {}
+    local function captureBinding(command, _, ...)
+        if not command then return end
+        supported[command] = true
+        if select("#", ...) == 0 then return end
+        local context = FluxBindingContext(command)
+        for index = 1, select("#", ...) do
+            local key = select(index, ...)
+            if key and key ~= "" then
+                local id = FluxBindingKeyID(key, context)
+                if not originalKeys[id] then
+                    originalKeys[id] = true
+                    original[#original + 1] = { key, command, context }
+                end
             end
         end
+    end
+    for i = 1, GetNumBindings() do
+        captureBinding(GetBinding(i))
     end
     for _, command in pairs(DefaultKeyTemplate) do
         if command:sub(1, 4) == "FLUX" and not supported[command] then
@@ -2121,16 +2225,18 @@ function FluxDefaultSettings.ApplyKeybinds(onComplete, quiet)
     local templateList, assignedKeys = {}, {}
     for key, command in pairs(DefaultKeyTemplate) do
         if supported[command] then
-            templateList[#templateList + 1] = { key, command, FluxBindingContext(command) }
-            assignedKeys[key] = true
+            local context = FluxBindingContext(command)
+            templateList[#templateList + 1] = { key, command, context }
+            assignedKeys[FluxBindingKeyID(key, context)] = true
         end
     end
-    table.sort(clearList)
+    table.sort(original, function(a, b) return a[1] < b[1] end)
     table.sort(templateList, function(a, b) return a[1] < b[1] end)
 
     local markers = FluxUI_DB and FluxUI_DB.defaultFluxBindingsChecked
     local claimed = false
     local firstWrite = false
+    local saveAttempted = false
     detection._applyingKeybinds = true
     detection._keybindBatchActive = true
     detection.justAppliedKeybinds = true
@@ -2140,13 +2246,13 @@ function FluxDefaultSettings.ApplyKeybinds(onComplete, quiet)
     local function markFirstWrite()
         if firstWrite then return end
         firstWrite = true
-        if type(markers) == "table" and (markers.account == FLUX_BINDING_READY
+        if bindingSet == 1 and type(markers) == "table" and (markers.account == FLUX_BINDING_READY
             or markers.account == FLUX_BINDING_LEGACY
             or markers.account == FLUX_BINDING_FAILED) then
             markers.account = FLUX_BINDING_ATTEMPTED
             claimed = true
+            detection._pendingFluxBindingSeed = nil
         end
-        detection._pendingFluxBindingSeed = nil
     end
 
     local function actionFor(key, context)
@@ -2164,9 +2270,10 @@ function FluxDefaultSettings.ApplyKeybinds(onComplete, quiet)
                 return key .. " -> " .. command .. " (got " .. actual .. ")"
             end
         end
-        for _, key in ipairs(clearList) do
-            if not assignedKeys[key] then
-                local actual = actionFor(key, clearContext[key])
+        for _, entry in ipairs(original) do
+            local key, context = entry[1], entry[3]
+            if not assignedKeys[FluxBindingKeyID(key, context)] then
+                local actual = actionFor(key, context)
                 if actual ~= "" then
                     return key .. " should be unbound (got " .. actual .. ")"
                 end
@@ -2222,6 +2329,13 @@ function FluxDefaultSettings.ApplyKeybinds(onComplete, quiet)
                 end
                 FluxDisarmPendingCombatFlushIfIdle()
             end
+            if FluxDefaultSettings._pendingModifiedClickSave then
+                BlizzardSettings.Write.Run("saveModifiedClicks", FluxDefaultSettings.SavePendingModifiedClicks)
+            end
+            if detection._pendingKeybindReapply then
+                FluxFlushPendingKeybindReapply(true)
+                FluxDisarmPendingCombatFlushIfIdle()
+            end
         end)
     end
 
@@ -2231,6 +2345,7 @@ function FluxDefaultSettings.ApplyKeybinds(onComplete, quiet)
         if claimed then
             markers.account = ok and FLUX_BINDING_SAVED or FLUX_BINDING_FAILED
             markers.atomicContextRetryUsed = true
+            markers.bindingTupleRetryUsed = true
             markers.atomicContextValidated = ok or nil
             markers.atomicContextRetryRequired = nil
         end
@@ -2243,8 +2358,8 @@ function FluxDefaultSettings.ApplyKeybinds(onComplete, quiet)
             print("|cFFFF6666[FluxDefaultSettings]|r Keybindings were not saved (" .. reason
                 .. "). Automatic setup will not clear them again; use /fluxdefaults keybinds to retry.")
         end
+        if onComplete then onComplete(ok, bindingSet, reason, saveAttempted) end
         FluxDefaultSettings.FlushBindingRefreshAfterBulk()
-        if onComplete then onComplete(ok, bindingSet, reason) end
         releaseGuards()
     end
 
@@ -2258,12 +2373,12 @@ function FluxDefaultSettings.ApplyKeybinds(onComplete, quiet)
         end
         local undoSeen, undo = {}, {}
         local function addUndo(key, context)
-            local id = key .. ":" .. tostring(context)
+            local id = FluxBindingKeyID(key, context)
             if undoSeen[id] then return end
             undoSeen[id] = true
             undo[#undo + 1] = { key, context }
         end
-        for _, key in ipairs(clearList) do addUndo(key, clearContext[key]) end
+        for _, entry in ipairs(original) do addUndo(entry[1], entry[3]) end
         for _, entry in ipairs(templateList) do
             addUndo(entry[1], entry[3])
         end
@@ -2285,10 +2400,8 @@ function FluxDefaultSettings.ApplyKeybinds(onComplete, quiet)
         end
         -- LoadBindings can restore the older modified clicks. Reassert these
         -- before the one final save, after the keyboard is fully assigned.
-        if FluxDefaultSettings._pendingModifiedClickSave and SetModifiedClick then
-            pcall(SetModifiedClick, "SELFCAST", "NONE")
-            pcall(SetModifiedClick, "FOCUSCAST", "NONE")
-        end
+        FluxReapplyPendingModifiedClicks(FluxDefaultSettings._pendingModifiedClickSave)
+        saveAttempted = true
         local saveOK, saved = pcall(SaveBindings, bindingSet)
         if not saveOK or saved == false then
             rollback(false, "SaveBindings failed")
@@ -2319,12 +2432,13 @@ function FluxDefaultSettings.ApplyKeybinds(onComplete, quiet)
         end
         finishApply()
     end
-    if #clearList > 0 then
-        if not repairKeys(clearList,
-            function(key) return key, nil, clearContext[key] end) then
+    if #original > 0 then
+        if not repairKeys(original,
+            function(entry) return entry[1], nil, entry[3] end) then
             local wrong
-            for _, key in ipairs(clearList) do
-                local actual = actionFor(key, clearContext[key])
+            for _, entry in ipairs(original) do
+                local key = entry[1]
+                local actual = actionFor(key, entry[3])
                 if actual ~= "" then
                     wrong = key .. " could not be unbound (got " .. actual .. ")"
                     break
@@ -2362,17 +2476,17 @@ function FluxDefaultSettings.PrepareAccountBindingBootstrap(firstAccount)
         return true
     end
     if marker == FLUX_BINDING_FAILED then
-        if markers.atomicContextRetryUsed then return false end
-        -- Old failed6 accounts need one attempt with the corrected writer.
-        markers.atomicContextRetryUsed = true
+        if markers.bindingTupleRetryUsed then return false end
+        -- A failed attempt using the old GetBinding return positions gets one repair.
+        markers.bindingTupleRetryUsed = true
         markers.atomicContextRetryRequired = true
         markers.account = FLUX_BINDING_READY
         return true
     end
     if marker == FLUX_BINDING_SAVED then return true end
     -- A reload during an unfinished batch discarded its unsaved native keys.
-    -- Resume once the native set is available; already saved bridge keys make
-    -- EnsureDefaultFluxBindings complete without a second full clear.
+    -- Resume once the native set is available. XML defaults can supply the
+    -- addon keys before the complete account template has been saved.
     if marker == FLUX_BINDING_ATTEMPTED then
         markers.account = FLUX_BINDING_READY
         return true
@@ -2425,17 +2539,46 @@ function FluxDefaultSettings.EnsureDefaultFluxBindings(charKey)
         if InCombatLockdown() then FluxArmPendingCombatFlush() end
         return false
     end
-    if not FluxSelectAccountBindingSet() then return false end
-    if not markers.atomicContextRetryRequired and FluxHasExistingBridgeBindings() then
+    local previousSet = GetCurrentBindingSet and GetCurrentBindingSet()
+    if previousSet ~= 1 and previousSet ~= 2 then return false end
+    local pendingClicks = FluxDefaultSettings._pendingModifiedClickSave
+    local function restoreCharacterSet(persistSelection)
+        if previousSet ~= 2 or GetCurrentBindingSet() == 2 then return true end
+        if not FluxLoadBindingSet(2) then
+            print("|cFFFF6666[FluxDefaultSettings]|r The previous character binding set could not be reloaded.")
+            return false
+        end
+        if pendingClicks then
+            FluxReapplyPendingModifiedClicks(pendingClicks)
+            FluxDefaultSettings._pendingModifiedClickSave = pendingClicks
+        end
+        -- SaveBindings selects the persisted binding set. Reload the user's
+        -- character data before restoring that selection after an account save.
+        if persistSelection then
+            local ok, result = pcall(SaveBindings, 2)
+            if not ok or result == false then
+                print("|cFFFF6666[FluxDefaultSettings]|r The previous character binding selection could not be saved.")
+                return false
+            end
+            FluxDefaultSettings._pendingModifiedClickSave = false
+        end
+        return true
+    end
+    if not FluxLoadBindingSet(1) then
+        restoreCharacterSet(false)
+        return false
+    end
+    if marker ~= FLUX_BINDING_READY
+        and not markers.atomicContextRetryRequired and FluxHasExistingBridgeBindings() then
         markers.account = FLUX_BINDING_SEED_VERSION
         markers.atomicContextValidated = true
-        return true
+        return restoreCharacterSet(false)
     end
     if marker == FLUX_BINDING_SAVED then
         if markers.accountRepairUsed then
             markers.account = FLUX_BINDING_FAILED
             print("|cFFFF6666[FluxDefaultSettings]|r Saved keybindings were lost after reload. Automatic repair is exhausted; use /fluxdefaults keybinds after checking the game's binding storage.")
-            return true
+            return restoreCharacterSet(false)
         end
         markers.accountRepairUsed = true
         markers.account = FLUX_BINDING_READY
@@ -2443,9 +2586,13 @@ function FluxDefaultSettings.EnsureDefaultFluxBindings(charKey)
         markers.accountRepairUsed = true
     end
     local attempts = detection._bindingResetAttempts or 0
-    if attempts >= 3 then return false end
+    if attempts >= 3 then
+        restoreCharacterSet(false)
+        return false
+    end
     detection._bindingResetAttempts = attempts + 1
-    local started = FluxDefaultSettings.ApplyKeybinds(function(ok)
+    local started = FluxDefaultSettings.ApplyKeybinds(function(ok, _, _, saveAttempted)
+        restoreCharacterSet(saveAttempted)
         if not ok and (markers.account == FLUX_BINDING_READY
             or markers.account == FLUX_BINDING_LEGACY)
             and detection._bindingResetAttempts < 3 then
@@ -2453,6 +2600,7 @@ function FluxDefaultSettings.EnsureDefaultFluxBindings(charKey)
         end
     end)
     if started then return nil end
+    restoreCharacterSet(false)
     return false
 end
 
@@ -2467,7 +2615,7 @@ function FluxDefaultSettings.ReassertSoftTargetEnemyFromDefaults()
         return
     end
     -- Avoid SoftTarget ↔ nameplate icon updates while Settings preview is live.
-    if SettingsPanel and SettingsPanel.IsShown and SettingsPanel:IsShown() then
+    if FluxSettingsPanelOpen() then
         FluxDefaultSettings._pendingSoftTargetReassert = true
         FluxEnsureSettingsPanelNameplateFlushHook()
         return
@@ -2532,24 +2680,32 @@ local function IsCharacterCVar(cvar)
     return character == true
 end
 
+local function IsCharacterDefaultScalar(cvar)
+    return not FluxIsNameplateDefaultCVar(cvar)
+        and not FluxIsRaidArenaFrameDefaultCVar(cvar) and IsCharacterCVar(cvar)
+end
+
 -- First login on a new character: only the client's character-stored CVars,
 -- including nameplate bitfields, plus the established raid/chat setup.
 function FluxDefaultSettings.ApplyCharacterFirstLogin(charKey)
-    FLUX_DEFAULTS["uiscale"] = GetOptimalUIScale()
-    FLUX_DEFAULTS["cameraDistanceMaxZoomFactor"] = tostring(FluxDefaultSettings.GetMaxCameraDistanceZoomFactor())
-    FluxDefaultSettings.ApplyRaidFrameSettings()
-    FluxDefaultSettings.ApplyChatSettings()
     return BlizzardSettings.Write.Run("characterDefaults", function()
         local Write = BlizzardSettings.Write
+        FLUX_DEFAULTS["uiscale"] = GetOptimalUIScale()
+        FLUX_DEFAULTS["cameraDistanceMaxZoomFactor"] = tostring(FluxDefaultSettings.GetMaxCameraDistanceZoomFactor())
         for cvar, value in pairs(FLUX_DEFAULTS) do
-            if IsCharacterCVar(cvar) then
+            if IsCharacterDefaultScalar(cvar) then
                 Write.CVar(cvar, value, false)
             end
         end
-        local nameplates = BlizzardSettings.Nameplates
-        if nameplates and nameplates.ApplyBitfields then
-            nameplates.ApplyBitfields(false, IsCharacterCVar)
+        if Flux and Flux.Client and Flux.Client.isAnyClassic then
+            FluxApplyDefaultDisplayProxies()
         end
+        local nameplates = BlizzardSettings.Nameplates
+        if nameplates then
+            nameplates.ApplyNow(false, IsCharacterCVar)
+        end
+        FluxDefaultSettings.ApplyRaidFrameSettings(IsCharacterCVar)
+        FluxDefaultSettings.ApplyChatSettings()
         if charKey then
             FluxUI_DB.characters[charKey] = true
             if FluxUI_DB.characterDefaultsAudits
@@ -2578,17 +2734,17 @@ function FluxDefaultSettings.VerifyInitialNonBindingDefaults(characterOnly, char
     local Write = BlizzardSettings.Write
     local key = characterOnly and ("firstCharacterAudit:" .. charKey) or "firstAccountAudit"
     return Write.Run(key, function()
+        FLUX_DEFAULTS["uiscale"] = GetOptimalUIScale()
+        FLUX_DEFAULTS["cameraDistanceMaxZoomFactor"] = tostring(FluxDefaultSettings.GetMaxCameraDistanceZoomFactor())
         local firstError
         local function run(fn, ...)
             if not fn then return end
-            local ok, err = pcall(fn, ...)
-            if not ok and not firstError then firstError = tostring(err) end
+            local ok, result = pcall(fn, ...)
+            if ok then return result end
+            if not firstError then firstError = tostring(result) end
         end
         local function included(cvar)
-            if characterOnly then
-                return IsCharacterCVar(cvar)
-                    and (not FluxSkipCoupledDefaultCVar(cvar) or FluxIsNameplateDefaultCVar(cvar))
-            end
+            if characterOnly then return IsCharacterDefaultScalar(cvar) end
             return not FluxSkipCoupledDefaultCVar(cvar)
         end
         -- Let Retail's registered, negated Controls setting see the actual
@@ -2597,35 +2753,44 @@ function FluxDefaultSettings.VerifyInitialNonBindingDefaults(characterOnly, char
             run(FluxDefaultSettings.ApplyStickyTargetingOff)
         end
         for cvar, value in pairs(FLUX_DEFAULTS) do
-            if included(cvar) then
-                local ok, matches = pcall(Write.Matches, cvar, value)
-                if ok and not matches then Write.CVar(cvar, value, false) end
+            if included(cvar) and run(Write.Matches, cvar, value) == false then
+                run(Write.CVar, cvar, value, false)
             end
         end
         local nameplates = BlizzardSettings.Nameplates
         local raid = BlizzardSettings.Raid
-        if characterOnly then
-            if nameplates then run(nameplates.ApplyBitfields, false, IsCharacterCVar) end
-        else
-            if nameplates then run(nameplates.ApplyNow, false) end
+        local scope = characterOnly and IsCharacterCVar or nil
+        if nameplates then run(nameplates.ApplyNow, false, scope) end
+        if not characterOnly then
             run(FluxDefaultSettings.ApplyControlsDefaultsPack, false)
             run(FluxDefaultSettings.ApplyCombatDefaultsPack, false)
             run(FluxDefaultSettings.ApplyActionBarDefaultsPack, false)
         end
-        if raid then run(raid.ApplyNow, false) end
+        if raid then run(raid.ApplyNow, false, scope) end
         run(FluxDefaultSettings.ApplyChatSettings)
+        local hasClassicDisplay = Flux and Flux.Client and Flux.Client.isAnyClassic
+        if hasClassicDisplay then
+            run(FluxApplyDefaultDisplayProxies)
+        end
 
-        local wrong
+        local wrong = hasClassicDisplay and run(FluxFindDisplayProxyMismatch)
+        if not wrong and nameplates then
+            wrong = run(nameplates.FindMismatch, scope)
+        end
         for cvar, value in pairs(FLUX_DEFAULTS) do
-            if included(cvar) then
-                local ok, matches = pcall(Write.Matches, cvar, value)
-                if ok and not matches then wrong = cvar; break end
+            local combatPackCVar = not characterOnly and (FluxIsSoftTargetEnemyDefaultCVar(cvar)
+                or FluxIsCastBarPreviewCoupledCVar(cvar))
+            if (included(cvar) or combatPackCVar) and run(Write.Matches, cvar, value) == false then
+                wrong = wrong or cvar
+                break
             end
         end
-        if not characterOnly and not Write.IsSecretClient() then
+        if not Write.IsSecretClient() then
             for _, entry in ipairs(raid and raid.CVARS or {}) do
-                local ok, matches = pcall(Write.Matches, entry[1], entry[2])
-                if ok and not matches then wrong = wrong or entry[1]; break end
+                if (not scope or scope(entry[1])) and run(Write.Matches, entry[1], entry[2]) == false then
+                    wrong = wrong or entry[1]
+                    break
+                end
             end
         end
         if not firstError and not wrong then
@@ -2966,8 +3131,6 @@ function FluxDefaultSettings.Apply(force, deferBindings, quiet)
     end)
 end
 
--- Track last known display size to prevent loops
-local lastDisplaySize = nil
 
 -- ---------------------------------------------------------------------------
 -- RESET DETECTION STATE (Simplified - keybind detection only)
@@ -2982,13 +3145,13 @@ FluxDefaultSettings._resetDetection = {
     _applyingKeybinds = false,     -- Re-entrancy guard for ApplyKeybinds batching
     _keybindBatchActive = false,   -- True while clear/template batches are running
     _flushingBindingRefresh = false, -- Allow one-shot flush during suppress window
-    _pendingKeybindReapply = false, -- Debounce UPDATE_BINDINGS → ApplyKeybinds
+    _pendingKeybindReapply = false, -- Explicit reset waiting for combat or an earlier batch
     _pendingFluxBindingSeed = nil, -- One-time full binding reset after bulk/combat
     _pendingLoginBindingSeed = nil, -- Check after first world entry, when native bindings are loaded
 }
 
 -- Apply only CVars without keybindings (for partial reset scenarios)
-function FluxDefaultSettings.ApplyCVarsOnly(quiet)
+function FluxDefaultSettings.ApplyCVarsOnly(quiet, forceSpecial)
     if not FluxUI_DB then FluxUI_DB = {} end
     
     local count = 0
@@ -3013,13 +3176,170 @@ function FluxDefaultSettings.ApplyCVarsOnly(quiet)
     FluxDefaultSettings.ApplySelfCastAndFocusCastDefaults()
     
     -- Apply special CVar settings (sticky targeting, etc.)
-    FluxDefaultSettings.ApplySpecialCVarSettings()
+    FluxDefaultSettings.ApplySpecialCVarSettings(forceSpecial)
     
     -- Apply Raid Frame settings (has combat check)
     FluxDefaultSettings.ApplyRaidFrameSettings()
     if not quiet then
         print("|cFF00FFFF[FluxDefaultSettings]|r FluxUI CVar defaults applied (" .. count .. " settings).")
     end
+end
+
+-- Blizzard resets the settings registered to the selected category object.
+-- Keep the same scope for direct CVars and unpack only Flux-owned proxies.
+local CategoryProxyCVars = {
+    proxy_enable_interact = { "softTargetInteract", "softTargettingInteractKeySound" },
+    proxy_mouse_look_speed = { "cameraYawMoveSpeed", "cameraPitchMoveSpeed" },
+    proxy_camera_speed = { "cameraYawSmoothSpeed", "cameraPitchSmoothSpeed" },
+    proxy_status_text = { "statusTextDisplay", "statusText" },
+    proxy_self_cast = { "autoSelfCast" },
+    proxy_self_highlight = { "findYourselfAnywhere", "findYourselfModeCircle",
+        "findYourselfModeIcon", "findYourselfModeOutline" },
+    proxy_action_targeting = { "softTargetEnemy" },
+    proxy_use_ui_scale = { "useUIScale" },
+    -- Modern Settings groups these controls under anonymous variables.
+    enablefloatingcombattext = { "floatingCombatTextCombatDamage_v2",
+        "floatingCombatTextCombatLogPeriodicSpells_v2", "floatingCombatTextPetMeleeDamage_v2",
+        "floatingCombatTextCombatHealing_v2" },
+}
+
+local CategoryNameplateBitfields = {
+    nameplateInfoDisplay = "unit_nameplates_info_display",
+    nameplateCastBarDisplay = "unit_nameplates_cast_bar_display",
+    nameplateThreatDisplay = "unit_nameplates_threat_display",
+    nameplateEnemyNpcAuraDisplay = "unit_nameplates_enemy_npc_aura_display",
+    nameplateEnemyPlayerAuraDisplay = "unit_nameplates_enemy_player_aura_display",
+    nameplateFriendlyPlayerAuraDisplay = "unit_nameplates_friendly_player_aura_display",
+    nameplateSimplifiedTypes = "unit_nameplates_simplified",
+    nameplateStackingTypes = "unit_nameplates_enable_stacking",
+}
+
+local function FluxApplyDefaultedCategory(variables)
+    local Write = BlizzardSettings.Write
+    local nameplates = BlizzardSettings.Nameplates
+    local names = {}
+    local function apply(cvar, value, variable)
+        if value ~= nil and Write.CVar(cvar, value, false) and variable then
+            names[#names + 1] = variable
+        end
+    end
+
+    for cvar, value in pairs(FLUX_DEFAULTS) do
+        local key = cvar:lower()
+        if variables[key] and key ~= "deselectonclick" and key ~= "stickytargeting"
+            and key ~= "uiscale" and key ~= "cameradistancemaxzoomfactor" then
+            apply(cvar, value, variables[key])
+        end
+    end
+    for cvar, value in pairs(nameplates.SCALARS) do
+        local variable = variables[cvar:lower()]
+        if variable then apply(cvar, value, variable) end
+    end
+    for _, entry in ipairs(BlizzardSettings.Raid.CVARS) do
+        local cvar, value = entry[1], entry[2]
+        local variable = variables[cvar:lower()]
+        if variable and not FLUX_DEFAULTS[cvar] then apply(cvar, value, variable) end
+    end
+    FluxApplyDefaultDisplayProxies(variables)
+    for proxy, cvars in pairs(CategoryProxyCVars) do
+        if variables[proxy] then
+            for _, cvar in ipairs(cvars) do
+                apply(cvar, FLUX_DEFAULTS[cvar])
+            end
+            names[#names + 1] = variables[proxy]
+        end
+    end
+
+    if variables.deselectonclick or variables.stickytargeting or variables.proxy_deselect_on_click then
+        FluxDefaultSettings.ApplyStickyTargetingOff()
+    end
+    if variables.cameradistancemaxzoomfactor then
+        FluxDefaultSettings.ApplyMaxCameraDistance(false)
+    end
+    if variables.uiscale or variables.proxy_ui_scale then
+        apply("uiScale", GetOptimalUIScale(), variables.uiscale or variables.proxy_ui_scale)
+    end
+    if variables.proxy_show_actionbar_2 then
+        FluxDefaultSettings.ApplyActionBarDefaultsPack(false)
+    end
+
+    if variables.proxy_npc_names then
+        nameplates.ApplyNpcNames(false)
+        names[#names + 1] = variables.proxy_npc_names
+    end
+    if variables.unit_nameplates_class_color then
+        nameplates.ApplyClassColor(false)
+        names[#names + 1] = variables.unit_nameplates_class_color
+    end
+    local function includesBitfield(cvar)
+        return variables[CategoryNameplateBitfields[cvar]] ~= nil
+    end
+    if variables.unit_nameplates_info_display then
+        nameplates.ResetHealthTextPreferences()
+    end
+    nameplates.ApplyBitfields(false, includesBitfield)
+    for _, proxy in pairs(CategoryNameplateBitfields) do
+        if variables[proxy] then
+            names[#names + 1] = variables[proxy]
+        end
+    end
+
+    for action in pairs(DefaultModifiedClicks) do
+        local variable = variables[action:lower()]
+        if variable and FluxSetDefaultModifiedClick(action) then
+            names[#names + 1] = variable
+        end
+    end
+    Write.Notify(names)
+end
+
+local settingsResetQueued, resetAllSettings
+local function FluxQueueSettingsReset(all)
+    resetAllSettings = resetAllSettings or all
+    if settingsResetQueued then return end
+    settingsResetQueued = true
+
+    C_Timer.After(0, function()
+        settingsResetQueued = false
+        if resetAllSettings then
+            resetAllSettings = nil
+            BlizzardSettings.Write.Run("settingsReset", function()
+                BlizzardSettings.Nameplates.ResetHealthTextPreferences()
+                FluxDefaultSettings.ApplyCVarsOnly(true, true)
+                FluxDefaultSettings.ApplyChatSettings()
+            end)
+        end
+        -- Blizzard has finished loading its defaults. The open keybinding
+        -- rows refresh from the native UPDATE_BINDINGS event.
+        FluxDefaultSettings._resetDetection._pendingKeybindReapply = true
+        FluxFlushPendingKeybindReapply(true)
+    end)
+end
+
+local function FluxQueueCategoryReset(category)
+    local panel = SettingsPanel
+    if not category or not panel then return end
+    if category == panel.keybindingsCategory then
+        FluxQueueSettingsReset(false)
+        return
+    end
+
+    local variables = {}
+    for setting, owner in pairs(panel.settings or {}) do
+        if owner == category then
+            local variable = setting:GetVariable()
+            if type(variable) == "string" then
+                variables[variable:lower()] = variable
+            end
+        end
+    end
+    if not next(variables) then return end
+
+    C_Timer.After(0, function()
+        BlizzardSettings.Write.Run(category, function()
+            FluxApplyDefaultedCategory(variables)
+        end)
+    end)
 end
 
 -- Initialize / Event Handler — idle after login except Settings reset callbacks + display scale.
@@ -3034,6 +3354,39 @@ frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 pcall(function()
     frame:RegisterEvent("COMPACT_UNIT_FRAME_PROFILES_LOADED")
 end)
+
+local function FluxApplyOptimalDisplayScale()
+    local optimalScale = GetOptimalUIScale()
+    local currentScale = tonumber(GetCVar("uiScale"))
+    local currentUse = GetCVar("useUIScale")
+    local numericScale = tonumber(optimalScale)
+    if currentUse ~= "1" or (numericScale and currentScale and math.abs(numericScale - currentScale) > 0.005) then
+        pcall(function()
+            FluxSetCVar("useUIScale", "1")
+            FluxSetCVar("uiscale", optimalScale)
+        end)
+    end
+end
+
+local function FluxSettleDisplayResize()
+    local remaining = frame.displayResizeDeadline - GetTime()
+    if remaining > 0 then
+        C_Timer.After(remaining, FluxSettleDisplayResize)
+        return
+    end
+    frame.displayResizeDeadline = nil
+    if InCombatLockdown() then
+        frame.pendingScaleUpdate = true
+        frame.pendingSqueezeRefresh = true
+        FluxArmPendingCombatFlush()
+        return
+    end
+    FluxApplyOptimalDisplayScale()
+    if FluxUILayoutSqueeze and FluxUILayoutSqueeze.RequestRefresh then
+        FluxUILayoutSqueeze.RequestRefresh("display_size_settled")
+    end
+end
+
 local function FluxFinishLoginBindingSeed(charKey, attempt)
     local ok, complete = pcall(FluxDefaultSettings.EnsureDefaultFluxBindings, charKey)
     if ok and complete then
@@ -3058,18 +3411,28 @@ local function FluxFinishPendingRaidProfile(attempt)
         end)
     end
 end
-frame:SetScript("OnEvent", function(self, event, ...)
-    if event == "PLAYER_LOGIN" then
+local function FluxGetInitialDefaultsCharacterKey()
+    local playerName = Flux and Flux.PlayerName
+    if playerName and playerName.GetCharKey then
+        local ok, key = pcall(playerName.GetCharKey, "hyphen")
+        if ok and type(key) == "string" and key ~= "" then return key end
+    end
+    local ok, key = pcall(function()
+        local name, realm = UnitName("player"), GetRealmName()
+        if type(name) == "string" and name ~= "" and name ~= UNKNOWNOBJECT
+            and type(realm) == "string" and realm ~= "" then
+            return name .. "-" .. realm
+        end
+    end)
+    if ok then return key end
+end
+
+local function FluxPrepareInitialDefaults()
+    local charKey = FluxGetInitialDefaultsCharacterKey()
+    if not charKey then return false end
+    do
         if not FluxUI_DB then FluxUI_DB = {} end
         if not FluxUI_DB.characters then FluxUI_DB.characters = {} end
-
-        local charKey
-        if Flux and Flux.PlayerName and Flux.PlayerName.GetCharKey then
-            charKey = Flux.PlayerName.GetCharKey("hyphen")
-        end
-        if not charKey then
-            charKey = UnitName("player") .. "-" .. GetRealmName()
-        end
 
         local firstAccount = not FluxUI_DB.accountDefaultsApplied
         local needsAccountBindings = FluxDefaultSettings.PrepareAccountBindingBootstrap(firstAccount)
@@ -3079,27 +3442,36 @@ frame:SetScript("OnEvent", function(self, event, ...)
         if firstAccount then
             FluxUI_DB.firstLoadNonBindingAudit = "pending"
             FluxDefaultSettings._resetDetection._pendingInitialAccountDefaults = charKey
-        elseif not FluxUI_DB.characters[charKey] then
-            FluxUI_DB.characterDefaultsAudits = FluxUI_DB.characterDefaultsAudits or {}
-            FluxUI_DB.characterDefaultsAudits[charKey] = "pending"
-            FluxDefaultSettings._resetDetection._pendingInitialCharacterDefaults = charKey
-        elseif FluxUI_DB.firstLoadNonBindingAudit == "failed"
-            and not FluxUI_DB.controlsCameraFirstLoadRetry then
-            -- Retry one earlier failed audit after fixing the Retail camera
-            -- fallback and adding sticky targeting to verification. No full
-            -- reset or binding pass runs for this already configured account.
-            FluxUI_DB.controlsCameraFirstLoadRetry = true
-            FluxUI_DB.firstLoadNonBindingAudit = "pending"
-            FluxDefaultSettings._resetDetection._pendingInitialAccountAudit = true
-        elseif FluxUI_DB.firstLoadNonBindingAudit == "pending" then
-            FluxDefaultSettings._resetDetection._pendingInitialAccountAudit = true
-        elseif FluxUI_DB.characterDefaultsAudits
-            and FluxUI_DB.characterDefaultsAudits[charKey] == "pending" then
-            FluxDefaultSettings._resetDetection._pendingInitialCharacterAudit = charKey
+        else
+            local detection = FluxDefaultSettings._resetDetection
+            local seen = FluxUI_DB.characters[charKey]
+            if not seen then
+                FluxUI_DB.characterDefaultsAudits = FluxUI_DB.characterDefaultsAudits or {}
+                FluxUI_DB.characterDefaultsAudits[charKey] = "pending"
+                detection._pendingInitialCharacterDefaults = charKey
+            elseif FluxUI_DB.characterDefaultsAudits
+                and FluxUI_DB.characterDefaultsAudits[charKey] == "pending" then
+                detection._pendingInitialCharacterAudit = charKey
+            end
+            if seen and FluxUI_DB.firstLoadNonBindingAudit == "failed"
+                and not FluxUI_DB.controlsCameraFirstLoadRetry then
+                -- Keep the existing one-time, settings-only retry for earlier failed audits.
+                FluxUI_DB.controlsCameraFirstLoadRetry = true
+                FluxUI_DB.firstLoadNonBindingAudit = "pending"
+            end
+            if FluxUI_DB.firstLoadNonBindingAudit == "pending" then
+                detection._pendingInitialAccountAudit = true
+            end
         end
         if needsAccountBindings then
             FluxDefaultSettings._resetDetection._pendingLoginBindingSeed = charKey
         end
+    end
+    return true
+end
+
+frame:SetScript("OnEvent", function(self, event, ...)
+    if event == "PLAYER_LOGIN" then
         
         if FluxUILayoutSqueeze and FluxUILayoutSqueeze.EnsureDisplayRefreshHooks then
             pcall(FluxUILayoutSqueeze.EnsureDisplayRefreshHooks)
@@ -3117,166 +3489,30 @@ frame:SetScript("OnEvent", function(self, event, ...)
         -- Raid/nameplate defaults: first-login Apply / COMPACT_UNIT_FRAME_PROFILES_LOADED /
         -- Settings.CategoryDefaulted only — no per-login After(2)/After(6) timers.
 
-        -- Register EventRegistry callbacks for official Settings reset events (once per session).
-        -- Forever / Live queue CVar packs until Settings closes. Settings.SetValue stays off those clients.
-        -- Nameplate and raid packs use BlizzardSettings.Write.
+        -- Blizzard has committed its reset by the time these callbacks fire.
+        -- CVars wait for the Settings write window. Keys can refresh in the open panel.
         if EventRegistry and not FluxDefaultSettings._resetDetection.settingsCallbacksRegistered then
             FluxDefaultSettings._resetDetection.settingsCallbacksRegistered = true
-            FluxEnsureSettingsPanelNameplateFlushHook()
-
-            -- Hook for "Reset All Settings"
             EventRegistry:RegisterCallback("Settings.Defaulted", function()
-                local detection = FluxDefaultSettings._resetDetection
-                if detection.isResetting or detection.justAppliedCVars then
-                    return
-                end
-                -- Forever / Live: do not write from this callback (Settings previews run as Flux).
-                -- Queue CVar packs until the panel closes and combat ends.
-                if FluxAvoidBlizzardSettingsCoupling() then
-                    detection.isResetting = true
-                    BlizzardSettings.Write.Run("resetAll", function()
-                        FluxDefaultSettings.ApplyCVarsOnly()
-                        FluxDefaultSettings.ApplyChatSettings()
-                    end)
-                    C_Timer.After(1, function()
-                        detection.isResetting = false
-                    end)
-                    return
-                end
-                detection.isResetting = true
-                C_Timer.After(0.1, function()
-                    if not InCombatLockdown() then
-                        FluxDefaultSettings.Apply(true, true)
-                    else
-                        C_Timer.After(2, function()
-                            if not InCombatLockdown() then
-                                FluxDefaultSettings.Apply(true, true)
-                            end
-                        end)
-                    end
-                    C_Timer.After(1, function()
-                        detection.isResetting = false
-                    end)
-                end)
+                FluxQueueSettingsReset(true)
             end, "FluxDefaultSettings")
-            
-            -- Hook for "Reset These Settings" (category-specific)
             EventRegistry:RegisterCallback("Settings.CategoryDefaulted", function(_, category)
-                local detection = FluxDefaultSettings._resetDetection
-                if detection.isResetting then return end
-                local categoryName = category and category:GetName() or "Unknown"
-                detection.isResetting = true
-                
-                -- Check if this is the Keybindings category
-                local isKeybindings = false
-                if categoryName == "Keybindings" or categoryName == "Key Bindings" then
-                    isKeybindings = true
-                elseif BINDING_HEADER and categoryName == BINDING_HEADER then
-                    isKeybindings = true
-                elseif Settings and Settings.KEYBINDINGS_CATEGORY_ID and category and category.GetID and category:GetID() == Settings.KEYBINDINGS_CATEGORY_ID then
-                    isKeybindings = true
-                end
-
-                local function ReapplyCategory(key, fn)
-                    local reported = false
-                    local failedReported = false
-                    local function run(report)
-                        if InCombatLockdown and InCombatLockdown() then
-                            BlizzardSettings.Write.Run("resetCategory:" .. key, function() run(report) end)
-                            return
-                        end
-                        local ok, err = pcall(fn)
-                        if not ok and not failedReported then
-                            failedReported = true
-                            print("|cFFFF6666[FluxDefaultSettings]|r Could not apply FluxUI " .. key .. ": " .. tostring(err))
-                        elseif ok and report and not reported and BlizzardSettings.Write.CanWriteNow() then
-                            reported = true
-                            print("|cFF00FFFF[FluxDefaultSettings]|r Applied FluxUI " .. key .. ".")
-                        end
-                    end
-                    -- Next frame, while Options is still open, on every client.
-                    C_Timer.After(0, function() run(false) end)
-                    -- Again after Options closes. Each category keeps its own key.
-                    BlizzardSettings.Write.Run("resetCategory:" .. key, function() run(true) end)
-                    C_Timer.After(1, function()
-                        detection.isResetting = false
-                    end)
-                end
-
-                -- Nameplates category: Blizzard resets to game defaults; re-apply Flux pack only.
-                local isNameplates = false
-                if Settings and Settings.NAMEPLATE_OPTIONS_CATEGORY_ID and category and category.GetID
-                    and category:GetID() == Settings.NAMEPLATE_OPTIONS_CATEGORY_ID then
-                    isNameplates = true
-                elseif categoryName == "Nameplates" or categoryName == "Name Plates"
-                    or (NAMEPLATE_OPTIONS_LABEL and categoryName == NAMEPLATE_OPTIONS_LABEL)
-                    or (NAMEPLATES_LABEL and categoryName == NAMEPLATES_LABEL)
-                    or (type(categoryName) == "string" and categoryName:lower():find("nameplate", 1, true)) then
-                    isNameplates = true
-                end
-
-                local isCombat = false
-                if (COMBAT_LABEL and categoryName == COMBAT_LABEL) or categoryName == "Combat" then
-                    isCombat = true
-                end
-
-                local isActionBars = false
-                if Settings and Settings.ACTION_BAR_CATEGORY_ID and category and category.GetID
-                    and category:GetID() == Settings.ACTION_BAR_CATEGORY_ID then
-                    isActionBars = true
-                elseif (ACTIONBARS_LABEL and categoryName == ACTIONBARS_LABEL)
-                    or categoryName == "Action Bars" or categoryName == "ActionBars" then
-                    isActionBars = true
-                end
-
-                local isControls = false
-                if (CONTROLS_LABEL and categoryName == CONTROLS_LABEL) or categoryName == "Controls" then
-                    isControls = true
-                end
-
-                local isInterface = false
-                if Settings and Settings.INTERFACE_CATEGORY_ID and category and category.GetID
-                    and category:GetID() == Settings.INTERFACE_CATEGORY_ID then
-                    isInterface = true
-                elseif (INTERFACE_LABEL and categoryName == INTERFACE_LABEL) or categoryName == "Interface" then
-                    isInterface = true
-                end
-                
-                if isKeybindings then
-                    -- Blizzard owns later keybinding resets. Automatic Flux
-                    -- setup is only the first account bootstrap.
-                    detection.isResetting = false
-                    return
-                elseif isNameplates then
-                    ReapplyCategory("nameplate defaults", function()
-                        BlizzardSettings.Nameplates.ApplyNow(true)
-                    end)
-                elseif isCombat then
-                    ReapplyCategory("combat defaults", function()
-                        FluxDefaultSettings.ApplyCombatDefaultsPack(true)
-                    end)
-                elseif isActionBars then
-                    ReapplyCategory("action bar defaults", function()
-                        FluxDefaultSettings.ApplyActionBarDefaultsPack(true)
-                    end)
-                elseif isControls then
-                    ReapplyCategory("controls defaults", function()
-                        FluxDefaultSettings.ApplyControlsDefaultsPack(true)
-                    end)
-                elseif isInterface then
-                    ReapplyCategory("interface defaults", function()
-                        BlizzardSettings.Raid.ApplyNow(true)
-                    end)
-                else
-                    ReapplyCategory("defaults", function()
-                        FluxDefaultSettings.ApplyCVarsOnly(true)
-                    end)
-                end
+                FluxQueueCategoryReset(category)
             end, "FluxDefaultSettings")
+            if hooksecurefunc and KeybindListener
+                and type(KeybindListener.ResetBindingsToDefault) == "function" then
+                hooksecurefunc(KeybindListener, "ResetBindingsToDefault", function()
+                    FluxQueueSettingsReset(false)
+                end)
+            end
         end
+        FluxDefaultSettings._resetDetection._pendingInitialIdentity = not FluxPrepareInitialDefaults()
     elseif event == "PLAYER_ENTERING_WORLD" then
         local detection = FluxDefaultSettings._resetDetection
         FluxDefaultSettings._worldEntered = true
+        if detection._pendingInitialIdentity then
+            detection._pendingInitialIdentity = not FluxPrepareInitialDefaults()
+        end
         local firstAccountChar = detection._pendingInitialAccountDefaults
         local firstCharacter = detection._pendingInitialCharacterDefaults
         local auditAccount = detection._pendingInitialAccountAudit
@@ -3311,10 +3547,15 @@ frame:SetScript("OnEvent", function(self, event, ...)
                     return true
                 end)
             end)
-        elseif auditAccount or auditCharacter then
+        end
+        if auditAccount then
             C_Timer.After(0, function()
-                FluxDefaultSettings.VerifyInitialNonBindingDefaults(
-                    not auditAccount, auditCharacter, 1)
+                FluxDefaultSettings.VerifyInitialNonBindingDefaults(false, nil, 1)
+            end)
+        end
+        if auditCharacter then
+            C_Timer.After(0, function()
+                FluxDefaultSettings.VerifyInitialNonBindingDefaults(true, auditCharacter, 1)
             end)
         end
         local charKey = detection._pendingLoginBindingSeed
@@ -3354,10 +3595,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
             pcall(FluxDefaultSettings.ApplyStickyTargetingOff)
         end
         local detection = FluxDefaultSettings._resetDetection
-        if detection and detection._pendingKeybindReapply then
-            detection._pendingKeybindReapply = false
-            pcall(FluxDefaultSettings.ApplyKeybinds)
-        end
+        pcall(FluxFlushPendingKeybindReapply)
         if detection and detection._pendingFluxBindingSeed then
             local charKey = detection._pendingFluxBindingSeed
             detection._pendingFluxBindingSeed = nil
@@ -3368,17 +3606,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
         end
         if self.pendingScaleUpdate then
             self.pendingScaleUpdate = false
-            local optimalScale = GetOptimalUIScale()
-            local currentScale = GetCVar("uiScale")
-            local currentUse = GetCVar("useUIScale")
-            local numOpt = tonumber(optimalScale)
-            local numCur = tonumber(currentScale)
-            if (currentUse ~= "1") or (numOpt and numCur and math.abs(numOpt - numCur) > 0.005) then
-                pcall(function()
-                    FluxSetCVar("useUIScale", "1")
-                    FluxSetCVar("uiscale", optimalScale)
-                end)
-            end
+            if not self.displayResizeDeadline then FluxApplyOptimalDisplayScale() end
         end
         if self.pendingSqueezeRefresh then
             self.pendingSqueezeRefresh = false
@@ -3396,33 +3624,17 @@ frame:SetScript("OnEvent", function(self, event, ...)
             FluxUILayoutSqueeze.RequestRefresh("display_size")
         end
         local width, height = GetPhysicalScreenSize()
-        local currentSize = width .. "x" .. height
-        if lastDisplaySize == currentSize then
+        if self.lastDisplayWidth == width and self.lastDisplayHeight == height then
             return
         end
-        lastDisplaySize = currentSize
-        C_Timer.After(0.5, function()
-            if InCombatLockdown() then
-                self.pendingScaleUpdate = true
-                self.pendingSqueezeRefresh = true
-                FluxArmPendingCombatFlush()
-                return
-            end
-            local optimalScale = GetOptimalUIScale()
-            local currentScale = GetCVar("uiScale")
-            local currentUse = GetCVar("useUIScale")
-            local numOpt = tonumber(optimalScale)
-            local numCur = tonumber(currentScale)
-            if (currentUse ~= "1") or (numOpt and numCur and math.abs(numOpt - numCur) > 0.005) then
-                pcall(function()
-                    FluxSetCVar("useUIScale", "1")
-                    FluxSetCVar("uiscale", optimalScale)
-                end)
-            end
-            if FluxUILayoutSqueeze and FluxUILayoutSqueeze.RequestRefresh then
-                FluxUILayoutSqueeze.RequestRefresh("display_size_settled")
-            end
-        end)
+        self.lastDisplayWidth, self.lastDisplayHeight = width, height
+        local pending = self.displayResizeDeadline
+        self.displayResizeDeadline = GetTime() + 0.5
+        local junctions = _G.FluxBorder and _G.FluxBorder.Junctions
+        if junctions and junctions.HoldViewportLayout then
+            junctions:HoldViewportLayout(self.displayResizeDeadline)
+        end
+        if not pending then C_Timer.After(0.5, FluxSettleDisplayResize) end
     -- UPDATE_BINDINGS: do NOT auto-reapply Flux keybinds here.
     -- Changing a single key in Settings fires this event; the old F5-sentinel
     -- treated that as a full reset and wiped user binds (and looped after Defaults).

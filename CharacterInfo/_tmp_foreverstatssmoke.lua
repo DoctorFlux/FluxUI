@@ -32,7 +32,7 @@ local function Frame()
     end
     return frame
 end
-local function Load(camelot, project)
+local function Load(camelot, project, setup)
     local env = setmetatable({}, { __index = _G }); env._G = env
     env.WOW_PROJECT_MAINLINE, env.WOW_PROJECT_CLASSIC, env.WOW_PROJECT_WRATH_CLASSIC = 1, 2, 11
     env.WOW_PROJECT_ID = project or 1
@@ -41,8 +41,8 @@ local function Load(camelot, project)
     env.C_Timer = { After = Noop }
     env.wipe = function(values) for key in pairs(values) do values[key] = nil end end
     env.frames = {}
-    env.CreateFrame = function()
-        local frame = Frame(); env.frames[#env.frames + 1] = frame; return frame
+    env.CreateFrame = function(_, name)
+        local frame = Frame(); frame.name = name; env.frames[#env.frames + 1] = frame; return frame
     end
     env.GetTime, env.InCombatLockdown = function() return 10 end, function() return env.combat == true end
     env.GetCritChance = function() return 11 end
@@ -61,6 +61,7 @@ local function Load(camelot, project)
     env.GetOffhandHitModifier = function() return 4 end
     env.GetRangedHitModifier = function() return 2 end
     env.GetSpellHitModifier = function() return 3 end
+    if setup then setup(env) end
     Compile(Read("StatusBars/FluxInfoFrame.lua"), env)()
     env.originalForceRebuild = env.FluxInfoFrame.ForceRebuild
     env.FluxInfoFrame.ForceRebuild = Noop -- Layout needs the WoW renderer; pin logic does not.
@@ -253,7 +254,13 @@ assert(watch and events and events.events.PLAYER_REGEN_ENABLED and events.events
 local opens = 0
 info.AfterCharacterShown(function() opens = opens + 1 end)
 env.CharacterFrame = { shown = false, IsShown = function(self) return self.shown end }
-watch.scripts.OnUpdate()
+local lockdownChecks = 0
+env.InCombatLockdown = function()
+    lockdownChecks = lockdownChecks + 1
+    return env.combat == true
+end
+for _ = 1, 2400 do watch.scripts.OnUpdate() end
+assert(lockdownChecks == 0, "closed character window does not sample lockdown each frame")
 env.combat, env.CharacterFrame.shown = true, true
 watch.scripts.OnUpdate(); watch.scripts.OnUpdate()
 assert(opens == 0, "post-open callback ran in combat")
@@ -276,6 +283,101 @@ env.combat, env.CharacterFrame.shown = true, true; watch.scripts.OnUpdate()
 env.CharacterFrame.shown = false; watch.scripts.OnUpdate()
 env.combat = false; watch.scripts.OnUpdate()
 assert(opens == 2, "closed window retained a combat refresh")
+
+do
+    local callbacks, deferred, recover = {}, {}, nil
+    local nativeStack, combat, shown = false, false, false
+    local reads, lockReads, refreshes = 0, 0, 0
+    local modern, watchInfo = Load(true, 1, function(e)
+        e.EventRegistry = { RegisterCallback = function(_, event, fn)
+            assert(not callbacks[event], "duplicate Character lifecycle registration")
+            callbacks[event] = fn
+        end }
+        e.C_Timer.After = function(delay, fn)
+            if delay == 0 then deferred[#deferred + 1] = fn end
+        end
+        e.C_Timer.NewTicker = function(interval, fn)
+            if interval == 1 then
+                assert(not recover, "duplicate Character recovery ticker")
+                recover = fn
+            end
+            return { Cancel = Noop }
+        end
+        e.CharacterFrame = { IsShown = function()
+            assert(not nativeStack, "native callback sampled Character visibility synchronously")
+            reads = reads + 1
+            return shown
+        end }
+        e.InCombatLockdown = function()
+            assert(not nativeStack, "native callback sampled lockdown synchronously")
+            lockReads = lockReads + 1
+            return combat
+        end
+    end)
+    local characterWatch
+    for _, f in ipairs(modern.frames) do
+        if f.name == "FluxInfoCharacterWatchDriver" then characterWatch = f end
+    end
+    assert(characterWatch and recover and not characterWatch.scripts.OnUpdate, "modern idle watch has no frame callback")
+    watchInfo.AfterCharacterShown(function()
+        assert(not nativeStack and not combat, "refresh ran during protected native work")
+        refreshes = refreshes + 1
+    end)
+    local function flush()
+        local ready = deferred
+        deferred = {}
+        for _, fn in ipairs(ready) do fn() end
+    end
+    local function native(event, isShown)
+        shown, nativeStack = isShown, true
+        callbacks[event]()
+        nativeStack = false
+    end
+    local function regen(event)
+        assert(characterWatch.events[event])
+        characterWatch.scripts.OnEvent(characterWatch, event)
+    end
+    flush()
+    local initialReads = reads
+    for _ = 1, 60 do recover() end
+    assert(reads == initialReads + 60 and lockReads == 0 and refreshes == 0, "closed recovery only samples visibility once per tick")
+    regen("PLAYER_REGEN_DISABLED"); regen("PLAYER_REGEN_ENABLED")
+    assert(#deferred == 0, "closed combat transitions queue no work")
+    native("CharacterFrame.Show", true); native("CharacterFrame.Show", true)
+    assert(#deferred == 1 and refreshes == 0, "opens coalesce outside the native callback")
+    recover()
+    assert(refreshes == 0, "recovery yields to a pending notification")
+    flush()
+    assert(refreshes == 1 and #deferred == 0, "normal opening refreshes once after native work")
+    native("CharacterFrame.Hide", false); native("CharacterFrame.Show", true)
+    flush()
+    assert(refreshes == 2, "rapid notified close and open still refreshes")
+    native("CharacterFrame.Hide", false)
+    shown = true
+    recover(); recover()
+    assert(refreshes == 3, "an opening with a missing native notification still refreshes once")
+
+    combat = true
+    regen("PLAYER_REGEN_DISABLED"); flush()
+    regen("PLAYER_REGEN_ENABLED"); flush()
+    assert(refreshes == 3 and #deferred == 1, "early regen delivery schedules one more sample")
+    combat = false
+    flush()
+    assert(refreshes == 4 and #deferred == 0, "lockdown release refreshes a still-open panel once")
+
+    native("CharacterFrame.Hide", false)
+    combat = true
+    native("CharacterFrame.Show", true); flush()
+    native("CharacterFrame.Hide", false)
+    combat = false
+    regen("PLAYER_REGEN_ENABLED"); flush(); recover()
+    assert(refreshes == 4, "closing during combat cancels the pending refresh")
+    native("CharacterFrame.Show", true)
+    native("CharacterFrame.Hide", false)
+    flush()
+    assert(refreshes == 4, "an open and close before the deferred sample does not refresh hidden geometry")
+    print("Forever Character watch: 60 hidden recovery reads, zero OnUpdate, lockdown reads or control refreshes while closed")
+end
 
 for _, project in ipairs({ 1, 2, 11 }) do
     local otherEnv, other = Load(false, project)

@@ -369,14 +369,16 @@ function EquipmentSets.DisplayName(owner, label)
     return bs and bs.name or ""
 end
 
---- Resolve stored id, else adopt by truncated name. Does not create.
-function EquipmentSets.ResolveId(owner, label, allowAdopt)
+local function ResolveId(owner, label, allowAdopt)
     local bs = EquipmentSets.GetLink(owner)
     if not bs then
         return nil
     end
-    if bs.id and GetInfo(bs.id) then
-        return bs.id
+    local linkedId = bs.id
+    local info = linkedId and GetInfo(linkedId)
+    if info then
+        local id = bs.id
+        return id, id == linkedId and info or nil
     end
     if allowAdopt == false then
         bs.id = nil
@@ -397,6 +399,12 @@ function EquipmentSets.ResolveId(owner, label, allowAdopt)
     bs.id = nil
     return nil
 end
+
+--- Resolve stored id, else adopt by truncated name. Does not create.
+function EquipmentSets.ResolveId(owner, label, allowAdopt)
+    return (ResolveId(owner, label, allowAdopt))
+end
+local defaultResolveId = EquipmentSets.ResolveId
 
 local quotaWarned = false
 
@@ -895,13 +903,21 @@ local function PullOwner(owner, fluxName, isPreset, renameFn)
     if not bs then
         return
     end
-    local id = EquipmentSets.ResolveId(owner, fluxName, true)
+    local id, info
+    if EquipmentSets.ResolveId == defaultResolveId then
+        -- Existing links were already sampled by this owner's resolve.
+        -- Adoption still reads the newly selected set, and overrides keep
+        -- their public resolver followed by the normal metadata read.
+        id, info = ResolveId(owner, fluxName, true)
+    else
+        id = EquipmentSets.ResolveId(owner, fluxName, true)
+    end
     if not id then
         bs.id = nil
         bs.name = nil
         return
     end
-    local info = GetInfo(id)
+    info = info or GetInfo(id)
     if not info then
         bs.id = nil
         bs.name = nil

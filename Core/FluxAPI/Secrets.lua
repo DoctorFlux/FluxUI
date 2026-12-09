@@ -9,6 +9,11 @@ function ns.API.CanAccessValue(value)
     return true
 end
 
+-- Keep the original private reference so an exported API replacement retains its policy.
+if ns._FluxAPICompat then
+    ns._FluxAPICompat.CanAccessValue = ns.API.CanAccessValue
+end
+
 function ns.API.SafeAccessibleString(value)
     if value == nil then
         return nil
@@ -91,12 +96,14 @@ function ns.API.KeepLastNumber(value, last, fallback)
     return num
 end
 
+local function AddZero(value)
+    return value + 0
+end
+
 function ns.API.CoerceNumberLoose(value, default)
     default = default or 0
     if value == nil then return default end
-    local ok, n = pcall(function()
-        return (value + 0)
-    end)
+    local ok, n = pcall(AddZero, value)
     if ok and type(n) == "number" and n == n and n < math.huge and n > -math.huge then
         return n
     end

@@ -25,17 +25,11 @@ ButtonFX.Glow = Glow
 local overlayed = {}
 local listeners = {}
 local started = false
-local diagnostics = { notify = 0, screenShow = 0, screenHide = 0,
-	modernReady = 0, modernShow = 0, modernShowFailed = 0,
-	modernHide = 0, classicShow = 0, auraEvents = 0,
-	frameSeen = 0, auraTransitions = 0,
-	nativeScreenShow = 0, nativeScreenHide = 0, nativeScreenID = 0,
-	containerHooks = 0, containerShows = 0, containerHides = 0,
-	registrySeen = 0, registrySlots = 0, registryMatches = 0 }
-diagnostics.secureReady = 0
-diagnostics.secureFailed = 0
-diagnostics.secureAlphaFailed = 0
-local foreverSecureAuraReady = false
+local diagnostics = { notify = 0, modernReady = 0, modernShow = 0,
+	modernShowFailed = 0, modernHide = 0, classicShow = 0,
+	screenReady = 0, screenDisplays = 0 }
+local FollowsSaoScreen
+local DiscoverSaoScreenDisplays
 
 local function Notify(reason)
 	diagnostics.notify = diagnostics.notify + 1
@@ -763,6 +757,8 @@ end
 local capturedSao
 local glowingTriggers = {} -- glowID -> { triggerID = true }
 local lbgCounts = {}
+-- SAO also calls LibButtonGlow for Blizzard-owned action buttons.
+local lbgSpellsByFrame = setmetatable({}, { __mode = "k" })
 local onEventWrapped = false
 local lbgHooked = false
 local bindTries = 0
@@ -845,15 +841,19 @@ local function TableGlowingSpellsHas(spells, spellId)
 end
 
 local function ExportedGlowingSpellsHas(spellId)
-	local seen = {}
-	local function check(SAO)
-		if type(SAO) ~= "table" or seen[SAO] then
-			return false
-		end
-		seen[SAO] = true
-		return TableGlowingSpellsHas(SAO.GlowingSpells, spellId)
+	local captured = capturedSao
+	if type(captured) == "table" and TableGlowingSpellsHas(captured.GlowingSpells, spellId) then
+		return true
 	end
-	return check(capturedSao) or check(_G.SpellActivationOverlayAddon) or check(_G.SAO)
+	-- These globals may refer to the same addon. Compare the tables by identity.
+	local addon = _G.SpellActivationOverlayAddon
+	if type(addon) == "table" and not rawequal(addon, captured)
+		and TableGlowingSpellsHas(addon.GlowingSpells, spellId) then
+		return true
+	end
+	local sao = _G.SAO
+	return type(sao) == "table" and not rawequal(sao, captured) and not rawequal(sao, addon)
+		and TableGlowingSpellsHas(sao.GlowingSpells, spellId)
 end
 
 --- Live glow IDs from hooked AddGlowNumber, LBG on stock buttons, or exported GlowingSpells.
@@ -861,10 +861,10 @@ function Glow.SaoMembership(spellId)
 	if type(spellId) ~= "number" then
 		return false
 	end
-	if IdInSet(glowingTriggers, spellId) then
+	if next(glowingTriggers) and IdInSet(glowingTriggers, spellId) then
 		return true
 	end
-	if IdInSet(lbgCounts, spellId) then
+	if next(lbgCounts) and IdInSet(lbgCounts, spellId) then
 		return true
 	end
 	return ExportedGlowingSpellsHas(spellId)
@@ -887,100 +887,6 @@ local function NativeOverlayed(spellId)
 	return v and true or false
 end
 
--- SAO 2.8.9 registers a Forever Missile Barrage screen overlay (400589),
--- but omits the Arcane Missiles button that its SoD/Wrath definitions glow.
--- Keep this source-backed gap alongside the generic native and SAO paths.
-local foreverAuraButtons = { [5143] = 400589 }
-local foreverButtonAuras = {}
-for _, auraID in pairs(foreverAuraButtons) do
-	foreverButtonAuras[auraID] = true
-end
-local foreverAuraForSpell = {}
-local foreverAuraWasActive
-local foreverSaoOverlays = {}
-
-local function ForeverAuraButton(spellId)
-	if not (Flux.Client and Flux.Client.isForever) then
-		return false
-	end
-	-- A secure aura slot owns this effect once installed. The readable OOC
-	-- fallback would otherwise paint a second glow after combat and retain it.
-	if foreverSecureAuraReady then
-		local base = foreverAuraButtons[spellId]
-		local missileName = SpellName(5143)
-		if base == 400589 or (missileName and SpellName(spellId) == missileName) then
-			return false
-		end
-	end
-	if not (_G.SpellActivationOverlayAddonFrame or _G.SpellActivationOverlayLABBinder) then
-		return false
-	end
-	local settings = _G.SpellActivationOverlayDB
-	if settings and settings.glow and settings.glow.enabled == false then
-		return false
-	end
-	local auraID = foreverAuraForSpell[spellId]
-	if auraID == nil then
-		auraID = foreverAuraButtons[spellId] or false
-		if auraID then
-			foreverAuraForSpell[spellId] = auraID
-		else
-			local name = SpellName(spellId)
-			local baseName = SpellName(5143)
-			if name and baseName then
-				if name == baseName then
-					auraID = foreverAuraButtons[5143]
-				end
-				foreverAuraForSpell[spellId] = auraID
-			end
-		end
-	end
-	local getAura = C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID
-	if not auraID then
-		return false
-	end
-	-- The overlay frame itself is global even when SAO's Lua namespace is
-	-- private and its show methods cannot be hooked on this client.
-	local frame = (capturedSao and capturedSao.Frame)
-		or _G.SpellActivationOverlayAddonFrame
-	local inUse = frame and frame.overlaysInUse
-	if type(inUse) == "table" then
-		diagnostics.frameSeen = diagnostics.frameSeen + 1
-		local list = inUse[auraID]
-		if type(list) == "table" then
-			local ok, shown = pcall(function()
-				for i = 1, #(list or {}) do
-					local overlay = list[i]
-					if overlay and overlay:IsShown()
-						and not (overlay.animOut and overlay.animOut:IsPlaying()) then
-						return true
-					end
-				end
-				return false
-			end)
-			if ok then
-				return shown
-			end
-		end
-	end
-	-- SAO already resolved the proc when it showed its screen overlay. This
-	-- remains readable in combat even if querying AuraData becomes restricted.
-	if foreverSaoOverlays[auraID] ~= nil then
-		return foreverSaoOverlays[auraID]
-	end
-	if type(getAura) ~= "function" then
-		return false
-	end
-	local ok, active = pcall(function()
-		local aura = getAura(auraID)
-		if issecretvalue and issecretvalue(aura) then
-			return false
-		end
-		return aura ~= nil
-	end)
-	return ok and active == true
-end
-
 -- SHOW/HIDE is global, but HIDE is often missing on classic once SAO owns the
 -- overlay (macro/target flips). overlayed[] must not pin Want forever on every
 -- copy of that spell (macro, direct slot, Extra Buttons).
@@ -995,14 +901,8 @@ local function OverlayedRaw(spellId)
 	if Glow.SaoMembership(spellId) then
 		return true
 	end
-	if ForeverAuraButton(spellId) then
-		return true
-	end
-	if native == false then
-		-- ISO can lag a frame behind GLOW_SHOW; do not wipe a live SHOW id.
-		return overlayed[spellId] and true or IdInSet(overlayed, spellId)
-	end
-	if UseNativeOverlayAPI() or not capturedSao then
+	-- ISO can lag a frame behind GLOW_SHOW; do not wipe a live SHOW id.
+	if next(overlayed) and (native == false or UseNativeOverlayAPI() or not capturedSao) then
 		return overlayed[spellId] and true or IdInSet(overlayed, spellId)
 	end
 	return false
@@ -1015,11 +915,15 @@ function Glow.Want(spellId)
 	if type(spellId) ~= "number" then
 		return false
 	end
+	if FollowsSaoScreen and FollowsSaoScreen(spellId) then
+		return false
+	end
 	if OverlayedRaw(spellId) then
 		return true
 	end
 	local ov = OverrideSpell(spellId)
-	if ov and ov ~= spellId and OverlayedRaw(ov) then
+	if ov and ov ~= spellId
+		and not (FollowsSaoScreen and FollowsSaoScreen(ov)) and OverlayedRaw(ov) then
 		return true
 	end
 	return false
@@ -1180,46 +1084,12 @@ local function HookAfter(tbl, key, hook)
 	return true
 end
 
-local saoShowHooked, saoHideHooked = false, false
-local saoLowShowHooked, saoTerminateHooked = false, false
-
-local function SetForeverSaoOverlay(spellID, shown)
-	if (issecretvalue and issecretvalue(spellID)) or type(spellID) ~= "number" then
-		return
-	end
-	if spellID == 5143 or (spellID ~= 400589 and SpellName(spellID)
-		and SpellName(spellID) == SpellName(5143)) then
-		spellID = foreverAuraButtons[5143]
-	end
-	if not foreverButtonAuras[spellID] or foreverSaoOverlays[spellID] == shown then
-		return
-	end
-	foreverSaoOverlays[spellID] = shown
-	foreverAuraWasActive = shown
-	if shown then
-		diagnostics.screenShow = diagnostics.screenShow + 1
-	else
-		diagnostics.screenHide = diagnostics.screenHide + 1
-	end
-	Notify("sao.overlay")
-end
-
 function Glow.Diagnostics()
-	return "SAO screen=" .. diagnostics.screenShow .. "/" .. diagnostics.screenHide
+	return "SAO displays=" .. diagnostics.screenDisplays .. " followers=" .. diagnostics.screenReady
 		.. " notify=" .. diagnostics.notify
 		.. " modern=" .. diagnostics.modernReady .. "/" .. diagnostics.modernShow
 		.. "/" .. diagnostics.modernHide .. " failed=" .. diagnostics.modernShowFailed
 		.. " classic=" .. diagnostics.classicShow
-		.. " aura=" .. diagnostics.auraEvents .. "/" .. diagnostics.auraTransitions
-		.. " frame=" .. diagnostics.frameSeen
-		.. " native=" .. diagnostics.nativeScreenShow .. "/"
-		.. diagnostics.nativeScreenHide .. "/" .. diagnostics.nativeScreenID
-		.. " container=" .. diagnostics.containerHooks .. "/"
-		.. diagnostics.containerShows .. "/" .. diagnostics.containerHides
-		.. " registry=" .. diagnostics.registrySeen .. "/"
-		.. diagnostics.registrySlots .. "/" .. diagnostics.registryMatches
-		.. " secure=" .. diagnostics.secureReady .. "/" .. diagnostics.secureFailed
-		.. "/" .. diagnostics.secureAlphaFailed
 end
 
 function Glow.DiagnosticsWanted()
@@ -1239,136 +1109,11 @@ function Glow.DiagnosticsBars()
 	return ok and result or "bars=error"
 end
 
-local function HookSaoLowLevelOverlays()
-	if not (Flux.Client and Flux.Client.isForever) then
-		return
-	end
-	-- These global functions are looked up by SAO's cached ShowAllOverlays
-	-- and overlay animation scripts. They still work if its private table is
-	-- unavailable to Flux during combat.
-	if not saoLowShowHooked then
-		saoLowShowHooked = HookAfter(_G, "SpellActivationOverlay_ShowOverlay", function(_, spellID)
-			SetForeverSaoOverlay(spellID, true)
-		end)
-	end
-	if not saoTerminateHooked then
-		saoTerminateHooked = HookAfter(_G, "SpellActivationOverlayTexture_TerminateOverlay", function(overlay)
-			SetForeverSaoOverlay(overlay and overlay.spellID, false)
-		end)
-	end
-end
-
-local function HookSaoScreenOverlays(sao)
-	if not (Flux.Client and Flux.Client.isForever) then
-		return
-	end
-	if type(sao) ~= "table" then
-		return
-	end
-	-- SAO caches these functions on its private table during load. Hook that
-	-- table, because hooking their global names misses self.ShowAllOverlays.
-	-- Hooks run after SAO; its functions still own the screen art.
-	if not saoShowHooked then
-		saoShowHooked = HookAfter(sao, "ShowAllOverlays", function(_, spellID)
-			SetForeverSaoOverlay(spellID, true)
-		end)
-	end
-	if not saoHideHooked then
-		saoHideHooked = HookAfter(sao, "HideOverlays", function(_, spellID)
-			SetForeverSaoOverlay(spellID, false)
-		end)
-	end
-end
-
-local hookedAuraButtons = setmetatable({}, { __mode = "k" })
-local auraButtonShown = setmetatable({}, { __mode = "k" })
-local mappedAuraButtons = {}
-local saoAuraHooked = false
-
-local function HookSaoAuraContainer(sao)
-	if not (Flux.Client and Flux.Client.isForever)
-		or (InCombatLockdown and InCombatLockdown()) then
-		return false
-	end
-	local function hookButton(button)
-		if not (button and button.HookScript) or hookedAuraButtons[button] then
-			return
-		end
-		local okShow = pcall(button.HookScript, button, "OnShow", function()
-			auraButtonShown[button] = true
-			diagnostics.containerShows = diagnostics.containerShows + 1
-			SetForeverSaoOverlay(400589, true)
-		end)
-		local okHide = pcall(button.HookScript, button, "OnHide", function()
-			auraButtonShown[button] = nil
-			diagnostics.containerHides = diagnostics.containerHides + 1
-			local anyShown = false
-			for i = 1, #mappedAuraButtons do
-				if auraButtonShown[mappedAuraButtons[i]] then
-					anyShown = true
-					break
-				end
-			end
-			SetForeverSaoOverlay(400589, anyShown)
-		end)
-		if not (okShow and okHide) then
-			return
-		end
-		hookedAuraButtons[button] = true
-		mappedAuraButtons[#mappedAuraButtons + 1] = button
-		saoAuraHooked = true
-		diagnostics.containerHooks = diagnostics.containerHooks + 1
-		if button.IsShown then
-			local ok, shown = pcall(button.IsShown, button)
-			if ok and (not issecretvalue or not issecretvalue(shown)) and shown then
-				auraButtonShown[button] = true
-				SetForeverSaoOverlay(400589, true)
-			end
-		end
-	end
-	-- Blizzard's public AuraContainer slot registry remains available even
-	-- when SAO's local namespace cannot be captured on Forever.
-	local global = _G.SpellActivationOverlayAuraContainer
-	diagnostics.registrySeen = global and 1 or 0
-	local manager = global and global.auraSlotManager
-	local slots = manager and manager.auraSlots
-	if type(slots) == "table" then
-		diagnostics.registrySlots = #slots
-		diagnostics.registryMatches = 0
-		for i = 1, #slots do
-			local slot = slots[i]
-			local okFilters, filters = pcall(slot.GetCandidateFilters, slot)
-			local includes = okFilters and filters and filters.includeSpellIDs
-			if type(includes) == "table" and includes[400589] then
-				diagnostics.registryMatches = diagnostics.registryMatches + 1
-				local okFrame, button = pcall(slot.GetAuraFrame, slot)
-				if okFrame then
-					hookButton(button)
-				end
-			end
-		end
-	end
-	local container = sao and sao.AuraContainer
-	local items = container and container.items
-	if type(items) == "table" then
-		for _, item in pairs(items) do
-			if item.spellID == 400589 and type(item.auraButtons) == "table" then
-				for _, button in pairs(item.auraButtons) do
-					hookButton(button)
-				end
-			end
-		end
-	end
-	return saoAuraHooked
-end
-
 local function BindSAO(SAO)
 	if type(SAO) ~= "table" or type(SAO.AddGlow) ~= "function" then
 		return
 	end
 	capturedSao = SAO
-	HookSaoScreenOverlays(SAO)
-	HookSaoAuraContainer(SAO)
 	if SAO._fluxGlowHooked then
 		return
 	end
@@ -1384,6 +1129,16 @@ local function BindSAO(SAO)
 		UnmarkTrigger(self, triggerID, glowIDs)
 		Notify("sao.glow")
 	end)
+	if Flux.Client and Flux.Client.isForever then
+		HookAfter(SAO, "ApplyGlowingButtonsToggle", function()
+			Notify("sao.ready")
+		end)
+		HookAfter(SAO, "ApplySpellAlertOpacity", function(_, enableChanged)
+			if enableChanged then
+				Notify("sao.ready")
+			end
+		end)
+	end
 	Notify()
 end
 
@@ -1593,28 +1348,28 @@ local function HookLBG()
 			return
 		end
 		local sid = SpellFromGlowButton(frame)
-		local stamped = frame and frame._fluxLbgGlowSpell
+		local stamped = frame and lbgSpellsByFrame[frame]
 		if frame then
 			if stamped and sid and stamped ~= sid then
 				DecLbg(stamped)
-				frame._fluxLbgGlowSpell = nil
+				lbgSpellsByFrame[frame] = nil
 				stamped = nil
 			end
 			if sid and not stamped then
 				IncLbg(sid)
-				frame._fluxLbgGlowSpell = sid
+				lbgSpellsByFrame[frame] = sid
 			end
 		end
 		Notify()
 	end)
 	HookAfter(lib, "HideOverlayGlow", function(frame)
 		if not (frame and frame.__sao and frame.__sao._fluxEffectGlow) then
-			local sid = frame and frame._fluxLbgGlowSpell
+			local sid = frame and lbgSpellsByFrame[frame]
 			if not sid then
 				sid = SpellFromGlowButton(frame)
 			end
 			if frame then
-				frame._fluxLbgGlowSpell = nil
+				lbgSpellsByFrame[frame] = nil
 			end
 			DecLbg(sid)
 		end
@@ -1624,17 +1379,16 @@ local function HookLBG()
 end
 
 local function TryBind()
-	HookSaoLowLevelOverlays()
 	CaptureSao()
 	local sao = SaoAddon()
 	if sao then
 		BindSAO(sao)
 	end
-	HookSaoAuraContainer(sao)
+	local foundScreen = DiscoverSaoScreenDisplays(sao)
 	WrapSaoOnEvent()
 	HookLBG()
 	return capturedSao ~= nil and (not (Flux.Client and Flux.Client.isForever)
-		or saoAuraHooked)
+		or foundScreen)
 end
 
 local function PulseBind()
@@ -1698,179 +1452,577 @@ local function PrepareForeverSaoGlow(frame)
 	end
 end
 
--- Forever's SAO effect 400589 has screen art but no button association.
--- The aura is secret in combat: its public OnShow hook and aura reads cannot
--- supply a reliable Lua boolean. Let Blizzard's secure AuraContainer drive the
--- exact Retail proc flipbook through AddAuraShownAnimation instead.
-local function IsMissileSpell(spellID)
-	if issecretvalue and issecretvalue(spellID) then
-		return false
+-- Spell associations use the effect IDs that SAO uses to render center-screen art.
+local saoScreenEffects = Flux.Client and Flux.Client.isForever and {
+	[408255] = { class = "DRUID", spells = { 2912 } }, -- Eclipse
+	[1495] = { class = "HUNTER", spells = { 1495 } }, -- Mongoose Bite
+	[415407] = { -- Rapid Killing applies to the next damaging Shot.
+		class = "HUNTER", spells = { 19434, 3044, 409433, 1293020, 1218240, 409593,
+			2643, 19503, 1310687, 437123 },
+	},
+	[400589] = { class = "MAGE", spells = { 5143 } }, -- Missile Barrage
+	[400670] = { class = "MAGE", spells = { 400640 } }, -- Fingers of Frost
+	[5276] = { class = "MAGE", spells = { 400640 } }, -- Freeze
+	[400625] = { class = "MAGE", spells = { 11366 } }, -- Heating Up
+	[53672] = { class = "PALADIN", spells = { 635 } }, -- Infusion of Light
+	[1284536] = { class = "PRIEST", spells = { 15237 } }, -- Holy Purpose
+	[14251] = { class = "ROGUE", spells = { 14251 } }, -- Riposte
+	[14143] = { class = "ROGUE", spells = { 1752, 53, 8676, 399960, 14278 } }, -- Remorseless Attacks
+	[16246] = { class = "SHAMAN", spells = { 403, 421, 8042, 8050, 8056, 408341, 408490 } }, -- Elemental Focus
+	-- SAO uses the 408505 glow option for its Season of Discovery buttons.
+	[408505] = { class = "SHAMAN", spells = { 403 }, optionAura = false }, -- Maelstrom Weapon
+	[17941] = { class = "WARLOCK", spells = { 686 } }, -- Nightfall
+	[440873] = { class = "WARLOCK", spells = { 6353 } }, -- Decimation
+	[7384] = { class = "WARRIOR", spells = { 7384 } }, -- Overpower
+	[6572] = { class = "WARRIOR", spells = { 6572 } }, -- Revenge
+	[402927] = { class = "WARRIOR", spells = { 402927 } }, -- Victory Rush
+}
+local saoScreenEffectsBySpell = {}
+local saoScreenEffectsByName = {}
+local pendingProcSpellNames = {}
+if saoScreenEffects then
+	for auraID, proc in pairs(saoScreenEffects) do
+		for _, spellID in ipairs(proc.spells) do
+			local auras = saoScreenEffectsBySpell[spellID] or {}
+			auras[auraID] = spellID
+			saoScreenEffectsBySpell[spellID] = auras
+			pendingProcSpellNames[spellID] = true
+		end
 	end
-	if type(spellID) ~= "number" then
-		return false
+	-- Each Forever rank has its own spell record.
+	for _, rank in ipairs({ 30455, 1312002, 1240044, 1240045, 1240046, 1240047 }) do
+		saoScreenEffectsBySpell[rank] = saoScreenEffectsBySpell[400640]
 	end
-	if spellID == 5143 then
-		return true
-	end
-	local name = SpellName(5143)
-	return name and SpellName(spellID) == name or false
 end
 
-function Glow.IsSecureAuraSpell(spellID)
-	return Flux.Client and Flux.Client.isForever and IsMissileSpell(spellID) or false
+local function ResolveProcSpellNames()
+	for spellID in pairs(pendingProcSpellNames) do
+		local name = SpellName(spellID)
+		if name then
+			saoScreenEffectsByName[name:lower()] = saoScreenEffectsBySpell[spellID]
+			pendingProcSpellNames[spellID] = nil
+		end
+	end
+end
+
+local function SaoScreenEffectsForSpell(spellID)
+	if issecretvalue and issecretvalue(spellID) then
+		return nil
+	end
+	if type(spellID) ~= "number" then
+		return nil
+	end
+	local auras = saoScreenEffectsBySpell[spellID]
+	if auras then
+		return auras
+	end
+	local name = SpellName(spellID)
+	if not name then
+		return nil
+	end
+	auras = saoScreenEffectsByName[name:lower()]
+	if not auras and next(pendingProcSpellNames) and not InLockdown() then
+		ResolveProcSpellNames()
+		auras = saoScreenEffectsByName[name:lower()]
+	end
+	saoScreenEffectsBySpell[spellID] = auras
+	return auras
+end
+
+function Glow.CollectSecureAuraSpell(spellID, auras)
+	if Flux.Client and Flux.Client.isForever then
+		local matches = SaoScreenEffectsForSpell(spellID)
+		if matches then
+			for auraID in pairs(matches) do
+				auras[auraID] = true
+			end
+		end
+	end
 end
 
 function Glow.CanPrepareSecureAura()
 	local settings = _G.SpellActivationOverlayDB
 	return Flux.Client and Flux.Client.isForever
 		and CommunitySaoLoaded()
-		and C_Secrets and C_Secrets.GetSpellAuraSecrecy
+		and C_CurveUtil and C_CurveUtil.EvaluateColorValueFromBoolean
 		and not (settings and settings.glow and settings.glow.enabled == false)
 		and AtlasExists("UI-HUD-ActionBar-Proc-Loop-Flipbook") and true or false
 end
 
-function Glow.MayShowSecureAuraText(body)
+function Glow.CollectSecureAuraText(body, auras)
 	if not (Flux.Client and Flux.Client.isForever) or type(body) ~= "string" then
-		return false
+		return
 	end
-	local name = SpellName(5143)
-	return body:find("5143", 1, true) ~= nil
-		or (name and body:lower():find(name:lower(), 1, true) ~= nil) or false
+	local lower = body:lower()
+	ResolveProcSpellNames()
+	for name, matches in pairs(saoScreenEffectsByName) do
+		if lower:find(name, 1, true) then
+			for auraID in pairs(matches) do
+				auras[auraID] = true
+			end
+		end
+	end
+	-- An inactive macro branch may refer to a trained rank by numeric ID.
+	for token in body:gmatch("%d+") do
+		Glow.CollectSecureAuraSpell(tonumber(token), auras)
+	end
 end
 
-function Glow.MayShowSecureAuraSlot(slot)
+function Glow.CollectSecureAuraSlot(slot, auras)
 	if not (Flux.Client and Flux.Client.isForever) or type(slot) ~= "number" then
-		return false
+		return
 	end
 	local FX = Flux.ButtonFX
-	if FX and FX.SpellIdFromAction and IsMissileSpell(FX.SpellIdFromAction(slot)) then
-		return true
+	if FX and FX.SpellIdFromAction then
+		Glow.CollectSecureAuraSpell(FX.SpellIdFromAction(slot), auras)
 	end
 	local SP = Flux.Bars and Flux.Bars.SlotProgram
 	if SP then
-		if (SP.Get and Glow.MayShowSecureAuraText(SP.Get(slot)))
-			or (SP.GetIdle and Glow.MayShowSecureAuraText(SP.GetIdle(slot)))
-			or (SP.GetHover and Glow.MayShowSecureAuraText(SP.GetHover(slot))) then
-			return true
-		end
+		Glow.CollectSecureAuraText(SP.Get and SP.Get(slot), auras)
+		Glow.CollectSecureAuraText(SP.GetIdle and SP.GetIdle(slot), auras)
+		Glow.CollectSecureAuraText(SP.GetHover and SP.GetHover(slot), auras)
 	end
 	if GetActionInfo then
 		local ok, actionType, id = pcall(GetActionInfo, slot)
-		if ok and actionType == "spell" and IsMissileSpell(id) then
-			return true
-		end
-		if ok and actionType == "macro" and GetMacroInfo then
+		if ok and actionType == "spell" then
+			Glow.CollectSecureAuraSpell(id, auras)
+		elseif ok and actionType == "macro" and GetMacroInfo then
 			local okBody, _, _, body = pcall(GetMacroInfo, id)
-			return okBody and Glow.MayShowSecureAuraText(body) or false
+			if okBody then
+				Glow.CollectSecureAuraText(body, auras)
+			end
 		end
+	end
+end
+
+-- Native aura buttons and their children deny addon access while auras are
+-- secret. Keep only SAO's plain registration data for these effects.
+local registeredSaoRules = {}
+local packagedSaoRules
+local activeScreenGlows = {}
+local screenGlowDriver
+local targetSaoContainers = setmetatable({}, { __mode = "k" })
+
+-- The installed 3.0.0 declarations also cover clients where SAO's private
+-- registry isn't accessible. Counters that use the ordinary renderer don't
+-- need an aura rule.
+local sao300Rules = saoScreenEffects and {
+	[408255] = { minimum = 1, aliases = { 441260 } }, -- Eclipse
+	[415407] = {}, -- Rapid Killing
+	[400589] = {}, -- Missile Barrage
+	[400670] = { minimum = 1 }, -- Fingers of Frost
+	[5276] = {
+		unit = "target", filter = "HARMFUL",
+		aliases = { 12494, 122, 865, 6131, 10230, 27088, 42917, 3355, 14308,
+			14309, 33395, 55080, 44572, 428739, 49203, 83301, 83302, 82691 },
+	},
+	[400625] = { minimum = 1 }, -- Heating Up
+	[53672] = { aliases = { 437063 } }, -- Infusion of Light
+	[1284536] = {}, -- Holy Purpose
+	[14143] = {}, -- Remorseless Attacks
+	[16246] = {}, -- Elemental Focus
+	[408505] = { minimum = 1 }, -- Maelstrom Weapon
+	[17941] = {}, -- Nightfall
+	[440873] = {}, -- Decimation
+}
+
+local function GetPackagedSaoRules()
+	if packagedSaoRules ~= nil then
+		return packagedSaoRules or nil
+	end
+	local getMetadata = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+	if not sao300Rules or not getMetadata or getMetadata("SpellActivationOverlay", "Version") ~= "3.0.0" then
+		packagedSaoRules = false
+		return nil
+	end
+	packagedSaoRules = {}
+	for effectID, entry in pairs(sao300Rules) do
+		local spellIDs = { [effectID] = true }
+		if entry.aliases then
+			for _, id in ipairs(entry.aliases) do
+				spellIDs[id] = true
+			end
+		end
+		local minimum = entry.minimum or 0
+		packagedSaoRules[effectID] = { [minimum] = {
+			effectID = effectID, minimum = minimum, unit = entry.unit or "player",
+			filter = entry.filter or "HELPFUL", spellIDs = spellIDs,
+		} }
+	end
+	return packagedSaoRules
+end
+
+local function GetSaoRules(effectID)
+	if registeredSaoRules[effectID] then
+		return registeredSaoRules[effectID]
+	end
+	local rules = GetPackagedSaoRules()
+	return rules and rules[effectID]
+end
+
+local function RememberSaoRule(sao, item)
+	local effectID = item.spellID
+	if not saoScreenEffects[effectID] or type(item.includeSpellIDs) ~= "table"
+		or type(item.unit) ~= "string" or type(item.filter) ~= "string" then
+		return false
+	end
+	local hash = type(item.id) == "string" and tonumber(item.id:match("_hash:(%-?%d+)_pos:"))
+	if not hash then
+		return false
+	end
+	local minimum = sao.Hash:new(hash):getAuraStacks()
+	if type(minimum) ~= "number" or minimum < 0 then
+		return false
+	end
+	local variants = registeredSaoRules[effectID] or {}
+	registeredSaoRules[effectID] = variants
+	local rule = variants[minimum]
+	if not rule then
+		rule = {
+			effectID = effectID, minimum = minimum, unit = item.unit, filter = item.filter,
+			spellIDs = item.includeSpellIDs, items = {},
+		}
+		variants[minimum] = rule
+		diagnostics.screenDisplays = diagnostics.screenDisplays + 1
+	end
+	if not rule.items[item] then
+		rule.items[item] = true
+		return true
 	end
 	return false
 end
 
-function Glow.SyncSecureAura(widget, spellID, visible)
-	local box = widget and widget._fluxSecureMissileGlow
-	if not box then
+DiscoverSaoScreenDisplays = function(sao)
+	if not (Flux.Client and Flux.Client.isForever) or InLockdown() or not CommunitySaoLoaded() then
 		return false
 	end
+	local items = sao and sao.AuraContainer and sao.AuraContainer.items
+	local changed = false
+	if items and sao.Hash and sao.Hash.new then
+		for _, item in pairs(items) do
+			if RememberSaoRule(sao, item) then
+				changed = true
+			end
+		end
+	end
+	if changed then
+		Notify("sao.ready")
+	end
+	return next(registeredSaoRules) ~= nil or GetPackagedSaoRules() ~= nil
+end
+
+local function RefreshSaoTargetContainers()
+	for container in pairs(targetSaoContainers) do
+		container:UpdateAllAuras()
+	end
+end
+
+FollowsSaoScreen = function(spellID)
+	return Flux.Client and Flux.Client.isForever and CommunitySaoLoaded()
+		and SaoScreenEffectsForSpell(spellID) ~= nil
+end
+
+local function SaoEffectButtonEnabled(settings, effectID, optionSpell)
+	local effect = saoScreenEffects[effectID]
+	local class = settings and settings.classes and settings.classes[effect.class]
+	if effect.optionAura == false or not (class and class.glow) then
+		return true
+	end
+	local options = class.glow[effectID]
+	return not options or options[optionSpell] ~= false
+end
+
+local screenSample = 0
+local screenAlphaBySpells = {}
+local screenCleared = false
+local function SaoScreenEnabled(settings)
+	return not (settings and ((settings.glow and settings.glow.enabled == false)
+		or (settings.alert and settings.alert.enabled == false)))
+end
+
+local function ActiveSaoRule(settings, effectID)
+	local variants = GetSaoRules(effectID)
+	if not variants then
+		return nil
+	end
+	local chosen
+	for threshold, rule in pairs(variants) do
+		if not chosen or threshold < chosen.minimum then
+			if rule.items then
+				for item in pairs(rule.items) do
+					if item.internallyEnabled then
+						chosen = rule
+						break
+					end
+				end
+			else
+				local class = settings and settings.classes and settings.classes[saoScreenEffects[effectID].class]
+				local options = class and class.alert and class.alert[effectID]
+				if not options or options[0] ~= false then
+					chosen = rule
+				end
+			end
+		end
+	end
+	return chosen
+end
+
+local function SampleSaoScreen(matches, settings, root, alphaFromBoolean, cached)
+	local alpha = 0
+	local rules = cached.rules
+	for effectID, optionSpell in pairs(matches) do
+		rules[effectID] = nil
+		if SaoEffectButtonEnabled(settings, effectID, optionSpell) then
+			-- Only SAO's ordinary pooled frames are readable display objects.
+			local overlays = root.overlaysInUse and root.overlaysInUse[effectID]
+			local shown = false
+			if type(overlays) == "table" then
+				for _, overlay in ipairs(overlays) do
+					local visibility = overlay:IsVisible()
+					local effectiveAlpha = overlay:GetEffectiveAlpha()
+					if issecretvalue and (issecretvalue(visibility) or issecretvalue(effectiveAlpha)) then
+						alpha = alphaFromBoolean(visibility, effectiveAlpha, alpha)
+						shown = true
+					elseif visibility and effectiveAlpha > 0 then
+						alpha = effectiveAlpha
+						shown = true
+					end
+				end
+			end
+			if not shown then
+				rules[effectID] = ActiveSaoRule(settings, effectID)
+			end
+		end
+	end
+	cached.alpha = alpha
+end
+
+local function ApplySaoScreenAlpha(state, alpha)
+	local plain = not issecretvalue or not issecretvalue(alpha)
+	if not plain or alpha ~= state.alpha then
+		state.frame:SetAlpha(alpha)
+		state.alpha = plain and alpha or nil
+	end
+	return not plain or alpha > 0
+end
+
+local function SyncSaoScreenLoop(state, active)
+	if active and not state.screenLoopActive then
+		state.frame.ProcLoop:Play()
+		state.screenLoopActive = true
+	elseif not active and state.screenLoopActive then
+		state.frame.ProcLoop:Stop()
+		state.screenLoopActive = nil
+	end
+end
+
+local function ApplySaoSecureAlpha(state, rules, rootAlpha)
+	for rule, arm in pairs(state.secure) do
+		local alpha = 0
+		if rules and rules[rule.effectID] == rule then
+			alpha = rootAlpha
+		end
+		local plain = not issecretvalue or not issecretvalue(alpha)
+		if not plain or alpha ~= arm.alpha then
+			arm.holder:SetAlpha(alpha)
+			arm.alpha = plain and alpha or nil
+		end
+	end
+end
+
+local function UpdateSaoScreenGlows()
 	local settings = _G.SpellActivationOverlayDB
-	local enabled = not (settings and settings.glow and settings.glow.enabled == false)
-	local show = visible and enabled and IsMissileSpell(spellID) and true or false
-	if widget._fluxSecureMissileShown ~= show then
-		if pcall(box.SetAlpha, box, show and 1 or 0) then
-			widget._fluxSecureMissileShown = show
+	local root = _G.SpellActivationOverlayAddonFrame
+	local alphaFromBoolean = C_CurveUtil.EvaluateColorValueFromBoolean
+	local rootAlpha = 0
+	if root and root.GetEffectiveAlpha and SaoScreenEnabled(settings) then
+		rootAlpha = root:GetEffectiveAlpha()
+		if root.IsVisible then
+			rootAlpha = alphaFromBoolean(root:IsVisible(), rootAlpha, 0)
+		end
+	end
+	local sample = issecretvalue and issecretvalue(rootAlpha) or rootAlpha > 0
+	-- Read the center each frame because it can fade back in without a
+	-- visibility event. Once its output is cleared, no face needs another clear.
+	if not sample and screenCleared then
+		return
+	end
+	screenCleared = false
+	screenSample = screenSample + 1
+	for state, matches in pairs(activeScreenGlows) do
+		local cached
+		if sample then
+			cached = screenAlphaBySpells[matches]
+			if not cached then
+				cached = { rules = {} }
+				screenAlphaBySpells[matches] = cached
+			end
+			if cached.sample ~= screenSample then
+				cached.sample = screenSample
+				SampleSaoScreen(matches, settings, root, alphaFromBoolean, cached)
+			end
+		end
+		local alpha = 0
+		if cached then
+			alpha = cached.alpha
+		end
+		-- Only the ordinary Flux alert follows this sample. Blizzard drives the
+		-- separate secure animations directly from their assigned auras.
+		SyncSaoScreenLoop(state, ApplySaoScreenAlpha(state, alpha))
+		ApplySaoSecureAlpha(state, cached and cached.rules, rootAlpha)
+	end
+	screenCleared = not sample
+end
+
+function Glow.SyncSecureAura(widget, spellID, visible)
+	local state = widget and widget._fluxSaoScreenGlow
+	if not state then
+		return false
+	end
+	local matches = visible and SaoScreenEnabled(_G.SpellActivationOverlayDB)
+		and SaoScreenEffectsForSpell(spellID) or nil
+	local previous = activeScreenGlows[state]
+	if previous ~= matches then
+		activeScreenGlows[state] = matches
+		ApplySaoScreenAlpha(state, 0)
+		ApplySaoSecureAlpha(state, nil, 0)
+		if not matches then
+			SyncSaoScreenLoop(state, false)
+		end
+		if next(activeScreenGlows) then
+			screenGlowDriver:Show()
 		else
-			diagnostics.secureAlphaFailed = diagnostics.secureAlphaFailed + 1
+			screenGlowDriver:Hide()
 		end
 	end
 	return true
 end
 
-local function PrepareForeverSecureAuraGlow(widget, eligible)
-	if not (Flux.Client and Flux.Client.isForever) or InLockdown() then
-		return
+local function NewSaoAlert(parent, widget)
+	local alert = CreateFrame("Frame", nil, parent, "ActionButtonSpellAlertTemplate")
+	local width, height = widget:GetSize()
+	alert:SetSize(width * 1.4, height * 1.4)
+	alert:SetPoint("CENTER", widget, "CENTER")
+	alert:EnableMouse(false)
+	if alert.ProcStartFlipbook then
+		alert.ProcStartFlipbook:SetAlpha(0)
 	end
-	local spellID = ResolveGlowSpell(widget)
-	local settings = _G.SpellActivationOverlayDB
-	local glowEnabled = not (settings and settings.glow
-		and settings.glow.enabled == false)
-	local matching = IsMissileSpell(spellID)
-	if widget._fluxSecureMissileGlow then
-		if widget._fluxSecureMissileEnabled ~= glowEnabled then
-			local box = widget._fluxSecureMissileGlow
-			box:SetUnit(glowEnabled and "player" or "none")
-			box:SetShown(glowEnabled)
-			widget._fluxSecureMissileEnabled = glowEnabled
-		end
-		if not widget._fluxHost and not widget._fluxBadgeHost then
-			Glow.SyncSecureAura(widget, spellID,
-				not widget._fluxParked and not widget._fluxBadgeCombatVisHidden)
-		end
-		return
+	alert:Show()
+	return alert
+end
+
+local function CreateSaoSecureArm(widget, rule)
+	if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.LoadAddOn
+		and not C_AddOns.IsAddOnLoaded("Blizzard_AuraContainer") then
+		C_AddOns.LoadAddOn("Blizzard_AuraContainer")
 	end
-	if not (eligible or matching) or not glowEnabled or not CommunitySaoLoaded() then
-		return
-	end
-	if not (C_Secrets and C_Secrets.GetSpellAuraSecrecy
-		and AtlasExists("UI-HUD-ActionBar-Proc-Loop-Flipbook")) then
-		return
-	end
-	if not (C_AddOns and C_AddOns.IsAddOnLoaded
-		and C_AddOns.IsAddOnLoaded("Blizzard_AuraContainer"))
-		and LoadAddOn then
-		LoadAddOn("Blizzard_AuraContainer")
+	local holder = CreateFrame("Frame", nil, widget)
+	holder:SetAllPoints(widget)
+	holder:EnableMouse(false)
+	holder:SetAlpha(0)
+	local ok, container = pcall(CreateFrame, "AuraContainer", nil, holder, "CustomAuraContainerTemplate")
+	if not ok or not container then
+		holder:Hide()
+		return nil
 	end
 	local initialized = false
-	local ok, container = pcall(CreateFrame, "AuraContainer", nil, widget,
-		"CustomAuraContainerTemplate")
-	if not ok or not container then
-		diagnostics.secureFailed = diagnostics.secureFailed + 1
-		return
-	end
 	local configured = pcall(function()
-		container:SetAllPoints(widget)
+		container:SetAllPoints(holder)
 		container:EnableMouse(false)
-		container:SetAlpha(0)
-		if container.SetEditModePreviewEnabled then
-			container:SetEditModePreviewEnabled(false)
-		end
-		container:AddAuraSlot("missileBarrage", "HELPFUL", {
-			candidateFilters = { includeSpellIDs = { [400589] = true } },
+		container:SetEditModePreviewEnabled(false)
+		container:AddAuraSlot("sao", rule.filter, {
+			candidateFilters = { includeSpellIDs = rule.spellIDs },
+			sortMethod = AuraContainerSortMethod and AuraContainerSortMethod.ExpirationOnly,
+			sortDirection = AuraContainerSortDirection and AuraContainerSortDirection.Reverse,
 			initializeFrame = function(auraButton)
-				auraButton:SetAllPoints(widget)
+				auraButton:SetAllPoints(holder)
 				auraButton:EnableMouse(false)
-				local alert = CreateFrame("Frame", nil, auraButton,
-					"ActionButtonSpellAlertTemplate")
-				local width, height = widget:GetSize()
-				alert:SetSize(width * 1.4, height * 1.4)
-				alert:SetPoint("CENTER", widget, "CENTER")
-				alert:Show()
+				local parent = auraButton
+				if rule.minimum > 0 then
+					local stackBar = CreateFrame("StatusBar", nil, auraButton)
+					stackBar:SetAllPoints(auraButton)
+					stackBar:EnableMouse(false)
+					auraButton:SetApplicationBar(stackBar, {
+						minApplications = rule.minimum, maxApplications = rule.minimum,
+					})
+					parent = stackBar
+				end
+				local alert = NewSaoAlert(parent, widget)
 				auraButton:AddAuraShownAnimation(alert.ProcLoop)
 				initialized = true
 			end,
 		})
-		container:SetUnit("player")
+		container:SetUnit(rule.unit)
 		container:SetEnabled(true)
 	end)
 	if not configured or not initialized then
-		container:SetUnit("none")
-		container:Hide()
-		diagnostics.secureFailed = diagnostics.secureFailed + 1
+		holder:Hide()
+		return nil
+	end
+	if rule.unit == "target" then
+		targetSaoContainers[container] = true
+	end
+	return { holder = holder, container = container, alpha = 0 }
+end
+
+local function PrepareSaoSecureArms(widget, state, effects)
+	if not effects then
 		return
 	end
-	widget._fluxSecureMissileGlow = container
-	widget._fluxSecureMissileEnabled = true
-	widget._fluxSecureMissileShown = false
-	foreverSecureAuraReady = true
-	diagnostics.secureReady = diagnostics.secureReady + 1
+	for effectID in pairs(effects) do
+		local variants = GetSaoRules(effectID)
+		if variants then
+			for _, rule in pairs(variants) do
+				if not state.secure[rule] then
+					state.secure[rule] = CreateSaoSecureArm(widget, rule)
+				end
+			end
+		end
+	end
+end
+
+local function PrepareSaoScreenGlow(widget, candidates)
+	if not (Flux.Client and Flux.Client.isForever) or InLockdown() then
+		return
+	end
+	local spellID = ResolveGlowSpell(widget)
+	if not widget._fluxSaoScreenGlow then
+		if not (SaoScreenEffectsForSpell(spellID) or (candidates and next(candidates)))
+			or not (CreateFrame and widget.GetSize and Glow.CanPrepareSecureAura()) then
+			return
+		end
+		local ok, alert = pcall(NewSaoAlert, widget, widget)
+		if not ok or not (alert and alert.ProcLoop) then
+			return
+		end
+		alert:SetAlpha(0)
+		local state = { frame = alert, alpha = 0, secure = {} }
+		widget._fluxSaoScreenGlow = state
+		if alert.HookScript then
+			-- The template can stop its loop on hide, including inherited hides.
+			-- Reconcile on show without querying animation progress in combat.
+			alert:HookScript("OnShow", function() SyncSaoScreenLoop(state, false) end)
+		end
+		diagnostics.screenReady = diagnostics.screenReady + 1
+		if not screenGlowDriver then
+			ResolveProcSpellNames()
+			screenGlowDriver = CreateFrame("Frame")
+			screenGlowDriver:SetScript("OnUpdate", UpdateSaoScreenGlows)
+			screenGlowDriver:Hide()
+		end
+	end
+	local state = widget._fluxSaoScreenGlow
+	PrepareSaoSecureArms(widget, state, SaoScreenEffectsForSpell(spellID))
+	PrepareSaoSecureArms(widget, state, candidates)
 	if not widget._fluxHost and not widget._fluxBadgeHost then
 		Glow.SyncSecureAura(widget, spellID,
 			not widget._fluxParked and not widget._fluxBadgeCombatVisHidden)
 	end
 end
 
-function Glow.EnsureSecureAura(widget, eligible)
+function Glow.EnsureSecureAura(widget, candidates)
 	if widget then
-		PrepareForeverSecureAuraGlow(widget, eligible)
+		PrepareSaoScreenGlow(widget, candidates)
 	end
 end
 
@@ -1907,7 +2059,7 @@ function Glow.InstallSAO(frame)
 	if not PrepareForeverModernGlow(frame) then
 		PrepareForeverSaoGlow(frame)
 	end
-	PrepareForeverSecureAuraGlow(frame)
+	PrepareSaoScreenGlow(frame)
 end
 
 function Glow.NotifySAO(frame)
@@ -1926,55 +2078,7 @@ function Glow.Start()
 	local Ev = Flux.Events
 	if Ev and Ev.Register then
 		if Flux.Client and Flux.Client.isForever then
-			Ev.Register("SPELL_ACTIVATION_OVERLAY_SHOW", function(_, spellID)
-				if (not issecretvalue or not issecretvalue(spellID)) and type(spellID) == "number" then
-					diagnostics.nativeScreenShow = diagnostics.nativeScreenShow + 1
-					diagnostics.nativeScreenID = spellID
-					SetForeverSaoOverlay(spellID, true)
-				end
-			end)
-			Ev.Register("SPELL_ACTIVATION_OVERLAY_HIDE", function(_, spellID)
-				diagnostics.nativeScreenHide = diagnostics.nativeScreenHide + 1
-				if issecretvalue and issecretvalue(spellID) then
-					return
-				end
-				if spellID == nil then
-					SetForeverSaoOverlay(400589, false)
-				else
-					SetForeverSaoOverlay(spellID, false)
-				end
-			end)
-			local auraProbeQueued = false
-			local function sampleAuraOverlay()
-				local active = ForeverAuraButton(5143)
-				if active ~= foreverAuraWasActive then
-					foreverAuraWasActive = active
-					diagnostics.auraTransitions = diagnostics.auraTransitions + 1
-					Notify("sao.overlay")
-				end
-			end
-			local function auraChanged(_, unit)
-				if unit == "player" then
-					diagnostics.auraEvents = diagnostics.auraEvents + 1
-					sampleAuraOverlay()
-					-- SAO and Flux receive UNIT_AURA in client registration order.
-					-- Check again next frame after SAO has committed screen art.
-					if not auraProbeQueued and Flux.Timer and Flux.Timer.After then
-						auraProbeQueued = true
-						Flux.Timer.After(0, function()
-							auraProbeQueued = false
-							sampleAuraOverlay()
-						end)
-					end
-				end
-			end
-			if Ev.RegisterUnit then
-				if not Ev.RegisterUnit("UNIT_AURA", "player", auraChanged) then
-					Ev.Register("UNIT_AURA", auraChanged)
-				end
-			else
-				Ev.Register("UNIT_AURA", auraChanged)
-			end
+			Ev.Register("PLAYER_TARGET_CHANGED", RefreshSaoTargetContainers)
 		end
 		Ev.Register("SPELL_ACTIVATION_OVERLAY_GLOW_SHOW", function(_, spellId)
 			if type(spellId) == "number" and (not issecretvalue or not issecretvalue(spellId)) then
@@ -1999,13 +2103,13 @@ function Glow.Start()
 			Notify()
 		end)
 		Ev.Register("PLAYER_REGEN_ENABLED", function()
-			if not capturedSao then
+			if not capturedSao or (Flux.Client and Flux.Client.isForever) then
 				TryBind()
 			end
 			Notify()
 		end)
 	end
-	if not capturedSao or (Flux.Client and Flux.Client.isForever and not saoAuraHooked) then
+	if not capturedSao or (Flux.Client and Flux.Client.isForever) then
 		local Timer = Flux.Timer
 		if Timer and Timer.NewTicker then
 			bindTicker = Timer.NewTicker(0.25, PulseBind, 40)

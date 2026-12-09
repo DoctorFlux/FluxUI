@@ -12,6 +12,8 @@ local DEBUFF_BOXES={"dispel","dispelPlain","dispelTail","dispelPlainTail"}
 local DEBUFF_GROUPS={"bossDebuffs","bossBuffs","priorityDebuffs","dispel","debuffs"}
 local ICON_BOXES={"buffs","buffsTail","dispel","dispelPlain","dispelTail","dispelPlainTail"}
 local LARGE_AURA_FIELDS={"isBossAura","isTankRoleAura","isHealerRoleAura","isDPSRoleAura","isHarmful"}
+local READABLE_FRAME_FILTERS={"HARMFUL","HARMFUL|RAID","HELPFUL"}
+local AURA_KEY_FIELDS={"auraInstanceID","spellId","name"}
 local TYPE_COLORS = {Magic={.2,.6,1},Curse={.6,.2,1},Disease={.6,.4,0},Poison={0,.65,0},Bleed={.8,.2,.15}}
 local function Secret(value)
     if issecretvalue then return issecretvalue(value) end
@@ -208,6 +210,7 @@ SyncNativeDimensions=function(frame,db)
 end
 local function StyleCount(button)
     local text=button.Count;if not text then return end
+    if ns.Flux and ns.Flux.Theme then ns.Flux.Theme.TrackText(text) end
     text:ClearAllPoints()
     text:SetFontObject(NumberFontNormal or "NumberFontNormal")
     text:SetPoint("BOTTOMRIGHT",button.Icon,"BOTTOMRIGHT",-2,2)
@@ -663,29 +666,28 @@ local function Key(aura)
         if not Readable(aura.spellId) or not Readable(aura.sourceUnit) or not Readable(aura.name) then return end
         return "legacy:"..tostring(aura.isHelpful)..":"..tostring(aura.spellId or aura.name)..":"..tostring(aura.sourceUnit)
     end
-    for _,field in ipairs({"auraInstanceID","spellId","name"}) do
+    for _,field in ipairs(AURA_KEY_FIELDS) do
         local value=aura[field]
         if not Readable(value) then return nil end
         if value~=nil then return field..":"..tostring(value) end
     end
 end
-local function Scan(unit,filter,accept)
+local function Scan(unit,filter)
     local list={}
     local i=1
     while true do
         local aura=ReadAura(unit,i,filter); if not aura then break end
-        if not accept or accept(aura) then list[#list+1]=aura end
+        list[#list+1]=aura
         i=i+1
     end
     return list
 end
 local CLASSIFY_FIELDS={"auraInstanceID","spellId","sourceUnit","isNameplateOnly","isBossAura","isRaid",
     "isHarmful","isHelpful","canApplyAura","isTankRoleAura","isHealerRoleAura","isDPSRoleAura",
-    "dispelName","isPriorityAura","hideOnPartyFrames"}
+    "dispelName","isPriorityAura","hideOnPartyFrames","debuffType"}
 local SORT_FIELDS={"auraInstanceID","sourceUnit","isPriorityAura","canApplyAura","debuffType"}
 local function CopyReadableAura(aura)
     for _,field in ipairs(CLASSIFY_FIELDS) do if not Readable(aura[field]) then return end end
-    for _,field in ipairs(SORT_FIELDS) do if not Readable(aura[field]) then return end end
     if aura.hideOnPartyFrames then return end
     if aura.auraInstanceID~=nil and type(aura.auraInstanceID)~="number" then return end
     -- Work on a private copy; the shared aura service may cache the API table.
@@ -723,6 +725,7 @@ local function AddUnique(output,seen,aura)
     end
 end
 local function Sort(auras,debuffs)
+    if #auras<2 then return end
     local compare=AuraUtil and (debuffs and AuraUtil.UnitFrameDebuffComparator or AuraUtil.DefaultAuraCompare)
     if compare then table.sort(auras,function(a,b)
         if a.auraInstanceID~=nil and b.auraInstanceID~=nil then return compare(a,b) end
@@ -734,12 +737,16 @@ local function Sort(auras,debuffs)
         return (a._fluxQueryOrder or 0)<(b._fluxQueryOrder or 0)
     end) end
 end
-local function Append(output,seen,list)
+local function AppendClassBuffs(output,seen,list,ids,names)
     for _,aura in ipairs(list) do
-        local key=Key(aura)
-        if key and not seen[key] then
-            seen[key]=true; output[#output+1]=aura
-            if #output==SLOTS then return end
+        local id,name=aura.spellId,aura.name
+        if Readable(id) and Readable(aura.hideOnPartyFrames) and not aura.hideOnPartyFrames
+            and ((id~=nil and ids[id]) or (Readable(name) and name~=nil and names[name])) then
+            local key=Key(aura)
+            if key and not seen[key] then
+                seen[key]=true; output[#output+1]=aura
+                if #output==SLOTS then return end
+            end
         end
     end
 end
@@ -794,50 +801,50 @@ function A.Update(frame)
     local valid=type(unit)=="string" and unit~=""
     if frame._fluxAuraNative then UpdateNative(frame,unit,valid,opt); return end
     local strict=OnlyDispellable(frame)
-    local buffs,debuffs,dispel={},{},{}
+    local showBuffs=valid and opt.displayBuffs~=false
+    local showDebuffs=valid and opt.displayDebuffs~=false
+    local buffs,debuffs={},{}
     local buffSeen,debuffSeen={},{}
-    -- All consumers of a readable filter share this refresh's snapshot. This
-    -- preserves ordering and distinct RAID membership without rescanning APIs.
-    local scanned={}
-    local function Snapshot(filter,accept)
-        local list=scanned[filter]
-        if not list then list=Scan(unit,filter);scanned[filter]=list end
-        if not accept then return list end
-        local selected={}
-        for _,aura in ipairs(list) do if accept(aura) then selected[#selected+1]=aura end end
-        return selected
-    end
+    -- Keep only the snapshots used again below, in the same native scan order.
+    local helpful,raid,dispel
     local kinds=AuraUtil and AuraUtil.AuraUpdateChangedType
-    local ids,names=ClassBuffFilter()
-    local classBuffs=ShowClassBuffs()
+    local ids,names,classBuffs
+    if showBuffs then
+        ids,names=ClassBuffFilter()
+        classBuffs=ShowClassBuffs()
+    end
     -- Match the client's spell/spec visibility and ordering, including boss
     -- helpful auras on the debuff side. Duration never decides eligibility.
-    if valid and kinds and (opt.displayBuffs~=false or opt.displayDebuffs~=false) then
-        for _,filter in ipairs({"HARMFUL","HARMFUL|RAID","HELPFUL"}) do
-            for _,aura in ipairs(Snapshot(filter)) do
+    -- With only strict debuffs visible, the dedicated RAID filter supplies
+    -- every displayed aura and the dispel highlight.
+    if kinds and (showBuffs or (showDebuffs and not strict)) then
+        for _,filter in ipairs(READABLE_FRAME_FILTERS) do
+            local auras=Scan(unit,filter)
+            if filter=="HELPFUL" then helpful=auras
+            elseif filter=="HARMFUL|RAID" then raid=auras end
+            for _,aura in ipairs(auras) do
                 local copy,kind=Classify(aura)
                 if copy then
-                    if kind==kinds.Buff and opt.displayBuffs~=false and not HiddenBuffs()[copy.spellId]
+                    if kind==kinds.Buff and showBuffs and not HiddenBuffs()[copy.spellId]
                         and not (classBuffs and ids[copy.spellId]) then AddUnique(buffs,buffSeen,copy)
-                    elseif (kind==kinds.Debuff or kind==kinds.Dispel) and opt.displayDebuffs~=false
+                    elseif (kind==kinds.Debuff or kind==kinds.Dispel) and showDebuffs
                         and not strict then AddUnique(debuffs,debuffSeen,copy) end
                 end
             end
         end
         Sort(buffs,false); Sort(debuffs,true)
     end
-    if valid and opt.displayBuffs~=false then
-        if classBuffs and #buffs<SLOTS then Append(buffs,buffSeen,Snapshot("HELPFUL",function(aura)
-            local id,name=aura.spellId,aura.name
-            return Readable(id) and Readable(aura.hideOnPartyFrames) and not aura.hideOnPartyFrames
-                and ((id~=nil and ids[id]) or (Readable(name) and name~=nil and names[name]))
-        end)) end
+    if showBuffs and classBuffs and #buffs<SLOTS then
+        AppendClassBuffs(buffs,buffSeen,helpful or Scan(unit,"HELPFUL"),ids,names)
     end
-    if valid and opt.displayDebuffs~=false then
-        dispel=Snapshot("HARMFUL|RAID",function(aura)
-            return Readable(aura.canActivePlayerDispel) and aura.canActivePlayerDispel~=false
-                and Readable(aura.hideOnPartyFrames) and not aura.hideOnPartyFrames
-        end)
+    if showDebuffs then
+        dispel={}
+        for _,aura in ipairs(raid or Scan(unit,"HARMFUL|RAID")) do
+            if Readable(aura.canActivePlayerDispel) and aura.canActivePlayerDispel~=false
+                and Readable(aura.hideOnPartyFrames) and not aura.hideOnPartyFrames then
+                dispel[#dispel+1]=aura
+            end
+        end
         if strict then
             for _,aura in ipairs(dispel) do
                 local copy=StrictRaidAura(aura)
@@ -849,12 +856,14 @@ function A.Update(frame)
     local geometry=frame._fluxAuraRowMetrics
     PaintList(frame._fluxAuraCorners.buffs,buffs,geometry.buffs.count,geometry,geometry.buffs)
     PaintList(frame._fluxAuraCorners.debuffs,debuffs,geometry.debuffs.count,geometry,geometry.debuffs)
-    SetOwnedShown(frame._fluxAuraRows.top,valid and opt.displayBuffs~=false)
-    SetOwnedShown(frame._fluxAuraRows.bottom,valid and opt.displayDebuffs~=false)
+    SetOwnedShown(frame._fluxAuraRows.top,showBuffs)
+    SetOwnedShown(frame._fluxAuraRows.bottom,showDebuffs)
     frame._fluxDispelType=nil
-    for _,aura in ipairs(dispel) do
-        local kind=aura.dispelName
-        if Readable(kind) and TYPE_COLORS[kind] then frame._fluxDispelType=kind;break end
+    if dispel then
+        for _,aura in ipairs(dispel) do
+            local kind=aura.dispelName
+            if Readable(kind) and TYPE_COLORS[kind] then frame._fluxDispelType=kind;break end
+        end
     end
     A.UpdateDispel(frame)
     return true -- The readable painter has already applied the dispel highlight.
@@ -971,7 +980,7 @@ function A.DebugDuration()
             probe.parent:Hide();probe.parent:SetSize(10,15);probe.parent:EnableMouse(false)
             probe.cooldown=CreateFrame("Cooldown",nil,probe.parent,"CooldownFrameTemplate")
             probe.cooldown:SetAllPoints(probe.parent);probe.cooldown:EnableMouse(false)
-            probe.text=probe.parent:CreateFontString(nil,"OVERLAY")
+            probe.text=(_G.FluxThemeText or probe.parent.CreateFontString)(probe.parent, nil,"OVERLAY")
             -- No anchors: measuring known text cannot inherit secret geometry.
             probe.text:SetWidth(12);probe.text:SetWordWrap(false)
             probe.duration=C_DurationUtil.CreateDuration()

@@ -15,6 +15,23 @@ local TEXT_SIZE = 12
 local states = {}
 local unused = {}
 
+local pollThreatAPI = Flux.Threat
+local pollBatchRank = pollThreatAPI and pollThreatAPI.GetPlayerRankForNameplateBatch
+local pollDirectRank = pollThreatAPI and pollThreatAPI.GetPlayerRank
+local pollDetailed = pollThreatAPI and pollThreatAPI.GetDetailed
+local pollExists = pollThreatAPI and pollThreatAPI.UnitExists
+
+local function SecureReader(name)
+	local reader = _G[name]
+	if type(reader) ~= "function" or type(issecurevariable) ~= "function" then return end
+	local ok, secure = pcall(issecurevariable, name)
+	if ok and secure == true and _G[name] == reader then return reader end
+end
+
+local pollUnitGUID = SecureReader("UnitGUID")
+local pollUnitExists = SecureReader("UnitExists")
+local pollThreatSituation = SecureReader("UnitDetailedThreatSituation")
+
 -- The quest strip reserves the actual Flux-owned label width, including the
 -- normal clear grace. Hidden numeric text needs no space; native frames stay untouched.
 function NP.GetThreatPlateWidth(unit)
@@ -55,7 +72,7 @@ local function EnsureState(unit)
 	state = { unit = unit }
 
 	local host = NP.CreateClientPlate("threat")
-	local text = host:CreateFontString(nil, "OVERLAY")
+	local text = (_G.FluxThemeText or host.CreateFontString)(host, nil, "OVERLAY")
 	text:SetFont(NP.FONT, TEXT_SIZE, "OUTLINE")
 	text:SetShadowColor(0, 0, 0, 1)
 	text:SetShadowOffset(1, -1)
@@ -190,7 +207,7 @@ local function InCombat()
 	return NP.BoolTest(v, true)
 end
 
-local function UpdateUnit(unit, batch)
+local function UpdateUnit(unit, batch, polling)
 	local state = states[unit]
 	if not NP.IsThreatSupported() or not IsVisibilityAllowed()
 		or (not IsNpcThreatEnabled() and not IsEnemyPlayerTargetEnabled()) then
@@ -268,8 +285,12 @@ local function UpdateUnit(unit, batch)
 	-- Forever's resolved status color does not consume rank. With numeric
 	-- text disabled, avoid constructing a rank that no visible sink needs.
 	if showText or not r then
-		if batch and ThreatAPI.GetPlayerRankForNameplateBatch then
-			rank = ThreatAPI.GetPlayerRankForNameplateBatch(unit, batch) or nil
+		local batchRank = batch and ThreatAPI.GetPlayerRankForNameplateBatch
+		if batchRank and (not polling or (UnitGUID == pollUnitGUID and ThreatAPI == pollThreatAPI
+			and batchRank == pollBatchRank and ThreatAPI.GetPlayerRank == pollDirectRank
+			and ThreatAPI.GetDetailed == pollDetailed and ThreatAPI.UnitExists == pollExists
+			and UnitExists == pollUnitExists and UnitDetailedThreatSituation == pollThreatSituation)) then
+			rank = batchRank(unit, batch) or nil
 		elseif ThreatAPI.GetPlayerRank then
 			rank = ThreatAPI.GetPlayerRank(unit) or nil
 		end
@@ -318,7 +339,13 @@ function Threat.Refresh(unit, batch)
 end
 
 function Threat.Poll()
-	for unit in pairs(NP.activeUnits) do
-		UpdateUnit(unit)
+	-- A poll can share public roster identity reads within this pass only.
+	-- Target-specific threat and inaccessible identities still use live reads.
+	local units = NP.activeUnits
+	local first = next(units)
+	local batch = first and next(units, first) and pollBatchRank and pollUnitGUID
+		and pollUnitExists and pollThreatSituation and UnitGUID == pollUnitGUID and {}
+	for unit in pairs(units) do
+		UpdateUnit(unit, batch, true)
 	end
 end

@@ -126,6 +126,11 @@ local function scenario(branch)
         { type = 8, leftText = "Wolves slain: 2/8" },
         { type = 8, leftText = "Wolf pelts: 1/5" },
     }
+    local sorts = 0
+    env.table = setmetatable({ sort = function(rows, compare)
+        sorts = sorts + 1
+        return table.sort(rows, compare)
+    end }, { __index = table })
     local nativeTooltip = branch == "live" or branch == "forever"
     if nativeTooltip then
         env.C_TooltipInfo = { GetUnit = function() calls.tooltip = calls.tooltip + 1; return { lines = tooltipLines } end }
@@ -248,7 +253,9 @@ local function scenario(branch)
     check(#readableStrip() == 3, "more than two objectives remain on one readable row without losing any counts")
     entries.third, objects[101][4] = nil, nil
     objects[101][1].finished = true
+    local beforeSingle = sorts
     module.Refresh("nameplate1")
+    check(sorts == beforeSingle, "a single eligible quest objective needs no sort")
     check(#readableStrip() == 1 and strip()[1].text.text == "1/5", "completing kill leaves the loot count in a single compact badge")
     objects[101][1].finished = false
     module.Refresh("nameplate1")
@@ -312,7 +319,9 @@ local function scenario(branch)
     check(advanced == 2, "kill progress advances on both same-NPC plates")
     objects[101][1].finished = true
     objects[101][2].numFulfilled = 5
+    local beforeEmpty = sorts
     invalidator("QUEST_LOG_UPDATE"); module.Poll()
+    check(sorts == beforeEmpty, "completed Questie objectives need no sort")
     check(#visible() == 0, "completed kill and loot rows disappear")
     objects[101][1].finished = false; objects[101][2].numFulfilled = 2
     invalidator("QUEST_LOG_UPDATE"); module.Poll()
@@ -358,7 +367,9 @@ local function scenario(branch)
         check(#visible() == 4, "player-specific tooltip block supported")
         tooltipLines[1].id = secret; module.Refresh("nameplate1")
         check(#visible() == 2, "secret quest title cannot select public objective")
+        local beforeNativeEmpty = sorts
         tooltipLines = { secretTable }; module.Refresh("nameplate2")
+        check(sorts == beforeNativeEmpty, "native tooltips with no readable objectives need no sort")
         check(#visible() == 0, "secret tables never inspected")
         -- A quest hidden under a collapsed log header resolves by membership.
         tooltipLines = { { type = 17, id = 102 }, { type = 8, leftText = objects[102][1].text } }

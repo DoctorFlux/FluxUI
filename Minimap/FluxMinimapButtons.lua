@@ -237,15 +237,22 @@ end
 -- Keep all assigned indices, fill to the floor, and offer one temporary spare
 -- only while carrying an action and no existing empty slot can accept it.
 -- Selection/packing never renumbers or deletes saved action records.
-local function LayoutIndices()
-    local indices = {}
+local function GetLayoutSlots()
     local collapse = not IsEmbedded() and M:GetSetting("sideHideEmpty")
     local dynamic = M:GetSetting("autoGrow")
-    local dragging = (dynamic or collapse) and GetCursorInfo and GetCursorInfo() ~= nil
+    if not collapse and not dynamic then
+        -- Every index through the configured count is present.
+        return M:GetSetting("count")
+    end
+
+    local indices = {}
+    local dragging = GetCursorInfo and GetCursorInfo() ~= nil
     local minimum = M:GetSetting("count")
     local maximum = dynamic and ranges.count[2] or minimum
-    local selected, total = {}, 0
+    local selected
     if dynamic then
+        selected = {}
+        local total = 0
         for i = 1, maximum do
             if HasAssignment(i) then selected[i] = true; total = total + 1 end
         end
@@ -255,12 +262,10 @@ local function LayoutIndices()
             if total >= target then break end
             if not selected[i] then selected[i] = true; total = total + 1 end
         end
-    else
-        for i = 1, minimum do selected[i] = true end
     end
     local spare = collapse and dragging
     for i = 1, maximum do
-        if selected[i] then
+        if not selected or selected[i] then
             if not collapse or HasAssignment(i) then
                 indices[#indices + 1] = i
             elseif spare then
@@ -269,7 +274,7 @@ local function LayoutIndices()
             end
         end
     end
-    return indices
+    return #indices, indices
 end
 
 function M:QueueRefresh()
@@ -379,8 +384,9 @@ function M:CreateButtons()
     if not visibilityFrame then return end
     -- Allocate up to the last selected saved index; holes stay hidden and retain
     -- their widget identities for later drops. Shrinking never destroys actions.
-    local indices = LayoutIndices()
-    for i = 1, (indices[#indices] or 0) do
+    local count, indices = GetLayoutSlots()
+    local last = indices and (indices[count] or 0) or count
+    for i = 1, last do
         if not buttonWidgets[i] then
             buttonWidgets[i] = CreateButton(visibilityFrame, i)
         end
@@ -431,7 +437,7 @@ local function SideGeometry(count)
     local window = GetWindow()
     local bottom = UIUnits(window, "GetTop") or 270
     local height = math.max(0, top - bottom)
-    count = count or #LayoutIndices()
+    count = count or GetLayoutSlots()
     local pad = CONFIG.ContainerPadding
     local scale = M:GetSetting("sideScale") * SIDE_SCALE_BASIS / 100
     if count == 0 then return 0, 0, 0, top, height, scale end
@@ -532,13 +538,25 @@ local function SetLayerLevel(frame, level)
     if frame:GetFrameLevel() ~= level then frame:SetFrameLevel(level) end
 end
 
+local function SetLayoutAnchor(frame, point, relative, relativePoint, x, y)
+    if frame:GetNumPoints() == 1 then
+        local current, parent, currentRelative, currentX, currentY = frame:GetPoint(1)
+        if current == point and parent == relative and currentRelative == relativePoint
+            and currentX == x and currentY == y then return end
+    end
+    frame:ClearAllPoints()
+    frame:SetPoint(point, relative, relativePoint, x, y)
+end
+
+local function SetLayoutSize(frame, width, height)
+    local currentWidth, currentHeight = frame:GetSize()
+    if width ~= currentWidth or height ~= currentHeight then frame:SetSize(width, height) end
+end
+
 function M:LayoutSlots()
     if InCombat() then self:RequestRefresh(); return end
     if not containerFrame or not layoutMode then return end
-    local indices = LayoutIndices()
-    local count = #indices
-    local positions = {}
-    for position, index in ipairs(indices) do positions[index] = position end
+    local count, indices = GetLayoutSlots()
     local pad = CONFIG.ContainerPadding
     local ebs = Engine()
     local flyout = ebs and ebs.Flyout
@@ -551,28 +569,26 @@ function M:LayoutSlots()
         local innerWidth = math.max(0, availableWidth - pad * 2)
         local innerHeight = math.max(0, height - pad * 2)
         columns, rows, size = FitGrid(count, innerWidth, innerHeight, CONFIG.ButtonSize * CONFIG.Scale)
-        containerFrame:SetParent(embeddedHost)
-        containerFrame:SetScale(1)
-        containerFrame:ClearAllPoints()
-        containerFrame:SetPoint("RIGHT", embeddedHost, "LEFT", availableWidth, 0)
+        if containerFrame:GetParent() ~= embeddedHost then containerFrame:SetParent(embeddedHost) end
+        if containerFrame:GetScale() ~= 1 then containerFrame:SetScale(1) end
+        SetLayoutAnchor(containerFrame, "RIGHT", embeddedHost, "LEFT", availableWidth, 0)
     else
         columns, rows, size, top, sideHeight, scale = SideGeometry(count)
-        containerFrame:SetParent(UIParent)
-        containerFrame:SetScale(scale)
-        containerFrame:ClearAllPoints()
+        if containerFrame:GetParent() ~= UIParent then containerFrame:SetParent(UIParent) end
+        if containerFrame:GetScale() ~= scale then containerFrame:SetScale(scale) end
         local screenTop = UIUnits(UIParent, "GetTop") or UIParent:GetHeight()
-        containerFrame:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", 0, (top - screenTop) / scale)
+        SetLayoutAnchor(containerFrame, "TOPRIGHT", UIParent, "TOPRIGHT", 0, (top - screenTop) / scale)
     end
     local width, height = columns * size + pad * 2, rows * size + pad * 2
-    containerFrame:SetSize(width, height)
+    SetLayoutSize(containerFrame, width, height)
     local level = layoutMode == "side" and SideGridLevel(width * scale, height * scale, top) or GRID_FRAME_LEVEL
     SetLayerLevel(containerFrame, level)
     SetLayerLevel(visibilityFrame, level + 1)
     self:UpdateSideBorder()
+    local position, widgetScale = 1, size / NativeSize()
     for i, btn in ipairs(buttonWidgets) do
         local widget, slot = btn.Widget, btn.SlotFrame
-        local position = positions[i]
-        if position and size > 0 then
+        if position <= count and (not indices or indices[position] == i) and size > 0 then
             if slot:GetFrameStrata() ~= "MEDIUM" then slot:SetFrameStrata("MEDIUM") end
             if widget:GetFrameStrata() ~= "MEDIUM" then widget:SetFrameStrata("MEDIUM") end
             SetLayerLevel(slot, level + 2)
@@ -583,12 +599,12 @@ function M:LayoutSlots()
             else
                 col, row = columns - 1 - math.floor((position - 1) / rows), (position - 1) % rows
             end
-            slot:SetSize(size, size)
-            slot:ClearAllPoints()
-            slot:SetPoint("TOPLEFT", visibilityFrame, "TOPLEFT", pad + col * size, -pad - row * size)
+            SetLayoutSize(slot, size, size)
+            SetLayoutAnchor(slot, "TOPLEFT", visibilityFrame, "TOPLEFT", pad + col * size, -pad - row * size)
             -- Side rings meet directly: the visual and hit rectangle fills the
             -- existing zero-spacing cell. Outer chrome owns perimeter padding.
-            widget:SetScale(size / NativeSize())
+            if widget:GetScale() ~= widgetScale then widget:SetScale(widgetScale) end
+            position = position + 1
             slot:Show()
             widget:Show()
             if flyout and flyout.Arrow and flyout.Arrow.Update then
@@ -659,10 +675,13 @@ local function UsesMouseover()
 end
 
 local function PointerInside(frame, x, y)
-    local left, right = UIUnits(frame, "GetLeft"), UIUnits(frame, "GetRight")
-    local bottom, top = UIUnits(frame, "GetBottom"), UIUnits(frame, "GetTop")
-    return left and right and bottom and top and right > left and top > bottom
-        and x >= left and x <= right and y >= bottom and y <= top
+    local left, bottom, width, height = frame:GetRect()
+    local scale = frame:GetEffectiveScale()
+    if issecretvalue and (issecretvalue(left) or issecretvalue(bottom) or issecretvalue(width)
+        or issecretvalue(height) or issecretvalue(scale)) then return false end
+    return left and bottom and width and height and width > 0 and height > 0 and scale and scale > 0
+        and x >= left * scale and x <= (left + width) * scale
+        and y >= bottom * scale and y <= (bottom + height) * scale
 end
 
 local function UpdateMouseover(deferBorderCommit)
@@ -670,27 +689,30 @@ local function UpdateMouseover(deferBorderCommit)
     -- secure combat driver, which must never undo the hover decision each tick.
     -- No transparent clickable buttons: hidden roots also close their flyouts.
     if InCombat() or not containerFrame or not UsesMouseover() then return end
+    local wasShown = containerFrame:IsShown()
     local shown = true
     if GetCursorPosition then
         local x, y = GetCursorPosition()
-        local scale = UIParent:GetEffectiveScale()
-        x, y = x / scale, y / scale
         shown = PointerInside(containerFrame, x, y) and true or false
-        local ebs = Engine()
-        local flyout = ebs and ebs.Flyout
-        if not shown and flyout and flyout.GetPopup then
-            for _, btn in ipairs(buttonWidgets) do
-                local popup = flyout.GetPopup(btn.Widget)
-                local arrow = flyout.GetArrow and flyout.GetArrow(btn.Widget)
-                if (popup and popup:IsVisible() and PointerInside(popup, x, y))
-                    or (arrow and arrow:IsVisible() and PointerInside(arrow, x, y)) then
-                    shown = true
-                    break
+        -- Both the arrow and popup are parented to the slot's visibility gate.
+        -- An already-hidden root cannot have a visible child to keep it open.
+        if not shown and wasShown then
+            local ebs = Engine()
+            local flyout = ebs and ebs.Flyout
+            if flyout and flyout.GetPopup then
+                for _, btn in ipairs(buttonWidgets) do
+                    local popup = flyout.GetPopup(btn.Widget)
+                    local arrow = flyout.GetArrow and flyout.GetArrow(btn.Widget)
+                    if (popup and popup:IsVisible() and PointerInside(popup, x, y))
+                        or (arrow and arrow:IsVisible() and PointerInside(arrow, x, y)) then
+                        shown = true
+                        break
+                    end
                 end
             end
         end
     end
-    if containerFrame:IsShown() == shown then return end
+    if wasShown == shown then return end
     containerFrame:SetShown(shown)
 
     -- Commit after the parent visibility changes so the first visible frame

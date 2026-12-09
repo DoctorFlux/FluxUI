@@ -12,7 +12,8 @@
       BAG_UPDATE_DELAYED (merchant open) -> continue sell/buy batches, refresh
                           the merchant UI data (debounced by the UI itself).
       MERCHANT_UPDATE  -> debounced index rebuild.
-      MERCHANT_CLOSED  -> finish the batch, report one net coin line.
+      PLAYER_MONEY     -> record personal spending while the vendor is open.
+      MERCHANT_CLOSED  -> finish the batch and report gains and spending.
 
     Purchases: needs come from FluxVendorAuto.GetRestockTargetItems (bag counts
     are O(1) snapshot reads); stack math follows Restocker and caps by gold +
@@ -26,6 +27,7 @@ local Buy = FluxVendorBuy
 local FV = FluxVendorAuto
 
 local BUY_CALLS_PER_PASS = 8
+local BUY_RECEIPT_WINDOW_SEC = 5
 local INDEX_SYNC_LIMIT = 20
 local INDEX_CHUNK = 16
 local VENDOR_OPEN_STORM_SEC = 0.45
@@ -89,13 +91,15 @@ local function IsMerchantOpen()
 end
 
 -- ---------------------------------------------------------------------------
--- BATCH REPORTER (one net coin line per vendor visit)
+-- VENDOR MONEY REPORTER
 -- ---------------------------------------------------------------------------
 
 local batchState = {
     active = false,
-    copperDelta = 0,
+    gained = 0,
+    spent = 0,
 }
+local vendorVisit
 
 local function FormatCopper(copper)
     if FV.FormatVendorMoney then
@@ -117,37 +121,61 @@ local function FormatCopper(copper)
     return table.concat(parts, " ")
 end
 
+local function ReportVendorMoney(gained, spent)
+    local text
+    if gained > 0 then text = "+" .. FormatCopper(gained) end
+    if spent > 0 then
+        local expense = "spent " .. FormatCopper(spent)
+        text = text and (text .. ", " .. expense) or expense
+    end
+    if text then print("|cff00ffff[FluxUI]|r Vendor: " .. text) end
+end
+
+local function ObserveVendorSpend()
+    if not vendorVisit then return end
+    local balance = GetMoney and GetMoney()
+    local previous = vendorVisit.balance
+    if type(balance) ~= "number" or (issecretvalue and issecretvalue(balance)) then
+        vendorVisit.balance = nil
+        return
+    end
+    vendorVisit.balance = balance
+    if previous and balance < previous then
+        vendorVisit.spent = vendorVisit.spent + (previous - balance)
+    end
+end
+
 function FV.AddBatchCopper(copper)
     copper = tonumber(copper) or 0
     if copper == 0 then return end
-    if batchState.active then
-        batchState.copperDelta = batchState.copperDelta + copper
+    -- The wallet is the source of personal charges while the merchant is open.
+    if copper < 0 and vendorVisit then
+        ObserveVendorSpend()
         return
     end
-    -- No batch running: report immediately.
-    if copper > 0 then
-        print("|cff00ffff[FluxUI]|r Vendor: +" .. FormatCopper(copper))
-    else
-        print("|cff00ffff[FluxUI]|r Vendor: -" .. FormatCopper(copper))
+    local gained, spent = math.max(0, copper), math.max(0, -copper)
+    if batchState.active then
+        batchState.gained = batchState.gained + gained
+        batchState.spent = batchState.spent + spent
+        return
     end
+    ReportVendorMoney(gained, spent)
 end
 
 local function BeginBatch()
     if batchState.active then return end
     batchState.active = true
-    batchState.copperDelta = 0
+    batchState.gained, batchState.spent = 0, 0
 end
 
 local function FinishBatch()
-    if not batchState.active then return end
-    local delta = batchState.copperDelta
-    batchState.active = false
-    batchState.copperDelta = 0
-    if delta > 0 then
-        print("|cff00ffff[FluxUI]|r Vendor: +" .. FormatCopper(delta))
-    elseif delta < 0 then
-        print("|cff00ffff[FluxUI]|r Vendor: -" .. FormatCopper(delta))
+    local gained, spent = batchState.gained, batchState.spent
+    if vendorVisit then
+        spent = spent + vendorVisit.spent
+        vendorVisit.spent = 0
     end
+    batchState.active, batchState.gained, batchState.spent = false, 0, 0
+    ReportVendorMoney(gained, spent)
 end
 
 -- ---------------------------------------------------------------------------
@@ -740,14 +768,27 @@ local function IndexSlot(index, slotIndex)
     if not itemID then return end
     local _, _, price, quantity, numAvailable, isPurchasable, _, hasExtendedCost = GetMerchantSlotInfo(slotIndex)
     quantity = math.max(1, tonumber(quantity) or 1)
-    local maxStack = (GetMerchantItemMaxStack and GetMerchantItemMaxStack(slotIndex)) or quantity
+    local maxStack = tonumber(GetMerchantItemMaxStack and GetMerchantItemMaxStack(slotIndex))
+    if quantity > 1 and numAvailable == -1 and (price or 0) > 0 and not hasExtendedCost
+        and (not maxStack or maxStack < quantity) then
+        -- A cap below the listed gold bundle is inconsistent. Use the item
+        -- stack when known so the queue can fill the shortage in larger buys.
+        local getStackSize = C_Item and C_Item.GetItemMaxStackSizeByID
+        local stackSize = getStackSize and tonumber(getStackSize(itemID))
+        if not stackSize or stackSize < quantity then
+            local itemClass = _G.FluxItemClass
+            local item = itemClass and itemClass.GetInfo and itemClass.GetInfo(itemID)
+            stackSize = item and item.stackSize
+        end
+        maxStack = math.max(quantity, tonumber(stackSize) or 0)
+    end
     local link = GetMerchantItemLink and GetMerchantItemLink(slotIndex) or nil
     index[itemID] = {
         slot = slotIndex,
         price = price or 0,
         batchQty = quantity,
         unitPrice = (price or 0) / quantity,
-        maxStack = math.max(1, tonumber(maxStack) or quantity),
+        maxStack = math.max(1, maxStack or quantity),
         numAvailable = numAvailable,
         hasExtendedCost = hasExtendedCost == true,
         isPurchasable = isPurchasable ~= false,
@@ -1096,8 +1137,16 @@ end
 --- isPurchasable=false when funds are short of a full listed purchase; those
 --- still queue when a partial qty is affordable. Reputation/level gates (funds
 --- OK for a full purchase but still not purchasable) stay excluded.
-local function ShouldQueueRestockBuy(meta, need, wallet)
-    if not meta then
+local function AuctionBeatsMerchant(itemID, need, meta, compare)
+    local price = meta.price
+    return compare and not (issecretvalue and (issecretvalue(price) or issecretvalue(meta.batchQty)))
+        and meta.hasExtendedCost ~= true and type(price) == "number" and price > 0
+        and compare({ itemID = itemID, kind = "vendor", unit = "item", bundlePrice = meta.price,
+            bundleSize = meta.batchQty, exactQuantity = true, itemLink = meta.link }, need)
+end
+
+local function ShouldQueueRestockBuy(meta, need, wallet, itemID, compare)
+    if not meta or AuctionBeatsMerchant(itemID, need, meta, compare) then
         return false
     end
     if meta.isPurchasable then
@@ -1115,6 +1164,49 @@ end
 -- BUY QUEUE
 -- ---------------------------------------------------------------------------
 
+local function GetCarriedPurchaseCount(itemID)
+    local flux = _G.Flux
+    local getCount = flux and flux.Item and flux.Item.GetCount
+        or C_Item and C_Item.GetItemCount or GetItemCount
+    if getCount then return tonumber(getCount(itemID, false, false)) end
+end
+
+local function ClearBuyReceipts()
+    buyState.awaitingNativePurchase = nil
+    buyState.pendingReceipts = nil
+    buyState.receiptDeadline = nil
+end
+
+local function TrackBuyReceipt(itemID, quantity)
+    buyState.awaitingNativePurchase = true
+    local receipts = buyState.pendingReceipts
+    local count = receipts and receipts[itemID] or GetCarriedPurchaseCount(itemID)
+    if not count then return end
+    if not receipts then
+        receipts = {}
+        buyState.pendingReceipts = receipts
+    end
+    receipts[itemID] = count + quantity
+    buyState.receiptDeadline = GetTime() + BUY_RECEIPT_WINDOW_SEC
+end
+
+local function HasPendingBuyReceipts()
+    local receipts = buyState.pendingReceipts
+    if not receipts then return false end
+    if GetTime() < buyState.receiptDeadline then
+        for itemID, expected in pairs(receipts) do
+            local count = GetCarriedPurchaseCount(itemID)
+            if count and count >= expected then receipts[itemID] = nil end
+        end
+        if next(receipts) then return true end
+    end
+    ClearBuyReceipts()
+    -- A tier query can have cached the old count while the purchase was in flight.
+    local tiers = Tiers()
+    if tiers and tiers.InvalidateTierQueryCache then tiers.InvalidateTierQueryCache() end
+    return false
+end
+
 local function BuildBuyQueue(scope, passive)
     local index = FV.GetMerchantItemIndex(false)
     if not index or indexBuildPending then
@@ -1125,6 +1217,8 @@ local function BuildBuyQueue(scope, passive)
     local ListMod = List()
     local TiersMod = _G.FluxRestockTiers
     local wallet = { money = GetMoney(), currencies = {}, items = {} }
+    local auction = _G.FluxAuctionRestock
+    local compare = auction and auction.IsAuctionCheaperForVendor
     for _, entry in ipairs(entries) do
         if entry.isTierRestock and TiersMod then
             entry.bagCount = TiersMod.GetTierCount(entry.tierKind, index) or 0
@@ -1153,7 +1247,7 @@ local function BuildBuyQueue(scope, passive)
                 -- Skip lower-tier-only vendors: never restock below threshold.
                 if entry.vendorHasStock and entry.merchantSlot and entry.merchantItemID then
                     local meta = index[entry.merchantItemID]
-                    if ShouldQueueRestockBuy(meta, need, wallet) then
+                    if ShouldQueueRestockBuy(meta, need, wallet, entry.merchantItemID, compare) then
                         queue[#queue + 1] = {
                             itemID = entry.merchantItemID,
                             slot = entry.merchantSlot,
@@ -1175,7 +1269,7 @@ local function BuildBuyQueue(scope, passive)
                     need = scope and 0 or math.min(need, baseNeed)
                 end
                 if scope then need = math.min(need, scope[entry.itemID] or 0) end
-                if need > 0 and ShouldQueueRestockBuy(meta, need, wallet) then
+                if need > 0 and ShouldQueueRestockBuy(meta, need, wallet, entry.itemID, compare) then
                     queue[#queue + 1] = {
                         itemID = entry.itemID,
                         slot = meta.slot,
@@ -1269,6 +1363,8 @@ local function RunBuyPass()
     end
 
     local inv = Inv()
+    local auction = _G.FluxAuctionRestock
+    local compare = auction and auction.IsAuctionCheaperForVendor
     local calls = 0
     local wallet = {
         money = GetMoney(),
@@ -1283,20 +1379,29 @@ local function RunBuyPass()
             or ResolveMerchantSlotItemID(task.slot) ~= task.itemID then
             table.remove(queue, i)
         else
-            if task.craftVendorLimit ~= nil then
+            local meta, liveCompare = task.meta, compare
+            if task.craftVendorLimit ~= nil or compare then
                 local _, _, price, batchQty, stock, _, _, extended = GetMerchantSlotInfo(task.slot)
+                if issecretvalue and (issecretvalue(price) or issecretvalue(batchQty) or issecretvalue(extended)) then
+                    price, batchQty, extended = nil, nil, nil
+                end
                 local unit = tonumber(price) and tonumber(batchQty) and batchQty > 0 and price / batchQty
-                if not unit or extended or unit > task.craftVendorLimit then task.need = math.min(task.need, task.craftBaseNeed or 0) end
-                if unit then task.meta.price, task.meta.batchQty, task.meta.unitPrice = price, batchQty, unit end
-                if tonumber(stock) then task.meta.numAvailable = stock end
+                if not unit then liveCompare = nil end
+                if task.craftVendorLimit ~= nil and (not unit or extended or unit > task.craftVendorLimit) then
+                    task.need = math.min(task.need, task.craftBaseNeed or 0)
+                end
+                if unit then meta.price, meta.batchQty, meta.unitPrice = price, batchQty, unit end
+                if extended ~= nil then meta.hasExtendedCost = extended == true end
+                if task.craftVendorLimit ~= nil and tonumber(stock) then meta.numAvailable = stock end
             end
             local buyQty, received = FV.ComputeRestockPurchaseQty(
-                task.need, task.meta, wallet.money, task.itemID, wallet)
-            if buyQty <= 0 then
+                task.need, meta, wallet.money, task.itemID, wallet)
+            if buyQty <= 0 or AuctionBeatsMerchant(task.itemID, task.need, meta, liveCompare)
+                or received < task.need and AuctionBeatsMerchant(task.itemID, received, meta, liveCompare) then
                 table.remove(queue, i)
             else
                 if buyState.followupOnly then buyState.followupIssued = true end
-                buyState.awaitingNativePurchase = true
+                TrackBuyReceipt(task.itemID, received)
                 BuyMerchantItem(task.slot, buyQty)
                 -- Reserve finite stock across purchases sharing this index entry.
                 if task.meta.numAvailable and task.meta.numAvailable > 0 then
@@ -1333,7 +1438,7 @@ local function StartBuySession(manual, followupOnly)
     if not IsMerchantOpen() then
         return false
     end
-    if buyState.active then
+    if buyState.active or HasPendingBuyReceipts() then
         return true
     end
     if not manual and not followupOnly then
@@ -1420,6 +1525,9 @@ function FV.IsRestockBuyActive()
     return buyState.active
 end
 function FV.IsAuctionFollowupBusy()
+    if buyState.receiptDeadline and GetTime() >= buyState.receiptDeadline then
+        HasPendingBuyReceipts()
+    end
     local junk = SellJunk()
     return buyState.active or buyState.pendingStart or buyState.deferredBuy or buyState.awaitingNativePurchase
         or buyState.autoStarting or merchantAutoBatchPending or (junk and junk.IsSelling and junk.IsSelling()) or false
@@ -1486,6 +1594,10 @@ local function CancelVendorOpenStorm()
     vendorOpenStormActive = false
 end
 
+function FV.SupportsExactLogisticsVendorQuantity()
+    return type(BuyMerchantItem) == "function"
+end
+
 -- Only live, ordinary gold offers enter a FluxLogistics plan. The merchant
 -- index locates the item; the slot is reread immediately before each action.
 function FV.GetLogisticsOffer(itemID)
@@ -1504,6 +1616,7 @@ function FV.GetLogisticsOffer(itemID)
         locationKey = location, marketContext = location, observedAt = GetTime and GetTime(),
         revision = table.concat({ location, meta.slot, price, bundle, stock }, "/"),
         qualified = true, unit = "item", bundleSize = bundle, bundlePrice = price,
+        exactQuantity = FV.SupportsExactLogisticsVendorQuantity() or nil,
         availableUnits = stock >= 0 and stock or nil,
     }
 end
@@ -1517,12 +1630,15 @@ function FV.BuyForLogistics(offer, requested, validate)
     local policy = Policy()
     if not policy then return false end
     local current = FV.GetLogisticsOffer(offer.itemID)
-    if not current or current.offerId ~= offer.offerId or current.bundleSize ~= offer.bundleSize
-        or current.bundlePrice ~= offer.bundlePrice then return false, policy.Text.changed end
+    if not current or not current.exactQuantity or current.offerId ~= offer.offerId
+        or current.bundleSize ~= offer.bundleSize or current.bundlePrice ~= offer.bundlePrice then
+        return false, policy.Text.changed
+    end
     local meta = merchantIndex[offer.itemID]
     local quantity = math.min(requested, meta.maxStack, current.availableUnits or requested)
-    quantity = math.floor(quantity / current.bundleSize) * current.bundleSize
-    local price = current.bundlePrice * (quantity / current.bundleSize)
+    -- Ordinary gold prices are quoted per displayed stack. BuyMerchantItem
+    -- takes a physical quantity, and the budget must cover whole copper.
+    local price = math.ceil(quantity * current.bundlePrice / current.bundleSize)
     if quantity <= 0 or price > GetMoney() or not validate(offer, quantity, price) then
         return false, policy.Text.declined
     end
@@ -1782,7 +1898,11 @@ local merchantUpdateDebounceGen = 0
 
 local function OnMerchantPulse()
     if not IsMerchantOpen() then return end
-    buyState.awaitingNativePurchase = nil
+    if buyState.pendingReceipts then
+        HasPendingBuyReceipts()
+    else
+        buyState.awaitingNativePurchase = nil
+    end
     local ui = MUI()
     if ui and ui.MarkVendorBagPulseStart then
         ui.MarkVendorBagPulseStart()
@@ -1808,8 +1928,11 @@ local function OnMerchantPulse()
                 end
             end
         end
-        if not (sj and sj.IsSelling and sj.IsSelling()) and buyState.deferredBuy then
-            ResumeVendorBuy(buyState.deferredBuy == "manual")
+        local deferredBuy = buyState.deferredBuy
+        -- The initial index-ready batch owns the automatic buy until it starts.
+        if deferredBuy and (deferredBuy == "manual" or not merchantAutoBatchPending)
+            and not (sj and sj.IsSelling and sj.IsSelling()) then
+            ResumeVendorBuy(deferredBuy == "manual")
         end
     end
     if buyState.active then
@@ -1844,6 +1967,11 @@ pcall(function() frame:RegisterEvent("UI_ERROR_MESSAGE") end)
 
 frame:SetScript("OnEvent", function(_, event, arg1, arg2)
     if event == "MERCHANT_SHOW" then
+        if not vendorVisit then
+            vendorVisit = { spent = 0 }
+            ObserveVendorSpend()
+            frame:RegisterEvent("PLAYER_MONEY")
+        end
         local inv = Inv()
         if inv and inv.SetMerchantOpen then
             inv.SetMerchantOpen(true)
@@ -1894,6 +2022,11 @@ frame:SetScript("OnEvent", function(_, event, arg1, arg2)
         return
     end
 
+    if event == "PLAYER_MONEY" then
+        ObserveVendorSpend()
+        return
+    end
+
     if event == "MERCHANT_UPDATE" then
         if not IsMerchantOpen() then return end
         if merchantUpdateTimer then return end
@@ -1917,6 +2050,10 @@ frame:SetScript("OnEvent", function(_, event, arg1, arg2)
     end
 
     if event == "MERCHANT_CLOSED" then
+        if vendorVisit then
+            ObserveVendorSpend()
+            frame:UnregisterEvent("PLAYER_MONEY")
+        end
         local inv = Inv()
         if inv and inv.SetMerchantOpen then
             inv.SetMerchantOpen(false)
@@ -1962,12 +2099,13 @@ frame:SetScript("OnEvent", function(_, event, arg1, arg2)
         buyState.deferredSellAllJunk = nil
         buyState.pendingStart = nil
         buyState.pendingFollowup = nil
-        buyState.awaitingNativePurchase = nil
+        ClearBuyReceipts()
         buyState.autoStarting = nil
         buyState.craftMaterialsRequested = nil
         FV.InvalidateMerchantIndex()
         PublishMerchantObservation()
         FinishBatch()
+        vendorVisit = nil
         local ui = MUI()
         if ui and ui.OnMerchantClosed then
             ui.OnMerchantClosed()
@@ -2013,7 +2151,7 @@ frame:SetScript("OnEvent", function(_, event, arg1, arg2)
         -- Bag full / too many of item: stop buying.
         local msg = tostring(arg2 or arg1 or "")
         if (buyState.active or buyState.awaitingNativePurchase) and (msg == ERR_INV_FULL or msg == ERR_ITEM_MAX_COUNT) then
-            buyState.awaitingNativePurchase = nil
+            ClearBuyReceipts()
             buyState.craftMaterialsRequested = nil
             if buyState.active then FinishBuySession() end
         end

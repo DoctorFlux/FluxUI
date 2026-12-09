@@ -73,6 +73,7 @@ local function fixture()
   function f:SetDrawLayer(...)write('SetDrawLayer');self.layer={...}end
   function f:Show()write('Show');self.shown=true;if self.afterShow then self.afterShow()end end
   function f:Hide()write('Hide');self.shown=false end;function f:IsShown()return self.shown end
+  function f:IsVisible()return self.shown end
   function f:SetAlpha(v)write('SetAlpha');self.alpha=v end
   function f:SetFont(path,size,flags)write('SetFont');self.fontPath,self.fontSize,self.flags=path,size,flags end
   function f:SetText(v)write('SetText');self.text=v end;function f:GetText()return self.text end

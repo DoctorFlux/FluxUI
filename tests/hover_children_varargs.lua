@@ -12,6 +12,10 @@ local function check(ok, message)
     checks = checks + 1
     if not ok then failures = failures + 1; print("FAIL " .. message) end
 end
+local function makeScan(env, frames)
+    return assert(load("local registeredFrames = ...\n" .. scanBody .. "\nreturn _PerformHoverContextScan",
+        "@production-hover-context-scan", "t", env))(frames)
+end
 for _, branch in ipairs({ "live", "forever", "classic_era", "classic_anniversary", "classic" }) do
     local e = setmetatable({}, { __index = _G }); e._G = e
     local state = { parent = false, child1 = false, child2 = true, forbidden = false, hidden = false }
@@ -24,8 +28,7 @@ for _, branch in ipairs({ "live", "forever", "classic_era", "classic_anniversary
         function frame:IsDescendantOf(owner) return self ~= owner and owner == parent end
     end
     function parent:GetChildren() return child1, child2 end
-    local scan = assert(load("local registeredFrames = ...\n" .. scanBody .. "\nreturn _PerformHoverContextScan",
-        "@production-hover-context-scan", "t", e))({ parent })
+    local scan = makeScan(e, { parent })
     e.GetMouseFoci = function() return { child2 } end
     check(scan() == true, branch .. " modern GetMouseFoci control finds hovered descendant")
     e.GetMouseFoci = nil
@@ -50,7 +53,56 @@ for _, branch in ipairs({ "live", "forever", "classic_era", "classic_anniversary
     check(scan() == true, branch .. " one child return is consumed")
     function parent:GetChildren() error("modeled denied child enumeration") end
     check(scan() == false, branch .. " child enumeration denial is contained")
-    print(("METRIC hover branch=%s cases=11 assertions_recorded=true"):format(branch))
+
+    local focusReads, activeReads, geometryReads, ancestryReads = 0, 0, 0, 0
+    local suppressed, visible = false, true
+    local unit = {
+        IsForbidden = function() return false end,
+        IsShown = function() return true end,
+        IsVisible = function() return visible end,
+        IsMouseOver = function() geometryReads = geometryReads + 1; return false end,
+    }
+    e.Flux = { Blizz = { IsMouseSuppressed = function()
+        activeReads = activeReads + 1
+        return suppressed
+    end } }
+    local unrelated = { IsDescendantOf = function()
+        ancestryReads = ancestryReads + 1
+        return false
+    end }
+    local matching = { IsDescendantOf = function(_, owner)
+        ancestryReads = ancestryReads + 1
+        return owner == unit
+    end }
+    local foci = { unrelated, unrelated, unrelated, unrelated }
+    e.GetMouseFoci = function() focusReads = focusReads + 1; return foci end
+    scan = makeScan(e, { unit })
+    check(scan() == false, branch .. " unrelated native foci still fall through to geometry")
+    check(activeReads == 2 and geometryReads == 1, branch .. " four unrelated foci share one active guard")
+    local missReads = activeReads
+    foci[4] = matching
+    scan = makeScan(e, { setmetatable({}, { __index = unit }), unit })
+    check(scan() == true and geometryReads == 1, branch .. " native focus match wins before geometry")
+    foci[1], foci[4] = matching, unrelated
+    ancestryReads = 0
+    check(scan() == true and ancestryReads == 2, branch .. " first focus is tested against both frames before later foci")
+    foci[1], foci[4] = unrelated, matching
+    scan = makeScan(e, { unit })
+    check(scan() == true, branch .. " first scan seeds eligibility for the later focus")
+    suppressed = true
+    check(scan() == false and geometryReads == 1, branch .. " suppressed root blocks native and geometry paths")
+    suppressed = false
+    visible = false
+    check(scan() == false and geometryReads == 1, branch .. " hidden root blocks native and geometry paths")
+    visible = true
+    check(scan() == true, branch .. " new scans read changes in registered activity")
+    foci[4] = unrelated
+    e.MouseIsOver = function(f) return f == unit end
+    check(scan() == true, branch .. " global native geometry remains a fallback")
+    scan = makeScan(e, {})
+    local before = focusReads
+    check(scan() == false and focusReads == before, branch .. " empty registry skips native focus discovery")
+    print(("METRIC hover branch=%s cases=21 four_focus_miss_active_reads=%d"):format(branch, missReads))
 end
 print(("SUMMARY checks=%d failures=%d"):format(checks, failures))
 os.exit(failures > 0 and 1 or 0)

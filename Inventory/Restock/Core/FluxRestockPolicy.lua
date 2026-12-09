@@ -21,25 +21,14 @@ Policy.Text = {
     all = "All modes",
     managed = "Passive restock",
     enabled = "Preset restock enabled",
-    restock = "Order restock",
-    craft = "Craft missing",
-    view = "View plan",
-    plans = "Restock plans",
-    trigger = "Refill when below %d",
     plan = "FluxLogistics",
-    chooseThreshold = "Refill when below",
     tierLocked = "No qualified item for this tier is available.",
-    noTargets = "No restock targets in this mode.",
-    shopping = "Accepted auction shopping",
-    shoppingEntry = "%s × %d  (Plan %s)",
     materialQuantity = "%s × %d",
     bankReceiptPending = "%s  •  %d waiting for bags",
     shoppingReady = "Native auction search filled for %s. Accepted quantity still needed: %d.",
-    shoppingMore = "More accepted requirements are listed in the crafting queue.",
     shoppingChanged = "That auction requirement changed. Review your plan.",
     auctionUnavailable = "Open the Auction House to look up this item.",
     itemLoading = "The item name is still loading.",
-    ready = "%s  %d/%d ready, %d covered, %d missing",
     busy = "Another inventory action is still running.",
     unavailable = "FluxLogistics is unavailable.",
     unseen = "Inventory has not finished updating.",
@@ -398,12 +387,17 @@ end
 local requestsInProgress = {}
 function Policy.Request(id, action, context)
     if not planner then return false, Policy.Text.unavailable end
-    if action ~= "restock" and action ~= "craft" and action ~= "view" then return false, Policy.Text.unsupported end
+    if action ~= "restock" and action ~= "craft" and action ~= "view" and action ~= "disenchant" then
+        return false, Policy.Text.unsupported
+    end
     local manual = not context or context.manual ~= false
-    if not manual and not Policy.AllowsPassive() then return false, Policy.Text.unsupported end
+    if not manual and (action == "disenchant" or not Policy.AllowsPassive()) then return false, Policy.Text.unsupported end
     demandCache = nil
     local rule = Policy.GetDemand(id)
     if not rule then return false, Policy.Text.unseen end
+    if action == "disenchant" and (type(planner.CanDisenchantDemand) ~= "function" or not planner.CanDisenchantDemand(rule)) then
+        return false, Policy.Text.unsupported
+    end
     if action ~= "view" and rule.tierKind and not rule.itemID then return false, Policy.Text.tierLocked end
     if action ~= "view" and (rule.uncovered <= 0 or not manual and not rule.passive) then
         return false, Policy.Text.satisfied
@@ -440,32 +434,6 @@ local function Status(message)
     if message and DEFAULT_CHAT_FRAME then
         DEFAULT_CHAT_FRAME:AddMessage(Policy.Text.plan .. "  " .. message)
     end
-end
-
-local function EditTrigger(rule)
-    if not StaticPopupDialogs or not StaticPopup_Show then return end
-    StaticPopupDialogs.FLUX_RESTOCK_TRIGGER = {
-        text = Policy.Text.chooseThreshold,
-        button1 = ACCEPT or "Accept",
-        button2 = CANCEL or "Cancel",
-        hasEditBox = true,
-        timeout = 0,
-        whileDead = true,
-        hideOnEscape = true,
-        OnShow = function(frame, data)
-            local field = frame.editBox or frame.EditBox
-            field:SetNumeric(true)
-            field:SetMaxLetters(6)
-            field:SetText(data.trigger)
-            field:HighlightText()
-        end,
-        OnAccept = function(frame, data)
-            local field = frame.editBox or frame.EditBox
-            local value = tonumber(field:GetText())
-            if value and value >= 0 and value <= data.target then Policy.SetTrigger(data.id, value) end
-        end,
-    }
-    StaticPopup_Show("FLUX_RESTOCK_TRIGGER", nil, nil, rule)
 end
 
 Policy.Report = Status
@@ -573,68 +541,15 @@ function Policy.OpenAuctionRequirement(entry)
     return true, Policy.Text.shoppingReady:format(name, current.quantity)
 end
 
-function Policy.CreateActions(parent, surface)
-    local dropdowns = _G.FluxBlizzardDropdown
-    if not dropdowns or not dropdowns.Create then return nil end
-    local dropdown = dropdowns.Create(parent, "FluxLogisticsRestock" .. surface, 144)
-    dropdown:FluxSetText(Policy.Text.plans)
-    dropdown:FluxSetMenu(function()
-        local entries = {}
-        local shopping = Policy.GetShoppingRequirements(surface)
-        if #shopping > 0 then
-            local items = {}
-            local itemClass = _G.FluxItemClass
-            for index = 1, math.min(24, #shopping) do
-                local item = shopping[index]
-                local name = itemClass and itemClass.GetName and itemClass.GetName(item.itemID)
-                items[#items + 1] = {
-                    text = Policy.Text.shoppingEntry:format(name or item.itemID, item.quantity, item.jobId),
-                    func = function()
-                        local _, message
-                        if planner and type(planner.OpenAuctionShopping) == "function" then
-                            local current = CurrentAuctionRequirement(item)
-                            if current then _, message = planner.OpenAuctionShopping(parent, current)
-                            else message = Policy.Text.shoppingChanged end
-                        else
-                            _, message = Policy.OpenAuctionRequirement(item)
-                        end
-                        Status(message)
-                    end,
-                }
-            end
-            if #shopping > 24 then items[#items + 1] = { text = Policy.Text.shoppingMore, disabled = true } end
-            entries[1] = { text = Policy.Text.shopping, submenu = items, submenuId = "auction-shopping" }
-        end
-        local demands, reason = Policy.GetDemands({ manual = true })
-        for _, rule in ipairs(demands) do
-            local planStatus = planner and planner.GetPlanStatus and planner.GetPlanStatus(rule)
-            local children = {}
-            if planStatus then children[#children + 1] = { text = planStatus, disabled = true } end
-            for _, action in ipairs({ "restock", "craft", "view" }) do
-                children[#children + 1] = {
-                    text = Policy.Text[action],
-                    disabled = action ~= "view" and rule.uncovered == 0,
-                    func = function()
-                        local _, message = Policy.Request(rule.id, action, { source = surface, manual = true })
-                        Status(message)
-                    end,
-                }
-            end
-            children[#children + 1] = {
-                text = Policy.Text.trigger:format(rule.trigger),
-                func = function() EditTrigger(rule) end,
-            }
-            entries[#entries + 1] = {
-                text = Policy.Text.ready:format(rule.name or rule.id, rule.ready, rule.target, rule.covered, rule.uncovered),
-                submenu = children, submenuId = rule.id,
-            }
-        end
-        if #entries == 0 then entries[1] = { text = reason or Policy.Text.noTargets, disabled = true } end
-        return entries
-    end)
-    dropdown:SetShown(Policy.IsPlannerRegistered())
-    Policy.Subscribe("actions:" .. surface, function() dropdown:SetShown(Policy.IsPlannerRegistered()) end)
-    return dropdown
+function Policy.SupportsExactVendorQuantities()
+    local vendor = _G.FluxVendorAuto
+    return vendor and type(vendor.SupportsExactLogisticsVendorQuantity) == "function"
+        and vendor.SupportsExactLogisticsVendorQuantity() == true or false
+end
+
+function Policy.IsAuctionCheaperForVendor(offer, quantity, cap)
+    local compare = planner and planner.IsAuctionCheaperForVendor
+    if type(compare) == "function" then return compare(offer, quantity, cap) end
 end
 
 function Policy.GetVendorPriceEstimate(itemID)
@@ -650,6 +565,7 @@ function Policy.GetVendorPriceEstimate(itemID)
     return {
         itemID = itemID, unit = "item", unitPrice = price,
         bundlePrice = bundlePrice, bundleSize = bundleSize,
+        exactQuantity = Policy.SupportsExactVendorQuantities() or nil,
         source = "vendor", profile = profile, provenance = provenance, estimate = true,
     }
 end
@@ -700,6 +616,7 @@ function Policy.ExecuteAcquisition(offer, quantity, validate)
     for _, current in ipairs(Policy.GetAcquisitions(offer.itemID, offer.actorKey)) do
         if current.offerId == offer.offerId and current.marketContext == offer.marketContext
             and current.bundleSize == offer.bundleSize and current.bundlePrice == offer.bundlePrice
+            and (offer.exactQuantity ~= true or current.exactQuantity == true)
             and (not current.availableUnits or current.availableUnits >= quantity) then
             if current.kind == "vendor" and _G.FluxVendorAuto.BuyForLogistics then
                 return _G.FluxVendorAuto.BuyForLogistics(current, quantity, validate)

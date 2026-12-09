@@ -627,21 +627,16 @@ local function CompactHostCooldown(host, visibleCount)
 	end
 end
 
-local function PrepareSecureBadgeSet(set)
-	local G = Flux.ButtonFX and Flux.ButtonFX.Glow
-	if not (G and G.EnsureSecureAura and G.CanPrepareSecureAura
-		and G.CanPrepareSecureAura()) then
-		return
-	end
+local function PrepareSecureBadgeSet(G, set, auras)
 	for i = 1, MAX_BADGES do
 		local badge = set and set[i]
 		local widget = badge and badge.Widget
 		if widget then
-			G.EnsureSecureAura(widget, true)
+			G.EnsureSecureAura(widget, auras)
 			-- The Retail proc loop extends past the corner icon. A clipped
 			-- SlotFrame cuts off the border of its animation.
 			local slot = badge.SlotFrame
-			if widget._fluxSecureMissileGlow and slot and slot.SetClipsChildren then
+			if widget._fluxSaoScreenGlow and slot and slot.SetClipsChildren then
 				pcall(slot.SetClipsChildren, slot, false)
 			end
 		end
@@ -650,18 +645,23 @@ end
 
 -- A reverse badge can show the bar's spell even when its saved badge spell
 -- and macro text do not name it. Prepare every badge face for this slot OOC.
-function BadgeHost.PrepareSecureAuraForSlot(slot)
+function BadgeHost.PrepareSecureAuraForSlot(slot, auras)
 	slot = tonumber(slot)
 	if not slot or not slotBadges[slot] or InLockdown() then
+		return
+	end
+	local G = Flux.ButtonFX and Flux.ButtonFX.Glow
+	if not (auras and G and G.EnsureSecureAura and G.CanPrepareSecureAura
+		and G.CanPrepareSecureAura()) then
 		return
 	end
 	local columns = LocateColumns(slot)
 	for i = 1, columns and #columns or 0 do
 		local rec = HostsForColumn(columns[i])
 		if rec then
-			if rec.main then PrepareSecureBadgeSet(EnsureStack(rec.main, slot)) end
-			if rec.sec then PrepareSecureBadgeSet(EnsureStack(rec.sec, slot)) end
-			if rec.tert then PrepareSecureBadgeSet(EnsureStack(rec.tert, slot)) end
+			if rec.main then PrepareSecureBadgeSet(G, EnsureStack(rec.main, slot), auras) end
+			if rec.sec then PrepareSecureBadgeSet(G, EnsureStack(rec.sec, slot), auras) end
+			if rec.tert then PrepareSecureBadgeSet(G, EnsureStack(rec.tert, slot), auras) end
 		end
 	end
 end
@@ -679,20 +679,19 @@ local function PaintCorners(host, slot, set, layout)
 	-- Prepare all three reusable badge faces while their slot list is readable.
 	if not InLockdown() then
 		local G = Flux.ButtonFX and Flux.ButtonFX.Glow
-		if G and G.EnsureSecureAura and G.IsSecureAuraSpell then
-			local eligible = false
+		if G and G.EnsureSecureAura and G.CollectSecureAuraSpell and G.CollectSecureAuraText
+			and G.CanPrepareSecureAura and G.CanPrepareSecureAura() then
+			local auras = {}
 			for i = 1, #list do
 				local want = list[i]
-				if want and (G.IsSecureAuraSpell(want.spellId)
-					or (G.MayShowSecureAuraText and
-						(G.MayShowSecureAuraText(want.macrotext)
-						or G.MayShowSecureAuraText(want.hoverMacrotext)))) then
-					eligible = true
-					break
+				if want then
+					G.CollectSecureAuraSpell(want.spellId, auras)
+					G.CollectSecureAuraText(want.macrotext, auras)
+					G.CollectSecureAuraText(want.hoverMacrotext, auras)
 				end
 			end
-			if eligible then
-				PrepareSecureBadgeSet(set)
+			if next(auras) then
+				PrepareSecureBadgeSet(G, set, auras)
 			end
 		end
 	end

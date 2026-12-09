@@ -1,5 +1,15 @@
 # Vendor, junk, tier targets, and bank restock
 
+1 December. The Classic merchant uses a single tab strip with native artwork for Merchant, Buyback, Restock and Junk. The Junk list uses the same Classic template in its header. The original Merchant and Buyback buttons restore Blizzard's views. Forever and Retail follow their mainline tab layouts. [Source and validation](CLIENT_VALIDATION.md#classic-merchant-restock-and-junk-tabs)
+
+30 November. FluxLogistics gold vendor offers support exact reagent counts below the displayed stack size. Quotes preserve the merchant price and its stack denomination. The live buyer rechecks the offer and submits the requested physical units within the purchase cap. Whole copper is rounded up for budget validation. Cached price estimates remain planning input. The merchant calls follow the Blizzard split purchase path. [Forever source](https://raw.githubusercontent.com/Gethe/wow-ui-source/734f065329cff4992835b01a84f210a297db91b6/Interface/AddOns/Blizzard_UIPanels_Game/Vanilla/MerchantFrame.lua#L489) [Retail source](https://raw.githubusercontent.com/Gethe/wow-ui-source/ab5cb850a3f65e742959e379c4689353a2f4549f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua#L570).
+
+30 November. Elixirs, flasks and phials are exempt from automatic Junk, including low-level rules and inferred inferior tiers. Explicit Junk and Useful marks still take precedence. [Validation](CLIENT_VALIDATION.md#buff-consumable-junk-protection).
+
+30 November. Automatic healing and mana restock require a dedicated restore
+effect. The bank, vendor, and auction surfaces no longer display the Restock
+Plans dropdown. [Validation](CLIENT_VALIDATION.md#dedicated-potion-restock-and-panel-controls).
+
 22 November. Eligible vendor and bank requirements can combine the
 shared material demand from different Flowcraft crafts. Merchant bundles
 and bank stock use the live limits on each accepted request. A verified
@@ -463,6 +473,17 @@ FluxUI extends merchant and bank windows with repairs, junk classification/selli
 
 ## Merchant lifecycle and automation ordering
 
+24 November. The index-ready batch owns the initial automatic purchase.
+The buyer tracks expected carried quantities until delivery so an early bag
+event or Restock press can no longer submit the same shortage twice.
+[Validation](CLIENT_VALIDATION.md#duplicate-vendor-restock-requests).
+
+24 November. An unlimited gold offer that lists a multi-item bundle can
+report a purchase cap smaller than the bundle. Vendor Restock uses the
+verified item stack in that case, with the listed bundle as a fallback.
+The queue still buys only the shortage allowed by stock and the wallet.
+[Validation](CLIENT_VALIDATION.md#vendor-food-restock-batching).
+
 21 November. **Auto Restock** buys eligible shortages when enabled, including
 with FluxLogistics registered in Normal or with managed orders disabled.
 Enabled repair runs once at the start of the visit, and automatic buying waits
@@ -505,7 +526,7 @@ Explicit Useful marks protect every quality. A positive manual restock target pr
 
 Repair dispatch checks whether this merchant repairs and whether guild repair exists/has allowance before the chosen priority; manual repair can use its own path. UI totals and completion text are observations of the session and money changes, not an atomic all-or-nothing transaction.
 
-Merchant chat amounts for the net vendor line, standalone junk sale and manual repair now split copper into gold, silver and copper with the matching coin textures. The transaction math and existing messages are unchanged; zero lower denominations remain visible so a whole-gold amount is unambiguous. Desktop checks cover the reported 3,494,236-copper example and gain/expense/repair lines; native chat rendering remains pending.
+The 30 October formatting update split vendor, standalone junk sale and manual repair amounts into gold, silver and copper with the matching coin textures. Zero lower denominations remain visible. Desktop coverage includes the reported 3,494,236 copper example. [Current spending summary](#vendor-spending-summary-30-november-2026).
 
 [`FluxJunkOverlay.lua`](../Inventory/Restock/Junk/FluxJunkOverlay.lua) decorates native or compatible bag/bank buttons with coin/highlight and registered slot decorators. Dirty-bag/slot counts can paint immediately; bank, login, vendor and transfer work have coalesced/deferred paths. Protection context is shared with Respec so overlay refreshes do not independently rescan every saved profile. [`FluxVendorJunkPanel.lua`](../Inventory/Restock/Junk/FluxVendorJunkPanel.lua) supplies Useful/Junk views, focused items, asynchronous item-data updates and list-change callbacks.
 
@@ -518,6 +539,23 @@ The tier subsystem is split into settings, matching/counting, bank candidates, v
 [`FluxRestockTiers_Match.lua`](../Inventory/Restock/Core/Tiers/FluxRestockTiers_Match.lua) classifies and counts items against the relevant tier axis, excludes ineligible items, and separates vendor and bank matching. [`FluxRestockTiers_Vendor.lua`](../Inventory/Restock/Core/Tiers/FluxRestockTiers_Vendor.lua) warms vendor data, tracks pending upgrade kinds and handles late classification. [`FluxRestockTiers_Inferior.lua`](../Inventory/Restock/Core/Tiers/FluxRestockTiers_Inferior.lua) publishes inferior sets after bounded/coalesced work, with added/removed-item fast paths and explicit upgrade snapshots. Count-only inventory pulses need not rebuild every tier classification.
 
 The target editor appears in Inventory options and merchant rows, with compact edit boxes on supported HUD buttons. Counts can include bank knowledge for display/policy, but withdrawals still require live bank access. Lowering/clearing a target changes subsequent need computation; it is not an instruction to return all excess bag items to a bank.
+
+### First-load bank tiers
+
+The Preset Restock tooltip includes verified restore amounts from bags and
+previously observed bank stock. At a zero reference, the best owned amount
+supplies the Current tier line. The tooltip refreshes when the item data
+becomes available. [Validation](CLIENT_VALIDATION.md#preset-restore-amounts).
+
+30 November 2026. When a preset has a positive target and its carried, remembered,
+and vendor references are all zero, Restock uses the strongest verified usable
+restore in the bank. This applies to food, water, bandages, healing potions, and
+mana potions. Equally strong items count across the character bank and the Warband
+bank where available. Preset restock can display previously observed stock while
+the bank is closed. Withdrawals require live bank access. An established positive
+threshold continues to govern eligibility. Item-data updates are batched into a
+readiness refresh while the bank is open. Native first-open and withdrawal checks
+remain pending.
 
 ## Bank restock: needs, plans, reservations, and acknowledgements
 
@@ -618,3 +656,49 @@ security and other clients remain pending.
 permission-gated vendor checkbox input configuration; old debuff reader absent.
 Native preview stress and cleanup completed; combat roster/merchant acceptance
 remain pending. [Exact scope and evidence](FOREVER_NATIVE_PERFORMANCE.md).
+
+## Vendor spending summary (30 November 2026)
+
+The vendor chat summary reports gross spending separately from the existing
+sale credits. It uses the established gold, silver and copper textures for each
+amount. Standard purchases, buyback and paid repairs contribute when they lower
+the wallet during a merchant visit. A separate debit while the merchant is
+open contributes to the same total.
+
+The existing merchant owner observes downward changes in a readable balance as
+money events arrive, with a final sample at close. An unreadable balance
+clears the comparison point, and the next readable sample starts a new
+comparison. Explicit expense reports still work outside merchant visits.
+The detailed manual repair
+line remains available, and the actual debit contributes once to total
+spending. The observer uses the existing visit lifecycle and runs only for the
+open merchant. Automatic batches can report during the visit at their existing
+completion point. Closing the window reports any spending recorded since the
+last summary. Native handlers retain purchase, buyback and repair ownership.
+
+Blizzard's merchant source uses separate native paths for ordinary purchases,
+cursor pickup and buyback. [Retail merchant
+source](https://github.com/Gethe/wow-ui-source/blob/ab5cb850a3f65e742959e379c4689353a2f4549f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua#L587-L622)
+and [Forever merchant
+source](https://github.com/Gethe/wow-ui-source/blob/734f065329cff4992835b01a84f210a297db91b6/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua#L627-L662).
+
+The external checkpoint is
+`C:/Users/mario/AppData/Local/Temp/FluxUI-vendor-expenses-20261130T115137823Z`.
+It preserves the source archive with SHA-256 `853723054854eacf283362d1925fb3f6141e5d19fa2114673fd511ca76b4209f`,
+a complete history bundle at `920d0d8c4fb203673190bf532b38d744084f2534`,
+and metadata for twelve available settings files.
+
+Exact `Inventory/Restock/Vendor/FluxVendorBuy.lua` SHA-256 before the change
+was `afcd31d5cd3bce18b538468edd7811ee1ca33ef6f461dc469544e14dd18ee134` and after the change is
+`fefe7fa31be2577e41a693c55cc4b76b1d2daf948e34e0cbc45ce3f43ce411eb`. The candidate matches all five
+installed copies. Runtime syntax passes on Lua 5.1.5 and Lua 5.4.6.
+
+All 26 related scripts pass on Lua 5.4.6. The focused vendor money fixture also
+passes on Lua 5.1.5. It covers stock-only visits, mixed gains and spending,
+quote deduplication, a rejected purchase, final sampling, cleanup, manual
+repair, unreadable-wallet recovery and standalone expense reporting. The
+archived baseline fails the stock-only
+wallet-observation assertion. The external checkpoint contains
+`vendor-money-chat-candidate.log`, `vendor-money-chat-baseline.log` and
+`validation-vendor-related.log`. Native merchant actions, chat rendering and
+frame timing remain pending.

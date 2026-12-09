@@ -28,6 +28,8 @@ local stub = "    env.FluxConsumableClassify = { Classify = function(id) return 
 local first, last = assert(source:find(stub, 1, true))
 -- Match the TOC: actual metadata/classifier owners must exist when Scan captures them.
 source = source:sub(1, first - 1) .. "    preparePendingReadOwners(s, env, load)" .. source:sub(last + 1)
+source = source:gsub("local ns = { Flux = Flux }; env.Flux = Flux;",
+    "local ns = { Flux = Flux }; s.ns = ns; env.Flux = Flux;", 1)
 local pendingReady, thirdRestore = false, 80
 local fixture = setmetatable({arg = {[0] = "ExtraButtonSystem/Engine/_tmp_consumablesmoke.lua"}}, {__index = _G})
 fixture.preparePendingReadOwners = function(s, env, loadOwner)
@@ -67,6 +69,7 @@ fixture.preparePendingReadOwners = function(s, env, loadOwner)
     end
     loadOwner("Inventory/FluxItemClass.lua")
     loadOwner("Inventory/FluxConsumableClassify.lua")
+    loadOwner("Inventory/FluxConsumableBest/Persist.lua")
     if providerMode == "syndicator" then
         s.env, s.load = env, loadOwner
         providerFixture(s)
@@ -89,19 +92,26 @@ s.inv.Start(); s:advance(10)
 eq(s.inv.source, providerMode, "selected actual provider")
 s:set(0, 2, 1487, 5); s:set(0, 3, 2287, 5); pulse(s); s:advance(3)
 eq(Best.GetBest("food").itemID, 1487, "known positive wins before pending arrival")
-env._FluxUI_CharSavedVars = {food = {preferRecuperate = false}}
-env.FluxExtraButtonVisibility = {QuickGate = function() return true end, Apply = function() return true end}
-s.bridge.GetPreferredCreateSpell = function() return 1, "Create fixture" end
 local nc = read("ExtraButtonSystem/NonCombatGrid/Grid.lua")
 local countStart = assert(nc:find("function btn:SetCount(count, opts)", 1, true))
 local countEnd = assert(nc:find("function btn:ShowTooltip()", countStart, true))
-local attach = env.FluxEBSButtonRefresh.Attach
-env.FluxEBSButtonRefresh.Attach = function(opts)
-    compile("local btn=...\n" .. nc:sub(countStart, countEnd - 1), "@existing-NC-count", env)(opts.btn)
-    return attach(opts)
+local function createNonCombatButton(state, kind, name)
+    local buttonEnv = state.env
+    local saved = buttonEnv._FluxUI_CharSavedVars or {}
+    saved.food = {preferRecuperate = false}
+    buttonEnv._FluxUI_CharSavedVars = saved
+    buttonEnv.FluxExtraButtonVisibility = {QuickGate = function() return true end, Apply = function() return true end}
+    state.bridge.GetPreferredCreateSpell = function() return 1, "Create fixture" end
+    local attach = buttonEnv.FluxEBSButtonRefresh.Attach
+    buttonEnv.FluxEBSButtonRefresh.Attach = function(opts)
+        compile("local btn=...\n" .. nc:sub(countStart, countEnd - 1), "@existing-NC-count", buttonEnv)(opts.btn)
+        return attach(opts)
+    end
+    local button, buttonModule = state:button(kind, false, "ExtraButtonSystem/NonCombatGrid/Buttons/" .. name .. ".lua")
+    buttonEnv.FluxEBSButtonRefresh.Attach = attach
+    return button, buttonModule
 end
-local btn, module = s:button("food", false, "ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua")
-env.FluxEBSButtonRefresh.Attach = attach
+local btn, module = createNonCombatButton(s, "food", "Food")
 s:advance(3)
 eq(btn.ItemId, 1487, "actual Food face selects positive")
 eq(module._trackedItemID, 1487, "actual Food tracks positive")
@@ -217,4 +227,100 @@ local idleGeneration, idleBagGeneration = idle.best._generation, idle.inv.GetBag
 idle:advance(3)
 check(idle.best._generation - idleGeneration <= 2, "past read demand does not cause perpetual fast publications")
 eq(idle.inv.GetBagGeneration(), idleBagGeneration, "stopped-read interval has no inventory changes")
+
+local function bootOwnedObservers(includeButton)
+    pendingReady, thirdRestore = false, 80
+    local state = boot("forever", false)
+    local best = state.best
+    local register = assert(state.ns.RegisterOwnedConsumableListener)
+    local calls = 0
+    local demand = { active = true }
+    register("fixture.tier", function()
+        calls = calls + 1
+        if demand.active ~= false then
+            state.env.C_Timer.After(0.02, function() best.GetBest("food") end)
+        end
+    end, function() return demand.active end)
+
+    state.inv.Start(); state:advance(10)
+    state:set(0, 2, 1487, 5); pulse(state); state:advance(3)
+    local food
+    if includeButton then food = createNonCombatButton(state, "food", "Food") end
+    state:set(0, 1, 117, 13); pulse(state); state:advance(1.6)
+    best.GetBest("food"); state:advance(1.65)
+    local baseline, generation = calls, best._generation
+    state:advance(1.62)
+    eq(calls, baseline, "unchanged owned observers skip downstream tier work")
+    eq(best._generation, generation + 4, "owned retry retains four publications over four intervals")
+    return state, function() return calls end, demand, food
+end
+
+local owned, calls, demandState, food = bootOwnedObservers(true)
+local ownedBest = owned.best
+eq(food.ItemId, 1487, "actual registered Food retains its existing face during skipped notifications")
+local refs = assert(owned.env._FluxUI_CharSavedVars.ConsumableBest.refs)
+refs.food = nil
+local previousCalls = calls()
+owned:advance(0.41)
+check(calls() > previousCalls and refs.food and refs.food.itemID == 1487,
+    "saved reference reset still restores the record and notifies owned observers")
+
+demandState.active = nil
+previousCalls = calls()
+owned:advance(0.41)
+check(calls() > previousCalls, "an owned observer can require ordinary delivery")
+demandState.active = true
+
+local foreignCalls = 0
+ownedBest.RegisterListener("fixture.foreign", function(_, runtime)
+    foreignCalls = foreignCalls + 1
+    if foreignCalls == 1 then runtime.food.effective = 1 end
+end)
+previousCalls = calls()
+owned:advance(0.82)
+check(foreignCalls > 0 and calls() > previousCalls and ownedBest._runtime.food.effective == 120,
+    "a foreign public callback still notifies all listeners and its mutation is revalidated")
+ownedBest.UnregisterListener("fixture.foreign")
+
+local originalObserver = ownedBest._listeners["fixture.tier"]
+local replacements = 0
+ownedBest._listeners["fixture.tier"] = function()
+    replacements = replacements + 1
+    originalObserver()
+end
+owned:advance(0.82)
+check(replacements > 0, "direct observer replacement takes the normal publication path")
+ownedBest._listeners["fixture.tier"] = originalObserver
+
+local notify = ownedBest._notifyListeners
+local publicCalls = 0
+ownedBest._notifyListeners = function(...)
+    eq(select("#", ...), 0, "replaced notifier retains its argument list")
+    publicCalls = publicCalls + 1
+    return notify(...)
+end
+owned:advance(0.82)
+check(publicCalls > 0, "replaced notifier is still called")
+ownedBest._notifyListeners = notify
+
+local getBest = ownedBest.GetBest
+ownedBest.GetBest = function(...) return getBest(...) end
+previousCalls = calls()
+owned:advance(0.41)
+check(calls() > previousCalls, "replaced public reader requires normal notification")
+ownedBest.GetBest = getBest
+
+pendingReady = true
+owned:advance(0.45)
+eq(food.ItemId, 117, "actual Food adopts silently hydrated tooltip on next eligible read")
+check(not owned.env.FluxConsumableClassify.IsPending(117), "late owned classification drains without metadata event")
+
+local stopped, _, stoppedDemand = bootOwnedObservers(false)
+stoppedDemand.active = false
+stopped:advance(7)
+local scans, finalGeneration = stopped.scans, stopped.best._generation
+stopped:advance(4)
+eq(stopped.scans, scans, "owned retry stops after demand is withdrawn")
+eq(stopped.best._generation, finalGeneration, "withdrawn demand stops unchanged publications after settling")
+
 print(("Consumable pending read: %d checks PASS; provider=%s; actual owners, modeled metadata; no native/FPS claim"):format(checks, providerMode))

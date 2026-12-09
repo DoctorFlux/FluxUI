@@ -300,33 +300,34 @@ C.pages.credits = P("Credits", "INV_Misc_Book_09", "The people and projects behi
 C.pages.credits.text = "FluxUI — DoctorFlux\n\nNative interface artwork and templates — Blizzard Entertainment.\n\nNavigation and settings design reference — Naowh Forever. Its source and artwork remain with their authors.\n\nBundled third-party libraries and components retain their own licenses and notices."
 ns.FluxOptionsCatalog = C
 
+local helpTextSubstitutions = {
+    { "The focus target bar matches the focus frame size.", locale = "UF_FOCUS_TARGET_SIZE" },
+    { "Layout is set to side-by-side (Layout tab): target width and height match the Player tab - adjust size there.", locale = "UF_TARGET_SHARED_SIZE" },
+    { "When Flux is off for a unit, the default Blizzard frame is used. Pet and target-of-target require the Flux player or target frame. Party / raid uses the compact grid. Changes apply immediately.", locale = "UF_OWNERSHIP_DESC" },
+    { "on the Layout tab", "in HUD > Layout" }, { "Layout tab ->", "HUD > Layout >" }, { "Layout tab", "HUD > Layout" },
+    { "MicroMenu tab", "HUD > Micro Menu" },
+    { "Action Bars tab", "Combat > Action Bars > Bars" },
+    { "General > Settings scope", "Settings > Settings scope" },
+    { "General -> Settings scope", "Settings > Settings scope" },
+    { "General -> Features", "Unit Frame > General" },
+    { "General > Features", "Unit Frame > General" },
+    { "Party / Raid tab", "Party & Raid page" },
+    { "Nameplate Progressive, Flash, Health Bar Color, and Threat warning are on the Nameplates page.", "Nameplate Progressive, Flash, Health Bar Color, and Threat warning are under Combat > Nameplates > Extras." },
+    { "Profiles tab", "Profiles page" },
+    { "Repair, selling, and restock that run when a vendor or the bank opens.", "Repair and selling that run when a vendor opens. Restock options are in the Restock entry." },
+    { "Applies to borders, backdrops, and the on-state of this options window.", "Applies to FluxUI HUD borders and backdrops." },
+}
+
 function C.HelpText(text)
-    -- Update navigation references at presentation time; original option tables
-    -- and callback metadata remain untouched for their existing consumers.
-    local substitutions = {
-        { "The focus target bar matches the focus frame size.", L.UF_FOCUS_TARGET_SIZE },
-        { "Layout is set to side-by-side (Layout tab): target width and height match the Player tab - adjust size there.", L.UF_TARGET_SHARED_SIZE },
-        { "When Flux is off for a unit, the default Blizzard frame is used. Pet and target-of-target require the Flux player or target frame. Party / raid uses the compact grid. Changes apply immediately.", L.UF_OWNERSHIP_DESC },
-        { "on the Layout tab", "in HUD > Layout" }, { "Layout tab ->", "HUD > Layout >" }, { "Layout tab", "HUD > Layout" },
-        { "MicroMenu tab", "HUD > Micro Menu" },
-        { "Action Bars tab", "Combat > Action Bars > Bars" },
-        { "General > Settings scope", "Settings > Settings scope" },
-        { "General -> Settings scope", "Settings > Settings scope" },
-        { "General -> Features", "Unit Frame > General" },
-        { "General > Features", "Unit Frame > General" },
-        { "Party / Raid tab", "Party & Raid page" },
-        { "Nameplate Progressive, Flash, Health Bar Color, and Threat warning are on the Nameplates page.", "Nameplate Progressive, Flash, Health Bar Color, and Threat warning are under Combat > Nameplates > Extras." },
-        { "Profiles tab", "Profiles page" },
-        { "Repair, selling, and restock that run when a vendor or the bank opens.", "Repair and selling that run when a vendor opens. Restock options are in the Restock entry." },
-        { "Applies to borders, backdrops, and the on-state of this options window.", "Applies to FluxUI HUD borders and backdrops." },
-    }
-    for _, pair in ipairs(substitutions) do
-        local start = 1
-        while true do
-            local first, last = text:find(pair[1], start, true)
-            if not first then break end
-            text = text:sub(1, first - 1) .. pair[2] .. text:sub(last + 1)
-            start = first + #pair[2]
+    -- Resolve localized replacements at presentation time and preserve rule order.
+    for _, pair in ipairs(helpTextSubstitutions) do
+        local first, last = text:find(pair[1], 1, true)
+        if first then
+            local replacement = pair[2] or L[pair.locale]
+            repeat
+                text = text:sub(1, first - 1) .. replacement .. text:sub(last + 1)
+                first, last = text:find(pair[1], first + #replacement, true)
+            until not first
         end
     end
     local oldAccent = "This options window uses it for the selected page, the active tab, toggles, and sliders."

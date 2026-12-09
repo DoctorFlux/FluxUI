@@ -8,6 +8,7 @@ local SESSION_TTL, MAX_SESSIONS = 30, 32
 local rows, pool, seen = {}, {}, {}
 local sincePickup = -100
 local claimsSinceSweep = 0
+local nextClaimExpiry = math.huge
 local originSerial = 0
 local anchor = CreateFrame("Frame", nil, UIParent)
 anchor:SetSize(250, 1)
@@ -40,7 +41,7 @@ local function MakeRow()
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetSize(22, 22)
     row.icon:SetPoint("LEFT", row, "LEFT", 1, 0)
-    row.text = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    row.text = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY", "GameFontNormal")
     row.text:SetPoint("LEFT", row.icon, "RIGHT", 5, 0)
     row.text:SetWidth(220)
     row.text:SetJustifyH("LEFT")
@@ -115,6 +116,18 @@ local function ItemKey(link, count)
     return id .. ":" .. tostring(count or 1)
 end
 
+local function SweepExpiredClaims(now)
+    if now <= nextClaimExpiry then return end
+    nextClaimExpiry = math.huge
+    for key, entry in pairs(seen) do
+        if entry.untilTime < now then
+            seen[key] = nil
+        elseif entry.untilTime < nextClaimExpiry then
+            nextClaimExpiry = entry.untilTime
+        end
+    end
+end
+
 -- A slot and its chat line are two reports of one pickup. Opposite reports
 -- cancel one another; repeated pickups of the same stack still each show.
 local function Claim(link, count, source, origin)
@@ -124,9 +137,7 @@ local function Claim(link, count, source, origin)
     claimsSinceSweep = claimsSinceSweep + 1
     if claimsSinceSweep >= 32 then
         claimsSinceSweep = 0
-        for oldKey, old in pairs(seen) do
-            if old.untilTime < now then seen[oldKey] = nil end
-        end
+        SweepExpiredClaims(now)
     end
     local entry = seen[key]
     if not entry or entry.untilTime < now then
@@ -139,7 +150,10 @@ local function Claim(link, count, source, origin)
         return false
     end
     entry[source] = entry[source] + 1
-    entry.untilTime = now + (origin and 30 or 4)
+    entry.untilTime = now + (origin and SESSION_TTL or 4)
+    if entry.untilTime < nextClaimExpiry then
+        nextClaimExpiry = entry.untilTime
+    end
     return true
 end
 
@@ -249,28 +263,32 @@ for _, unit in ipairs({ { "GOLD_AMOUNT", 10000 }, { "SILVER_AMOUNT", 100 }, { "C
     moneyUnits[#moneyUnits + 1] = { value = unit[2], patterns = patterns }
 end
 
+local function ParseMatchedMoney(amountIndices, ...)
+    if (...) == nil then return nil end
+    for _, index in ipairs(amountIndices) do
+        local amount = select(index, ...)
+        if amount then
+            local copper = 0
+            for _, unit in ipairs(moneyUnits) do
+                for _, pattern in ipairs(unit.patterns) do
+                    local quantity = tonumber(amount:match(pattern))
+                    if quantity then
+                        copper = copper + quantity * unit.value
+                        break
+                    end
+                end
+            end
+            if copper > 0 then return copper end
+        end
+    end
+end
+
 local function ParseMoney(message)
     if not Readable(message) then return nil end
     for _, form in ipairs(moneyMessages) do
-        local values = { message:match(form.pattern) }
-        for _, index in ipairs(form.amountIndices) do
-            local amount = values[index]
-            if amount then
-                local copper = 0
-                for _, unit in ipairs(moneyUnits) do
-                    for _, pattern in ipairs(unit.patterns) do
-                        local quantity = tonumber(amount:match(pattern))
-                        if quantity then
-                            copper = copper + quantity * unit.value
-                            break
-                        end
-                    end
-                end
-                if copper > 0 then return copper end
-            end
-        end
+        local copper = ParseMatchedMoney(form.amountIndices, message:match(form.pattern))
+        if copper then return copper end
     end
-    return nil
 end
 
 local COIN = "Interface\\MoneyFrame\\UI-"
@@ -286,16 +304,18 @@ local function MoneyDisplay(copper)
     return table.concat(parts, " "), COIN .. icon
 end
 
+local function MatchedLootCount(countIndex, ...)
+    if (...) == nil then return nil end
+    local count = countIndex and (select(countIndex, ...))
+    return tonumber(count) or 1
+end
+
 local function SelfLootCount(message)
     if not Readable(message) then return nil end
     for _, form in ipairs(selfPatterns) do
-        local values = { message:match(form.pattern) }
-        if values[1] then
-            return form.countIndex and (tonumber(values[form.countIndex]) or 1) or 1,
-                form.needsWindow
-        end
+        local count = MatchedLootCount(form.countIndex, message:match(form.pattern))
+        if count then return count, form.needsWindow end
     end
-    return nil
 end
 
 local captured = {}
@@ -470,6 +490,7 @@ function FluxLoot:Refresh()
         end
         wipe(captured)
         wipe(seen)
+        nextClaimExpiry = math.huge
     end
 end
 
@@ -497,12 +518,11 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
             NotifyItem(data.link, data.count, "slot", data.session and data.session.origin)
         end
     elseif event == "LOOT_CLOSED" then
-        lootWindowOpen, lootWindowClosed = false, GetTime()
-        if activeSession then activeSession.expires = GetTime() + SESSION_TTL end
+        local now = GetTime()
+        lootWindowOpen, lootWindowClosed = false, now
+        if activeSession then activeSession.expires = now + SESSION_TTL end
         activeSession = nil
-        for key, entry in pairs(seen) do
-            if entry.untilTime < GetTime() then seen[key] = nil end
-        end
+        SweepExpiredClaims(now)
     elseif event == "LOOT_ITEM_ROLL_WON" then
         local link, count = ...
         NotifyItem(link, count or 1, "slot")

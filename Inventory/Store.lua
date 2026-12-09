@@ -7,7 +7,7 @@ local Inv = Flux.Inventory
 local Store = {}
 Inv.Store = Store
 
-local currentName
+local currentName, currentNativeKey
 local usesSyndicator = false
 
 local PENDING_BAGS = 2
@@ -36,6 +36,7 @@ function Store.UsesSyndicator()
 end
 
 function Store.SetUsesSyndicator(on)
+	if usesSyndicator ~= on then currentName, currentNativeKey = nil, nil end
 	usesSyndicator = on and true or false
 end
 
@@ -166,6 +167,67 @@ function Store.NormalizeRecipient(recipient)
 	return recipient
 end
 
+local regionalRulesets = {pve = true, pvp = true, rp = true, rppvp = true, hc = true}
+
+local function rule(value)
+	if type(value) == "string" then
+		value = value:lower()
+		if regionalRulesets[value] then return value end
+	end
+end
+
+local function regionalRecipientName(value, legacyRealm)
+	local name, suffix = value:match("^(.+)%-(%S+)$")
+	suffix = suffix and suffix:lower()
+	local ruleset = rule(suffix)
+	local isLegacy = suffix ~= nil and suffix == legacyRealm
+	if not ruleset and not isLegacy then name = value end
+	local first, last = name:lower():match("^%s*([^%s%-]+)[%s%-]+([^%s%-]+)%s*$")
+	if first then return first .. "-" .. last, ruleset, isLegacy, name:find(" ", 1, true) ~= nil end
+end
+
+-- Resolve only existing local account rows and write one observation to the
+-- preferred profile. A historical realm-less alias cannot displace an exact
+-- ruleset record, and a first name alone never identifies a regional alt.
+function Store.ResolveAccountRecipient(recipient)
+	if issecretvalue and issecretvalue(recipient) or type(recipient) ~= "string" or recipient == "" then return end
+	local names = Flux.PlayerName
+	if not (names and names.UsesRegionalUniqueNames and names.UsesRegionalUniqueNames()) then
+		local key = Store.NormalizeRecipient(recipient)
+		if key and Store.HasCharacter(key) then return key end
+		return
+	end
+
+	local ledger = Inv.Ledger
+	local activeRule = rule(ledger and ledger.GetCurrentRuleset and ledger.GetCurrentRuleset())
+	if not activeRule then return end
+	local token = names.GetRealmToken and names.GetRealmToken()
+	local legacyRealm = type(token) == "string" and token:lower() or "forever"
+	local expected, explicitRule = regionalRecipientName(recipient, legacyRealm)
+	if not expected or explicitRule and explicitRule ~= activeRule then return end
+
+	local selected, rank, historical, hasQualified = nil, 0, nil, false
+	for _, key in ipairs(Store.GetAllCharacters()) do
+		local name, keyRule, isLegacy, display = regionalRecipientName(key, legacyRealm)
+		if name == expected and (keyRule or isLegacy) then
+			local record = Store.GetCharacter(key)
+			local details = record and record.details
+			local detailRule = details and (rule(details.goldRuleset) or rule(details.realmNormalized))
+			local scope = keyRule or detailRule
+			if scope then
+				hasQualified = true
+				if scope == activeRule then
+					local score = keyRule and (display and 3 or 2) or 1
+					if score > rank or (score == rank and key < selected) then selected, rank = key, score end
+				end
+			elseif not historical or key < historical then
+				historical = key
+			end
+		end
+	end
+	return selected or (not hasQualified and historical) or nil
+end
+
 function Store.GetCurrentCharacterName()
 	if usesSyndicator then
 		local api = SynAPI()
@@ -188,6 +250,9 @@ function Store.GetCharacter(fullName)
 		return nil
 	end
 	local db = EnsureDB()
+	-- Summary and mail lookups can construct the native key while the detached
+	-- provider record still lives at its original key.
+	if fullName == currentNativeKey then fullName = currentName end
 	return db.Characters[fullName]
 end
 
@@ -253,6 +318,7 @@ function Store.GetCurrentGuildName()
 end
 
 function Store.GetWarband()
+	if not (Inv.HasWarband and Inv.HasWarband()) then return nil end
 	if usesSyndicator then
 		local api = SynAPI()
 		if api and api.GetWarband then
@@ -299,8 +365,19 @@ function Store.EnsureCurrentCharacter()
 	if not full then
 		return nil
 	end
-	currentName = full
 	local db = EnsureDB()
+	local Ledger = Inv.Ledger
+	if full ~= currentNativeKey then
+		currentName, currentNativeKey = full, full
+		if Ledger then
+			local id = Ledger.GetCharacterIdentity(full, { character = name, realmNormalized = realm })
+			if id then
+				local keys = Ledger.IndexGoldCharacters(db.Characters, false, nil, id)
+				currentName = keys[id] or full
+			end
+		end
+	end
+	full = currentName
 	local char = db.Characters[full]
 	if not char then
 		char = EmptyChar(name, realm)
@@ -310,6 +387,7 @@ function Store.EnsureCurrentCharacter()
 	char.details.realmNormalized = realm
 	char.details.realm = (GetRealmName and GetRealmName()) or realm
 	char.details.character = name
+	if Ledger and not char.details.goldRuleset then char.details.goldRuleset = Ledger.GetCurrentRuleset() end
 	char.details.show = char.details.show or { inventory = true, gold = true }
 	if UnitClass then
 		local loc, file = UnitClass("player")
@@ -487,6 +565,9 @@ function Store.SetCurrentMoney(copper)
 	end
 	local char = Store.EnsureCurrentCharacter()
 	if char then
+		if char.money ~= copper or not char.goldSeenAt then
+			char.goldSeenAt = GetServerTime and GetServerTime() or time and time() or 0
+		end
 		char.money = math.max(0, math.floor(copper))
 	end
 	local snap = Inv.snapshots and Inv.snapshots.currencies
@@ -512,33 +593,28 @@ function Store.SetWarbandMoney(copper)
 	end
 end
 
-function Store.SetGoldHidden(fullName, hidden)
-	local char = Store.GetCharacter(fullName)
-	if char and char.details then
-		char.details.show = char.details.show or {}
-		char.details.show.gold = not hidden
-	end
-end
-
 function Store.GetConnectedRealms()
 	local out = {}
 	local seen = {}
+	local available = false
 	local function add(r)
 		if type(r) == "string" and r ~= "" and not seen[r] then
 			seen[r] = true
 			out[#out + 1] = r
 		end
 	end
-	if GetAutoCompleteRealms then
-		local ok, realms = pcall(GetAutoCompleteRealms)
+	local getRealms = (C_AutoComplete and C_AutoComplete.GetAutoCompleteRealms) or GetAutoCompleteRealms
+	if getRealms then
+		local ok, realms = pcall(getRealms)
 		if ok and type(realms) == "table" then
+			available = true
 			for i = 1, #realms do
 				add(realms[i])
 			end
 		end
 	end
 	add(GetNormalizedRealmName and GetNormalizedRealmName())
-	return out, seen
+	return out, seen, available
 end
 
 --- item:12345 / battlepet:species from a link or itemID.
@@ -568,80 +644,6 @@ function Store.GetItemKeyByItemID(itemID)
 	return "item:" .. itemID
 end
 
-function Store.ImportGoldLedgerStubs()
-	if usesSyndicator then
-		return
-	end
-	local ledger = rawget(_G, "FluxUIGoldLedger")
-	local chars = ledger and ledger.chars
-	if type(chars) ~= "table" then
-		return
-	end
-	local db = EnsureDB()
-	local function FoldId(name, realm)
-		if type(name) ~= "string" or name == "" then
-			return nil
-		end
-		return name:gsub("%s+", "-"):lower() .. "@" .. tostring(realm or ""):gsub("%s+", ""):gsub("%-+", ""):lower()
-	end
-	local function ExistingKey(name, realm)
-		local want = FoldId(name, realm)
-		if not want then
-			return nil
-		end
-		for full, char in pairs(db.Characters) do
-			local d = char and char.details
-			local n = d and d.character
-			local r = d and (d.realmNormalized or d.realm)
-			if FoldId(n, r) == want then
-				return full
-			end
-		end
-		return nil
-	end
-	for key, row in pairs(chars) do
-		if type(key) == "string" and type(row) == "table" then
-			local name, realm
-			local PN = Flux and Flux.PlayerName
-			if PN and PN.SplitCharKey then
-				name, realm = PN.SplitCharKey(key)
-			else
-				name, realm = key:match("^(.+)%-([^-]+)$")
-			end
-			name = name or row.name
-			realm = realm or row.realmN or row.realm
-			if type(name) == "string" then
-				name = name:gsub("%s+", "-")
-			end
-			local existing = db.Characters[key] or ExistingKey(name, realm)
-			if not existing and name and realm then
-				local char = EmptyChar(name, realm)
-				char.details.realm = row.realm or realm
-				char.details.faction = row.faction
-				char.details.className = row.classFile
-				char.details.race = row.raceFile
-				char.details.sex = row.sex
-				local money = tonumber(row.m or row.money)
-				if money then
-					char.money = math.max(0, math.floor(money))
-				end
-				db.Characters[key] = char
-			elseif type(row) == "table" and existing and db.Characters[existing] then
-				local money = tonumber(row.m or row.money)
-				if money and (not db.Characters[existing].money or db.Characters[existing].money == 0) then
-					db.Characters[existing].money = math.max(0, math.floor(money))
-				end
-			end
-		end
-	end
-end
-
-function Store.IsGoldDeleted(fullName)
-	local ledger = rawget(_G, "FluxUIGoldLedger")
-	local deleted = ledger and ledger.deleted
-	return type(deleted) == "table" and deleted[fullName] and true or false
-end
-
 local function FillSnapFromByBag(snap, byBag)
 	if not snap then
 		return
@@ -665,7 +667,7 @@ local function FillSnapFromByBag(snap, byBag)
 	snap.generation = (snap.generation or 0) + 1
 end
 
-local function FillSnapFromList(snap, list)
+local function FillSnapFromList(snap, list, observedMail)
 	if not snap then
 		return
 	end
@@ -683,9 +685,9 @@ local function FillSnapFromList(snap, list)
 	if type(list) == "table" then
 		for index, rec in pairs(list) do
 			local id = rec and tonumber(rec.itemID)
-			if id then
+			if id and not (observedMail and rec.networkReference) then
 				local n = tonumber(rec.itemCount or rec.count) or 1
-				snap.byIndex[index] = { itemID = id, count = n, link = rec.itemLink or rec.link }
+				snap.byIndex[observedMail and #snap.byIndex + 1 or index] = { itemID = id, count = n, link = rec.itemLink or rec.link }
 				counts[id] = (counts[id] or 0) + n
 			end
 		end
@@ -723,7 +725,7 @@ function Store.HydrateSnapshots()
 		snap.generation = (snap.generation or 0) + 1
 	end
 	local mail = Inv.snapshots.mail
-	FillSnapFromList(mail, char.mail)
+	FillSnapFromList(mail, char.mail, true)
 	if mail then mail.observedSource = char.mailInboxObserved == true and "builtin" or nil end
 	FillSnapFromList(Inv.snapshots.auctions, char.auctions)
 	if char.void then

@@ -21,12 +21,23 @@ local function Option(group, key, fallback)
 	return value == nil and fallback or value
 end
 
+local function OpenSpeed()
+	local speed = tonumber(Mail.GetSetting and Mail.GetSetting("OpenSpeed"))
+	return speed and speed >= 0 and speed < math.huge and speed or 0
+end
+
 local function Header(index)
 	if not GetInboxHeaderInfo then return nil end
-	local _, _, sender, subject, money, cod, _, items, _, _, _, _, isGM = GetInboxHeaderInfo(index)
+	local _, _, sender, subject, money, cod, _, items, _, returned, _, _, isGM = GetInboxHeaderInfo(index)
 	if not sender and not subject then return nil end
+	if Mail.IsStorageMail and Mail.IsStorageMail(index, subject, sender, money, cod, returned, isGM) then return nil end
 	return { sender = sender or "", subject = subject or "", money = tonumber(money) or 0,
 		cod = tonumber(cod) or 0, items = tonumber(items) or 0, gm = isGM == true }
+end
+
+local function JobEnabled(job)
+	if job.unfilteredOpenAll then return Mail.IsOpenAllAvailable and Mail.IsOpenAllAvailable() end
+	return not Mail.IsEnabled or Mail.IsEnabled(job.group)
 end
 
 local function Same(a, b)
@@ -46,13 +57,19 @@ local function RefreshRows()
 	local count = GetInboxNumItems and GetInboxNumItems() or 0
 	for row = 1, #checks do
 		local checkbox = checks[row]
-		local index = (page - 1) * (INBOXITEMS_TO_DISPLAY or 7) + row
-		local h = index <= count and Header(index) or nil
+		local nativeButton = _G["MailItem" .. row .. "Button"]
+		local index
+		if nativeButton then
+			if nativeButton:IsShown() then index = nativeButton.index end
+		else
+			index = (page - 1) * (INBOXITEMS_TO_DISPLAY or 7) + row
+		end
+		local h = index and index <= count and Header(index) or nil
 		checkbox.mailIndex = index
 		checkbox:SetShown(h ~= nil and (not Mail.IsEnabled or Mail.IsEnabled("Select")))
+		local old = selected[index]
+		if old and not Same(old, h) then selected[index] = nil end
 		if h then
-			local old = selected[index]
-			if old and not Same(old, h) then selected[index] = nil end
 			checkbox:SetChecked(selected[index] ~= nil)
 			if checkbox.indexText then checkbox.indexText:SetText(index) end
 		end
@@ -71,6 +88,8 @@ local function RefreshRows()
 		end
 	end
 end
+
+_G.FluxUI_RefreshMailSelectionRows = RefreshRows
 
 local function ApplyLayout()
 	if not InboxFrame or not originalFirstPoint then return end
@@ -116,9 +135,7 @@ local function Stop(message, rejected)
 end
 
 local function RestockDelay()
-	local speed = tonumber(Mail.GetSetting and Mail.GetSetting("OpenSpeed")) or 0.5
-	if speed < 0 or speed ~= speed or speed == math.huge then speed = 0.5 end
-	return lastRestockTake and math.max(0, lastRestockTake + speed - (GetTime and GetTime() or 0)) or 0
+	return lastRestockTake and math.max(0, lastRestockTake + OpenSpeed() - (GetTime and GetTime() or 0)) or 0
 end
 
 if Mail.OnSettingsChanged then
@@ -127,7 +144,7 @@ if Mail.OnSettingsChanged then
 			Schedule(RestockDelay())
 		end
 		if group ~= "Modules" then return end
-		if worker and Mail.IsEnabled and not Mail.IsEnabled(worker.group) then
+		if worker and not JobEnabled(worker) then
 			Stop("Stopped: mail module disabled.")
 		end
 		if key == "Select" or key == nil then ApplyLayout(); RefreshRows() end
@@ -157,25 +174,59 @@ Schedule = function(delay, timeout)
 	else C_Timer.After(delay, Resume) end
 end
 
+local function KnownAttachment(itemID, quantity)
+	return not (issecretvalue and (issecretvalue(itemID) or issecretvalue(quantity)))
+		and type(itemID) == "number" and itemID > 0 and itemID % 1 == 0
+		and type(quantity) == "number" and quantity > 0 and quantity % 1 == 0
+end
+
+local function FinishTrackedTake(p, paid)
+	local callbacks = worker.callbacks
+	worker.items[p.itemID] = math.max(0, (worker.items[p.itemID] or 0) - p.count)
+	worker.pending = nil
+	if callbacks.OnObservedTake then callbacks.OnObservedTake(p.itemID, p.count) end
+	if not paid and callbacks.OnTaken then callbacks.OnTaken(p.itemID, p.count) end
+end
+
 local function ProgressPending()
 	local p = worker and worker.pending
 	if not p then return true end
 	local h = Header(p.index)
+	local removedMail
+	if p.inboxCount then
+		local shown, total = GetInboxNumItems()
+		removedMail = (total or shown) < p.inboxCount
+	end
 	if worker.items and p.itemID then
-		local remaining = worker.callbacks.GetItems()[p.itemID] or 0
-		if remaining <= (worker.items[p.itemID] or 0) - p.count then
-			-- The receipt owner already proved this arrival. An identical next
-			-- mail can occupy the same index/slot; do not credit it a second time.
-			worker.items[p.itemID] = math.max(0, (worker.items[p.itemID] or 0) - p.count)
-			worker.pending = nil
-			if not Same(h, p.header) then Stop("Finished taking selected mail."); return false end
+		local callbacks = worker.callbacks
+		local receiptItems = (callbacks.GetReceiptItems or callbacks.GetItems)()
+		local before = p.receiptBefore or worker.items[p.itemID] or 0
+		local remaining = receiptItems[p.itemID] or 0
+		local paid = before >= p.count and remaining <= before - p.count
+		local changedEnvelope = removedMail or not Same(h, p.header)
+		local carried = not paid and callbacks.HasCarriedReceipt
+			and (changedEnvelope or h.items < p.header.items)
+			and callbacks.HasCarriedReceipt(p.itemID, p.count)
+		if paid or carried then
+			FinishTrackedTake(p, paid)
+			if changedEnvelope then Stop("Finished taking selected mail."); return false end
 			return true
 		end
 	end
-	if not Same(h, p.header) then
+	if removedMail or not Same(h, p.header) then
 		if worker.items then
+			-- A Classic auction envelope can disappear before its carried
+			-- receipt arrives. Keep the one issued take until that receipt
+			-- proves it, then discard the stale inbox indexes and rescan.
+			if worker.callbacks.awaitReceipt and GetTime then
+				local wait = MAX_WAIT - (GetTime() - p.started)
+				if wait > 0 then Schedule(wait, true); return false end
+			end
 			Stop("Stopped: mailbox messages changed before the attachment was confirmed.")
 			return false
+		end
+		if p.observedItemID and Mail.NoteLogisticsAttachmentTaken then
+			Mail.NoteLogisticsAttachmentTaken(p.observedItemID, p.count)
 		end
 		selected[p.index] = nil
 		worker.pending = nil
@@ -188,20 +239,26 @@ local function ProgressPending()
 		end
 		return false
 	end
-	if p.action == "money" and h.money < p.header.money then
+	if (p.action == "money" and h.money < p.header.money)
+		or (p.action == "all" and (p.failed or h.items < p.header.items or h.money < p.header.money)) then
 		worker.pending = nil
 		return true
 	end
 	if p.action == "item" and GetInboxItem then
 		local name, itemID, _, count, _, _, isCurrency = GetInboxItem(p.index, p.slot)
 		local removed = h.items < p.header.items or (not name and not isCurrency) or (tonumber(count) or 0) < p.count
-		if worker.items then removed = not name or itemID ~= p.itemID or (tonumber(count) or 0) < p.count end
+		if worker.items then removed = itemID ~= p.itemID or (tonumber(count) or 0) < p.count
+		elseif p.observedItemID then
+			removed = h.items < p.header.items or itemID ~= p.observedItemID or (tonumber(count) or 0) < p.count
+		end
 		if removed then
-			if worker.items then
-				worker.items[p.itemID] = math.max(0, (worker.items[p.itemID] or 0) - p.count)
-				if worker.callbacks.OnTaken then worker.callbacks.OnTaken(p.itemID, p.count) end
+			if worker.items then FinishTrackedTake(p)
+			else
+				worker.pending = nil
+				if p.observedItemID and Mail.NoteLogisticsAttachmentTaken then
+					Mail.NoteLogisticsAttachmentTaken(p.observedItemID, p.count)
+				end
 			end
-			worker.pending = nil
 			return true
 		end
 	end
@@ -241,13 +298,12 @@ end
 Step = function()
 	if not worker then return end
 	if not opened or not MailFrame or not MailFrame:IsShown() then Stop(); return end
-	if Mail.IsEnabled and not Mail.IsEnabled(worker.group) then Stop("Stopped: mail module disabled."); return end
+	if not JobEnabled(worker) then Stop("Stopped: mail module disabled."); return end
 	if worker.items and InCombatLockdown and InCombatLockdown() then return end
 	if worker.items and OpenAllMail and OpenAllMail.timeUntilNextRetrieval ~= nil then Stop(); return end
 	-- Header/item updates can arrive before the client's command completes.
 	-- Like native Open All, wait for its command gate before advancing the job.
 	if WaitForNativeCommand() then return end
-	if worker.items and not next(worker.callbacks.GetItems()) then Stop("Finished taking selected mail."); return end
 	if not ProgressPending() then return end
 	if worker.items and not next(worker.callbacks.GetItems()) then Stop("Finished taking selected mail."); return end
 	if worker.callbacks and worker.callbacks.OnSnapshot and not worker.snapshotReady then
@@ -278,30 +334,58 @@ Step = function()
 				return
 			end
 			worker.skipped = true
-		elseif worker.mode == "take" and Same(h, row.header) and not h.gm and h.cod == 0 then
-			local action, slot, count
-			if h.money > 0 and not worker.items then
+		elseif worker.mode == "take" and Same(h, row.header) and not h.gm and h.cod == 0
+			and not (Mail.IsDisenchantShipment and Mail.IsDisenchantShipment(h.subject)) then
+			local action, slot, count, observedItemID
+			local free = Flux.Container and Flux.Container.GetTotalFreeBagSlots
+			local reserve = tonumber(Option(worker.group, "KeepFreeSpace", 2)) or 2
+			local freeSlots
+			local checkLogistics = not worker.items and Mail.ShouldCheckLogisticsMessage
+				and Mail.ShouldCheckLogisticsMessage(row.index, h.subject)
+			-- Count every attachment as a separate slot before choosing the whole-mail command.
+			-- After partial success, use the individual path for the rest of this message.
+			if not worker.items and not checkLogistics and worker.bulkPosition ~= worker.position
+				and (h.items > 1 or (h.items > 0 and h.money > 0))
+				and type(AutoLootMailItem) == "function" and C_Mail and type(C_Mail.IsCommandPending) == "function"
+				and free and OpenSpeed() == 0 then
+				freeSlots = free()
+			end
+			if freeSlots and freeSlots >= reserve + h.items then
+				action = "all"
+				worker.bulkPosition = worker.position
+			elseif h.money > 0 and not worker.items then
 				action = "money"
 			elseif h.items > 0 and GetInboxItem then
-				local free = Flux.Container and Flux.Container.GetTotalFreeBagSlots
-				if not free or free() > (tonumber(Option(worker.group, "KeepFreeSpace", 1)) or 1) then
+				local hasRoom = not free or (freeSlots or free()) > reserve
+				local check = worker.items and worker.callbacks.CanTake
+					or checkLogistics and Mail.CheckLogisticsAttachment
+				if hasRoom or check then
 					local wanted = worker.items and worker.callbacks.GetItems()
-					local known = 0
+					local known, blocked = 0, false
 					for i = (ATTACHMENTS_MAX_RECEIVE or 12), 1, -1 do
 						local name, itemID, _, itemCount, _, _, isCurrency = GetInboxItem(row.index, i)
-						if name or isCurrency then known = known + 1 end
-						local allowed = not worker.items or (name and not isCurrency and itemID and wanted
-							and (tonumber(itemCount) or 0) > 0
+						local actual = not isCurrency and KnownAttachment(itemID, itemCount)
+						if name or isCurrency or actual then known = known + 1 end
+						local allowed = not worker.items or (actual and wanted
 							and itemCount <= math.min(worker.items[itemID] or 0, wanted[itemID] or 0))
-						if (name or isCurrency) and allowed then
-							action, slot, count = "item", i, tonumber(itemCount) or 1
-							break
+						if (name or isCurrency or actual and (worker.items or checkLogistics)) and allowed then
+							local quantity = tonumber(itemCount) or 1
+							local fits
+							if check and actual then
+								fits = check(row.index, i, itemID, tonumber(itemCount), h.subject)
+							end
+							if fits == true or fits ~= false and hasRoom then
+								action, slot, count = "item", i, quantity
+								if checkLogistics and fits == true then observedItemID = itemID end
+								break
+							end
+							worker.skippedFull, blocked = true, true
 						end
 					end
-					if not action and (not worker.items or known < h.items) then
+					if not action and (known < h.items or not worker.items and not blocked) then
 						local attempts = (worker.unavailableAttempts[row.index] or 0) + 1
 						worker.unavailableAttempts[row.index] = attempts
-						if attempts < 20 then Schedule(math.max(0.3, tonumber(Mail.GetSetting and Mail.GetSetting("OpenSpeed")) or 0.5)); return end
+						if attempts < 20 then Schedule(math.max(0.3, OpenSpeed())); return end
 						worker.skippedUnavailable = true
 					end
 				else
@@ -314,14 +398,24 @@ Step = function()
 					if delay > 0 then Schedule(delay); return end
 				end
 				worker.pending = { action = action, index = row.index, slot = slot,
-					count = count, header = h, started = GetTime and GetTime() or 0 }
+					count = count, header = h, observedItemID = observedItemID, started = GetTime and GetTime() or 0 }
+				if action == "all" or (worker.items and worker.callbacks.awaitReceipt) then
+					-- An identical message can shift into this index after collection.
+					local shown, total = GetInboxNumItems()
+					worker.pending.inboxCount = total or shown
+				end
 				if worker.items then
 					local _, itemID = GetInboxItem(row.index, slot)
 					worker.pending.itemID = itemID
-					if worker.callbacks.OnTake(itemID, count, row.index) == false then worker.pending = nil; Stop(); return end
+					if worker.callbacks.GetReceiptItems then
+						worker.pending.receiptBefore = worker.callbacks.GetReceiptItems()[itemID] or 0
+					end
+					if worker.callbacks.OnTake(itemID, count, row.index, slot) == false then worker.pending = nil; Stop(); return end
 				end
 				if worker.items then lastRestockTake = worker.pending.started end
-				if action == "money" then TakeInboxMoney(row.index) else TakeInboxItem(row.index, slot) end
+				if action == "all" then AutoLootMailItem(row.index)
+				elseif action == "money" then TakeInboxMoney(row.index)
+				else TakeInboxItem(row.index, slot) end
 				Schedule(MAX_WAIT, true)
 				return
 			end
@@ -343,6 +437,18 @@ end
 -- Restock shares the existing command owner and cadence, but never expands a
 -- matched attachment into a whole-message money/item collection.
 function Mail.GetJobGroup() return worker and worker.group end
+
+function FluxUI_IsInboxBatchActive()
+	return worker ~= nil or (OpenAllMail and OpenAllMail.timeUntilNextRetrieval ~= nil) or false
+end
+
+local function ExactCollectionActive()
+	local storageBusy = _G.FluxLogistics_IsStorageMailBusy
+	if type(storageBusy) == "function" and storageBusy() then return true end
+	local owner = Flux.Disenchant
+	return owner and ((owner.IsExactMailCollectionActive and owner.IsExactMailCollectionActive())
+		or (owner.IsShipmentCollectionActive and owner.IsShipmentCollectionActive()))
+end
 function Mail.NotifyRestockSnapshotReady()
 	-- Publish through the same command owner. Stop/close/action identity still
 	-- invalidates stale wakes, and Step rechecks the native pending command.
@@ -352,7 +458,7 @@ function Mail.StopRestockItems()
 	if worker and worker.group == "Restock" then Stop() end
 end
 function Mail.ProcessRestockItems(items, callbacks)
-	if worker or not opened or not MailFrame or not MailFrame:IsShown() then return false end
+	if worker or ExactCollectionActive() or not opened or not MailFrame or not MailFrame:IsShown() then return false end
 	if InCombatLockdown and InCombatLockdown() then return false end
 	if OpenAllMail and OpenAllMail.timeUntilNextRetrieval ~= nil then return false end
 	if Mail.IsEnabled and not Mail.IsEnabled("Restock") then return false end
@@ -383,7 +489,7 @@ end
 function Mail.ProcessSelected(mode, providedList, group)
 	if mode ~= "take" and mode ~= "return" and mode ~= "delete" then return end
 	if worker then Stop("Stopped selected mail job."); return end
-	if not opened or not MailFrame or not MailFrame:IsShown() or not GetInboxNumItems then return end
+	if ExactCollectionActive() or not opened or not MailFrame or not MailFrame:IsShown() or not GetInboxNumItems then return end
 	local list = providedList or {}
 	if not providedList then
 		local shown = GetInboxNumItems() or 0
@@ -396,7 +502,9 @@ function Mail.ProcessSelected(mode, providedList, group)
 	if #list == 0 then RefreshRows(); return end
 	table.sort(list, function(a, b) return a.index > b.index end)
 	run = run + 1
-	worker = { list = list, position = 1, mode = mode, group = group or "Select",
+	local jobGroup = group or "Select"
+	worker = { list = list, position = 1, mode = mode, group = jobGroup,
+		unfilteredOpenAll = jobGroup == "OpenAll" and Mail.IsEnabled and not Mail.IsEnabled(jobGroup),
 		announced = {}, unavailableAttempts = {} }
 	RefreshRows()
 	if Mail.OnJobStateChanged then Mail.OnJobStateChanged(true, worker.group) end
@@ -423,11 +531,12 @@ local function Install()
 			checkbox:SetSize(24, 24)
 			checkbox:SetPoint("RIGHT", row, "LEFT", 1, -5)
 			checkbox:SetHitRectInsets(0, 0, 0, 0)
-			local text = checkbox:CreateFontString(nil, "BACKGROUND", "GameFontHighlightSmall")
+			local text = (_G.FluxThemeText or checkbox.CreateFontString)(checkbox, nil, "BACKGROUND", "GameFontHighlightSmall")
 			text:SetPoint("BOTTOM", checkbox, "TOP", 0, 0)
 			checkbox.indexText = text
 			checkbox:SetScript("OnClick", function(self)
 				local index = self.mailIndex
+				if not index then return end
 				if lastCheck and IsShiftKeyDown and IsShiftKeyDown() then
 					for current = math.min(lastCheck, index), math.max(lastCheck, index) do
 						selected[current] = Header(current)
@@ -470,6 +579,7 @@ local frame = CreateFrame("Frame")
 frame:RegisterEvent("MAIL_SHOW")
 frame:RegisterEvent("MAIL_CLOSED")
 frame:RegisterEvent("MAIL_INBOX_UPDATE")
+frame:RegisterEvent("MAIL_SUCCESS")
 frame:RegisterEvent("MAIL_FAILED")
 frame:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
 frame:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE")
@@ -488,10 +598,22 @@ frame:SetScript("OnEvent", function(_, event, interactionType)
 		for index in pairs(selected) do selected[index] = nil end
 		Stop()
 	elseif event == "MAIL_FAILED" then
-		if worker and worker.items then Stop("Stopped: the mailbox rejected the attachment request.", true) end
-	elseif event == "MAIL_INBOX_UPDATE" then
-		RefreshRows()
-		if worker and worker.items then Schedule(RestockDelay())
-		elseif worker and worker.pending then Schedule(tonumber(Mail.GetSetting and Mail.GetSetting("OpenSpeed")) or 0.5) end
+		if worker and worker.items then Stop("Stopped: the mailbox rejected the attachment request.", true)
+		elseif worker and worker.pending and worker.pending.action == "all" then
+			worker.pending.failed = true
+			Schedule(0)
+		end
+	elseif event == "MAIL_INBOX_UPDATE" or event == "MAIL_SUCCESS" then
+		if event == "MAIL_INBOX_UPDATE" then
+			RefreshRows()
+			if worker and worker.items then Schedule(RestockDelay())
+			elseif worker and worker.pending then Schedule(OpenSpeed()) end
+		elseif worker and worker.items and worker.pending then
+			Schedule(RestockDelay())
+		elseif worker and worker.mode == "take" and (worker.pending or worker.nativeWaitStarted) and OpenSpeed() == 0 then
+			-- A command may clear after the inbox update. The success event can
+			-- wake the same worker before its next native gate check.
+			Schedule(0)
+		end
 	end
 end)

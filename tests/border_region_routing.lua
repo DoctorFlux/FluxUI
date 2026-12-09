@@ -84,7 +84,7 @@ local function fingerprint(cells)
         for _,p in ipairs(cell.plans) do
             local parts={key,p.item.texture}
             for _,rect in ipairs(p.rects) do parts[#parts+1]=table.concat(rect,",") end
-            for _,r in ipairs(p.fallbackRects) do parts[#parts+1]=table.concat(r.rect,",").."/"..table.concat(r.blockers,",") end
+            for _,r in ipairs(p.fallbackRects or {}) do parts[#parts+1]=table.concat(r.rect,",").."/"..table.concat(r.blockers,",") end
             rows[#rows+1]=table.concat(parts,"|")
         end
         for _,op in ipairs(cell.operations) do

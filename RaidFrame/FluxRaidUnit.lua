@@ -456,21 +456,22 @@ local function NativeHealthTextMode(batch)
     return mode
 end
 
+local function FormatStatusText(frame,fs,format,...)
+    if FluxRaidVisuals.SetUnitStatus then FluxRaidVisuals.SetUnitStatus(frame,format,...)
+    else fs:SetFormattedText(format,...) end
+end
+
 function FluxRaid_UpdateStatusText(frame, sample, batch)
     local fs=frame and frame.statusText
     if not fs then return end
     local opt=frame.optionTable or {}
-    local function formatted(format,...)
-        if FluxRaidVisuals.SetUnitStatus then FluxRaidVisuals.SetUnitStatus(frame,format,...)
-        else fs:SetFormattedText(format,...) end
-    end
     local mode=NativeHealthTextMode(batch) or opt._fluxHealthText or opt.healthText or "perc"
     local unit=UnitOf(frame)
     if type(unit)~="string" or unit=="" then fs:Hide(); return end
     if frame._fluxRaidMini and not frame._fluxExtraPet then
         local percent=HealthPercent(unit, sample)
         if not IsSecret(percent) and percent==nil then fs:Hide();return end
-        formatted("%.0f%%",percent);fs:Show();return
+        FormatStatusText(frame,fs,"%.0f%%",percent);fs:Show();return
     end
     local connected=Connected(unit, sample)
     local dead
@@ -497,18 +498,18 @@ function FluxRaid_UpdateStatusText(frame, sample, batch)
     elseif mode=="healthandpercent" then
         local health=UnitHealth and UnitHealth(unit)
         if not IsSecret(percent) and percent==nil then fs:Hide(); return end
-        if not IsSecret(health) and health==nil then formatted("%.0f%%",percent)
-        else formatted("%s / %.0f%%",health,percent) end
+        if not IsSecret(health) and health==nil then FormatStatusText(frame,fs,"%.0f%%",percent)
+        else FormatStatusText(frame,fs,"%s / %.0f%%",health,percent) end
     elseif mode=="losthealth" then
         local health=UnitHealth and UnitHealth(unit)
         local maximum=UnitHealthMax and UnitHealthMax(unit)
         if not IsSecret(health) and not IsSecret(maximum) and type(health)=="number" and type(maximum)=="number" then
             local lost=maximum-health
             if lost<=0 then fs:Hide(); return end
-            formatted("-%s",lost)
-        elseif IsSecret(percent) or percent~=nil then formatted("%.0f%%",percent)
+            FormatStatusText(frame,fs,"-%s",lost)
+        elseif IsSecret(percent) or percent~=nil then FormatStatusText(frame,fs,"%.0f%%",percent)
         else fs:Hide(); return end
-    elseif IsSecret(percent) or percent~=nil then formatted("%.0f%%",percent)
+    elseif IsSecret(percent) or percent~=nil then FormatStatusText(frame,fs,"%.0f%%",percent)
     else fs:Hide(); return end
     fs:Show()
 end

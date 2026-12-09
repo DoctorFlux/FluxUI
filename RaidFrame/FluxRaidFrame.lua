@@ -272,16 +272,11 @@ function EventHandlers:COMPACT_UNIT_FRAME_PROFILES_LOADED()
 end
 
 function EventHandlers:DISPLAY_SIZE_CHANGED()
-    if FluxRaid_PositionContainer then
-        FluxRaid_PositionContainer()
-    end
+    local position = ns and ns.FluxRaid_PositionContainerAfterDisplay or FluxRaid_PositionContainer
+    if position then position() end
 end
 
-function EventHandlers:UI_SCALE_CHANGED()
-    if FluxRaid_PositionContainer then
-        FluxRaid_PositionContainer()
-    end
-end
+EventHandlers.UI_SCALE_CHANGED = EventHandlers.DISPLAY_SIZE_CHANGED
 
 function EventHandlers:PLAYER_TARGET_CHANGED()
     if FluxRaid_RefreshVisibleUnits then

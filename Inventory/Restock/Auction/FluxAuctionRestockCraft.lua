@@ -723,8 +723,8 @@ local function CraftPurchaseNeed(row)
     if not row.countBank then direct = math.min(carried, row.baseTarget and DirectItems(row) or 0) end
     return math.max(0, required - math.max(0, carried + Banked(row.itemID) - direct - (row.craftVendorOwned or 0)))
 end
-function A.MaterialLimit(id)
-    local row = A.FindRow(id)
+function A.MaterialLimit(id, row)
+    row = row or A.FindRow(id)
     if row and row.craftParents then
         if CraftPurchaseNeed(row) == 0 then return end
         return math.min(A.PriceLimit(id), row.craftLimit)

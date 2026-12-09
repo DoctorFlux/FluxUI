@@ -237,8 +237,9 @@ for _,style in ipairs({1,2}) do
             for index,plan in ipairs(cell.plans) do
                 assert(plan.source==pose.plan.materials[plan.item.texture],"cell uses the paint-free material record")
                 assert(#(plan.fragmentUVs or {})==#plan.rects,"prepared normal fragments retain their texture coordinates")
-                assert(#(plan.fallbackUVs or {})==#plan.fallbackRects,"prepared fallback fragments retain their texture coordinates")
-                if #plan.fallbackRects>0 then
+                local fallbackCount=plan.fallbackRects and #plan.fallbackRects or 0
+                assert(#(plan.fallbackUVs or {})==fallbackCount,"prepared fallback fragments retain their texture coordinates")
+                if fallbackCount>0 then
                     assert(fallbacks[nextFallback]==index,"keep the original draw order of nonempty fallbacks")
                     nextFallback=nextFallback+1
                     fallbackPlans=fallbackPlans+1

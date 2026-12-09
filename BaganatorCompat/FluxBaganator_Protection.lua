@@ -72,11 +72,9 @@ local function RefreshClickGuardOnButton(button)
             lock.HideItemButtonClickGuard(button)
         end
         button._fluxProtectionGen = nil
-        button._fluxLastSlotKey = nil
         return
     end
     lock.UpdateItemButtonClickGuard(button, bagID, slotID, BAGANATOR_BUTTON_HOOKS)
-    button._fluxLastSlotKey = ("%d:%d"):format(bagID, slotID)
 end
 
 local function ProtectionCacheKey(button)
@@ -108,7 +106,6 @@ end
 local function RefreshProtectionOnButtonForced(button)
     button._fluxProtectionGen = nil
     button._fluxProtectionCacheKey = nil
-    button._fluxLastSlotKey = nil
     RefreshProtectionOnButton(button)
 end
 
@@ -139,7 +136,6 @@ local function RefreshProtectionOnButtonIfNeeded(button)
             end
             button._fluxProtectionGen = protectionGeneration
             button._fluxProtectionCacheKey = cacheKey
-            button._fluxLastSlotKey = nil
             return
         end
     end

@@ -45,24 +45,25 @@ end
 
 local function ToggleForeverGroupFinder()
     if not LoadForeverVanillaLFG() then
-        return
+        return false
     end
     local frame = _G.LFGParentFrame
     if not frame then
-        return
+        return false
     end
     if frame:IsShown() then
         HideUIPanel(frame)
-        return
+        return true
     end
     -- wow-ui-source-forever Blizzard_LFGVanilla_ParentFrame.lua
     if _G.LFGVanilla_ShowFrame then
         local ok = pcall(_G.LFGVanilla_ShowFrame)
         if ok and frame:IsShown() then
-            return
+            return true
         end
     end
     ShowUIPanel(frame)
+    return true
 end
 
 local function SyncForeverLFDMicroButton(btn)
@@ -131,8 +132,7 @@ local function WrapForeverToggleGroupFinderFrame()
     foreverToggleWrapped = true
     local blizzardToggle = _G.ToggleGroupFinderFrame
     _G.ToggleGroupFinderFrame = function(sidePanelName, selection)
-        if LoadForeverVanillaLFG() and _G.LFGParentFrame then
-            ToggleForeverGroupFinder()
+        if ToggleForeverGroupFinder() then
             return
         end
         if blizzardToggle then

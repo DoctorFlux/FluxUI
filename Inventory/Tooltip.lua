@@ -89,15 +89,20 @@ local RACE_ATLAS_CORR = {
 
 local GENDERS = { "unknown", "male", "female" }
 
-local function CharacterIcon(race, sex)
+function Tooltip.GetCharacterRaceAtlas(race, sex)
 	if type(race) ~= "string" or race == "" then
-		return ""
+		return nil
 	end
 	race = race:gsub("%s+", ""):lower()
 	race = RACE_ATLAS_CORR[race] or race
 	local gender = GENDERS[tonumber(sex) or 2] or "male"
 	local prefix = (Flux.Client and Flux.Client.isRetail) and "raceicon128" or "raceicon"
-	return "|A:" .. prefix .. "-" .. race .. "-" .. gender .. ":13:13|a"
+	return prefix .. "-" .. race .. "-" .. gender
+end
+
+local function CharacterIcon(race, sex)
+	local atlas = Tooltip.GetCharacterRaceAtlas(race, sex)
+	return atlas and ("|A:" .. atlas .. ":13:13|a") or ""
 end
 
 local function GuildIcon()
@@ -108,7 +113,7 @@ local function WarbandIcon()
 	return "|A:warbands-icon:17:13|a"
 end
 
-local function ClassColorName(name, classFile)
+function Tooltip.ClassColorName(name, classFile)
 	if type(classFile) == "string" then
 		local colors = (CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS)
 		local c = colors and colors[classFile]
@@ -180,41 +185,50 @@ local function AddItemLines(tooltip, itemLink)
 	if type(info) ~= "table" then
 		return
 	end
+	local characters, guilds = info.characters, info.guilds
+	local characterCount = characters and #characters or 0
 	if not cfg.showEquipped then
-		for i = 1, #(info.characters or {}) do
-			info.characters[i].equipped = 0
+		for i = 1, characterCount do
+			characters[i].equipped = 0
 		end
 	end
 	if not cfg.showGuild then
 		info.guilds = {}
+		guilds = info.guilds
 	end
+	local guildCount = guilds and #guilds or 0
 
-	table.sort(info.characters or {}, SortTooltipCharacters)
-	table.sort(info.guilds or {}, SortTooltipGuilds)
+	if characterCount > 1 then
+		table.sort(characters, SortTooltipCharacters)
+	end
+	if guildCount > 1 then
+		table.sort(guilds, SortTooltipGuilds)
+	end
 
 	local totals = 0
-	local seenRealms = {}
-	for i = 1, #(info.characters or {}) do
-		local s = info.characters[i]
+	local firstRealm, appendRealm
+	for i = 1, characterCount do
+		local s = characters[i]
 		totals = totals + TotalOf(s)
-		seenRealms[s.realmNormalized or ""] = true
+		local realm = s.realmNormalized or ""
+		firstRealm = firstRealm or realm
+		appendRealm = appendRealm or firstRealm ~= realm
 	end
-	for i = 1, #(info.guilds or {}) do
-		totals = totals + (info.guilds[i].bank or 0)
-		seenRealms[info.guilds[i].realmNormalized or ""] = true
+	for i = 1, guildCount do
+		local s = guilds[i]
+		totals = totals + (s.bank or 0)
+		local realm = s.realmNormalized or ""
+		firstRealm = firstRealm or realm
+		appendRealm = appendRealm or firstRealm ~= realm
 	end
 	totals = totals + ((info.warband and info.warband[1]) or 0)
 	if totals <= 0 then
 		return
 	end
 	if GetNormalizedRealmName then
-		seenRealms[GetNormalizedRealmName() or ""] = true
+		local currentRealm = GetNormalizedRealmName() or ""
+		appendRealm = appendRealm or (firstRealm and firstRealm ~= currentRealm)
 	end
-	local realmCount = 0
-	for _ in pairs(seenRealms) do
-		realmCount = realmCount + 1
-	end
-	local appendRealm = realmCount > 1
 
 	if cfg.blankLine then
 		tooltip:AddLine(" ")
@@ -222,28 +236,36 @@ local function AddItemLines(tooltip, itemLink)
 	AddDouble(tooltip, "Inventory", LinkColor("Total " .. White(totals)))
 
 	local shown = 0
-	for i = 1, #(info.characters or {}) do
-		local s = info.characters[i]
-		local parts = {}
+	local parts
+	for i = 1, characterCount do
+		local s = characters[i]
+		parts = parts or {}
+		local partCount = 0
 		if (s.bags or 0) > 0 then
-			parts[#parts + 1] = "Bags " .. White(s.bags)
+			partCount = partCount + 1
+			parts[partCount] = "Bags " .. White(s.bags)
 		end
 		if (s.bank or 0) > 0 then
-			parts[#parts + 1] = "Bank " .. White(s.bank)
+			partCount = partCount + 1
+			parts[partCount] = "Bank " .. White(s.bank)
 		end
 		if (s.mail or 0) > 0 then
-			parts[#parts + 1] = "Mail " .. White(s.mail)
+			partCount = partCount + 1
+			parts[partCount] = "Mail " .. White(s.mail)
 		end
 		if (s.equipped or 0) > 0 then
-			parts[#parts + 1] = "Equipped " .. White(s.equipped)
+			partCount = partCount + 1
+			parts[partCount] = "Equipped " .. White(s.equipped)
 		end
 		if (s.void or 0) > 0 then
-			parts[#parts + 1] = "Void " .. White(s.void)
+			partCount = partCount + 1
+			parts[partCount] = "Void " .. White(s.void)
 		end
 		if (s.auctions or 0) > 0 then
-			parts[#parts + 1] = "Auctions " .. White(s.auctions)
+			partCount = partCount + 1
+			parts[partCount] = "Auctions " .. White(s.auctions)
 		end
-		if #parts > 0 then
+		if partCount > 0 then
 			if shown >= CHARACTER_LIMIT then
 				tooltip:AddLine("  ...")
 				break
@@ -252,20 +274,20 @@ local function AddItemLines(tooltip, itemLink)
 			if appendRealm and s.realmNormalized then
 				label = label .. "-" .. s.realmNormalized
 			end
-			label = ClassColorName(label, s.className)
+			label = Tooltip.ClassColorName(label, s.className)
 			if cfg.raceIcons and s.race then
 				local icon = CharacterIcon(s.race, s.sex)
 				if icon ~= "" then
 					label = icon .. " " .. label
 				end
 			end
-			AddDouble(tooltip, "  " .. label, LinkColor(table.concat(parts, ", ")))
+			AddDouble(tooltip, "  " .. label, LinkColor(partCount == 1 and parts[1] or table.concat(parts, ", ", 1, partCount)))
 			shown = shown + 1
 		end
 	end
 
-	for i = 1, math.min(#(info.guilds or {}), CHARACTER_LIMIT) do
-		local s = info.guilds[i]
+	for i = 1, math.min(guildCount, CHARACTER_LIMIT) do
+		local s = guilds[i]
 		local label = s.guild or "Guild"
 		if appendRealm and s.realmNormalized then
 			label = label .. "-" .. s.realmNormalized
@@ -337,7 +359,7 @@ local function AddCurrencyLines(tooltip, currencyID)
 		if appendRealm and s.realmNormalized then
 			label = label .. "-" .. s.realmNormalized
 		end
-		label = ClassColorName(label, s.className)
+		label = Tooltip.ClassColorName(label, s.className)
 		if cfg.raceIcons and s.race then
 			local icon = CharacterIcon(s.race, s.sex)
 			if icon ~= "" then

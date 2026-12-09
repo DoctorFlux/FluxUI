@@ -83,6 +83,8 @@ local function Model(client, current)
         function widget:SetNormalTexture(path) self.NormalTexture:SetTexture(path) end
         function widget:SetPushedTexture(path) self.PushedTexture:SetTexture(path) end
         function widget:SetCheckedTexture(path) self.CheckedTexture:SetTexture(path) end
+        function widget:SetHighlightTexture(path) self.HighlightTexture:SetTexture(path) end
+        function widget:SetHighlightAtlas(atlas) self.HighlightTexture:SetAtlas(atlas) end
         function widget:UpdateButtonArt() self.NormalTexture:SetTexture("native-restyle") end
     end)
     bars.Hosts.ApplyChrome()
@@ -223,5 +225,26 @@ for _,client in ipairs(clients) do
     current.tint[1]=.8
     current.B.Strip.ApplyAppearanceAccent()
     assert(math.abs(w.NormalTexture.color[1]-.8)<1e-6,"explicit accent refresh always applies")
+    if not prior then
+        local selectBlock = true
+        local flux = current.flux
+        assert(load(Read("Core/Theme.lua"),"@actual slot theme","t",current.env))("_FluxUI",{Flux=flux})
+        current.env.FluxBorder.GetBorderType=function() return selectBlock and 3 or 1 end
+        local expected = flux.Theme.Slots
+        local geometry = current.signature()
+        current.B.Strip.ApplyAppearanceAccent()
+        flux.EBS.Style.RefreshTheme()
+        assert(w.NormalTexture.path==expected.normal and w.PushedTexture.path==expected.pushed)
+        assert(w.HighlightTexture.path==expected.hover and w.CheckedTexture.path==expected.pushed)
+        assert(w.BackgroundTexture.path==expected.plate and w.NormalTexture.w==w.width)
+        w:UpdateButtonArt()
+        assert(w.NormalTexture.path==expected.normal,"button art refresh preserves the block slot")
+        selectBlock=false
+        current.B.Strip.ApplyAppearanceAccent()
+        flux.EBS.Style.RefreshTheme()
+        assert(w.NormalTexture.path~=expected.normal and w.PushedTexture.path~=expected.pushed)
+        assert(w.BackgroundTexture.path~=expected.plate and w.HighlightTexture.path~=expected.hover)
+        assert(current.signature()==geometry,"changing theme preserves action IDs and geometry")
+    end
 end
 print("Strip button chrome: exact layout, visible art, squeeze, native repair and accent controls pass.")

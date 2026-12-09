@@ -648,6 +648,7 @@ function Shell:ShowPage(pageId, subKey)
             end
         end
         self.cache[cacheKey] = page
+        if ns.Flux and ns.Flux.Theme then ns.Flux.Theme.TrackTree(self.scrollApi.child) end
     else
         page.query = self:ContentQuery()
     end
@@ -752,7 +753,7 @@ function Shell:BuildSidebar()
         if not group.system and (group.label or "") ~= "" then
         local header = CreateFrame("Button", nil, self.navChild, BackdropTemplateMixin and "BackdropTemplate" or nil)
         header:SetHeight(NAV_HEADER_H)
-        local label = header:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        local label = (_G.FluxThemeText or header.CreateFontString)(header, nil, "OVERLAY", "GameFontHighlightSmall")
         header.label, header.groupId = label, group.id
         label:SetPoint("LEFT", 6, 0)
         label:SetPoint("RIGHT", -22, 0)
@@ -763,7 +764,7 @@ function Shell:BuildSidebar()
         header:EnableMouse(true)
         header.tipTitle = group.label or ""
         header.tipBody = group.description or "Click to collapse or expand this category. Search reveals matching entries."
-        local indicator = header:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        local indicator = (_G.FluxThemeText or header.CreateFontString)(header, nil, "OVERLAY", "GameFontHighlightSmall")
         indicator:SetPoint("RIGHT", -6, 0)
         indicator:SetText("-")
         header.indicator = indicator
@@ -820,7 +821,7 @@ function Shell:BuildSidebar()
                     icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
                     btn.icon = icon
 
-                    local text = btn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+                    local text = (_G.FluxThemeText or btn.CreateFontString)(btn, nil, "OVERLAY", "GameFontNormalSmall")
                     text:SetPoint("LEFT", icon, "RIGHT", 6, 0)
                     text:SetPoint("RIGHT", -8, 0)
                     text:SetJustifyH("LEFT")
@@ -830,7 +831,7 @@ function Shell:BuildSidebar()
                     text:ClearAllPoints()
                     text:SetPoint("LEFT", icon, "RIGHT", 6, 0)
                     text:SetPoint("RIGHT", -24, 0)
-                    local count = btn:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+                    local count = (_G.FluxThemeText or btn.CreateFontString)(btn, nil, "OVERLAY", "GameFontDisableSmall")
                     count:SetPoint("RIGHT", -8, 0)
                     btn.count = count
 
@@ -1030,17 +1031,17 @@ function Shell:EnsureFrame()
     content:SetPoint("TOPLEFT", sidebar, "TOPRIGHT", 18, 0)
     content:SetPoint("BOTTOMRIGHT", -18, FOOTER_H + 4)
 
-    local title = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    local title = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", content, "TOPLEFT", 4, -2)
     title:SetJustifyH("LEFT")
     title:SetText("FluxUI")
     self.title = title
-    local breadcrumb = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local breadcrumb = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY", "GameFontDisableSmall")
     breadcrumb:SetPoint("TOPLEFT", 76, -39)
     breadcrumb:SetText("FluxUI")
     self.breadcrumb = breadcrumb
 
-    local desc = content:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local desc = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontDisableSmall")
     desc:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -2)
     desc:SetPoint("RIGHT", content, "RIGHT", -4, 0)
     desc:SetJustifyH("LEFT")
@@ -1141,7 +1142,7 @@ function Shell:EnsureFrame()
         Shell:Hide()
     end)
 
-    local status = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local status = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY", "GameFontDisableSmall")
     status:SetPoint("BOTTOMLEFT", 16, 14)
     status:SetJustifyH("LEFT")
     status:SetTextColor(0.65, 0.65, 0.65)
@@ -1223,7 +1224,7 @@ function Shell:EnsureFrame()
     self.navScroll = navScroll
     self.navChild = navChild
     self.navBar = navBar
-    local noResults = sidebar:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local noResults = (_G.FluxThemeText or sidebar.CreateFontString)(sidebar, nil, "OVERLAY", "GameFontDisableSmall")
     noResults:SetPoint("TOPLEFT", 16, -54)
     noResults:SetPoint("RIGHT", -16, 0)
     noResults:SetJustifyH("LEFT")
@@ -1273,6 +1274,11 @@ function Shell:EnsureFrame()
         end
     end)
 
+    local theme = ns.Flux and ns.Flux.Theme
+    if theme then
+        theme.TrackTree(frame)
+        theme.TrackText(self.search)
+    end
     return frame
 end
 

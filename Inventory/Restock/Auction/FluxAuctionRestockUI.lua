@@ -26,7 +26,7 @@ local function CellMoney(n)
     return text .. copper .. "|T" .. COINS.copper .. ":10:10|t"
 end
 local function Label(parent, text, x, y, width, font)
-    local f = parent:CreateFontString(nil, "OVERLAY", font or "GameFontHighlightSmall")
+    local f = (_G.FluxThemeText or parent.CreateFontString)(parent, nil, "OVERLAY", font or "GameFontHighlightSmall")
     f:SetPoint("TOPLEFT", x, y); f:SetWidth(width); f:SetJustifyH("LEFT"); f:SetText(text)
     return f
 end
@@ -92,6 +92,25 @@ local function SameLogisticsRow(a, b)
     return SameLogisticsTarget(a, b) and a.groupRevision == b.groupRevision
         and a.quantity == b.quantity and a.incoming == b.incoming and a.price == b.price
 end
+local function IsUnlimitedVendor(itemID)
+    return A.HasUnlimitedVendor and A.HasUnlimitedVendor(itemID)
+end
+local function VendorAuctionVisible(itemID, quantity, cap)
+    if not IsUnlimitedVendor(itemID) then return true end
+    if not A.HasCheaperVendorBook then return false end
+    local eligible, expires = A.HasCheaperVendorBook(itemID, quantity, cap, false)
+    if eligible and expires and A.WatchVendorAuctionExpiry then A.WatchVendorAuctionExpiry(expires) end
+    return eligible
+end
+local function LogisticsRowVisible(row)
+    if IsUnlimitedVendor(row.itemID) and A.IsLogisticsPrimaryReady and A.IsLogisticsPrimaryReady(row) then
+        local at = A.offer and A.Number(A.offer.at)
+        if at and A.WatchVendorAuctionExpiry then A.WatchVendorAuctionExpiry(at + 30) end
+        return true
+    end
+    local quantity = row.quantity > 0 and row.quantity or row.incoming
+    return VendorAuctionVisible(row.itemID, quantity, row.price)
+end
 local function LogisticsRows()
     if not logisticsRows then return NO_LOGISTICS_ROWS end
     local ok, source = pcall(logisticsRows.GetRows)
@@ -116,7 +135,7 @@ local function LogisticsRows()
 end
 local function CurrentLogisticsRow(selection)
     for _, row in ipairs(LogisticsRows()) do
-        if SameLogisticsRow(row, selection) then return row end
+        if SameLogisticsRow(row, selection) and LogisticsRowVisible(row) then return row end
     end
 end
 local function DispatchLogisticsRow(f, shown, buy)
@@ -253,7 +272,15 @@ local function PaintCell(f, cell, revision)
     if queued then cell._countStr:SetText(queued.quantity > 0 and ("×%d"):format(queued.quantity) or "") end
     if f.modelRevision ~= revision then cell.paintRevision = nil; return false end
     local incoming = queued and queued.incoming or row.policyCoverage or row.pending or 0
-    cell.incoming:SetText(incoming > 0 and ("|cff66ccff" .. L.AH_INCOMING:format(incoming) .. "|r") or "")
+    local network = A.GetNetworkIncomingCount(row.itemID)
+    local incomingText
+    if network > 0 then
+        incomingText = incoming > 0 and (L.AH_NETWORK_INCOMING_BOTH or "P%d / Mail %d"):format(incoming, network)
+            or (L.AH_NETWORK_INCOMING or "Mail %d"):format(network)
+    elseif incoming > 0 then
+        incomingText = L.AH_INCOMING:format(incoming)
+    end
+    cell.incoming:SetText(incomingText and ("|cff66ccff" .. incomingText .. "|r") or "")
     cell.route:SetText(queued and (L.AH_LOGISTICS_QUEUED or "Craft queue") or A.RouteText(row))
     cell:SetWidth(80)
     local cap
@@ -355,11 +382,11 @@ local function CreatePanel(owner)
             tex:SetAllPoints(); tex:SetTexture("Interface\\Icons\\INV_Misc_Coin_01"); tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             cell._bankTex = tex
             SelectionChrome(cell)
-            cell.limit = cell._chrome:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            cell.limit = (_G.FluxThemeText or cell._chrome.CreateFontString)(cell._chrome, nil, "OVERLAY", "GameFontNormalSmall")
             cell.limit:SetPoint("TOPRIGHT", -1, -1); cell.limit:SetWidth(63); cell.limit:SetJustifyH("RIGHT")
-            cell.incoming = cell:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            cell.incoming = (_G.FluxThemeText or cell.CreateFontString)(cell, nil, "OVERLAY", "GameFontHighlightSmall")
             cell.incoming:SetPoint("TOP", cell, "BOTTOM", 0, -13); cell.incoming:SetWidth(84); cell.incoming:SetHeight(12)
-            cell.route = cell:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            cell.route = (_G.FluxThemeText or cell.CreateFontString)(cell, nil, "OVERLAY", "GameFontHighlightSmall")
             cell.route:SetPoint("TOP", cell, "BOTTOM", 0, -1); cell.route:SetWidth(84); cell.route:SetHeight(12)
             cell.chromeReady = true
         end
@@ -377,7 +404,8 @@ local function CreatePanel(owner)
             return not press or press == token
         end
         function cell.Bind()
-            local token = {}; cell.binding = token
+            local token = {}
+            cell.binding, cell.doubleClickBinding = token, nil
             cell._bankBtn:SetScript("OnClick", function(control)
                 if not Released(control, token) or A.transaction then return end
                 if not f.Reveal(cell) or not Current(token) then return end
@@ -388,31 +416,50 @@ local function CreatePanel(owner)
                 if A.ResetCraftPlans then A.ResetCraftPlans() end
                 A.SettingsChanged()
             end)
-            cell:SetScript("OnClick", function(self, button)
-            if not Released(self, token) or self.row.upgradeOnly or A.transaction then return end
-            if not f.Reveal(cell) or not Current(token) then return end
-            for _, other in ipairs(f.cells) do other.editBox:ClearFocus(); other.editBox:Hide() end
-            Blur()
-            if not Current(token) then return end
-            if self.row.logistics then
-                if button ~= "RightButton" then DispatchLogisticsRow(f, self.row.logistics) end
-                return
-            end
-            if f.logisticsChoice then
-                f.logisticsChoice, f.logisticsSelected, f.logisticsNotice = nil, nil, nil
-                if A.GetLogisticsRow() and not A.ownsQuote then A.Invalidate("changed") end
+            local function ClickCell(self, button)
+                local press = self.releaseBinding or self.pressBinding
+                if not Released(self, token) then return end
+                self.doubleClickBinding = nil
+                if self.row.upgradeOnly or A.transaction or not f.Reveal(cell) or not Current(token) then return end
+                if button == "LeftButton" and press == token then self.doubleClickBinding = token end
+                for _, other in ipairs(f.cells) do other.editBox:ClearFocus(); other.editBox:Hide() end
+                Blur()
                 if not Current(token) then return end
+                if self.row.logistics then
+                    if button ~= "RightButton" then DispatchLogisticsRow(f, self.row.logistics) end
+                    return
+                end
+                local queued = A.GetLogisticsRow and A.GetLogisticsRow()
+                if f.logisticsChoice or queued and IsUnlimitedVendor(queued.itemID) then
+                    f.logisticsChoice, f.logisticsSelected, f.logisticsNotice = nil, nil, nil
+                    if queued and not A.ownsQuote then A.Invalidate("changed") end
+                    if not Current(token) then return end
+                end
+                A.Select(self.row.itemID)
+                if not Current(token) then return end
+                local row = self.row
+                if button == "RightButton" and not row.isCraftMaterial then
+                    cell.EnsureChrome()
+                    self.editBox:SetText(tostring(row.baseTarget or row.target or 0))
+                    self.editBox:Show(); self.editBox:SetFocus(); self.editBox:HighlightText()
+                    grid.SetCellCountLabelsVisible(self, false)
+                end
             end
-            A.Select(self.row.itemID)
-            if not Current(token) then return end
-            local row = self.row
-            if button == "RightButton" and not row.isCraftMaterial then
-                cell.EnsureChrome()
-                self.editBox:SetText(tostring(row.baseTarget or row.target or 0))
-                self.editBox:Show(); self.editBox:SetFocus(); self.editBox:HighlightText()
-                grid.SetCellCountLabelsVisible(self, false)
-            end
-        end)
+            cell:SetScript("OnClick", ClickCell)
+            cell:SetScript("OnDoubleClick", function(self, button)
+                if button ~= "LeftButton" then return ClickCell(self, button) end
+                local paired = self.doubleClickBinding == token
+                if paired then self.doubleClickBinding = nil end
+                if not Released(self, token) or not paired or not f:IsShown()
+                    or self.row.upgradeOnly or A.transaction then return end
+                if not f.Reveal(cell) or not Current(token) then return end
+                local row = self.row
+                if row.logistics then
+                    if row.logistics.quantity > 0 then DispatchLogisticsRow(f, row.logistics, true) end
+                elseif A.BuyRestockTarget then
+                    A.BuyRestockTarget(row)
+                end
+            end)
             cell.editBox:SetScript("OnEnterPressed", function() if Current(token) then SetQuantity(cell); cell.editBox:ClearFocus() end end)
             cell.editBox:SetScript("OnEscapePressed", function(self) if Current(token) then self:Hide(); self:ClearFocus() end end)
             cell.RefreshTip = function(self, cap)
@@ -436,6 +483,10 @@ local function CreatePanel(owner)
         function cell.ShowTip(self, cap)
             if not self.row then return end
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetItemByID(self.row.itemID)
+            local network = A.GetNetworkIncomingCount(self.row.itemID)
+            if network > 0 then
+                GameTooltip:AddLine((L.AH_NETWORK_INCOMING_HELP or "Network mail on the way: %d"):format(network), 0.4, 0.8, 1, true)
+            end
             local queued = self.row.logistics
             if queued then
                 GameTooltip:AddLine((L.AH_LOGISTICS_NEED or "To buy: %d"):format(queued.quantity), 1, 0.82, 0.3, true)
@@ -443,6 +494,7 @@ local function CreatePanel(owner)
                 if queued.price then
                     GameTooltip:AddLine((L.AH_LOGISTICS_PRICE or "Unit estimate: %s"):format(UnitMoney(queued.price)), 1, 0.82, 0.3, true)
                 end
+                if queued.quantity > 0 then GameTooltip:AddLine(L.AH_CELL_DOUBLE_CLICK_HELP, 0.8, 0.8, 0.8, true) end
                 GameTooltip:Show()
                 return
             end
@@ -461,7 +513,12 @@ local function CreatePanel(owner)
             local price, source
             if A.MarketPrice then price, source = A.MarketPrice(self.row.itemID) end
             if price then GameTooltip:AddLine(L.AH_MARKET_PRICE:format(UnitMoney(price), source == "Auctionator" and L.AH_AUCTIONATOR or L.AH_LAST_SCAN), 0.8, 0.8, 0.8, true) end
-            GameTooltip:AddLine(L.AH_CELL_HELP, 0.8, 0.8, 0.8, true); GameTooltip:Show()
+            GameTooltip:AddLine(L.AH_CELL_HELP, 0.8, 0.8, 0.8, true)
+            if not self.row.upgradeOnly and (self.row.need or 0) > 0
+                and (not A.IsCraftOutput or not A.IsCraftOutput(self.row.itemID)) then
+                GameTooltip:AddLine(L.AH_CELL_DOUBLE_CLICK_HELP, 0.8, 0.8, 0.8, true)
+            end
+            GameTooltip:Show()
         end
         function cell.EnsureUpgrade()
             if cell.upgrade then return cell.upgrade end
@@ -576,6 +633,8 @@ local function CreatePanel(owner)
     f.primary = Button(f, L.AH_SEARCH, 150, function()
         if f.logisticsChoice then return DispatchLogisticsRow(f, f.logisticsSelected, true) end
         for _, key in ipairs({ "gold", "silver", "copper" }) do if g[key]:HasFocus() and not Save(g[key]) then return end end
+        local queued = A.GetLogisticsRow and A.GetLogisticsRow()
+        if queued and IsUnlimitedVendor(queued.itemID) then return end
         A.ClickPrimary()
     end)
     f.primary:SetPoint("BOTTOMLEFT", 12, 8)
@@ -588,9 +647,7 @@ local function CreatePanel(owner)
         end)
     end
     local policy = _G.Flux and _G.Flux.RestockPolicy
-    local logistics = policy and policy.CreateActions(f, "auction")
-    if logistics then
-        logistics:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -12, 8)
+    if policy and policy.Subscribe then
         policy.Subscribe("auction-restock-view", function(_, reason)
             if reason ~= "inventory" and f:IsShown() then A.SettingsChanged() end
         end)
@@ -603,7 +660,10 @@ local function CreatePanel(owner)
     end)
     f:SetScript("OnHide", function()
         Blur()
-        for _, cell in ipairs(f.cells) do cell.editBox:ClearFocus(); cell.editBox:Hide() end
+        for _, cell in ipairs(f.cells) do
+            cell.doubleClickBinding = nil
+            cell.editBox:ClearFocus(); cell.editBox:Hide()
+        end
         f.hoveredCell, f.hoveredUpgrade, f.tooltipOwner, f.tooltipBinding = nil, nil, nil, nil
         f.logisticsRows, f.logisticsChoice, f.logisticsSelected, f.logisticsNotice = nil, nil, nil, nil
         A.HideSession(); EndTip()
@@ -626,6 +686,9 @@ function A.UpdateUI()
         end
         if not found then
             local id = proposal.sourceID or proposal.candidate.itemID
+            if IsUnlimitedVendor(id) and not VendorAuctionVisible(id, proposal.target, A.PriceLimit(id)) then
+                id = proposal.candidate.itemID
+            end
             local row = { itemID = id, tierKind = proposal.kind, upgradeOnly = true, target = proposal.target }
             rows[#rows + 1], byRow[row] = row, proposal
         end
@@ -633,14 +696,19 @@ function A.UpdateUI()
     table.sort(rows, A.RowLess)
     local hasStandalone = #rows > 0
     local queuedRows, selectedQueued = f.logisticsRows or NO_LOGISTICS_ROWS
+    local queuedCount = 0
     if #queuedRows > 0 then
         local merged = {}
         for _, queued in ipairs(queuedRows) do
-            if SameLogisticsTarget(queued, f.logisticsChoice) then selectedQueued = queued end
-            merged[#merged + 1] = { itemID = queued.itemID, logistics = queued }
+            if LogisticsRowVisible(queued) then
+                if SameLogisticsTarget(queued, f.logisticsChoice) then selectedQueued = queued end
+                merged[#merged + 1] = { itemID = queued.itemID, logistics = queued }
+            end
         end
+        queuedCount = #merged
         if not selectedQueued and A.IsLogisticsPrimaryReady then
-            for _, queued in ipairs(queuedRows) do
+            for _, row in ipairs(merged) do
+                local queued = row.logistics
                 if A.IsLogisticsPrimaryReady(queued) then
                     selectedQueued, f.logisticsChoice = queued, queued
                     break
@@ -725,7 +793,7 @@ function A.UpdateUI()
         local names = _G.FluxItemClass
         selectedText = names and names.GetName and names.GetName(selectedQueued.itemID) or tostring(selectedQueued.itemID)
     end
-    if not selectedText and #queuedRows > 0 then selectedText = L.AH_LOGISTICS_SELECT or "Select a queued material." end
+    if not selectedText and queuedCount > 0 then selectedText = L.AH_LOGISTICS_SELECT or "Select a queued material." end
     f.selected:SetText(selectedText or L.AH_SELECT_CELL)
     if not g.gold:HasFocus() and not g.silver:HasFocus() and not g.copper:HasFocus() then Restore(g) end
     for _, key in ipairs({ "gold", "silver", "copper" }) do g[key]:SetEnabled(selected ~= nil and not A.transaction) end
@@ -736,16 +804,24 @@ function A.UpdateUI()
     f.excess:SetChecked(A.Settings().allowExcessStacks == true); f.excess:SetEnabled(A.legacy == true and not A.transaction)
     local busy = A.state == "searching" or A.state == "quoting" or A.state == "buying" or A.state == "classifying" or A.state == "upgrade"
     local queuedReady = selectedQueued and A.IsLogisticsPrimaryReady and A.IsLogisticsPrimaryReady(selectedQueued)
+    local queued = A.GetLogisticsRow and A.GetLogisticsRow()
     local canUsePrimary = selectedQueued and selectedQueued.quantity > 0
-        or not f.logisticsChoice and (hasStandalone or #queuedRows == 0)
+        or not f.logisticsChoice and not (queued and IsUnlimitedVendor(queued.itemID)) and (hasStandalone or queuedCount == 0)
     f.primary:SetEnabled(A.houseOpen == true and not busy and not not canUsePrimary)
     if f.refresh then
         f.refresh:SetShown(not A.legacy); f.refresh:SetEnabled(not A.legacy and not A.transaction)
     end
     local offer, text = A.offer
-    if offer and A.state == "ready" and (not f.logisticsChoice or queuedReady) then
-        local queued = A.GetLogisticsRow()
-        local row = queued or A.FindRow(offer.itemID)
+    local showOffer = offer and A.state == "ready" and (queuedReady
+        or not f.logisticsChoice and not (queued and IsUnlimitedVendor(queued.itemID)))
+    local row = showOffer and (queued or A.FindRow(offer.itemID))
+    if showOffer and IsUnlimitedVendor(offer.itemID) then
+        local at = A.Number(offer.at)
+        local age = at and GetTime() - at
+        showOffer = row and age and age >= 0 and age < 30 and A.VendorOfferAllowed
+            and A.VendorOfferAllowed(offer.itemID, offer)
+    end
+    if showOffer then
         local name = row and row.name or queued and FluxItemClass and FluxItemClass.GetName and FluxItemClass.GetName(offer.itemID)
         text = L.AH_OFFER:format(name or tostring(offer.itemID), offer.quantity, Money(offer.total), UnitMoney(offer.total / offer.quantity))
         if row and row.isCharge and row.unitsPerItem then
@@ -820,7 +896,8 @@ function A.AttachButton()
     local owner = A.legacy and _G.AuctionFrame or _G.AuctionHouseFrame
     if not owner then return end
     attaching = true
-    if not A.launcher then
+    local newLauncher = not A.launcher
+    if newLauncher then
         A.launcher = CreateFrame("Button", "FluxAuctionRestockTab", owner, A.legacy and "AuctionTabTemplate" or "AuctionHouseFrameTabTemplate")
         A.launcher:SetText(L.AH_TAB); A.launcher:SetScript("OnClick", A.Toggle)
         owner:HookScript("OnHide", HideContent)
@@ -859,6 +936,8 @@ function A.AttachButton()
         A.launcher:SetPoint("TOPLEFT", last, "TOPRIGHT", A.legacy and -15 or 3, 0)
     else A.launcher:SetPoint("TOPLEFT", owner, "BOTTOMLEFT", 12, 2) end
     if PanelTemplates_TabResize then PanelTemplates_TabResize(A.launcher, 20) end
+    -- The current tab may already be selected before the launcher is added.
+    if newLauncher and PanelTemplates_DeselectTab then PanelTemplates_DeselectTab(A.launcher) end
     A.launcher:Show(); attaching = false
 end
 SLASH_FLUXAUCTIONRESTOCK1 = "/fluxah"

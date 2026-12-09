@@ -59,9 +59,12 @@ do
             GetBindingAction = function(key) return bindings[key] or "" end,
             GetNumBindings = function() return 3 end,
             GetBinding = function(i)
-                if i == 1 then return "JUMP", "F5" end
-                if i == 2 then return "CUSTOM_ACTION", "CTRL-9" end
-                return "FLUXRELOADUI"
+                if i == 1 then
+                    return customF5 ~= "" and customF5 or "JUMP", "BINDING_HEADER_MOVEMENT",
+                        customF5 ~= "" and "F5" or nil
+                end
+                if i == 2 then return "CUSTOM_ACTION", "BINDING_HEADER_TEST", "CTRL-9" end
+                return "FLUXRELOADUI", "BINDING_HEADER_AAA_FLUXUI"
             end,
             SetBinding = function(key, action) writes = writes + 1; bindings[key] = action; return true end,
             SaveBindings = function()

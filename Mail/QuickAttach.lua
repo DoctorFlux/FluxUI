@@ -5,15 +5,18 @@ local Mail = Flux.Mail or {}
 Flux.Mail = Mail
 
 local mailboxOpen = false
-local function CanAttach(category)
-	if not mailboxOpen or not SendMailFrame or not SendMailFrame:IsShown() then return false end
+local function CanAttach(category, verifiedShipment)
+	if not SendMailFrame or not SendMailFrame:IsShown() then return false end
+	if not mailboxOpen and not (verifiedShipment and MailFrame and MailFrame:IsShown()) then return false end
 	if InCombatLockdown and InCombatLockdown() then return false end
-	if category then
-		if Mail.IsEnabled and not Mail.IsEnabled("QuickAttach") then return false end
-	else
-		if Mail.IsEnabled and not Mail.IsEnabled("Express") then return false end
-		if Mail.GetSetting and Mail.GetSetting("Express", "EnableAltClick") == false then return false end
-		if not IsAltKeyDown or not IsAltKeyDown() then return false end
+	if not verifiedShipment then
+		if category then
+			if Mail.IsEnabled and not Mail.IsEnabled("QuickAttach") then return false end
+		else
+			if Mail.IsEnabled and not Mail.IsEnabled("Express") then return false end
+			if Mail.GetSetting and Mail.GetSetting("Express", "EnableAltClick") == false then return false end
+			if not IsAltKeyDown or not IsAltKeyDown() then return false end
+		end
 	end
 	if CursorHasItem and CursorHasItem() then return false end
 	if not ClickSendMailItemButton then return false end
@@ -26,12 +29,17 @@ local function CanAttach(category)
 	return true
 end
 
-function Mail.AttachBagItem(bag, slot, category)
-	if not CanAttach(category) then return false end
+function Mail.AttachBagItem(bag, slot, category, shipmentPermit)
+	local owner = Flux.Disenchant
+	local verifiedShipment = owner and owner.CanAttachReservedSlot
+		and owner.CanAttachReservedSlot(bag, slot, shipmentPermit)
+	local verifiedNetwork = verifiedShipment and shipmentPermit.network == true
+	if not CanAttach(category, verifiedNetwork) then return false end
+	if owner and owner.IsReservedSlot and owner.IsReservedSlot(bag, slot) and not verifiedShipment then return false end
 	local container = Flux.Container
 	if not container or not container.GetItemInfo or not container.PickupItem then return false end
 	local info = container.GetItemInfo(bag, slot)
-	if not info or not info.itemID or info.isLocked or info.isBound then return false end
+	if not info or not info.itemID or info.isLocked or info.isBound and not verifiedNetwork then return false end
 	container.PickupItem(bag, slot)
 	if CursorHasItem and not CursorHasItem() then return false end
 	ClickSendMailItemButton()

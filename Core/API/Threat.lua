@@ -879,6 +879,18 @@ local function UnitsAreSame(a, b)
 	return SafeBool(same, false)
 end
 
+local function ThreatValuePresent(value)
+	if value == nil then
+		return false
+	end
+	local n = Threat.AccessibleNumber(value)
+	if n ~= nil then
+		return n > 0
+	end
+	-- Secret / inaccessible combat numbers are still a payload (do not drop the row).
+	return true
+end
+
 local function HasThreatPayload(detailed)
 	if not detailed then
 		return false
@@ -886,18 +898,12 @@ local function HasThreatPayload(detailed)
 	if SafeBool(detailed.isTanking, false) then
 		return true
 	end
-	local function present(value)
-		if value == nil then
-			return false
-		end
-		local n = Threat.AccessibleNumber(value)
-		if n ~= nil then
-			return n > 0
-		end
-		-- Secret / inaccessible combat numbers are still a payload (do not drop the row).
-		return true
-	end
-	return present(detailed.rawThreat) or present(detailed.scaledPercentage) or present(detailed.rawPercentage)
+	return ThreatValuePresent(detailed.rawThreat) or ThreatValuePresent(detailed.scaledPercentage)
+		or ThreatValuePresent(detailed.rawPercentage)
+end
+
+local function CompareRawThreat(a, b)
+	return a.threatValue > b.threatValue
 end
 
 local function ThreatSortGreater(a, b)
@@ -907,10 +913,15 @@ local function ThreatSortGreater(a, b)
 	if a.threatValue == nil or b.threatValue == nil then
 		return false
 	end
-	local ok, gt = pcall(function()
-		return a.threatValue > b.threatValue
-	end)
+	local ok, gt = pcall(CompareRawThreat, a, b)
 	return ok and gt or false
+end
+
+local function CompareRankRows(a, b)
+	if a.isTanking ~= b.isTanking then
+		return a.isTanking
+	end
+	return ThreatSortGreater(a, b)
 end
 
 --- Rank among group+pets. Keeps secret threat rows; tanking is always placement 1.
@@ -987,12 +998,7 @@ local function RankPlayerAgainstGroup(targetUnit, guidByUnit)
 		return 1
 	end
 
-	table.sort(list, function(a, b)
-		if a.isTanking ~= b.isTanking then
-			return a.isTanking
-		end
-		return ThreatSortGreater(a, b)
-	end)
+	table.sort(list, CompareRankRows)
 	for i = 1, #list do
 		if UnitsAreSame(list[i].unit, "player") then
 			return i

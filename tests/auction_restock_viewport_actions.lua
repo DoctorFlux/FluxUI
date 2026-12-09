@@ -2,6 +2,11 @@
 local checks, profiles = 0, 0
 local function check(ok, label) checks = checks + 1; assert(ok, label) end
 local fixture = assert(loadfile("tests/auction_restock.lua", "t", setmetatable({ FLUX_AH_FIXTURE_EXPORT = true }, { __index = _G })))()
+local function mouseRelease(cell, script, button)
+    cell:Fire("OnMouseDown", button)
+    cell:Fire("OnMouseUp", button)
+    cell:Fire(script, button)
+end
 local function find(f, id)
     for _, cell in ipairs(f.cells) do if cell.row and cell.row.itemID == id then return cell end end
 end
@@ -145,6 +150,54 @@ for _, client in ipairs({ "Retail", "Forever", "MoP", "Era", "Anniversary" }) do
             before = #resolutions; retiredClick(card.keep)
             check(#resolutions == before, "retired removed proposal remains inert")
         end
+        -- Native double-click replaces the second ordinary OnClick release.
+        s.bags[100] = 9
+        A.GetRows(true); A.UpdateUI()
+        first = find(f, 100)
+        local bought = {}
+        local buyRestockTarget = A.BuyRestockTarget
+        A.BuyRestockTarget = function(row) bought[#bought + 1] = row end
+        first:Fire("OnEnter", true)
+        check(table.concat(tooltip.lines, "\n"):find("Double-click to restock this target first.", 1, true),
+            "missing ordinary targets advertise their direct restock action")
+        local isCraftOutput = A.IsCraftOutput
+        A.IsCraftOutput = function(id) return id == 100 end
+        first:Fire("OnLeave")
+        first:Fire("OnEnter", true)
+        check(not table.concat(tooltip.lines, "\n"):find("Double-click to restock this target first.", 1, true),
+            "a target routed through craft materials does not advertise a direct purchase")
+        first:Fire("OnLeave")
+        A.IsCraftOutput = isCraftOutput
+        mouseRelease(first, "OnClick", "LeftButton")
+        check(A.editorID == 100 and #bought == 0, "the first physical click still selects the price editor only")
+        mouseRelease(first, "OnDoubleClick", "LeftButton")
+        check(#bought == 1 and bought[1] == first.row, "the native second release dispatches exactly the current ordinary target")
+        mouseRelease(first, "OnDoubleClick", "LeftButton")
+        check(#bought == 1, "the first physical release authorizes only one double-click callback")
+        first:Fire("OnClick", "LeftButton")
+        mouseRelease(first, "OnDoubleClick", "LeftButton")
+        check(A.editorID == 100 and #bought == 1, "an ordinary synthetic/controller selection does not arm a mouse purchase")
+        local originalSetTarget = e.FluxVendorAuto.SetRestockTarget
+        local committedID, committedTarget
+        e.FluxVendorAuto.SetRestockTarget = function(id, target) committedID, committedTarget = id, target end
+        mouseRelease(first, "OnClick", "RightButton")
+        mouseRelease(first, "OnDoubleClick", "RightButton")
+        check(first.editBox:IsShown() and #bought == 1 and committedID == 100 and committedTarget == 10,
+            "right-click and right double-click retain the quantity editor")
+        first.editBox:Fire("OnEscapePressed")
+        e.FluxVendorAuto.SetRestockTarget = originalSetTarget
+        mouseRelease(first, "OnClick", "LeftButton")
+        local oldDouble, oldEntry = first.scripts.OnDoubleClick, s.entries[1]
+        s.entries[1] = { itemID = 99, name = "Item099", target = 10 }
+        s.bags[99] = 9
+        A.GetRows(true); A.UpdateUI()
+        check(find(f, 99) == first, "a different ordinary target reuses the same native cell")
+        oldDouble(first, "LeftButton")
+        mouseRelease(first, "OnDoubleClick", "LeftButton")
+        check(#bought == 1, "a pooled rebind rejects both old and new second-release callbacks")
+        s.entries[1], s.bags[100] = oldEntry, 10
+        A.BuyRestockTarget = buyRestockTarget
+        A.GetRows(true); A.UpdateUI()
         -- Other shared-grid consumers retain fresh default editors, while AH opts into reuse.
         local ordinary = e.CreateFrame("Button", nil, f.content, grid.backdropTemplate)
         grid.SetupCellChrome(ordinary, { itemId = 100 })

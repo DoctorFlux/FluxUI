@@ -5,17 +5,15 @@
 -- Mouse-down is swallowed by the wrap; mouse-up falls through and resolves as
 -- the hold-release path, which reads `typerelease` (mirrored onto `type`).
 --
--- The wrap must not write useOnKeyDown or pressAndHoldAction. A pre-body that
--- returns no message also suppresses the post-body (SecureHandlers.lua
--- Wrapped_Click gates it on `message ~= nil`), so any attribute cleared here
--- would never be restored.
+-- The wrap must not write useOnKeyDown or pressAndHoldAction. Classic strip
+-- keys return a message so the post-body can clear their temporary selectors.
 --
 -- Forever has no WrapScript. Stock OnClick cannot pass isSecureAction, so
 -- mouse and keys share one useOnKeyDown gate. Do not SetScript OnClick —
 -- calling SecureActionButton_OnClick from addon Lua taints UseAction.
 -- Ordinary hosts register AnyUp with useOnKeyDown false (mouse on release).
 -- HUD hosts explicitly opt into AnyDown with useOnKeyDown true for mouse/keys.
--- Strip keys click a hidden AnyDown proxy that inherits the host attributes.
+-- Forever strip keys click a hidden AnyDown proxy with the live action bundle.
 local addonName, ns = ...
 local Flux = ns.Flux
 
@@ -41,8 +39,11 @@ local wrapFrame
 local CLICK_SNIPPET = [[
 	local utility = button and button ~= "LeftButton" and button ~= "RightButton" and self:GetAttribute("flux-utility-key-" .. button)
 	if (button == "KeyBind" or utility) then
+		local liveKeySelection = button == "KeyBind" and self:GetAttribute("flux-live-key-selection")
 		local IsEmpowerSpell
-		if (IsShiftKeyDown()) then
+		if liveKeySelection then
+			IsEmpowerSpell = self:GetAttribute("IsEmpowerSpell")
+		elseif (IsShiftKeyDown()) then
 			IsEmpowerSpell = self:GetAttribute("shift-IsEmpowerSpell*")
 		elseif (IsControlKeyDown()) then
 			IsEmpowerSpell = self:GetAttribute("ctrl-IsEmpowerSpell*")
@@ -52,19 +53,23 @@ local CLICK_SNIPPET = [[
 		if (IsEmpowerSpell == nil) then
 			IsEmpowerSpell = self:GetAttribute("IsEmpowerSpell")
 		end
-		if (down) then
-			if (ActionButtonUseKeyDown or IsEmpowerSpell) then
-				return utility and button or "LeftButton"
-			else
-				return false
-			end
-		else
-			if ((not ActionButtonUseKeyDown and not IsEmpowerSpell) or (IsEmpowerSpell and not empowerTapControls)) then
-				return utility and button or "LeftButton"
-			else
-				return false
-			end
+		if down then
+			if not (ActionButtonUseKeyDown or IsEmpowerSpell) then return false end
+		elseif (ActionButtonUseKeyDown or IsEmpowerSpell) and (not IsEmpowerSpell or empowerTapControls) then
+			return false
 		end
+		if liveKeySelection then
+			-- A bound chord can hide its modifiers from the native click. Use the
+			-- secure main row's live selection and keep LeftButton on this host.
+			self:SetAttribute("*action1", self:GetAttribute("action"))
+			self:SetAttribute("*type1", self:GetAttribute("type"))
+			self:SetAttribute("*typerelease1", self:GetAttribute("typerelease"))
+			self:SetAttribute("*macrotext1", self:GetAttribute("macrotext") or "")
+			self:SetAttribute("*clickbutton1", self:GetAttribute("clickbutton") or "")
+			self:SetAttribute("*checkmouseovercast1", self:GetAttribute("checkmouseovercast") or "")
+			return "LeftButton", true
+		end
+		return utility and button or "LeftButton"
 	elseif (button == "ConjureBind") then
 		local IsEmpowerSpell = self:GetAttribute("IsEmpowerSpell")
 		if (down) then
@@ -83,6 +88,15 @@ local CLICK_SNIPPET = [[
 	elseif (down) then
 		return false
 	end
+]]
+
+local CLEAR_LIVE_KEY_SELECTION = [[
+	self:SetAttribute("*action1", nil)
+	self:SetAttribute("*type1", nil)
+	self:SetAttribute("*typerelease1", nil)
+	self:SetAttribute("*macrotext1", nil)
+	self:SetAttribute("*clickbutton1", nil)
+	self:SetAttribute("*checkmouseovercast1", nil)
 ]]
 
 local CLICK_SNIPPET_ON_DOWN = [[
@@ -213,7 +227,12 @@ function Click.Apply(widget, opts)
 		if not pcall(widget.EnableMouse, widget, true) then return false end
 	end
 	local Restricted = Flux.Restricted
-	if not Click.UsesWrap() then
+	local usesWrap = Click.UsesWrap()
+	local liveKeySelection = usesWrap and opts.liveKeySelection and not opts.onDown and true or nil
+	if widget:GetAttribute("flux-live-key-selection") ~= liveKeySelection then
+		widget:SetAttribute("flux-live-key-selection", liveKeySelection)
+	end
+	if not usesWrap then
 		-- Keep the template OnClick (secure). Addon OnClick taints UseAction.
 		widget:RegisterForClicks(opts.onDown and "AnyDown" or "AnyUp")
 		if not pcall(widget.SetAttribute, widget, "useOnKeyDown", opts.onDown and true or false) then return false end
@@ -231,11 +250,12 @@ function Click.Apply(widget, opts)
 	end
 	widget:RegisterForClicks("AnyUp", "AnyDown")
 	local snippet = (opts.onDown and CLICK_SNIPPET_ON_DOWN) or CLICK_SNIPPET
+	local postSnippet = liveKeySelection and CLEAR_LIVE_KEY_SELECTION or nil
 	local ok
 	if Restricted and Restricted.WrapScript then
-		ok = Restricted.WrapScript(wrap, widget, "OnClick", snippet)
+		ok = Restricted.WrapScript(wrap, widget, "OnClick", snippet, postSnippet)
 	else
-		ok = pcall(wrap.WrapScript, wrap, widget, "OnClick", snippet)
+		ok = pcall(wrap.WrapScript, wrap, widget, "OnClick", snippet, postSnippet)
 	end
 	if not ok then return false end
 	return Click.SyncCVars()

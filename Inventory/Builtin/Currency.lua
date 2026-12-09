@@ -17,7 +17,7 @@ local function Request()
 end
 
 local function ApplyMoney(copper)
-	copper = tonumber(copper) or 0
+	if type(copper) ~= "number" or (issecretvalue and issecretvalue(copper)) or copper < 0 then return end
 	Store.SetCurrentMoney(copper)
 	local snap = Inv.snapshots.currencies
 	if snap then

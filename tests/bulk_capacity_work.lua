@@ -12,6 +12,7 @@ local function fixture(kind)
     local e = setmetatable({}, { __index = _G }); e._G = e
     local RI, C, s = {}, {}, { infoReads = 0, linkReads = 0, rows = 0, nativePerSlot = {} }
     e.RI, e.Flux, e.Container = RI, {}, function() return C end
+    e.ns = { Flux = e.Flux }
     local function row(slot)
         if kind == "empty" or kind == "sparse" and slot > 40 then return end
         local id = kind == "dense-mixed" and slot % 4 ~= 0 and 999 or 100

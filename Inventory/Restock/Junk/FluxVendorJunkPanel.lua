@@ -65,15 +65,14 @@ local function UsesClassicTabTemplate()
         or (WOW_PROJECT_MISTS_CLASSIC ~= nil and id == WOW_PROJECT_MISTS_CLASSIC)
 end
 
--- Forever is WOW_PROJECT_CAMELOT, Live is mainline. Both ship PanelTabButtonTemplate.
--- Era and Anniversary ship TabButtonTemplate.
-local TAB_TEMPLATE = UsesClassicTabTemplate() and "TabButtonTemplate" or "PanelTabButtonTemplate"
+local usesClassicTabs = UsesClassicTabTemplate()
+local TAB_TEMPLATE = usesClassicTabs and "CharacterFrameTabButtonTemplate" or "PanelTabButtonTemplate"
 
 local function GetSubTabLayout()
     if FVID and FVID.GetJunkSubTabLayout then
         return FVID.GetJunkSubTabLayout()
     end
-    return { anchorX = 70, anchorY = -28, spacing = -16 }
+    return { anchorX = 70, anchorY = usesClassicTabs and -26 or -20, spacing = usesClassicTabs and -16 or -4 }
 end
 
 local function GetItemInfoCompat(id)
@@ -224,7 +223,7 @@ local function CreateListButton(parent, index)
     btn.icon:SetSize(15, 15)
     btn.icon:SetPoint("LEFT", btn, "LEFT", 6, 0)
 
-    btn.text = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightLeft")
+    btn.text = (_G.FluxThemeText or btn.CreateFontString)(btn, nil, "OVERLAY", "GameFontHighlightLeft")
     btn.text:SetPoint("LEFT", btn.icon, "RIGHT", 4, 0)
     btn.text:SetPoint("RIGHT", btn, "RIGHT", -8, 0)
     btn.text:SetJustifyH("LEFT")
@@ -389,7 +388,13 @@ local function PaintScrollList()
             btn.itemID = id
             btn.link = link
             if FVID and FVID.ApplyNameFontString then
-                FVID.ApplyNameFontString(btn.text, id, name)
+                if name and type(link) == "string" and type(quality) == "number"
+                    and (not issecretvalue or not (issecretvalue(link) or issecretvalue(quality)))
+                    and link ~= "" then
+                    FVID.ApplyNameFontString(btn.text, id, name, link, quality)
+                else
+                    FVID.ApplyNameFontString(btn.text, id, name)
+                end
             else
                 btn.text:SetText(name or ("Item " .. id))
             end
@@ -561,7 +566,11 @@ local function CreateSubTab(parent, id, label)
     tab:SetID(id)
     tab:SetText(label)
     if PanelTemplates_TabResize then
-        PanelTemplates_TabResize(tab, 0)
+        if usesClassicTabs then
+            PanelTemplates_TabResize(tab, 0, nil, 36, 88)
+        else
+            PanelTemplates_TabResize(tab, 0)
+        end
     end
     tab:SetScript("OnClick", function()
         Panel:SetSubTab(id)
@@ -651,7 +660,7 @@ local function CreatePanelFrame()
         RefreshScrollList()
     end)
 
-    local hint = panelFrame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local hint = (_G.FluxThemeText or panelFrame.CreateFontString)(panelFrame, nil, "OVERLAY", "GameFontDisableSmall")
     hint:SetPoint("BOTTOMLEFT", inset, "BOTTOMLEFT", 8, 10)
     hint:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -8, 10)
     hint:SetWordWrap(true)
@@ -742,15 +751,13 @@ function Panel:Init()
     end
 
     if not merchantTab then
-        merchantTab = LibStub("SecureTabs-2.0"):Add(MerchantFrame)
-        merchantTab.frame = panelFrame
+        merchantTab = LibStub("SecureTabs-2.0"):Add(MerchantFrame, panelFrame, "Junk")
     end
     merchantTab.OnSelect = function()
         if FluxVendorAutoMerchantUI and FluxVendorAutoMerchantUI.OnBuyTabHidden then
             FluxVendorAutoMerchantUI.OnBuyTabHidden()
         end
     end
-    merchantTab:SetText("Junk")
     if FVID and FVID.ApplyPreDFMerchantSecureTabLayers then
         FVID.ApplyPreDFMerchantSecureTabLayers(MerchantFrame)
     end

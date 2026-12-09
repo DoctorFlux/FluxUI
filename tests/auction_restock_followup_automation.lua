@@ -253,7 +253,7 @@ for _, client in ipairs({ "Retail", "Forever", "MoP", "Era", "Anniversary" }) do
                 if readyBeforeAuto then ms.followup.SetAutoEnabled(true) end
                 check(#ms.calls == 0 and not ms.mail.GetJobGroup() and not ms.followup.GetState().canAct,
                     "a full-bag automatic mail attempt remains bounded without an accepted native take")
-                ms.free = 20; ms.followup.Refresh(); ms:pumpFrames(8)
+                ms.free = 20; ms:event("BAG_UPDATE_DELAYED"); ms:pumpFrames(8)
                 check(#ms.calls == 1 and ms.pending and not ms.followup.GetState().canAct,
                     "freeing bag space retries a rejected mail attempt without reopening or another player click")
                 ms.followup.Refresh(); ms.followup.Click(); ms:pumpFrames(8)

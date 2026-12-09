@@ -114,7 +114,6 @@ end)
 
 -- Patterns to identify minimap buttons
 local MINIMAP_BUTTON_PATTERNS = {
-    "^LibDBIcon10_",
     "MinimapButton",
     "MinimapFrame", 
     "MinimapIcon",
@@ -145,19 +144,22 @@ local EXCLUDED_BUTTONS = {
     MinimapZoomOut = true,
 }
 
-local function IsExcluded(name)
-    if not name then return false end
-    return EXCLUDED_BUTTONS[name] == true or name:sub(1, 3) == "LFG"
-end
+local BYTE_L, BYTE_T = string.byte("L"), string.byte("T")
 
 local function NameLooksLikeMinimapButton(name)
     if type(name) ~= "string" or name == "" then return false end
-    if IsExcluded(name) then return false end
-    for _, pattern in ipairs(MINIMAP_BUTTON_PATTERNS) do
-        if string.match(name, pattern) then return true end
+    if EXCLUDED_BUTTONS[name] == true then return false end
+    local first = string.byte(name)
+    if first == BYTE_L and name:sub(1, 3) == "LFG" then return false end
+    if string.find(name, "Minimap", 1, true) then
+        for _, pattern in ipairs(MINIMAP_BUTTON_PATTERNS) do
+            if string.match(name, pattern) then return true end
+        end
     end
-    if string.match(name, "^TomCats%-") then return true end
-    return false
+    if first == BYTE_L then
+        return string.find(name, "LibDBIcon10_", 1, true) == 1
+    end
+    return first == BYTE_T and string.find(name, "TomCats-", 1, true) == 1
 end
 
 local function IsFrameLike(frame)

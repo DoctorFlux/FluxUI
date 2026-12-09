@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with SecureTabs. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
-local Lib, old = LibStub:NewLibrary('SecureTabs-2.0', 15)
+local Lib, old = LibStub:NewLibrary('SecureTabs-2.0', 16)
 if not Lib then
 	return
 elseif not old then
@@ -46,6 +46,10 @@ local usesClassicTabs = UsesClassicTabTemplate()
 Lib.template = usesClassicTabs and 'TabButtonTemplate' or 'PanelTabButtonTemplate'
 Lib.tabSpacing = usesClassicTabs and -16 or 3
 
+local function UsesClassicMerchantTabs(panel)
+	return usesClassicTabs and panel == _G.MerchantFrame
+end
+
 
 --[[ Main API ]]--
 
@@ -53,23 +57,30 @@ function Lib:Add(panel, frame, label)
 	local secureTabs = self.tabs[panel] or {}
 	local id = #secureTabs
 	local anchor = id > 0 and 'SecureTab' .. (id-1) or 'Tab' .. panel.numTabs
+	local classicMerchant = UsesClassicMerchantTabs(panel)
+	local template = classicMerchant and 'CharacterFrameTabButtonTemplate' or self.template
 
-	local tab = CreateFrame('Button', '$parentSecureTab' .. id, panel, self.template)
+	local tab = CreateFrame('Button', '$parentSecureTab' .. id, panel, template)
 	tab.frame = frame
 	tab.Select = function(tab) self:Select(tab) end
 	tab:SetPoint('LEFT', panel:GetName() .. anchor, 'RIGHT', self.tabSpacing or 3, 0)
 	tab:SetFrameLevel(panel:GetFrameLevel() + 610)
 	tab:SetScript('OnClick', tab.Select)
 	tab:SetText(label)
+	if classicMerchant then
+		PanelTemplates_TabResize(tab, 0, nil, 36, panel.maxTabWidth or 88)
+	end
 	tinsert(secureTabs, tab)
 	PanelTemplates_DeselectTab(tab)
 
-	local cover = self.covers[panel] or CreateFrame('Button', '$parentCoverTab', panel, self.template)
-	cover:SetScript('OnClick', function() self:Update(panel) end)
-	PanelTemplates_DeselectTab(cover)
+	if not classicMerchant then
+		local cover = self.covers[panel] or CreateFrame('Button', '$parentCoverTab', panel, self.template)
+		cover:SetScript('OnClick', function() self:Update(panel) end)
+		PanelTemplates_DeselectTab(cover)
+		self.covers[panel] = cover
+	end
 
 	self.tabs[panel] = secureTabs
-	self.covers[panel] = cover
 
 	return tab
 end
@@ -86,6 +97,7 @@ function Lib:Update(panel, selection)
 	if not secureTabs then
 		return
 	end
+	local classicMerchant = UsesClassicMerchantTabs(panel)
 
 	for i, tab in ipairs(secureTabs) do
 		local selected = tab == selection
@@ -101,13 +113,18 @@ function Lib:Update(panel, selection)
 
 		local frame = tab.frame
 		if frame then
-			frame:SetShown(selected)
+			if not (classicMerchant and selected) then
+				frame:SetShown(selected)
+			end
 
 			if selected then
 				frame:SetParent(panel)
 				frame:EnableMouse(true)
-				frame:SetAllPoints(true)
+				frame:SetAllPoints(panel)
 				frame:SetFrameLevel(panel:GetFrameLevel() + 600)
+				if classicMerchant then
+					frame:Show()
+				end
 
 				if frame.CloseButton and panel.CloseButton then
 					panel.CloseButton:SetFrameLevel(frame.CloseButton:GetFrameLevel() + 10)
@@ -121,22 +138,33 @@ function Lib:Update(panel, selection)
 	if panel.selectedTab then
 		local cover = self.covers[panel]
 		local tab = _G[panel:GetName() .. 'Tab'.. panel.selectedTab]
+		if classicMerchant then
+			-- Let Blizzard's actual tab handle the return click and redraw.
+			if cover then
+				cover:Hide()
+			end
+			if selection then
+				PanelTemplates_DeselectTab(tab)
+			elseif tab:IsEnabled() then
+				PanelTemplates_SelectTab(tab)
+			end
+		else
+			local name = tab:GetName()
+			local left = tab.LeftActive or _G[name..'LeftDisabled']
+			local middle = tab.MiddleActive or _G[name..'MiddleDisabled']
+			local right = tab.RightActive or _G[name..'RightDisabled']
 
-		local name = tab:GetName()
-		local left = tab.LeftActive or _G[name..'LeftDisabled']
-		local middle = tab.MiddleActive or _G[name..'MiddleDisabled']
-		local right = tab.RightActive or _G[name..'RightDisabled']
+			cover:SetShown(selection)
+			left:SetShown(not selection)
+			middle:SetShown(not selection)
+			right:SetShown(not selection)
 
-		cover:SetShown(selection)
-		left:SetShown(not selection)
-		middle:SetShown(not selection)
-		right:SetShown(not selection)
-
- 		if selection then
-			cover:SetParent(tab)
-			cover:SetAllPoints(tab)
-			cover:SetText(tab:GetText())
-			PanelTemplates_TabResize(cover, 0, nil, 36, panel.maxTabWidth or 88)
+			if selection then
+				cover:SetParent(tab)
+				cover:SetAllPoints(tab)
+				cover:SetText(tab:GetText())
+				PanelTemplates_TabResize(cover, 0, nil, 36, panel.maxTabWidth or 88)
+			end
 		end
 	end
 

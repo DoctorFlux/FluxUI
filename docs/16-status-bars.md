@@ -36,9 +36,11 @@ The equipment durability frame and vehicle seats form a horizontal pair below wh
 
 ## Account gold ledger
 
-[FluxGoldLedger.lua](../StatusBars/FluxGoldLedger.lua) stores `FluxUIGoldLedger` and identifies characters using normalized name/realm keys. It saves current money, consolidates duplicate entries, scopes/sorts account rows and caches summed contexts. The gold hover presents known characters and totals with realm/faction policy; bag money widgets can share the tooltip.
+[FluxGoldLedger.lua](../StatusBars/FluxGoldLedger.lua) renders character rows on the gold strip and bag money widgets. Retail shows account-wide balances and adds the Warband bank once. The connected-realm and faction scope applies on other clients, with the active ruleset included on Forever. The FluxUI tooltip displays up to 12 character rows ordered by carried balance and includes any remaining amounts in the total.
 
-This is last-observed money, not a live query of logged-out characters. `GetConfigLedgerIndex` and `DeleteLedgerEntryByKey` support explicit cleanup in options. Inventory's store/ledger provides related ownership facts and may import money stubs, but gold-tooltip settings and character deletion remain separately identifiable. See [inventory](21-inventory-foundation.md).
+The current character uses live carried gold. Alternate characters use their last saved balances from Syndicator or the built-in inventory ledger. Status Bars settings show one row per character, including hidden rows that can be restored. Hiding a balance affects FluxUI's gold display and survives a provider switch. Logging in on that character or changing its gold restores visibility. [Inventory ownership](21-inventory-foundation.md)
+
+Each character line adds carried gold, observed mailbox gold, and incoming auction proceeds into one amount. **Mail**, **AH**, or **Mail + AH** identifies the included pending sources. Gold in the last observed inbox excludes COD. A temporary seller invoice provides the exact proceeds after commission and the returned deposit. A value with provisional auction proceeds or an incomplete inbox subtotal uses the prefix `~`. At the saved delivery time, a payout changes its source from **AH** to **Mail**. Baganator applies the same arithmetic to its normal gold hover and the pending character rows in its Shift account hover. Native owner-list results supply auction proceeds with or without Auctionator. [Client evidence](CLIENT_VALIDATION.md#pending-auction-gold-and-optional-bag-addons)
 
 ## Item currencies and older PvP points
 

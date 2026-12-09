@@ -2,13 +2,15 @@
 local function read(path)
     local f = assert(io.open(path, "rb")); local s = f:read("*a"):gsub("\r\n", "\n"); f:close(); return s
 end
-local path, measure, mutation = "Bars/Paint.lua", false
+local path, measure, baseline, mutation = "Bars/Paint.lua", false, false
 for i, v in ipairs(arg or {}) do
     if v == "--source" then path = assert(arg[i + 1]) end
     if v == "--measure" then measure = true end
+    if v == "--baseline" then baseline = true end
     if v == "--mutation" then mutation = assert(arg[i + 1]) end
 end
 local sourceBody = read(path)
+local actionBody = read("Core/API/Action.lua")
 local function replace(s, old, new)
     local at = assert(s:find(old, 1, true), "mutation anchor missing")
     return s:sub(1, at - 1) .. new .. s:sub(at + #old)
@@ -63,14 +65,22 @@ local function boot(branch)
             Stop = function() s.stops = s.stops + 1 end }
         return f
     end
-    flux.Action = { IsAssistedHighlightActive = function() s.queries = s.queries + 1; return s.active end,
-        GetAssistedHighlightSpell = function()
+    env.AssistedCombatManager = {
+        IsAssistedHighlightActive = function() s.queries = s.queries + 1; return s.active end,
+    }
+    env.C_AssistedCombat = {
+        GetNextCastSpell = function(highlight)
+            assert(highlight == true, "native highlight query must check for a visible assistant button")
             s.nextQueries = s.nextQueries + 1
-            if not flux.Action.IsAssistedHighlightActive() then return end
+            if s.nextDenied then error("modeled native denial") end
             return s.nextId
         end,
-        SpellForAssistedHighlight = function(slot) s.candidates = s.candidates + 1; return s.mapping[slot] end,
-        HasAction = function() return true end }
+    }
+    env.GetActionInfo = function(slot)
+        s.candidates = s.candidates + 1
+        return "spell", s.mapping[slot]
+    end
+    env.HasAction = function() return true end
     B.Hosts = { LiveSlot = function(h) return h.slot end }
     B.ForEachHost = function(fn) for _, h in ipairs(s.hosts) do fn(h) end end
     B.RequestPaint = function() end
@@ -82,11 +92,12 @@ local function boot(branch)
         h.widget.AssistedCombatHighlightFrame = env.CreateFrame("Frame", nil, h.widget,
             "ActionBarButtonAssistedCombatHighlightTemplate")
     end
-    assert(load(sourceBody, "@assisted-highlight-source", "t", env))("_FluxUI", { Flux = flux })
+    assert(load(actionBody, "@Core/API/Action.lua", "t", env))("_FluxUI", { Flux = flux })
+    assert(load(sourceBody, "@" .. path, "t", env))("_FluxUI", { Flux = flux })
     s.P, s.env, s.flux, s.B = B.Paint, env, flux, B
     function s:counts() return { queries = self.queries, next = self.nextQueries, candidates = self.candidates,
         shows = self.shows, hides = self.hides, plays = self.plays, stops = self.stops } end
-    function s:metric(label, run, active)
+    function s:metric(label, run, active, expectedCandidates)
         self.active = active
         for _ = 1, 20 do run() end
         local before = self:counts(); local began = os.clock()
@@ -97,6 +108,10 @@ local function boot(branch)
         check(values.queries == (active and 200 or 100), branch .. " " .. label .. " one activation sample per batch plus helper guard")
         check(values.next == (active and 100 or 0), branch .. " " .. label .. " next-spell query count")
         check(self.frames == 57, branch .. " " .. label .. " no frame growth")
+        if expectedCandidates ~= nil then
+            check(values.candidates == expectedCandidates, branch .. " " .. label .. " native occupancy read count")
+            check(values.hides == 5700 and values.stops == 5700, branch .. " " .. label .. " retained cleanup calls")
+        end
         print(("METRIC %s_%s active_reads=%d next_reads=%d candidates=%d shows=%d hides=%d plays=%d stops=%d frames=%d cpu_seconds=%.6f")
             :format(branch, label, values.queries, values.next, values.candidates, values.shows,
                 values.hides, values.plays, values.stops, self.frames, elapsed))
@@ -114,6 +129,26 @@ for _, branch in ipairs({ "era", "anniversary", "progression", "live", "forever"
     check(w.level == 15 and w.strata == "MEDIUM" and not w.mouse and not w.clicks, branch .. " overlay levels/input")
     check(w.Flipbook.width == 44 * (66 / 45), branch .. " exact flipbook dimensions")
     s:metric("enabled", P.PaintAssistedHighlights, true)
+    s.nextId = nil
+    P.PaintAssistedHighlights()
+    check(not w.shown, branch .. " loss of next spell clears a previously shown highlight")
+    s:metric("no_next", P.PaintAssistedHighlights, true, baseline and 5700 or 0)
+    for _, missing in ipairs({ { opaque = true }, 0 }) do
+        local slots, native = s.candidates, s.nextQueries
+        s.nextId = missing
+        P.PaintAssistedHighlights()
+        check(s.candidates == slots + (baseline and 57 or 0) and s.nextQueries == native + 1,
+            branch .. " native private or zero spell is sanitized without a second native query")
+    end
+    local slots, native = s.candidates, s.nextQueries
+    s.nextDenied = true
+    P.PaintAssistedHighlights()
+    check(s.candidates == slots + (baseline and 57 or 0) and s.nextQueries == native + 1,
+        branch .. " rejected next query follows the same cleanup path")
+    s.nextDenied = false
+    slots = s.candidates
+    P.UpdateAssistedHighlight(s.hosts[1], { opaque = true }, true, true)
+    check(s.candidates == slots + 1 and not w.shown, branch .. " direct opaque argument retains candidate handling")
     s.nextId = 20; P.PaintAssistedHighlights()
     check(not w.shown and s.hosts[57].widget.AssistedCombatHighlightFrame.shown, branch .. " next pass reads changed spell")
     s.hosts[57]._fluxParked = true; P.PaintAssistedHighlights()
@@ -127,8 +162,12 @@ for _, branch in ipairs({ "era", "anniversary", "progression", "live", "forever"
     check(not s.hosts[57].widget.AssistedCombatHighlightFrame.shown, branch .. " opaque spell is not compared")
     s.mapping[57] = 20
     -- Standalone callers retain fresh state, including explicitly prequeried nil IDs.
-    local before = s.queries; P.UpdateAssistedHighlight(s.hosts[1], nil, true)
+    local before = s.queries
+    slots, native = s.candidates, s.nextQueries
+    P.UpdateAssistedHighlight(s.hosts[1], nil, true)
     check(s.queries == before + 1, branch .. " direct caller still samples activation")
+    check(s.candidates == slots + (baseline and 1 or 0) and s.nextQueries == native,
+        branch .. " prequeried nil keeps its no-query contract")
     s.active = false; P.PaintAssistedHighlights(); s.active = true
     before = s.queries; P.UpdateAssistedHighlight(s.hosts[57])
     check(s.queries == before + 2 and s.hosts[57].widget.AssistedCombatHighlightFrame.shown,
@@ -148,6 +187,19 @@ for _, branch in ipairs({ "era", "anniversary", "progression", "live", "forever"
     end
     s:metric("flush_disabled", function() P.Flush({ ["bars.icon"] = true }) end, false)
     s:metric("flush_enabled", function() P.Flush({ ["bars.icon"] = true }) end, true)
+    s.nextId = nil
+    s:metric("flush_no_next", function() P.Flush({ ["bars.icon"] = true }) end, true, baseline and 5700 or 0)
+    slots, native = s.candidates, s.nextQueries
+    P.UpdateDisplay(s.hosts[7])
+    check(s.candidates == slots + (baseline and 1 or 0) and s.nextQueries == native + 1,
+        branch .. " regular direct update reads next spell without redundant occupancy")
+    local provider = s.env.C_AssistedCombat
+    s.env.C_AssistedCombat = nil
+    slots, native = s.candidates, s.nextQueries
+    P.PaintAssistedHighlights()
+    check(s.candidates == slots + (baseline and 57 or 0) and s.nextQueries == native,
+        branch .. " absent native provider follows the same cleanup path")
+    s.env.C_AssistedCombat = provider
     local a = s.flux.Action; s.flux.Action = nil
     P.PaintAssistedHighlights(); P.UpdateAssistedHighlight(s.hosts[1])
     check(not w.shown, branch .. " missing action API clears safely")

@@ -162,7 +162,10 @@ end
 
 local syncFrame = CreateFrame("Frame")
 syncFrame:RegisterEvent("PLAYER_LOGIN")
-syncFrame:RegisterEvent("UNIT_INVENTORY_CHANGED")
+local ok, registered = pcall(syncFrame.RegisterUnitEvent, syncFrame, "UNIT_INVENTORY_CHANGED", "player")
+if not ok or (issecretvalue and issecretvalue(registered)) or registered ~= true then
+    syncFrame:RegisterEvent("UNIT_INVENTORY_CHANGED")
+end
 syncFrame:SetScript("OnEvent", function(_, event, unit)
     if event == "PLAYER_LOGIN" then
         Install()

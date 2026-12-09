@@ -64,7 +64,7 @@ local function EnsureOverlay(unit)
 		return overlay
 	end
 	local host = NP.CreateClientPlate("level")
-	local text = host:CreateFontString(nil, "OVERLAY")
+	local text = (_G.FluxThemeText or host.CreateFontString)(host, nil, "OVERLAY")
 	text:SetFont(NP.FONT, FONT_SIZE_MIN, "OUTLINE")
 	text:SetShadowColor(0, 0, 0, 1)
 	text:SetShadowOffset(1, -1)
@@ -106,12 +106,14 @@ local function LevelColor(unit, level)
 			end
 		end
 	end
-	local playerLevel = UnitLevel and UnitLevel("player")
-	if canAttack and GetRelativeDifficultyColor and not NP.IsSecret(playerLevel) and playerLevel ~= nil and not NP.IsSecret(level) then
-		local color = GetRelativeDifficultyColor(playerLevel, level)
-		local r, g, b = UnpackColor(color)
-		if r then
-			return r, g, b
+	if canAttack then
+		local playerLevel = UnitLevel and UnitLevel("player")
+		if GetRelativeDifficultyColor and not NP.IsSecret(playerLevel) and playerLevel ~= nil and not NP.IsSecret(level) then
+			local color = GetRelativeDifficultyColor(playerLevel, level)
+			local r, g, b = UnpackColor(color)
+			if r then
+				return r, g, b
+			end
 		end
 	end
 	local c = UNIT_LEVEL_NON_ATTACKABLE
@@ -179,14 +181,14 @@ local function UpdateUnit(unit)
 		showSkull = true
 	end
 
-	local r, g, b = LevelColor(unit, level)
-	if not (NP.IsSecret(r) or r ~= nil) then
-		r, g, b = BlizzardLevelColor(uf)
-	end
 	if showSkull then
 		overlay.text:Hide()
 		overlay.skull:Show()
 	else
+		local r, g, b = LevelColor(unit, level)
+		if not (NP.IsSecret(r) or r ~= nil) then
+			r, g, b = BlizzardLevelColor(uf)
+		end
 		overlay.skull:Hide()
 		if secretLevel then
 			if not pcall(overlay.text.SetFormattedText, overlay.text, "Lvl. %s", level) then

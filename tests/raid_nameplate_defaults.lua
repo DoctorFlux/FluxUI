@@ -1,5 +1,5 @@
 -- lua tests/raid_nameplate_defaults.lua
--- First-login Classic raid profile completion and old nameplate-size migration.
+-- First-login Classic raid profiles, native nameplate defaults and migration.
 local root = (arg[0]:match("^(.*)[/\\]") or ".") .. "/../"
 local function read(path)
     local file = assert(io.open(root .. path, "r"))
@@ -59,6 +59,17 @@ do
     check(profileOptions.frameHeight == 36 and profileOptions.frameWidth == 72
         and profileOptions.keepGroupsTogether == nil,
         "native frame size applies while Flux raid frames own the visible layout")
+    loaded, active = false, ""
+    values, profileOptions = { showTutorials = "1", raidFramesDisplayPowerBars = "0" }, {}
+    raid.Apply(true, function(cvar) return cvar == "raidFramesDisplayClassColor" end)
+    check(raid.profilePending and values.raidFramesDisplayClassColor == "1"
+        and values.showTutorials == "1" and values.raidFramesDisplayPowerBars == "0",
+        "new-character raid defaults only write character-scoped CVars")
+    loaded, active = true, "My Profile"
+    raid.OnProfilesLoaded()
+    check(not raid.profilePending and profileOptions.displayPowerBar
+        and values.showTutorials == "1" and values.raidFramesDisplayPowerBars == "0",
+        "a late character raid profile retains its CVar scope")
 end
 
 local source = read("FluxDefaultSettings.lua")
@@ -141,10 +152,144 @@ do
 end
 
 local nameplates = read("BlizzardSettings/Nameplates.lua")
-local packValue = assert(nameplates:match('nameplateSize%s*=%s*"(%d+)"'))
-local templateValue = assert(source:match('%["nameplateSize"%]%s*=%s*"(%d+)"'))
-check(packValue == "2" and templateValue == "2",
-    "first-account and nameplate pack both recommend Medium on all clients")
+
+do
+    local expected = {
+        nameplateShowAll = "1",
+        nameplateShowEnemies = "1",
+        nameplateShowEnemyMinions = "1",
+        nameplateShowEnemyMinus = "1",
+        nameplateShowFriendlyPlayers = "0",
+        nameplateShowFriendlyPlayerMinions = "0",
+        nameplateShowOnlyNameForFriendlyPlayerUnits = "0",
+        nameplateUseClassColorForFriendlyPlayerUnitNames = "1",
+        nameplateShowFriendlyNpcs = "0",
+        nameplateShowSelf = "0",
+        nameplateShowOffscreen = "0",
+        nameplateSize = "2",
+        nameplateAuraScale = "1",
+        nameplateStyle = "2",
+        nameplateDebuffPadding = "0",
+        nameplateShowClassColor = "1",
+        nameplateShowFriendlyClassColor = "0",
+        UnitNameFriendlySpecialNPCName = "0",
+        UnitNameHostleNPC = "0",
+        UnitNameInteractiveNPC = "0",
+        UnitNameNPC = "1",
+        ShowQuestUnitCircles = "1",
+        UnitNameNonCombatCreatureName = "1",
+    }
+    local bitfields = {
+        { "nameplateInfoDisplay", "NamePlateInfoDisplay",
+            { CurrentHealthPercent = true, CurrentHealthValue = true, RarityIcon = true } },
+        { "nameplateCastBarDisplay", "NamePlateCastBarDisplay",
+            { SpellName = true, SpellIcon = true, SpellTarget = true,
+                HighlightImportantCasts = true, HighlightWhenCastTarget = true } },
+        { "nameplateThreatDisplay", "NamePlateThreatDisplay",
+            { Progressive = true, Flash = true, HealthBarColor = true } },
+        { "nameplateEnemyNpcAuraDisplay", "NamePlateEnemyNpcAuraDisplay",
+            { Buffs = true, Debuffs = true, CrowdControl = true } },
+        { "nameplateEnemyPlayerAuraDisplay", "NamePlateEnemyPlayerAuraDisplay",
+            { Buffs = true, Debuffs = true, LossOfControl = true } },
+        { "nameplateFriendlyPlayerAuraDisplay", "NamePlateFriendlyPlayerAuraDisplay",
+            { Buffs = true, Debuffs = true, LossOfControl = true } },
+        { "nameplateSimplifiedTypes", "NamePlateSimplifiedType",
+            { Minion = true, MinusMob = true, FriendlyPlayer = false, FriendlyNpc = false } },
+        { "nameplateStackingTypes", "NamePlateStackType", { Enemy = true, Friendly = false } },
+    }
+    local values, bits, enum = { nameplateShowFriendlyRealmName = "1" }, {}, {
+        NamePlateSize = { Medium = 2 },
+        NamePlateStyle = { Block = 2 },
+    }
+    for key in pairs(expected) do values[key] = "-1" end
+    for _, group in ipairs(bitfields) do
+        local cvar, enumName, enabled = group[1], group[2], group[3]
+        values[cvar], bits[cvar], enum[enumName] = "0", {}, { None = 0 }
+        local index = 1
+        for key, on in pairs(enabled) do
+            bits[cvar][index] = not on
+            enum[enumName][key] = index
+            index = index + 1
+        end
+    end
+    local function matches(key, value)
+        return values[key] == nil or values[key] == tostring(value)
+            or tonumber(values[key]) == tonumber(value)
+    end
+    local write = {
+        Exists = function(key) return values[key] ~= nil end,
+        Matches = matches,
+        CVar = function(key, value)
+            if matches(key, value) then return false end
+            values[key] = tostring(value)
+            return true
+        end,
+        Bit = function(key, index, enabled)
+            if values[key] == nil or bits[key][index] == enabled then return false end
+            bits[key][index] = enabled
+            return true
+        end,
+        Notify = function() end,
+    }
+    local appearance = { countdownSize = 1.25 }
+    local frame = { RegisterEvent = function() end, SetScript = function() end }
+    local env = setmetatable({
+        FluxUI_DB = { nameplateAppearance = appearance },
+        Enum = enum,
+        CreateFrame = function() return frame end,
+        C_CVar = { GetCVarBitfield = function(key, index) return bits[key][index] end },
+    }, { __index = _G })
+    env._G = env
+    local namespace = { Flux = { BlizzardSettings = { Write = write } } }
+    assert(load(nameplates, "native nameplate preset", "t", env))("_FluxUI", namespace)
+    local native = namespace.Flux.BlizzardSettings.Nameplates
+
+    native.ApplyNow(false)
+    for key, value in pairs(expected) do
+        check(matches(key, value), "preset applies " .. key .. "=" .. value)
+    end
+    for _, group in ipairs(bitfields) do
+        local cvar, enumName, enabled = group[1], group[2], group[3]
+        for key, on in pairs(enabled) do
+            check(bits[cvar][enum[enumName][key]] == on,
+                "preset sets " .. cvar .. "." .. key .. " to " .. tostring(on))
+        end
+    end
+    check(native.FindMismatch() == nil and values.nameplateShowFriendlyRealmName == "1",
+        "preset verifies all owned values and preserves the unrelated realm-name setting")
+
+    local stack = bits.nameplateStackingTypes
+    local friendly = enum.NamePlateStackType.Friendly
+    values.nameplateSize, values.nameplateAuraScale, stack[friendly] = "5", "0.9", true
+    local function characterScope(key)
+        return key == "nameplateSize" or key == "nameplateStackingTypes"
+    end
+    native.ApplyNow(false, characterScope)
+    check(values.nameplateSize == "2" and values.nameplateAuraScale == "0.9"
+        and stack[friendly] == false and native.FindMismatch(characterScope) == nil,
+        "scoped character apply restores Medium and enemy-only stacking without changing account aura scale")
+
+    local info = bits.nameplateInfoDisplay
+    local percent, amount = enum.NamePlateInfoDisplay.CurrentHealthPercent, enum.NamePlateInfoDisplay.CurrentHealthValue
+    local function infoOnly(key) return key == "nameplateInfoDisplay" end
+    local chosen = { CurrentHealthPercent = false, CurrentHealthValue = false, OtherOption = true }
+    appearance.healthText = chosen
+    native.ApplyNow(false)
+    check(info[percent] == false and info[amount] == false and native.FindMismatch() == nil
+        and chosen.CurrentHealthPercent == false and chosen.CurrentHealthValue == false,
+        "regular application and readback preserve the two explicit health choices")
+    values.nameplateInfoDisplay = nil
+    native.ResetHealthTextPreferences()
+    check(chosen.CurrentHealthPercent == false and chosen.CurrentHealthValue == false,
+        "an explicit reset preserves stored health choices when its native CVar is unavailable")
+    values.nameplateInfoDisplay = "0"
+    native.ResetHealthTextPreferences()
+    native.ApplyNow(false, infoOnly)
+    check(chosen.CurrentHealthPercent == nil and chosen.CurrentHealthValue == nil and chosen.OtherOption
+        and appearance.countdownSize == 1.25 and info[percent] and info[amount]
+        and native.FindMismatch(infoOnly) == nil,
+        "explicit reset restores the native health preset and keeps other saved preferences")
+end
 
 do
     local frame, queued, writes = {}, {}, {}
@@ -156,6 +301,7 @@ do
     }
     local api = {
         Get = function(key) return values[key] end,
+        Exists = function(key) return key == "nameplateInfoDisplay" or values[key] ~= nil end,
         Matches = function(key, desired)
             return values[key] == tostring(desired) or tonumber(values[key]) == tonumber(desired)
         end,
@@ -198,6 +344,15 @@ do
     preferences.healthText = { CurrentHealthPercent = false }
     native.ApplyHealthText()
     check(writes[1] == false and writes[2], "explicit nameplate health visibility survives native defaults")
+    env.C_CVar = { GetCVarBitfield = function(_, index) return writes[index] end }
+    local function characterCVar(cvar) return cvar == "nameplateInfoDisplay" end
+    writes[1], writes[2] = true, false
+    check(native.FindMismatch(characterCVar) == "nameplateInfoDisplay",
+        "readback identifies a reverted character nameplate bitfield")
+    native.ApplyNow(false, characterCVar)
+    check(writes[1] == false and writes[2] == true and values.nameplateShowEnemies == "0"
+        and native.FindMismatch(characterCVar) == nil,
+        "scoped repair preserves configured health bits and account visibility")
 end
 
 print("raid and nameplate defaults: " .. checks .. " checks passed")

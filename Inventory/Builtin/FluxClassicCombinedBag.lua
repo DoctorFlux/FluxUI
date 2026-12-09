@@ -206,7 +206,7 @@ local function PaintTitle(frame)
 	title:SetPoint("TOPLEFT", frame, "TOPLEFT", 48, -2)
 	title:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -28, -2)
 	title:SetFrameLevel(frame:GetFrameLevel() + 12)
-	local text = title:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	local text = (_G.FluxThemeText or title.CreateFontString)(title, nil, "OVERLAY", "GameFontNormal")
 	text:SetPoint("TOP", title, "TOP", 0, -2)
 	text:SetPoint("LEFT", title, "LEFT", 0, 0)
 	text:SetPoint("RIGHT", title, "RIGHT", 0, 0)
@@ -648,7 +648,7 @@ local function CreateOwnedSlot(info)
 		icon:SetPoint("CENTER", button, "CENTER", 0, -1)
 		button.icon = icon
 		if info.kind == "backpack" then
-			local count = button:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+			local count = (_G.FluxThemeText or button.CreateFontString)(button, nil, "OVERLAY", "NumberFontNormal")
 			count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 2)
 			button.count = count
 		end
@@ -767,6 +767,10 @@ local function PickupSlot(bag, slot)
 	end
 end
 
+local function GetLegacyMaxStack(info)
+	return select(8, GetItemInfo(info.hyperlink or info.itemID))
+end
+
 local function ReadSlot(bag, slot)
 	if not (C_Container and C_Container.GetContainerItemInfo) then
 		return nil
@@ -778,9 +782,9 @@ local function ReadSlot(bag, slot)
 	local classID, subclassID = 99, 99
 	local instant = (C_Item and C_Item.GetItemInfoInstant) or _G.GetItemInfoInstant
 	if instant and info.hyperlink then
-		local details = { instant(info.hyperlink) }
-		classID = details[6] or classID
-		subclassID = details[7] or subclassID
+		local _, _, _, _, _, itemClassID, itemSubclassID = instant(info.hyperlink)
+		classID = itemClassID or classID
+		subclassID = itemSubclassID or subclassID
 	end
 	local maxStack = info.stackCount or 1
 	if C_Item and C_Item.GetItemMaxStackSize then
@@ -790,9 +794,7 @@ local function ReadSlot(bag, slot)
 		end
 	end
 	if _G.GetItemInfo then
-		local ok, n = pcall(function()
-			return select(8, GetItemInfo(info.hyperlink or info.itemID))
-		end)
+		local ok, n = pcall(GetLegacyMaxStack, info)
 		if ok and type(n) == "number" and n > maxStack then
 			maxStack = n
 		end
@@ -1661,9 +1663,31 @@ local function CollectItemButtons(frame)
 			list[#list + 1] = button
 		end
 	end
-	table.sort(list, function(a, b)
-		return (a:GetID() or 0) < (b:GetID() or 0)
-	end)
+	local count = #list
+	if count < 2 then
+		return list
+	end
+	-- A strict order proves there are no ties requiring the original sort.
+	local previousID = list[1]:GetID() or 0
+	local ascending, descending = true, true
+	for i = 2, count do
+		local id = list[i]:GetID() or 0
+		ascending = ascending and previousID < id
+		descending = descending and id < previousID
+		if not ascending and not descending then
+			table.sort(list, function(a, b)
+				return (a:GetID() or 0) < (b:GetID() or 0)
+			end)
+			return list
+		end
+		previousID = id
+	end
+	if descending then
+		for i = 1, math.floor(count / 2) do
+			local opposite = count + 1 - i
+			list[i], list[opposite] = list[opposite], list[i]
+		end
+	end
 	return list
 end
 
@@ -1676,6 +1700,19 @@ local function BagOrder()
 		end
 	end
 	return ids
+end
+
+local function PlaceHost(host, x, y)
+	-- Native and external layout can move a reused host between refreshes.
+	if host:GetNumPoints() == 1 then
+		local point, relative, relativePoint, currentX, currentY = host:GetPoint(1)
+		if point == "TOPLEFT" and relative == combined and relativePoint == "TOPLEFT"
+			and currentX == x and currentY == y then
+			return
+		end
+	end
+	host:ClearAllPoints()
+	host:SetPoint("TOPLEFT", combined, "TOPLEFT", x, y)
 end
 
 local function LayoutItems()
@@ -1714,8 +1751,7 @@ local function LayoutItems()
 		local host = entries[i]
 		local col = (i - 1) % COLUMNS
 		local row = math.floor((i - 1) / COLUMNS)
-		host:ClearAllPoints()
-		host:SetPoint("TOPLEFT", combined, "TOPLEFT", LEFT + col * (ITEM + GAP), TOP - row * (ITEM + GAP))
+		PlaceHost(host, LEFT + col * (ITEM + GAP), TOP - row * (ITEM + GAP))
 	end
 	local itemsH = rows * ITEM + (rows - 1) * GAP
 	combined:SetSize(WIDTH, HEADER + itemsH + BOTTOM_PAD)

@@ -5,6 +5,7 @@ local source=read(arg[1]or'Core/BorderJunctions.lua')
 local measure=arg[2]=='--measure'
 local prefix=assert(read('tests/border_junctions.lua'):match('^(.-)local J=fixture%(%)'))
 local exports=[[
+return (function()
 local rawClip,rawUV,rawFallback=ClipField,UVPoint,FallbackTriangles
 local work={clips=0,uv=0}
 local absentCache={}
@@ -27,6 +28,7 @@ return {fallback=FallbackTriangles,source=Source,clip=rawClip,uv=rawUV,merge=Mer
  publish=function(ops)active=ops;if J._PublishFallbackCompileCache then J:_PublishFallbackCompileCache()end end,
  work=function()return work.clips,work.uv end,reset=function()work.clips=0;work.uv=0 end,
  active=function()return active end}
+end)()
 ]]
 local function makeFixture(code)
  local text,n=prefix:gsub('assert%(load%(read%("Core/BorderJunctions.lua"%),"@Core/BorderJunctions.lua","t",e%)%)%("_FluxUI",{Border=B}%)',function()

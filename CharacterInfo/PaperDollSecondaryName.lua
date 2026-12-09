@@ -228,7 +228,7 @@ local function CreateSurnameCheckbox(parent)
 	checkbox:EnableMouse(true)
 	checkbox:RegisterForClicks("LeftButtonUp")
 
-	local labelText = checkbox:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+	local labelText = (_G.FluxThemeText or checkbox.CreateFontString)(checkbox, nil, "OVERLAY", "GameFontNormalSmall")
 	labelText:SetPoint("LEFT", checkbox, "RIGHT", LABEL_GAP, 0)
 	labelText:SetText(GetLabel())
 	labelText:SetTextColor(1, 0.82, 0, 1)

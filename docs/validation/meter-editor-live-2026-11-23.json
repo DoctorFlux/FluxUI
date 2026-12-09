@@ -1,0 +1,44 @@
+{
+  "change": "METER-EDITOR-LIVE-20261123",
+  "userEvidence": "Forever screenshot on build 71037. The editor denies Threat despite rendering it, requests three Blizzard panes, and displays two Blizzard windows plus FluxUI Threat.",
+  "checkpoint": {
+    "directory": "meter-editor-before-20261123T073721Z",
+    "main": "920d0d8c4fb203673190bf532b38d744084f2534",
+    "sourceFilesVerified": 24,
+    "sourceArchiveSha256": "55effa2525c5569f8dda5722acdd0c13343701e17e6acfd43796e18c6eb16805",
+    "historyBundleSha256": "66a4e0ce24c8ee56ee8c73faf8d6bc5821bba1634101e1da69d4182b6b049435",
+    "settingsMetadata": {"Retail": 6, "Forever": 10}
+  },
+  "baselineSha256": {
+    "Battlezonemap/FluxBlizzardMeter.lua": "e1143ca44dd43cca57c3e5d70395591c68bc50ac8a9fdb522fe4811a0cb28458",
+    "Battlezonemap/FluxMeterLayout.lua": "5c974b080bbfcdc6c318502cee507aaf386e1c0ce1dd183c1c91211c0e55a87c",
+    "AddonOptions/FluxOptionsBattlezone.lua": "5f9f3d2ec1640c493f47edb07729819edc089293858a0054589d24245815ac91"
+  },
+  "candidateSha256": {
+    "Battlezonemap/FluxBlizzardMeter.lua": "f815460532d48c686da4f4588888c231631d8f7cc6c692afe667545bca8a811b",
+    "Battlezonemap/FluxMeterLayout.lua": "0622da5d7f54b7a40990e95f394be8a43f170ff8fb70b0d601c2038a5f0f27e2",
+    "AddonOptions/FluxOptionsBattlezone.lua": "cc69bafe6eed2080e4eac11a90c8af891b2ffd13b4372ae03f2fa1af01824f69",
+    "tests/native_meter_all_options.lua": "4b6ed3f177801904d3709ff998900e4f8c8a7d2f9272fceb20d68e13e04ab73f",
+    "tests/native_meter_controls.lua": "a449107a2075a4dff8b31a3a5b90a73564a595b921b7d748f1b147947c4c45b8",
+    "tests/native_meter_writer_provenance.lua": "695e533ba30dda87ce7aa59b1ac7e774cc135288f44433199bfc779f13564cb9",
+    "tests/native_threat_layout.lua": "98ef9052452dfc3094ee5741400a1aadd6228d8837401a69f190ac711ad6ac7b",
+    "tests/options_navigation.lua": "cc81ff77ddf628b4a9030a950cffe8026d0453c8d8b47da2dd3a26cb55c3b268"
+  },
+  "installedRuntimeFileMatches": ["_retail_", "_forever_", "_classic_", "_classic_era_", "_anniversary_"],
+  "nativeSource": "The native meter source contracts and installed build pins from meter-layout-title-2026-11-22.json still apply. No new native configuration route.",
+  "desktop": {
+    "runtime": "Lua 5.4.6",
+    "focusedScriptsPassed": 13,
+    "changedLuaFilesSyntaxPassed": 8,
+    "checks": {
+      "native_meter_all_options": 128,
+      "native_meter_controls": 272,
+      "native_meter_grid_parity": 28992,
+      "native_meter_writer_provenance": 126,
+      "native_threat_layout": 73,
+      "options_navigation": 8603
+    },
+    "baselineReproduction": ["Mismatched windows receive a blocking setup cover.", "Threat lacks valid replacement type choices within capacity and moving it loses the displaced type.", "The options description fails the separate capacity assertion."]
+  },
+  "nativeAcceptance": "Candidate reload, native controller, combat, taint and pixels pending."
+}

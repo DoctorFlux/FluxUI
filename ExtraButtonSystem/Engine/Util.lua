@@ -563,6 +563,8 @@ local function FluxCooldown_ApplyDigitVisual(cooldownFrame)
     if not fs then
         return false
     end
+    local theme = _G.Flux and _G.Flux.Theme
+    if theme then theme.TrackText(fs) end
     local px = tonumber(cooldownFrame._fluxCountdownFontPx)
     if px and px >= 6 then
         if fontObj and fs.SetFontObject and _G[fontObj] then

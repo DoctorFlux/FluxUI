@@ -1,0 +1,6 @@
+## Interface: 120105, 120107, 16001, 50504, 30405, 30403, 20506, 11509
+## Title: Flux Performance Probe
+## Notes: Independent, manually started FluxUI and FluxLogistics comparison recorder.
+## SavedVariables: FluxPerfProbeDB
+
+FluxPerfProbe.lua

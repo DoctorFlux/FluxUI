@@ -153,6 +153,13 @@ local function BindParts(self, widget)
 	self.WHotKey = (widget.TextOverlayContainer and widget.TextOverlayContainer.HotKey)
 		or ResolveChild(widget, "HotKey", "HotKey")
 	self.WName = ResolveChild(widget, "Name", "Name")
+	local theme = Flux.Theme
+	if theme then
+		theme.TrackText(self.WHotKey)
+		theme.TrackText(self.WCount)
+		theme.TrackText(self.WName)
+		if theme.TrackCountdown then theme.TrackCountdown(self.WCooldown, self.kind == "strip") end
+	end
 	if self.WIcon then
 		self.WIcon:ClearAllPoints()
 		self.WIcon:SetPoint("TOPLEFT", widget, "TOPLEFT", 0, 0)
@@ -564,10 +571,6 @@ function Widget.Create(parent, config)
 	end
 
 	local template = "ActionButtonTemplate, SecureActionButtonTemplate"
-	local C = Flux.Client
-	if kind == "strip" and C and C.isPostDF and not C.isAnyClassic and not (C.isCamelot or C.isForever) then
-		template = "ActionBarButtonTemplate, SecureActionButtonTemplate"
-	end
 	local function create()
 		-- Named frames survive a failed initializer. Reconfigure that same
 		-- surface on retry instead of allocating a second immutable name.

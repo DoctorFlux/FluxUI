@@ -31,7 +31,7 @@ local function sheet(name)
   return alpha(ix,iy)*(1-fx)*(1-fy)+alpha(ix+1,iy)*fx*(1-fy)+alpha(ix,iy+1)*(1-fx)*fy+alpha(ix+1,iy+1)*fx*fy
  end
 end
-local sheets={sheet('Battlefield100.tga'),sheet('ForeverMetal150.tga')}
+local sheets={sheet('Battlefield100.tga'),sheet('ForeverMetal150.tga'),sheet('Voxel.tga')}
 -- Use the same available artwork bytes with a separate style ID, material
 -- identity and track layout to exercise future style registration.
 sheets[7]=sheets[1]
@@ -103,7 +103,7 @@ end
 for _,profile in ipairs{{20,125},{25,169},{36,300}}do
 local header,totalWidth=table.unpack(profile)
 local iconWidth=header+4
-for _,style in ipairs{1,2,7}do for _,scale in ipairs{.75,1,1.25,2.5,3}do for _,below in ipairs{false,true}do
+for _,style in ipairs{1,2,3,7}do for _,scale in ipairs{.75,1,1.25,2.5,3}do for _,below in ipairs{false,true}do
  local j,new,piece,flush,objects,lock,choose,_,e,border=fixture();choose(style,'class')
  local profile=profiles[style]
  border.GetJoinTracks=function()return profile end
@@ -225,4 +225,4 @@ for _,style in ipairs{1,2,7}do for _,scale in ipairs{.75,1,1.25,2.5,3}do for _,b
  end
  check(j.stats.solves==solves and j.stats.geometryReads==reads and #objects==count,'cast show/hide/recolor reuses complete cap-free joins without geometry work or allocation')
 end end end end
-print('Cast border junctions: '..checks..' checks PASS; two released styles and a simulated new profile; scales .75..3/headers20,25,36/both alignments; continuous rim and divider; rounded outside caps; static cast visibility/color including combat. Native pixels/taint/FPS pending')
+print('Cast border junctions: '..checks..' checks PASS; three styles and a simulated new profile; scales .75..3/headers20,25,36/both alignments; continuous rim and divider; rounded outside caps; static cast visibility/color including combat. Native pixels/taint/FPS pending')

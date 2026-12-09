@@ -36,7 +36,8 @@ local inventory=arg[2]=='--inventory'
 local guardsOnly=arg[2]=='--guards-only'
 local printedDouble=false
 local scenes,shadowSamples=0,0
-for _,style in ipairs{1,2}do for _,profile in ipairs(profiles)do for _,mixed in ipairs{false,true}do
+local styles=arg[3] and {1,2} or {1,2,3}
+for _,style in ipairs(styles)do for _,profile in ipairs(profiles)do for _,mixed in ipairs{false,true}do
  local scale=profile.scale
  local scene=factory(style,8,scale,true,'hidden')
  local e,b,new=scene.e,scene.B,scene.new
@@ -196,7 +197,7 @@ end end end
 -- paired full aura panels keep their upper horizontal crest; a retained unit
 -- meets the actual strip role through the middle strip crest band.
 local specialSamples,specialScenes=0,0
-for _,style in ipairs{1,2}do for _,mode in ipairs{'aura','strip-up','strip-down','strip-cross'}do for _,mixed in ipairs{false,true}do
+for _,style in ipairs(styles)do for _,mode in ipairs{'aura','strip-up','strip-down','strip-cross'}do for _,mixed in ipairs{false,true}do
  local scene=factory(style,8,1,true,'hidden');local e,b,new=scene.e,scene.B,scene.new
  local tracks=b:GetJoinTracks();local x,y=6000,600;local raw,hosts,colors={},{},{}
  local horizontal,vertical,horizontalRaw,horizontalRight,horizontalRightRaw,verticalRaw,losingVertical

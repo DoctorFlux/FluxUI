@@ -124,7 +124,7 @@ for _, client in ipairs({
     h.callbacks.Ready()
     check(inv.source == "syndicator" and inv.Store.UsesSyndicator() and h.binds == 1,
         label .. " readiness transfers provider ownership")
-    check(snapshot.money == 999 and snapshot.counts[55] == 88 and snapshot.warbandMoney == 777,
+    check(snapshot.money == 999 and snapshot.counts[55] == 88 and snapshot.warbandMoney == (warband and 777 or 0),
         label .. " provider currency facts are installed")
     local generation = snapshot.generation
     local savedMoney = saved.money

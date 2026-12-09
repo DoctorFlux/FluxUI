@@ -103,4 +103,190 @@ for _,client in ipairs({"live","forever"}) do
     combat=false;pending["windowmover.apply.PlayerSpellsFrame"]()
     check(scaleWrites==2,client.." placement recovers after combat")
 end
+
+for _, client in ipairs({ "live", "forever" }) do
+    local callbacks, pending, timers, deferred = {}, {}, {}, {}
+    local panelShown, bookShown, nativeStack, combat = false, false, false, false
+    local panelReads, bookReads, writes, shows, hides, refreshes, polls = 0, 0, 0, 0, 0, 0, 0
+    local enabled = true
+    local function settle()
+        local work = pending
+        pending = {}
+        for _, fn in ipairs(work) do fn() end
+    end
+    local function activeTimers(interval)
+        local active = 0
+        for _, timer in ipairs(timers) do
+            if timer.interval == interval and not timer.cancelled then active = active + 1 end
+        end
+        return active
+    end
+    local function tick(interval)
+        for i = 1, #timers do
+            local timer = timers[i]
+            if timer.interval == interval and not timer.cancelled then timer.callback() end
+        end
+    end
+    local function emit(...)
+        nativeStack = true
+        for i = 1, select("#", ...) do
+            for _, callback in pairs(callbacks[select(i, ...)] or {}) do callback() end
+        end
+        nativeStack = false
+    end
+    local book = {
+        IsVisible = function()
+            check(not nativeStack, client .. " book visibility sampled outside the native stack")
+            bookReads = bookReads + 1
+            return panelShown and bookShown
+        end,
+        PagedSpellsFrame = { dataProvider = {}, viewDataList = {}, PagingControls = { currentPage = 1 } },
+    }
+    local panel = {
+        SpellBookFrame = book,
+        GetName = function() return "PlayerSpellsFrame" end,
+        IsMouseEnabled = function() return true end,
+        IsProtected = function() return true end,
+        IsShown = function()
+            check(not nativeStack, client .. " window placement sampled outside the native stack")
+            panelReads = panelReads + 1
+            return panelShown
+        end,
+        SetScale = function()
+            check(not nativeStack and not combat, client .. " window scale applied in a permitted context")
+            writes = writes + 1
+        end,
+        HookScript = function(_, script)
+            check(script == "OnMouseDown" or script == "OnMouseUp", client .. " only existing mover mouse hooks attach")
+        end,
+    }
+    local flux = {
+        Client = { isRetail = client == "live", isForever = client == "forever" },
+        Combat = { InLockdown = function() return combat end, Defer = function(key, fn) deferred[key] = fn end },
+        Timer = {
+            After = function(delay, fn)
+                check(delay == .1, client .. " deferred lifecycle retains the existing settling interval")
+                pending[#pending + 1] = fn
+            end,
+            NewTicker = function(interval, callback)
+                check((interval == .1 or interval == 1) and not nativeStack, client .. " sampling cadence is independent")
+                local timer = { interval = interval, callback = callback, Cancel = function(self) self.cancelled = true end }
+                timers[#timers + 1] = timer
+                return timer
+            end,
+        },
+        WindowMover = {
+            IsFrame = function(frame) return frame == panel end,
+            Resolve = function() return panel end,
+            ShouldSkip = function() return false end,
+            IsBlacklisted = function() return false end,
+            FindDragHandles = function() return { panel } end,
+        },
+    }
+    local env = setmetatable({
+        PlayerSpellsFrame = panel,
+        CreateFrame = function() error("modern route must not allocate an OnUpdate frame") end,
+        hooksecurefunc = function() error("modern route must not hook native spellbook or positioning") end,
+        FluxOptions = { GetWindowMoverDB = function()
+            return { enabled = enabled, scaleEnabled = true, frames = { PlayerSpellsFrame = { scale = 1.2 } } }
+        end },
+        EventRegistry = { RegisterCallback = function(_, event, callback, owner)
+            callbacks[event] = callbacks[event] or {}
+            check(not callbacks[event][owner], client .. " one registration per owner and event")
+            callbacks[event][owner] = callback
+        end },
+    }, { __index = _G })
+    env._G = env
+    compile(read("Core/Engine/SpellBookChrome.lua"), env)("_FluxUI", { Flux = flux })
+    compile(read("WindowMover/Engine.lua"), env)("_FluxUI", { Flux = flux })
+    flux.SpellBookChrome.Observe("controls", function() shows = shows + 1 end,
+        function() hides = hides + 1 end, function() refreshes = refreshes + 1 end,
+        function() polls = polls + 1 end)
+    flux.SpellBookChrome.Observe("rank", nil)
+    flux.WindowMover.Attach({ name = "PlayerSpellsFrame" })
+    settle()
+    check(#pending == 0 and activeTimers(.1) == 0 and activeTimers(1) == 2 and writes == 0 and shows == 0,
+        client .. " closed panel uses only one recovery sampler per owner")
+    local idlePanelReads, idleBookReads = panelReads, bookReads
+    local open, close = "PlayerSpellsFrame.OpenFrame", "PlayerSpellsFrame.CloseFrame"
+    local bookShow, bookHide = "PlayerSpellsFrame.SpellBookFrame.Show", "PlayerSpellsFrame.SpellBookFrame.Hide"
+    check(idlePanelReads == 1 and idleBookReads == 1, client .. " settled startup samples each owner once")
+    for _ = 1, 60 do tick(1) end
+    check(panelReads == idlePanelReads + 60 and bookReads == idleBookReads + 60 and polls == 1
+        and writes == 0 and shows == 0, client .. " minute of closed recovery reads visibility without running control or layout updates")
+    print(("%s closed minute: panel visibility reads=60, book visibility reads=60, control polls=0, layout writes=0")
+        :format(client))
+
+    panelShown, bookShown = true, true
+    emit(bookShow, open, open)
+    check(#pending == 2 and writes == 0 and shows == 0, client .. " native open burst coalesces before layout")
+    tick(1)
+    check(writes == 0 and shows == 0, client .. " recovery yields to an ordinary pending notification")
+    settle()
+    check(#pending == 0 and activeTimers(.1) == 1 and activeTimers(1) == 1 and writes == 1 and shows == 1,
+        client .. " opening restores saved scale and spell controls")
+    book.PagedSpellsFrame.PagingControls.currentPage = 2
+    tick(.1)
+    check(refreshes == 1 and polls == 3, client .. " visible polling still handles page and checkbox ownership")
+
+    bookShown = false
+    emit(bookHide)
+    tick(.1)
+    check(hides == 1 and activeTimers(.1) == 0 and activeTimers(1) == 2 and #pending == 0,
+        client .. " leaving the book tab restores recovery cadence")
+    bookShown = true
+    emit(bookShow)
+    settle()
+    check(shows == 2 and activeTimers(.1) == 1 and activeTimers(1) == 1 and writes == 1,
+        client .. " returning to the book tab wakes only its sampler")
+    panelShown = false
+    emit(close)
+    tick(.1)
+    check(hides == 2 and activeTimers(.1) == 0 and activeTimers(1) == 2, client .. " closing the parent hides the contained book")
+
+    panelShown, combat = true, true
+    emit(open)
+    settle()
+    check(shows == 3 and activeTimers(.1) == 1 and writes == 1 and deferred["windowmover.apply.PlayerSpellsFrame"],
+        client .. " combat-open preserves the existing deferred window placement")
+    combat = false
+    deferred["windowmover.apply.PlayerSpellsFrame"]()
+    check(writes == 2, client .. " combat exit applies the saved scale")
+    panelShown = false
+    emit(close)
+    tick(.1)
+
+    panelShown = true
+    emit(open)
+    panelShown = false
+    emit(bookHide, close)
+    settle()
+    check(writes == 2 and activeTimers(.1) == 0 and activeTimers(1) == 2 and #pending == 0,
+        client .. " a transient open/close returns to recovery cadence")
+
+    -- Neither show callback reaches EventRegistry. Independent recovery still
+    -- restores both controls and placement after a settled visible transition.
+    panelShown = true
+    tick(1)
+    check(writes == 3 and shows == 4 and activeTimers(.1) == 1 and activeTimers(1) == 1,
+        client .. " a native open without callbacks recovers placement and book controls")
+    tick(1)
+    check(writes == 3 and shows == 4, client .. " recovery does not reapply a settled open")
+    panelShown = false
+    emit(close)
+    panelShown = true
+    tick(1)
+    check(writes == 4, client .. " close notification preserves a silent reopen between recovery samples")
+    panelShown = false
+    tick(.1)
+    tick(1)
+    check(hides == 4 and activeTimers(.1) == 0 and activeTimers(1) == 2,
+        client .. " a native close without callbacks returns to recovery cadence")
+    panelShown, enabled = true, false
+    emit(open)
+    settle()
+    local disabledReads = panelReads
+    tick(1)
+    check(writes == 4 and panelReads == disabledReads, client .. " disabled mover ignores notifications and samples")
+end
 print("Modern spellbook ownership: "..checks.." checks passed; native taint VM unverified")

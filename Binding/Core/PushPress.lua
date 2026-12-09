@@ -857,21 +857,16 @@ function PushPress.BindButton(btn, chord)
     end
 end
 
-local pushHooksWanted = false
-
-function PushPress.OnApplyComplete(hasPushWork)
-    if hasPushWork then
-        pushHooksWanted = true
-    end
-    pushHooksWanted = true
+function PushPress.OnApplyComplete()
     PushPress.EnsureBarButtonPushHooks()
 end
 
--- Boot / regen: re-hook strip PreClick so default ACTIONBUTTON* keys depress.
+-- Retry hooks for strip buttons that were unavailable during startup.
 local boot = CreateFrame("Frame")
 boot:RegisterEvent("PLAYER_ENTERING_WORLD")
 boot:RegisterEvent("PLAYER_REGEN_ENABLED")
-boot:SetScript("OnEvent", function()
-    pushHooksWanted = true
-    PushPress.EnsureBarButtonPushHooks()
+boot:SetScript("OnEvent", function(self)
+    if PushPress.EnsureBarButtonPushHooks() then
+        self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+    end
 end)

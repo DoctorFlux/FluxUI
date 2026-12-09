@@ -1,10 +1,13 @@
 local addonName, ns = ...
 
--- English fallback for the minimap layout controls; saved keys stay stable
+-- English fallback for the Flux Window controls; saved keys stay stable
 -- when a locale supplies alternate labels through this existing catalog.
 ns.FluxOptionsLocale = ns.FluxOptionsLocale or {}
 local L = ns.FluxOptionsLocale
-local minimapStrings = {
+local optionStrings = {
+    METER_LAYOUT_BLIZZARD_DESC = "Arrange up to three native Blizzard meter panes. Missing panes are set up on your next reload or login.",
+    METER_LAYOUT_FLUX_THREAT_DESC = "Layouts can also include one independent FluxUI Threat pane.",
+    METER_LAYOUT_DATA_DESC = "Meter data may be unavailable in some content.",
     MINIMAP_BUTTONS_HEADER = "Minimap extra buttons",
     MINIMAP_BUTTONS_HELP = "These layouts use the same character-specific button slots and assignments. Both layouts automatically choose button columns and size from the button count and available space. Reducing the button count keeps the hidden slots saved. Layout changes made in combat apply after combat ends.\n",
     MINIMAP_BUTTON_COUNT = "Button count",
@@ -30,7 +33,7 @@ local minimapStrings = {
     MINIMAP_HIDE_COMBAT_DESC = "Hide only the screen-side buttons during combat. Embedded minimap buttons stay visible in combat. This setting remains available while embedded and applies again when the minimap returns to its normal position. Changes made in combat apply after combat ends.",
     MINIMAP_HIDE_COMBAT_UNAVAILABLE = "Secure combat hiding of screen-side buttons is unavailable on this client. Embedded minimap buttons remain visible in combat.",
 }
-for key, value in pairs(minimapStrings) do L[key] = L[key] or value end
+for key, value in pairs(optionStrings) do L[key] = L[key] or value end
 
 local minimapDefaults = {
     count = 15,
@@ -96,7 +99,11 @@ end
 
 local function MeterLayoutDescription()
     if IsBlizzardMeterBackend() then
-        return "Layout editor for Blizzard’s native damage meter (presets, saved layouts, pane types, drag splits).\n|cffAAAAAAMax 3 panes · no threat meter · data may be unavailable in some content.|r\n"
+        local description = L.METER_LAYOUT_BLIZZARD_DESC
+        if FluxMeterLayout and FluxMeterLayout.HasStandaloneThreat and FluxMeterLayout.HasStandaloneThreat() then
+            description = description .. " " .. L.METER_LAYOUT_FLUX_THREAT_DESC
+        end
+        return description .. "\n|cffAAAAAA" .. L.METER_LAYOUT_DATA_DESC .. "|r\n"
     end
     return "Full layout editor for the Details! meter grid (presets, saved layouts, pane types, drag splits).\n"
 end

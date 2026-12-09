@@ -55,7 +55,8 @@ function Clicks.Prepare(widget)
 	end
 	local FX = Flux.ButtonFX
 	if FX and FX.Click and FX.Click.Apply then
-		if FX.Click.Apply(widget) == false then return false end
+		local classicMain = Flux.Client and Flux.Client.isAnyClassic and widget._fluxBarRow == "main"
+		if FX.Click.Apply(widget, classicMain and { liveKeySelection = true } or nil) == false then return false end
 	else
 		widget:RegisterForClicks("AnyUp")
 	end
@@ -118,7 +119,7 @@ end
 
 -- The main's secure state publishes the proxy's complete live action bundle.
 -- Remove legacy specific selectors which could outrank that bundle, retaining
--- its bare fields when bindings are refreshed. Unit policy remains inherited.
+-- its bare fields when bindings are refreshed. Only the explicit unit inherits.
 local KEYER_SELECTORS = {
 	"type", "typerelease", "action", "macro", "macrotext", "clickbutton", "unit", "checkmouseovercast",
 }
@@ -131,7 +132,7 @@ function Clicks.InheritKeyerActions(keyer)
 			if keyer:GetAttribute(prefix .. name .. "1") ~= nil then keyer:SetAttribute(prefix .. name .. "1", nil) end
 			if keyer:GetAttribute(prefix .. name .. "*") ~= nil then keyer:SetAttribute(prefix .. name .. "*", nil) end
 		end
-		local inherit = name == "unit" or name == "checkmouseovercast"
+		local inherit = name == "unit"
 		if keyer:GetAttribute("useparent-" .. name) ~= inherit then
 			keyer:SetAttribute("useparent-" .. name, inherit)
 		end
@@ -162,12 +163,13 @@ local function EnsureKeyer(widget, column)
 		keyer:SetAttribute("useOnKeyDown", true)
 		keyer:SetAttribute("pressAndHoldAction", false)
 		keyer:SetAttribute("useparent-unit", true)
-		keyer:SetAttribute("useparent-checkmouseovercast", true)
 		keyer._fluxKeyerReady = true
 	elseif widget and keyer.SetParent then
 		keyer:SetParent(widget)
 	end
 	Clicks.InheritKeyerActions(keyer)
+	local mouseover = Flux.MouseoverCast
+	if mouseover and mouseover.AttachSelectedTargetFallback then mouseover.AttachSelectedTargetFallback(keyer) end
 	local State = Bars.State
 	local header = State and State.HeaderFor and State.HeaderFor(column, "main")
 	if header and header.SetFrameRef then header:SetFrameRef("keyer-" .. column, keyer) end

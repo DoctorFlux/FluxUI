@@ -1004,10 +1004,10 @@ function Stance.EnsureAuraCountdown(btn)
 	pcall(holder.SetFrameLevel, holder, base + 26)
 	local fs
 	local okFS = pcall(function()
-		fs = holder:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+		fs = (_G.FluxThemeText or holder.CreateFontString)(holder, nil, "OVERLAY", "NumberFontNormalSmall")
 	end)
 	if not okFS or not fs then
-		fs = holder:CreateFontString(nil, "OVERLAY")
+		fs = (_G.FluxThemeText or holder.CreateFontString)(holder, nil, "OVERLAY")
 	end
 	fs:SetPoint("CENTER", holder, "CENTER", 0, 0)
 	if fs.SetJustifyH then

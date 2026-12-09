@@ -318,6 +318,15 @@ end
 -- Both clients reserve header space with topModulePadding (38px in their templates).
 -- The header is outside the scroll body, so remove that gap from the first visible
 -- module after native layout without changing the padding used by Blizzard's Update.
+local function collapseModuleTopGap(tracker, module)
+    local point, rel, relPoint, _, y = module:GetPoint(1)
+    if point == "TOP" and rel == tracker and relPoint == "TOP" and nearlyEq(y, 0) then
+        return
+    end
+    module:SetPoint("TOP", tracker, "TOP", 0, 0)
+    module:SetPoint("LEFT", tracker, "LEFT", module.leftMargin or 0, 0)
+end
+
 function FluxObjectiveTrackerScroll:CollapseModuleTopGap(tracker)
     if not self.IsActiveFor(tracker) then
         return
@@ -330,12 +339,7 @@ function FluxObjectiveTrackerScroll:CollapseModuleTopGap(tracker)
         local module = modules[i]
         local heightUsed = module and module.GetContentsHeight and module:GetContentsHeight() or 0
         if heightUsed > 0 then
-            local point, rel, relPoint, _, y = module:GetPoint(1)
-            if point == "TOP" and rel == tracker and relPoint == "TOP" and nearlyEq(y, 0) then
-                return
-            end
-            module:SetPoint("TOP", tracker, "TOP", 0, 0)
-            module:SetPoint("LEFT", tracker, "LEFT", module.leftMargin or 0, 0)
+            collapseModuleTopGap(tracker, module)
             return
         end
     end
@@ -640,7 +644,7 @@ local function watchQuestTimerLoad()
     end)
 end
 
-local function computeStackedContentHeight(frame)
+local function computeStackedContentHeight(frame, repairTopGap)
     local modules = frame.modules
     if not modules or #modules == 0 then
         return nil
@@ -659,6 +663,9 @@ local function computeStackedContentHeight(frame)
                 contentsHeight = contentsHeight + heightUsed + spacing
             else
                 contentsHeight = contentsHeight + heightUsed
+                if repairTopGap then
+                    collapseModuleTopGap(frame, module)
+                end
             end
             prevModule = module
         end
@@ -669,13 +676,13 @@ local function computeStackedContentHeight(frame)
     return topPad + contentsHeight + (frame.bottomModulePadding or 10)
 end
 
-function FluxObjectiveTrackerScroll:MeasureContentHeight(frame)
+function FluxObjectiveTrackerScroll:MeasureContentHeight(frame, repairTopGap)
     -- Stacked module heights are in tracker-local pixels. Do not use NineSlice
     -- GetTop/GetBottom: those are screen pixels and shrink by viewport scale (0.75),
     -- which clips quests that already laid out.
     -- Nil means the stack is not ready. Do not fall back to 32: that zeroes the
     -- scroll range while the tall tracker is clipped to the viewport.
-    local stacked = computeStackedContentHeight(frame)
+    local stacked = computeStackedContentHeight(frame, repairTopGap)
     if stacked and stacked > 0 and stacked < LAYOUT_HEIGHT / 2 then
         return stacked
     end
@@ -922,15 +929,13 @@ function FluxObjectiveTrackerScroll:_DoSyncAfterUpdate(tracker)
         return
     end
 
-    -- Native layout can restore header padding or change the first visible module
-    -- without changing the stack height. Repair before the cached-height return.
-    self:CollapseModuleTopGap(tracker)
-
     -- Do not LayoutScrollArea or PinLayoutHeight here. Both ran on every
     -- objective Update, ClearAllPoints reset the scroll offset, and forcing
     -- the tracker back to 100000 from inside a right-side layout reflowed
     -- the whole UI every frame.
-    local h = self:MeasureContentHeight(tracker)
+    -- Repair the first visible module during the height scan, even if the
+    -- measured stack has the same height as the last sync.
+    local h = self:MeasureContentHeight(tracker, true)
     local hidden = not tracker:IsShown() or (tracker:GetHeight() or 0) <= (tracker.topModulePadding or 0)
     if listIsTruncated(tracker) or hidden then
         self:QueueFullLayout(tracker, h)
@@ -1197,12 +1202,15 @@ local function installHooks()
             if not self or InCombatLockdown() then
                 return
             end
-            if isForeverObjectiveTracker(self) then
-                local tracker = self
+            if self.dirty and isForeverObjectiveTracker(self) then
                 if C_Timer and C_Timer.After then
-                    C_Timer.After(0, function()
-                        FluxObjectiveTrackerScroll:RecoverStuckDirty(tracker)
-                    end)
+                    if not self._fluxDirtyRecoveryPending then
+                        self._fluxDirtyRecoveryPending = true
+                        C_Timer.After(0, function()
+                            self._fluxDirtyRecoveryPending = nil
+                            FluxObjectiveTrackerScroll:RecoverStuckDirty(self)
+                        end)
+                    end
                 else
                     FluxObjectiveTrackerScroll:RecoverStuckDirty(self)
                 end
@@ -1214,16 +1222,8 @@ local function installHooks()
         end)
     end
 
-    hooksecurefunc(ObjectiveTrackerFrame, "UpdateHeight", function(self, ...)
-        if not self.fluxScrollActive then
-            return
-        end
-        -- No SetHeight here. UpdateHeight runs inside RightManagedFrameContainer:Layout
-        -- for every right-side frame. Pinning 100000 from this hook re-enters that
-        -- layout and hitches the whole UI, and the following sync ClearAllPoints
-        -- put the scroll offset back to the top. The tracker height is settled to
-        -- the scroll child from Update, so this SetHeight does not change size.
-    end)
+    -- Native UpdateHeight owns managed layout. The Update hooks settle the
+    -- tracker height against the scroll child through SyncAfterUpdate.
 
     -- After Edit Mode InitSystemAnchors (untainted). Deferred so we do not run
     -- inside UpdateSystems → MainActionBar:SetPointBase.

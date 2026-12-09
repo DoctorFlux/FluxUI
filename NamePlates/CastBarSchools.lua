@@ -134,7 +134,7 @@ end
 
 function module.Poll()
     for _, state in pairs(byUnit) do
-        if not state.bar:IsShown() and state.proxy._fluxSchoolCast then
+        if state.proxy._fluxSchoolCast and not state.bar:IsShown() then
             reset(state)
         end
     end

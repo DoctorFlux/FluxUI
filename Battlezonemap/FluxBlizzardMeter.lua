@@ -34,9 +34,8 @@ local threatEmbeddedParent = nil
 local FLUX_THREAT_PLUGIN = "DETAILS_PLUGIN_FLUX_THREAT"
 local selectedNativeWindows = {}
 local missingNativeTypes = {}
+local missingNativeWindows = 0
 local lastConfigurationNotice = ""
-local setupNotices = {}
-local setupNoticeCount = 0
 
 local combatRestriction = Enum and Enum.AddOnRestrictionType and Enum.AddOnRestrictionType.Combat
 local inactiveRestriction = Enum and Enum.AddOnRestrictionState and Enum.AddOnRestrictionState.Inactive
@@ -66,11 +65,10 @@ local function IsEmbeddedHostVisible()
 end
 
 local function SyncThreatVisibility()
-    if not FluxThreatMeter then return end
-    if isEmbedded and embeddedThreatSelected and IsEmbeddedHostVisible() then
-        FluxThreatMeter:Show()
-    else
-        FluxThreatMeter:Hide()
+    local shown = isEmbedded and IsEmbeddedHostVisible() and true or false
+    if FluxThreatMeter then
+        if shown and embeddedThreatSelected then FluxThreatMeter:Show()
+        else FluxThreatMeter:Hide() end
     end
 end
 
@@ -82,7 +80,7 @@ local function HideUnusedNativeWindows(dmFrame)
 end
 
 local function ShowEmbeddedRoot(dmFrame)
-    local show = (embeddedNativePaneCount ~= 0 or setupNoticeCount > 0) and IsEmbeddedHostVisible()
+    local show = embeddedNativePaneCount ~= 0 and IsEmbeddedHostVisible()
     -- Edit Mode owns visibility. Writing it here taints later native combat timers.
     if show and dmFrame.ShouldBeShown then show = dmFrame:ShouldBeShown() end
     pendingRootShow = false
@@ -112,7 +110,7 @@ local METER_PADDING_LEFT = 0
 local METER_PADDING_RIGHT = 0
 local METER_PADDING_TOP = 0
 local METER_PADDING_BOTTOM = 0
-local EMBED_ROW_GAP = 16
+local EMBED_ROW_GAP = 14
 local EMBED_TOP_PAD = 20
 local PANE_HEADER_HEIGHT = 14
 local BLIZZARD_MAX_PANES = 3
@@ -410,13 +408,8 @@ end
 -- Export as public method
 FluxBlizzardMeter.IsMeterReady = IsMeterReady
 
---- Ensure at least `count` session windows exist and are shown (max 3).
--- @param count number
--- @return table array of session window frames (1-based)
-local function EnsureNSessionWindows(count)
-    local dmFrame = GetDamageMeterFrame()
+local function CollectSessionWindows(dmFrame)
     local windows = {}
-    if not dmFrame then return windows end
     local maxCount = dmFrame.GetMaxSessionWindowCount and dmFrame:GetMaxSessionWindowCount() or BLIZZARD_MAX_PANES
     for i = 1, maxCount do
         local win = dmFrame.GetSessionWindow and dmFrame:GetSessionWindow(i)
@@ -424,13 +417,6 @@ local function EnsureNSessionWindows(count)
         if win then windows[#windows + 1] = win end
     end
     return windows
-end
-
---- Get or create session windows for embedding
--- @return Frame|nil, Frame|nil - primary and secondary session windows
-local function GetSessionWindows()
-    local windows = EnsureNSessionWindows(2)
-    return windows[1], windows[2]
 end
 
 -- ---------------------------------------------------------------------------
@@ -524,6 +510,98 @@ local function ResolveLayoutConfig(layoutConfig)
     return DefaultLayoutConfig()
 end
 
+local function PlainSettingsTable(value)
+    return type(value) == "table" and not (issecretvalue and issecretvalue(value))
+        and (not canaccesstable or canaccesstable(value)) and getmetatable(value) == nil
+end
+
+local function GetNativeWindowSettings()
+    local settings = DamageMeterPerCharacterSettings
+    if not PlainSettingsTable(settings) then return end
+    local rows = settings.windowDataList
+    if not PlainSettingsTable(rows) then return end
+    for index = 1, BLIZZARD_MAX_PANES do
+        local row = rows[index]
+        if issecretvalue and issecretvalue(row) then return end
+        if row ~= nil and (not PlainSettingsTable(row) or not PlainNumber(row.damageMeterType)
+            or (issecretvalue and issecretvalue(row.shown))) then return end
+    end
+    return settings, rows
+end
+
+local function CopySettingsFields(target, source)
+    for key, value in pairs(source) do target[key] = value end
+end
+
+-- Only the persisted configuration changes during UI teardown. Blizzard
+-- creates the native frames from these entries when its UI next starts.
+local function SaveNativeLayoutForStartup()
+    if pendingCleanup or not (currentLayoutConfig or pendingEmbed) or not VisibilityHost()
+        or not FluxBlizzardMeter:IsAvailable() then return end
+    local settings, rows = GetNativeWindowSettings()
+    if not settings then return end
+
+    local window = FluxWindowFrame
+    local layout = window.GetMeterLayoutConfig and window:GetMeterLayoutConfig()
+        or ResolveLayoutConfig(pendingEmbed and pendingEmbed.layout or currentLayoutConfig)
+    if not (Enum and Enum.DamageMeterType) then return end
+    local supported = {}
+    for _, meterType in pairs(Enum.DamageMeterType) do
+        if PlainNumber(meterType) then supported[meterType] = true end
+    end
+    local requested = {}
+    for _, slots in ipairs({layout.topSlots or {}, layout.bottomSlots or {}}) do
+        for _, slot in ipairs(slots) do
+            local meterType = SlotToDamageMeterType(slot)
+            if PlainNumber(meterType) and supported[meterType] and #requested < BLIZZARD_MAX_PANES then
+                requested[#requested + 1] = meterType
+            end
+        end
+    end
+
+    local assigned, missing = {}, {}
+    for _, meterType in ipairs(requested) do
+        local match
+        for index = 1, BLIZZARD_MAX_PANES do
+            if not assigned[index] and rows[index] and rows[index].damageMeterType == meterType then
+                match = index
+                break
+            end
+        end
+        if match then assigned[match] = meterType
+        else missing[#missing + 1] = meterType end
+    end
+
+    -- Add free secondary entries first, then reuse unassigned secondary entries.
+    -- The primary is the last candidate when it does not match the layout.
+    local available = {}
+    for index = 2, BLIZZARD_MAX_PANES do
+        if not rows[index] then available[#available + 1] = index end
+    end
+    for index = 2, BLIZZARD_MAX_PANES do
+        if rows[index] and not assigned[index] then available[#available + 1] = index end
+    end
+    if not assigned[1] then available[#available + 1] = 1 end
+    for position, meterType in ipairs(missing) do assigned[available[position]] = meterType end
+
+    local nextRows
+    for index, meterType in pairs(assigned) do
+        local row = rows[index]
+        if not row or row.damageMeterType ~= meterType or (index > 1 and row.shown ~= true) then
+            if not nextRows then
+                nextRows = {}
+                CopySettingsFields(nextRows, rows)
+            end
+            local updated = {}
+            if row then CopySettingsFields(updated, row) end
+            updated.damageMeterType = meterType
+            updated.shown = true
+            nextRows[index] = updated
+        end
+    end
+    if nextRows then settings.windowDataList = nextRows end
+end
+
 --- Position a session window in the parent using pixel offsets (Details-style grid).
 -- Session windows stay at scale 1; the DamageMeter root is scaled/expanded instead.
 local function PositionSessionWindowGrid(sessionWindow, parentFrame, leftOff, rightOff, topOff, botOff)
@@ -601,69 +679,6 @@ RepairEmbeddedGeometry = function()
     if FluxMeterSkin and FluxMeterSkin.SyncNativeTimer then FluxMeterSkin:SyncNativeTimer() end
 end
 
-local function HideSetupNotices()
-    for _, notice in pairs(setupNotices) do notice:Hide() end
-    setupNoticeCount = 0
-end
-
-local function ShowSetupNotice(index, root, window, slot, left, right, top, bottom, row, column)
-    setupNoticeCount = setupNoticeCount + 1
-    -- Some stripped widget hosts cannot render text. Native frames provide this.
-    if not root.CreateFontString then return end
-    local notice = setupNotices[index]
-    if not notice then
-        notice = CreateFrame("Button", nil, root)
-        notice:EnableMouse(true) -- Block clicks/tooltips on the mismatched rows below.
-        notice:SetScript("OnClick", function(self)
-            local _, reason = FluxBlizzardMeter:OpenNativeMenu(self.menuRow, self.menuColumn, self.menuKind)
-            if reason then print("|cff00ffff[FluxUI]|r " .. reason) end
-        end)
-        local background = notice:CreateTexture(nil, "BACKGROUND")
-        background:SetAllPoints()
-        background:SetColorTexture(.035, .035, .035, 1)
-        notice.Background = background
-        notice.text = notice:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        notice.text:SetPoint("LEFT", 8, 0)
-        notice.text:SetPoint("RIGHT", -8, 0)
-        notice.text:SetTextColor(.85, .75, .55)
-        notice.text:SetWordWrap(true)
-        setupNotices[index] = notice
-    end
-    notice:SetFrameLevel((window or root):GetFrameLevel() + 20)
-    notice.menuRow, notice.menuColumn, notice.menuKind = row, column, window and "type" or "settings"
-    notice:ClearAllPoints()
-    -- Leave the actual native title/type dropdown and settings menu accessible.
-    notice:SetPoint("TOPLEFT", root, "TOPLEFT", left, -(top + (window and PANE_HEADER_HEIGHT / METER_SCALE or 0)))
-    notice:SetPoint("BOTTOMRIGHT", root, "BOTTOMRIGHT", right, bottom)
-    local label = FluxMeterLayout and FluxMeterLayout.SlotShortLabel and FluxMeterLayout.SlotShortLabel(slot)
-        or ("Type " .. tostring(slot.damageMeterType))
-    if not window and FluxMeterSkin and FluxMeterSkin.ApplyToOwnedPane then
-        -- An uncreated native slot uses exactly the same shared artwork, header,
-        -- font, color and scale as Damage/Healing, until Blizzard supplies it.
-        FluxMeterSkin:ApplyToOwnedPane(notice, label, METER_SCALE, false)
-        notice.skinned = true
-        if notice.HeaderTitle then notice.HeaderTitle:Show() end
-    elseif window then
-        if notice.skinned and FluxMeterSkin and FluxMeterSkin.ReleaseWindow then FluxMeterSkin:ReleaseWindow(notice) end
-        notice.skinned = false
-        if notice.HeaderTitle then notice.HeaderTitle:Hide() end
-        notice.Background:SetColorTexture(.035, .035, .035, 1)
-        notice.Background:SetAlpha(1)
-        notice.Background:Show()
-    end
-    local T = Enum and Enum.DamageMeterType
-    local instruction
-    if T and slot.damageMeterType == T.Absorbs then
-        instruction = "Blizzard does not offer Absorbs in its type menu on this client."
-    elseif window then
-        instruction = "Choose this type in Blizzard's title dropdown above."
-    else
-        instruction = "Use an existing Blizzard meter's settings menu to add a window, then choose this type."
-    end
-    notice.text:SetText((window and (label .. "\n\n") or "") .. instruction)
-    notice:Show()
-end
-
 local function InstallNativeLayoutHooks(root)
     if nativeLayoutHooked then return end
     nativeLayoutHooked = true
@@ -678,12 +693,12 @@ local function InstallNativeLayoutHooks(root)
                 local meterType = window.GetDamageMeterType and window:GetDamageMeterType()
                 if PlainNumber(meterType) then
                     for _, pane in ipairs(embedPaneLayouts) do
-                        if pane.window == window and pane.row and pane.column then
+                        if pane.window == window and not pane.setupRequired and pane.row and pane.column then
                             local slots = pane.row == "top" and currentLayoutConfig.topSlots or currentLayoutConfig.bottomSlots
                             if slots and slots[pane.column] then
                                 local previousType = slots[pane.column].damageMeterType
-                                -- The player chose through Blizzard's own menu. Adopt that
-                                -- choice in our layout; never issue a native configuration call.
+                                -- A configured pane can be edited through Blizzard's menu.
+                                -- Setup panes retain the layout request until it is matched.
                                 slots[pane.column] = { kind = "blizzard", damageMeterType = meterType }
                                 if FluxMeterLayout and FluxMeterLayout.OnNativeMeterTypeChanged then
                                     FluxMeterLayout.OnNativeMeterTypeChanged(currentLayoutConfig, pane.row, pane.column, meterType, previousType)
@@ -703,6 +718,17 @@ end
 -- Native dropdown generation stores menu/selection caches on Blizzard's controls.
 -- Native controls must also own selection: Pick can synchronously refresh
 -- secret meter rows and write addon provenance into native session state.
+local function NewWindowInstructions()
+    return "Click a visible Blizzard meter's settings button and choose "
+        .. (DAMAGE_METER_SHOW_NEW_WINDOW or "New Window") .. "."
+end
+
+local function PendingSetupInstructions(needsWindow)
+    if GetNativeWindowSettings() then return "FluxUI will set up the requested Blizzard panes on your next reload or login." end
+    if needsWindow then return NewWindowInstructions() end
+    return "Select the requested types using the visible Blizzard meter title menus."
+end
+
 function FluxBlizzardMeter:OpenNativeMenu(row, column, kind)
     if InCombatLockdown() then return false, "Meter settings are available outside combat." end
     if not isEmbedded or pendingCleanup or not self:IsAvailable() then return false, "Open the Meter tab first." end
@@ -715,9 +741,7 @@ function FluxBlizzardMeter:OpenNativeMenu(row, column, kind)
     for _, pane in ipairs(embedPaneLayouts) do
         if pane.row == row and pane.column == column then window = pane.window; break end
     end
-    if not window then
-        return false, "Use an existing Blizzard meter's settings menu to add a window, then choose the requested type."
-    end
+    if not window then return false, PendingSetupInstructions(true) end
     if not window[field] then return false, "This native meter menu is not available yet." end
     local instructions = {
         type = "Click this Blizzard meter's title dropdown to choose its type.",
@@ -783,6 +807,22 @@ local function NativeWindowForSlot(row, column)
     end
 end
 
+-- Read the current docked assignment only when it represents this editor slot.
+function FluxBlizzardMeter:GetPaneDisplay(layoutId, row, column, requestedType)
+    if not isEmbedded or explicitlyHidden or pendingCleanup or not layoutId
+        or not currentLayoutConfig or currentLayoutConfig.id ~= layoutId then return end
+    local slots = row == "top" and currentLayoutConfig.topSlots or currentLayoutConfig.bottomSlots
+    local slot = slots and slots[column]
+    if not slot or SlotToDamageMeterType(slot) ~= requestedType then return end
+    for _, pane in ipairs(embedPaneLayouts) do
+        if pane.row == row and pane.column == column then
+            if pane.requestedType == requestedType then return true, pane.actualType end
+            return
+        end
+    end
+    return false, nil, GetNativeWindowSettings() ~= nil
+end
+
 local function NativeMenuWindow()
     local root = GetDamageMeterFrame()
     return (embedPaneLayouts[1] and embedPaneLayouts[1].window)
@@ -824,9 +864,10 @@ function FluxBlizzardMeter:SelectNativeType(row, column, meterType)
     if not slot or slot.kind == "plugin" then return false, "Select a Blizzard meter window first." end
     if not PlainNumber(meterType) then return false, "Invalid Blizzard meter type." end
     local window = NativeWindowForSlot(row, column)
-    if not window then return self:OpenNativeMenu(row, column, "settings") end
-    local actual = window.GetDamageMeterType and window:GetDamageMeterType()
+    local actual = window and window.GetDamageMeterType and window:GetDamageMeterType()
     if PlainNumber(actual) and actual == meterType then return true end
+    if GetNativeWindowSettings() then return true, nil, true end
+    if not window then return true end -- The layout keeps the request until a native window is available.
     if not FindNativeType(window.DamageMeterTypeDropdown, meterType) then
         return false, "Check Blizzard's title dropdown for the requested meter type."
     end
@@ -838,6 +879,7 @@ end
 function FluxBlizzardMeter:ApplyRequestedTypes()
     if InCombatLockdown() then return false, "Meter layout choices are available outside combat." end
     if not isEmbedded or pendingCleanup or not self:IsAvailable() or not currentLayoutConfig then return false, "Open the Meter tab first." end
+    if #missingNativeTypes > 0 and GetNativeWindowSettings() then return true end
     for _, row in ipairs({ "top", "bottom" }) do
         local slots = row == "top" and currentLayoutConfig.topSlots or currentLayoutConfig.bottomSlots
         for column, slot in ipairs(slots or {}) do
@@ -961,7 +1003,11 @@ end
 LayoutMeterGrid = function(parentFrame, layoutConfig)
     if not parentFrame or not layoutConfig or not isEmbedded then return end
     if not FluxBlizzardMeter:IsAvailable() then return end
-    if IsNativeMeterRestricted() then RequestGeometryRepair(); return end
+    if IsNativeMeterRestricted() then
+        nativeLayoutPending = true
+        RequestGeometryRepair()
+        return
+    end
 
     local dmFrame = GetDamageMeterFrame()
     if not dmFrame then return end
@@ -970,22 +1016,30 @@ LayoutMeterGrid = function(parentFrame, layoutConfig)
     nativeLayoutPending = false
     local previous = geometryApplying; geometryApplying = true
     local hostParent = embeddedParentFrame or parentFrame
-    local _, frameW, frameH = EmbedReferenceSize(hostParent)
+    local reference, frameW, frameH = EmbedReferenceSize(hostParent)
+    local skin = FluxMeterSkin
+    local pixel, gridLeft, gridTop
+    if skin and skin.GetGridPixelCoordinates then
+        pixel, gridLeft, gridTop = skin:GetGridPixelCoordinates(reference)
+    end
     ApplyRootScaleAndSize(hostParent)
     parentFrame = dmFrame
 
-    local nativeCount, threatCount = 0, 0
+    local nativePanes, threatPane = {}, nil
     local threatAvailable = FluxThreatMeter and FluxThreatMeter.IsAvailable and FluxThreatMeter:IsAvailable()
     local function takeSlots(list)
         local out = {}
-        for i = 1, math.min(3, #(list or {})) do
-            local slot = list[i]
+        for column = 1, math.min(3, #(list or {})) do
+            local slot = list[column]
             if type(slot) == "table" and slot.kind == "plugin" then
-                if slot.plugin == FLUX_THREAT_PLUGIN and threatAvailable and threatCount == 0 then
-                    out[#out + 1] = slot; threatCount = 1
+                if slot.plugin == FLUX_THREAT_PLUGIN and threatAvailable and not threatPane then
+                    threatPane = { column = column }
+                    out[#out + 1] = threatPane
                 end
-            elseif nativeCount < BLIZZARD_MAX_PANES then
-                out[#out + 1] = slot; nativeCount = nativeCount + 1
+            elseif #nativePanes < BLIZZARD_MAX_PANES then
+                local pane = { column = column, requestedType = SlotToDamageMeterType(slot), setupRequired = false }
+                out[#out + 1] = pane
+                nativePanes[#nativePanes + 1] = pane
             end
         end
         return out
@@ -993,150 +1047,150 @@ LayoutMeterGrid = function(parentFrame, layoutConfig)
     local topSlots = takeSlots(layoutConfig.topSlots)
     local bottomSlots = takeSlots(layoutConfig.bottomSlots)
     if #(layoutConfig.topSlots or {}) + #(layoutConfig.bottomSlots or {}) == 0 then
-        topSlots = DefaultLayoutConfig().topSlots
-        nativeCount = #topSlots
+        topSlots = takeSlots(DefaultLayoutConfig().topSlots)
     end
     embeddedNativePaneCount = 0
-    embeddedThreatSelected = threatCount > 0
-    local threatFrame
-    if embeddedThreatSelected then
-        threatFrame = FluxThreatMeter:GetFrame()
+    embeddedThreatSelected = threatPane ~= nil
+    if threatPane then
+        local threatFrame = FluxThreatMeter:GetFrame()
         if not threatFrame or threatEmbeddedParent ~= hostParent then
             threatFrame = FluxThreatMeter:Embed(hostParent, METER_SCALE)
             threatEmbeddedParent = threatFrame and hostParent or nil
         end
+        threatPane.window = threatFrame
     elseif FluxThreatMeter then FluxThreatMeter:Hide() end
 
-    local topRowFrac = tonumber(layoutConfig.topRowFrac) or 0.60
-    if topRowFrac < 0.25 then topRowFrac = 0.25 end
-    if topRowFrac > 0.75 then topRowFrac = 0.75 end
-
-    local hasBottomRow = #bottomSlots > 0
-    local topPad = EMBED_TOP_PAD
-    local topRowBotOff = 0
-    local botRowTopOff = 0
-    if hasBottomRow then
-        local usable = math.max(40, frameH - topPad - EMBED_ROW_GAP)
-        local topH = usable * topRowFrac
-        topRowBotOff = frameH - (topPad + topH)
-        botRowTopOff = topPad + topH + EMBED_ROW_GAP
-    end
-
-    local windows = nativeCount > 0 and EnsureNSessionWindows(nativeCount) or {}
+    local windows = #nativePanes > 0 and CollectSessionWindows(dmFrame) or {}
     InstallNativeLayoutHooks(dmFrame)
-    HideSetupNotices()
 
-    -- Reserve every exact match before assigning setup panes. An unmatched early
+    -- Reserve every exact match before assigning alternate views. An unmatched early
     -- slot must not take a Healing/Damage window needed by a later slot.
-    local assignments, reserved = {}, {}
-    local slotIndex = 0
-    for _, slots in ipairs({ topSlots, bottomSlots }) do
-        for _, slot in ipairs(slots) do
-            if not (type(slot) == "table" and slot.kind == "plugin") then
-                slotIndex = slotIndex + 1
-                local wantedType = SlotToDamageMeterType(slot)
-                for _, candidate in ipairs(windows) do
-                    local actual = candidate.GetDamageMeterType and candidate:GetDamageMeterType()
-                    if not reserved[candidate] and PlainNumber(actual) and actual == wantedType then
-                        assignments[slotIndex] = { window = candidate, matched = true }
-                        reserved[candidate] = true
-                        break
-                    end
-                end
+    local reserved, actualTypes = {}, {}
+    for _, window in ipairs(windows) do
+        local actual = window.GetDamageMeterType and window:GetDamageMeterType()
+        if PlainNumber(actual) then actualTypes[window] = actual end
+    end
+    for _, pane in ipairs(nativePanes) do
+        for _, candidate in ipairs(windows) do
+            if not reserved[candidate] and actualTypes[candidate] == pane.requestedType then
+                pane.window = candidate
+                reserved[candidate] = true
+                break
             end
         end
     end
-    for i = 1, nativeCount do
-        if not assignments[i] then
+    wipe(missingNativeTypes)
+    missingNativeWindows = 0
+    for _, pane in ipairs(nativePanes) do
+        if not pane.window then
             for _, candidate in ipairs(windows) do
                 if not reserved[candidate] then
-                    assignments[i] = { window = candidate }
+                    pane.window, pane.setupRequired = candidate, true
                     reserved[candidate] = true
                     break
                 end
             end
+            missingNativeTypes[#missingNativeTypes + 1] = pane.requestedType
+            if not pane.window then missingNativeWindows = missingNativeWindows + 1 end
         end
     end
 
     wipe(embedPaneLayouts)
     wipe(selectedNativeWindows)
-    wipe(missingNativeTypes)
-    local outerLeft = -1
-    local outerRight = 1
-    local idx = 1
-    local nativeSlotIndex = 0
+    local outer = FluxWindowFrame and FluxWindowFrame.frame
+    local perimeterInset = outer and reference == outer and outer.FluxBorderFrame and 0 or nil
+    local outerLeft, outerRight = perimeterInset or -1, perimeterInset or 1
 
-    local function PositionRow(slots, colFracs, topOff, botOff, bottom)
-        local n = #slots
-        if n == 0 then return end
+    local function VisibleRow(panes, colFracs, legacyLeft)
+        local n = #panes
         if n == 2 and (not colFracs or #colFracs ~= n) then
-            local left = layoutConfig.leftColFracTop or layoutConfig.leftColFracBottom or .45
-            left = (bottom and layoutConfig.leftColFracBottom or layoutConfig.leftColFracTop) or left
+            local left = legacyLeft or layoutConfig.leftColFracTop or layoutConfig.leftColFracBottom or .45
             colFracs = { left, 1 - left }
         end
         colFracs = NormalizeColFracs(colFracs, n)
-        local cum = 0
-        for i = 1, n do
-            local slot = slots[i]
-            local isThreat = type(slot) == "table" and slot.kind == "plugin" and slot.plugin == FLUX_THREAT_PLUGIN
-            local win = isThreat and threatFrame or nil
-            local wantedType = not isThreat and SlotToDamageMeterType(slot) or nil
-            local needsSetup = false
-            if not isThreat then
-                nativeSlotIndex = nativeSlotIndex + 1
-                local assignment = assignments[nativeSlotIndex]
-                win = assignment and assignment.window
-                needsSetup = not (assignment and assignment.matched)
-                if win then selectedNativeWindows[win] = true end
-                if needsSetup then missingNativeTypes[#missingNativeTypes + 1] = wantedType end
+        local visible, total = {}, 0
+        -- Keep the saved columns and their relative weights. Only visible panes fill the canvas.
+        for i, pane in ipairs(panes) do
+            if pane.window then
+                pane.weight = colFracs[i]
+                total = total + pane.weight
+                visible[#visible + 1] = pane
             end
-            local leftOff = outerLeft + (frameW * cum)
-            cum = cum + colFracs[i]
+        end
+        return visible, #visible == n and 1 or total
+    end
+
+    local topPanes, topWidth = VisibleRow(topSlots, layoutConfig.topColFracs, layoutConfig.leftColFracTop)
+    local bottomPanes, bottomWidth = VisibleRow(bottomSlots, layoutConfig.bottomColFracs, layoutConfig.leftColFracBottom)
+    local topPad = EMBED_TOP_PAD
+    local topRowBotOff, botRowTopOff = 0, topPad
+    -- Keep an authored empty top row, and collapse a requested row with no available panes.
+    if #bottomPanes > 0 and (#topPanes > 0 or #topSlots == 0) then
+        local topRowFrac = math.max(.25, math.min(.75, tonumber(layoutConfig.topRowFrac) or .60))
+        local usable = math.max(40, frameH - topPad - EMBED_ROW_GAP)
+        local divider = topPad + usable * topRowFrac
+        if pixel then divider = -skin:SnapGridOffset(-divider, pixel, gridTop) end
+        topRowBotOff = frameH - divider
+        botRowTopOff = divider + EMBED_ROW_GAP
+    end
+
+    local function PositionRow(panes, total, topOff, botOff, row)
+        local gapAbove = row == "bottom" and #topPanes > 0 and (EMBED_ROW_GAP - PANE_HEADER_HEIGHT) or nil
+        local hasBelow = row == "top" and #bottomPanes > 0
+        local topInset = perimeterInset and topOff == topPad and (topOff - PANE_HEADER_HEIGHT) or nil
+        local splitX = outerLeft
+        local cum = 0
+        for i, pane in ipairs(panes) do
+            local win = pane.window
+            local leftOff = splitX
+            cum = cum + pane.weight / total
             local rightOff
-            if i == n then
+            if i == #panes then
                 rightOff = outerRight
             else
-                local splitX = outerLeft + (frameW * cum)
-                rightOff = -(frameW - splitX)
+                splitX = outerLeft + (frameW * cum)
+                if pixel then splitX = skin:SnapGridOffset(splitX, pixel, gridLeft) end
+                rightOff = splitX - frameW
             end
-            if win then
-                -- Details places its body frame below a separate 14-pixel title.
-                -- Native/owned panes include that header; convert once to canvas units.
-                local canvasLeft, canvasRight = leftOff / METER_SCALE, rightOff / METER_SCALE
-                local canvasTop, canvasBottom = (topOff - PANE_HEADER_HEIGHT) / METER_SCALE, botOff / METER_SCALE
-                if isThreat then
-                    -- Owned pane remains a Content child; root-hidden native policy cannot hide it.
-                    win:ClearAllPoints()
-                    win:SetPoint("TOPLEFT", parentFrame, "TOPLEFT", canvasLeft, -canvasTop)
-                    win:SetPoint("BOTTOMRIGHT", parentFrame, "BOTTOMRIGHT", canvasRight, canvasBottom)
-                    if FluxThreatMeter.RefreshLayout then FluxThreatMeter:RefreshLayout() end
-                else
-                    ConfigureSessionWindowChrome(win)
-                    PositionSessionWindowGrid(win, parentFrame, canvasLeft, canvasRight, canvasTop, canvasBottom)
-                    embedPaneLayouts[idx] = {
-                        left = canvasLeft, right = canvasRight, top = canvasTop, bot = canvasBottom,
-                        window = win, requestedType = wantedType, setupRequired = needsSetup,
-                        row = bottom and "bottom" or "top", column = i,
-                    }
-                    idx = idx + 1
-                end
+            -- Details places its body frame below a separate 14-pixel title.
+            -- Native panes and Threat include that header; convert once to canvas units.
+            local canvasLeft, canvasRight = leftOff / METER_SCALE, rightOff / METER_SCALE
+            local canvasTop, canvasBottom = (topOff - PANE_HEADER_HEIGHT) / METER_SCALE, botOff / METER_SCALE
+            if pane == threatPane then
+                -- Threat remains a Content child and follows the Meter tab.
+                win:ClearAllPoints()
+                win:SetPoint("TOPLEFT", parentFrame, "TOPLEFT", canvasLeft, -canvasTop)
+                win:SetPoint("BOTTOMRIGHT", parentFrame, "BOTTOMRIGHT", canvasRight, canvasBottom)
+                if FluxThreatMeter.RefreshLayout then FluxThreatMeter:RefreshLayout() end
+            else
+                selectedNativeWindows[win] = true
+                ConfigureSessionWindowChrome(win)
+                PositionSessionWindowGrid(win, parentFrame, canvasLeft, canvasRight, canvasTop, canvasBottom)
+                embedPaneLayouts[#embedPaneLayouts + 1] = {
+                    left = canvasLeft, right = canvasRight, top = canvasTop, bot = canvasBottom,
+                    window = win, requestedType = pane.requestedType, setupRequired = pane.setupRequired,
+                    actualType = actualTypes[win],
+                    row = row, column = pane.column,
+                }
             end
-            if needsSetup then
-                ShowSetupNotice(nativeSlotIndex, dmFrame, win, slot,
-                    leftOff / METER_SCALE, rightOff / METER_SCALE,
-                    (topOff - PANE_HEADER_HEIGHT) / METER_SCALE, botOff / METER_SCALE,
-                    bottom and "bottom" or "top", i)
+            if skin and skin.SetPaneNeighbors then
+                skin:SetPaneNeighbors(win, i > 1, i < #panes, gapAbove, hasBelow, perimeterInset, topInset)
             end
         end
     end
 
-    PositionRow(topSlots, layoutConfig.topColFracs, topPad, topRowBotOff, false)
-    PositionRow(bottomSlots, layoutConfig.bottomColFracs, botRowTopOff, 0, true)
-    embeddedNativePaneCount = idx - 1
+    PositionRow(topPanes, topWidth, topPad, topRowBotOff, "top")
+    PositionRow(bottomPanes, bottomWidth, botRowTopOff, 0, "bottom")
+    embeddedNativePaneCount = #embedPaneLayouts
+    if perimeterInset and FluxWindowFrame.SetMeterPerimeterLayer then
+        FluxWindowFrame:SetMeterPerimeterLayer(embeddedNativePaneCount > 0 and dmFrame or nil)
+    end
     HideUnusedNativeWindows(dmFrame)
-    local notice = table.concat(missingNativeTypes, ", ")
+    local notice = #missingNativeTypes > 0
+        and (missingNativeWindows .. ":" .. table.concat(missingNativeTypes, ",")) or ""
     if notice ~= "" and notice ~= lastConfigurationNotice then
-        print("|cff00ffff[FluxUI]|r Select the requested types using the visible Blizzard meter title menus. Missing windows need adding through Blizzard's settings menu. /fbm status lists the missing views.")
+        local instructions = PendingSetupInstructions(missingNativeWindows > 0)
+        print("|cff00ffff[FluxUI]|r " .. instructions .. " /fbm status lists the pending types.")
     end
     lastConfigurationNotice = notice
     ShowEmbeddedRoot(dmFrame)
@@ -1349,9 +1403,6 @@ function FluxBlizzardMeter:SyncGeometryFromLayout(layout)
         if layout.topRowFrac then
             currentLayoutConfig.topRowFrac = layout.topRowFrac
         end
-        -- Keep slot lists in sync if the editor changed them
-        if layout.topSlots then currentLayoutConfig.topSlots = layout.topSlots end
-        if layout.bottomSlots then currentLayoutConfig.bottomSlots = layout.bottomSlots end
     else
         currentLayoutConfig = ResolveLayoutConfig(layout)
     end
@@ -1395,8 +1446,10 @@ function FluxBlizzardMeter:GetLayoutStatus()
             requestedDamageMeterType = pane.requestedType, setupRequired = pane.setupRequired }
     end
     return { configurationRequired = #missing > 0, missingTypes = missing,
+        missingNativeWindows = missingNativeWindows,
+        setupOnStartup = #missing > 0 and GetNativeWindowSettings() ~= nil,
         visibleNativePanes = embeddedNativePaneCount or 0, nativeSettingsOwnedByBlizzard = true,
-        setupPanes = setupNoticeCount,
+        setupPanes = 0,
         sessionChoices = sessions, perFightSetupRequired = nonCurrent > 0,
         unavailableSessionChoices = unavailable }
 end
@@ -1465,12 +1518,13 @@ end
 
 --- Hide the embedded damage meter.
 function FluxBlizzardMeter:Hide()
+    if FluxWindowFrame and FluxWindowFrame.SetMeterPerimeterLayer then FluxWindowFrame:SetMeterPerimeterLayer() end
     pendingUserLayoutApply = false
     pendingRootShow = false
     -- Tab onHide runs before GetActiveTab changes; native callbacks must honor it.
     explicitlyHidden = true
     CancelGeometryRepair()
-    if FluxThreatMeter then FluxThreatMeter:Hide() end
+    SyncThreatVisibility()
     if IsDetailsAddonLoaded() and FluxMeterSkin and FluxMeterSkin.ReleaseAllNative then
         FluxMeterSkin:ReleaseAllNative()
         wipe(skinnedWindows)
@@ -1528,14 +1582,10 @@ end
 
 --- Clean up and reset the damage meter to normal state
 function FluxBlizzardMeter:Cleanup()
+    if FluxWindowFrame and FluxWindowFrame.SetMeterPerimeterLayer then FluxWindowFrame:SetMeterPerimeterLayer() end
     pendingUserLayoutApply = false
     pendingRootShow = false
     CancelGeometryRepair()
-    HideSetupNotices()
-    for _, notice in pairs(setupNotices) do
-        if notice.skinned and FluxMeterSkin and FluxMeterSkin.ReleaseWindow then FluxMeterSkin:ReleaseWindow(notice) end
-        notice.skinned = false
-    end
     nativeLayoutPending = false
     pendingEmbed = nil
     pendingNativeEnable = false
@@ -1563,6 +1613,7 @@ function FluxBlizzardMeter:Cleanup()
     wipe(embedPaneLayouts)
     wipe(selectedNativeWindows)
     wipe(missingNativeTypes)
+    missingNativeWindows = 0
     lastConfigurationNotice = ""
     
     local dmFrame = GetDamageMeterFrame()
@@ -1703,8 +1754,13 @@ local startupFrame = CreateFrame("Frame")
 startupFrame:RegisterEvent("ADDON_LOADED")
 startupFrame:RegisterEvent("VARIABLES_LOADED")
 startupFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+startupFrame:RegisterEvent("PLAYER_LOGOUT")
 
 startupFrame:SetScript("OnEvent", function(self, event, arg1)
+    if event == "PLAYER_LOGOUT" then
+        SaveNativeLayoutForStartup()
+        return
+    end
     InstallNativeVisibility()
     -- IsAvailable is false when Details is loaded or Blizzard_DamageMeter is absent.
     if not FluxBlizzardMeter:IsAvailable() then
@@ -1753,9 +1809,15 @@ SlashCmdList["FLUXBLIZZMETER"] = function(msg)
                 labels[#labels + 1] = FluxMeterLayout and FluxMeterLayout.SlotShortLabel
                     and FluxMeterLayout.SlotShortLabel(slot) or tostring(meterType)
             end
-            print("|cff00ffff[FluxUI]|r Requested views needing native setup: " .. table.concat(labels, ", ") .. ". Use the visible meter menus; the layout updates after selection.")
+            print("|cff00ffff[FluxUI]|r Requested views needing native setup: " .. table.concat(labels, ", ") .. ".")
+            if status.setupOnStartup then
+                print("  " .. PendingSetupInstructions(false))
+            else
+                if status.missingNativeWindows > 0 then print("  " .. NewWindowInstructions()) end
+                print("  Choose the requested types in the Blizzard meter title menus.")
+            end
         else
-            print("|cff00ffff[FluxUI]|r Requested meter windows are available.")
+            print("|cff00ffff[FluxUI]|r Displayed meter windows are configured.")
         end
         for _, choice in ipairs(status.sessionChoices) do
             local label = "Native pane " .. choice.pane
@@ -1769,7 +1831,7 @@ SlashCmdList["FLUXBLIZZMETER"] = function(msg)
         if status.perFightSetupRequired then
             -- Native Current rolls over each fight without erasing Overall/history.
             -- Its own menu must select it; addon-issued Lua setters taint refreshes.
-            print("  Select a FluxUI layout to default its panes to Current, or select Current in Blizzard's session menu. Automatic Reset applies to new instances.")
+            print("  To track each fight, select Current in Blizzard's session menu. Automatic Reset applies to new instances.")
         end
         print("  Row size, spacing, class colors, icons and combat-session choices use Blizzard's settings.")
     elseif msg == "currenttest" then

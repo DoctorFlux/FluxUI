@@ -19,7 +19,7 @@ function Register.AddTab()
             R.UI.Show(tab)
         else
             -- Fallback text.
-            local text = tab.content:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+            local text = (_G.FluxThemeText or tab.content.CreateFontString)(tab.content, nil, "OVERLAY", "GameFontNormal")
             text:SetPoint("CENTER", tab.content, "CENTER")
             text:SetText("Respec\n(Not Initialized)")
             text:SetTextColor(1, 0.5, 0.2, 1)

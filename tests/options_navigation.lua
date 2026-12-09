@@ -38,6 +38,22 @@ local function exercise(client)
     for _,name in ipairs(files)do run("AddonOptions/"..name..".lua")end
     for _,f in ipairs(frames)do if f.OnEvent then f.OnEvent(f,"ADDON_LOADED","_FluxUI")end end
     local minimap = env.FluxOptions:ResolveModuleOptions("fluxwindow").args
+    local nativeMeter = client == "live" or client == "forever"
+    env.FluxMeterLayout = {
+        HasMeterBackend = function() return nativeMeter end,
+        IsBlizzardBackend = function() return nativeMeter end,
+        HasStandaloneThreat = function() return client == "forever" end,
+    }
+    if nativeMeter then
+        local description = minimap.meterDesc.name()
+        check(not minimap.meterDesc.hidden() and description:find("up to three native Blizzard meter panes", 1, true),
+            client .. ": registered Meter description explains native pane capacity")
+        check((description:find("one independent FluxUI Threat pane", 1, true) ~= nil) == (client == "forever"),
+            client .. ": registered Meter description identifies independent FluxUI Threat where supported")
+    else
+        check(minimap.meterDesc.hidden(), client .. ": Meter description stays hidden without a backend")
+    end
+    env.FluxMeterLayout = nil
     for _, retired in ipairs({"minimapEmbeddedColumns", "minimapEmbeddedScale", "minimapSideColumns", "minimapSideMoveFrames"}) do
         check(minimap[retired] == nil, client .. ": automatic layout removes manual control " .. retired)
     end
@@ -353,6 +369,12 @@ local function exercise(client)
     combat=false;launch.func()
     check(not launch.disabled()and launches==1,client..": settings launcher resumes outside combat")
     check(ns.FluxOptionsCatalog.HelpText("on the Layout tab; General -> Settings scope")=="in HUD > Layout; Settings > Settings scope",client..": displayed help follows moved settings")
+    local locale = ns.FluxOptionsLocale
+    local focusTargetSize = locale.UF_FOCUS_TARGET_SIZE
+    locale.UF_FOCUS_TARGET_SIZE = "Use 100% on the Layout tab"
+    check(ns.FluxOptionsCatalog.HelpText("The focus target bar matches the focus frame size. Layout tab -> Sizing")
+        == "Use 100% in HUD > Layout HUD > Layout > Sizing", client .. ": help text uses current locale and ordered navigation rules")
+    locale.UF_FOCUS_TARGET_SIZE = focusTargetSize
 end
 for _,client in ipairs({"live","forever","classic","classic_era","classic_anniversary"})do exercise(client)end
 if os.getenv("FLUX_OPTIONS_NAVIGATION_REPORT")then

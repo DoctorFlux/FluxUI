@@ -1,6 +1,6 @@
 -- Production layout/backend replay; native UI, skin and owned threat APIs are mocked.
 -- This does not certify native rendering, secret values, combat taint or FPS.
--- Optional args: alternate backend, layout and FluxWindowFrame source paths.
+-- Optional args: alternate backend, layout, and FluxWindowFrame source paths.
 local meterSource = arg[1] or "Battlezonemap/FluxBlizzardMeter.lua"
 local layoutSource = arg[2] or "Battlezonemap/FluxMeterLayout.lua"
 local windowSource = arg[3] or "Battlezonemap/FluxWindowFrame.lua"
@@ -17,6 +17,10 @@ local THREAT = "DETAILS_PLUGIN_FLUX_THREAT"
 local function threat() return { kind = "plugin", plugin = THREAT } end
 local function native(id) return { kind = "blizzard", damageMeterType = id or 0 } end
 local function isThreat(slot) return slot and slot.kind == "plugin" and slot.plugin == THREAT end
+local function paneNeighbors(skin, pane, left, right, above, below)
+    local call = pane and skin.neighbors[pane]
+    return call and call[1] == left and call[2] == right and call[3] == above and call[4] == below
+end
 local function counts(lay)
     local n, t = 0, 0
     for _, row in ipairs({ lay.topSlots, lay.bottomSlots }) do
@@ -37,7 +41,10 @@ local function boot(available, gamepad, saved)
     e.C_AddOns = { IsAddOnLoaded = function(name) return name == "Details" and s.details end,
         DoesAddOnExist = function(name) return name == "Blizzard_DamageMeter" and s.available end }
     e._FluxUI_CharSavedVars = saved or {}
-    local skin = { windows = {}, resources = 0, entries = 0, release = 0 }
+    local skin = { windows = {}, neighbors = {}, resources = 0, entries = 0, release = 0 }
+    function skin:SetPaneNeighbors(pane, left, right, above, below, perimeter, topInset)
+        self.neighbors[pane] = { left, right, above, below, perimeter, topInset }
+    end
     function skin:ApplyToWindow(win, scale)
         if not self.windows[win] then self.resources = self.resources + 1 end
         self.windows[win] = (self.windows[win] or 0) + 1; self.scale = scale
@@ -94,15 +101,28 @@ end
 check(catalogThreat == 1, "native catalog includes the available owned threat provider once")
 check(lib.SlotShortLabel(threat()) == "Threat", "existing threat plugin identity keeps its label")
 
+local function hasNativeType(row, column, meterType)
+    for _, group in ipairs(lib.GetPickerGroups(row, column)) do
+        for _, item in ipairs(group.items or {}) do
+            if item.nativeType == meterType then return true end
+        end
+    end
+    return false
+end
+lib.ApplyBuiltin(7)
+check(hasNativeType("top", 1, 6), "the Threat slot offers supported Blizzard types when replacing it fits the native capacity")
+
 lib.ApplyBuiltin(1); lib.SetTopColCount(2); lib.SetBottomColCount(2)
 local edited = lib.GetWorkingLayout(); local n, t = counts(edited)
 check(n == 3 and t == 1 and isThreat(edited.bottomSlots[2]), "editor makes the added fourth slot owned threat")
 check(not lib.CanSetTopColCount(3) and not lib.CanSetBottomColCount(3), "editor refuses five total slots")
+check(not hasNativeType("bottom", 2, 6), "the picker preserves the native limit when three Blizzard panes accompany Threat")
 check(lib.SetSlot("bottom", 2, native(0)) == false and isThreat(lib.GetWorkingLayout().bottomSlots[2]),
     "editor refuses replacing the fourth owned pane with a fourth native pane")
+lib.SetSlot("top", 1, native(6))
 lib.SetSlot("top", 1, threat()); edited = lib.GetWorkingLayout(); n, t = counts(edited)
-check(n == 3 and t == 1 and isThreat(edited.topSlots[1]) and not isThreat(edited.bottomSlots[2]),
-    "moving the unique threat slot preserves three native panes")
+check(n == 3 and t == 1 and isThreat(edited.topSlots[1]) and edited.bottomSlots[2].damageMeterType == 6,
+    "moving the unique threat slot swaps the displaced Dispels request into its old position")
 local saved = lib.SaveWorkingAsNew("Four panes")
 check(saved.id == "user:1" and #e._FluxUI_CharSavedVars.fluxWindowBlizzardMeterLayouts == 1,
     "custom layouts retain the existing Blizzard saved root")
@@ -132,10 +152,16 @@ check(s.windows[1].sessionType == e.Enum.DamageMeterSessionType.Current and s.wi
 local tp = pane and pane.points[1] or {}; local tb = pane and pane.points[2] or {}
 check(tp[1] == "TOPLEFT" and tp[2] == s.dm and near(tp[4], -1.25) and near(tp[5], -7.5),
     "owned top-left converts the Details body inset and separate title into native coordinates")
-check(tb[1] == "BOTTOMRIGHT" and tb[2] == s.dm and near(tb[4], -207.5) and near(tb[5], 137),
+check(tb[1] == "BOTTOMRIGHT" and tb[2] == s.dm and near(tb[4], -207.5) and near(tb[5], 135.5),
     "owned top-right pane uses the Details fractional width and body-row height")
 check(near(s.windows[1].points[1][4], 167.5) and near(s.windows[3].points[1][4], 167.5),
     "native panes start after the owned column at coherent scale")
+check(paneNeighbors(skin, pane, false, true, nil, true)
+    and paneNeighbors(skin, s.windows[1], true, false, nil, true)
+    and paneNeighbors(skin, s.windows[2], false, true, 0, false)
+    and paneNeighbors(skin, s.windows[3], true, false, 0, false)
+    and skin.neighbors[s.windows[1].sourceWindow] == nil,
+    "displayed Threat and native grid panes receive exact row and column neighbors, while drilldowns remain independent")
 check(s.nativeMethodsIntact() and s.policyWrites == 0, "integration preserves native methods and visibility ownership")
 check(skin.windows[s.windows[1]] > 0 and skin.windows[s.windows[1].sourceWindow] > 0
     and near(skin.scale, .8) and near(skin.entryScale, .8), "native window and entry skin runs at accepted scale")
@@ -155,6 +181,7 @@ check(skin.localTint, "entry skin follows existing green local-player paint")
 
 lay = lib.ApplyBuiltin(9); meter:Embed(s.host, lay)
 check(not s.dm:IsShown() and pane and pane:IsVisible(), "threat-only layout hides native root but keeps the owned pane visible")
+check(paneNeighbors(skin, pane, false, false, nil, false), "moving to a Threat-only layout restores its outer edges")
 check(pane and near(pane.points[1][4], -1.25) and near(pane.points[1][5], -7.5)
     and near(pane.points[2][4], 1.25) and pane.points[2][5] == 0,
     "threat-only pane retains the Details single-body bounds and title offset")
@@ -307,6 +334,121 @@ check(not qe.FluxBlizzardMeter:Embed(qs.host, qe.FluxMeterLayout.ApplyBuiltin(1)
     "first combat embed defers feature enable with its existing layout request")
 qs.combat = false; qs.event("PLAYER_REGEN_ENABLED")
 check(qe.FluxBlizzardMeter:IsEmbedded() and qc.writes == 1, "deferred first embed enables on combat exit")
+
+for _, gamepad in ipairs({false, true}) do
+    local env, state, threatPane = boot(true, gamepad)
+    local backend, layouts = env.FluxBlizzardMeter, env.FluxMeterLayout
+    table.remove(state.windows):Hide()
+    local T, sessions = env.Enum.DamageMeterType, env.Enum.DamageMeterSessionType
+    state.windows[1].sessionType = sessions.Overall
+    env.FluxMeterReadout = setmetatable({}, {
+        __index = function() error("docking consulted the retired FluxUI readout") end,
+    })
+    env.C_DamageMeter.GetCombatSessionFromType = function()
+        error("docking read Blizzard's combat data")
+    end
+    local layout = {id = "fresh", topSlots = {threat(), native(T.DamageDone)}, bottomSlots = {native(T.HealingDone)}}
+    env._FluxUI_CharSavedVars.fluxWindowActiveTab = 2
+    function env.FluxWindowFrame:GetMeterLayoutConfig() return layout end
+    state.event("VARIABLES_LOADED"); state.event("PLAYER_ENTERING_WORLD"); state.drain()
+    local status = backend:GetLayoutStatus()
+    check(status.missingNativeWindows == 1 and status.missingTypes[1] == T.HealingDone
+        and backend:GetPaneDisplay(layout.id, "bottom", 1, T.HealingDone) == false,
+        "first login reports the missing Healing window and keeps its saved slot")
+    local damageShown, damageType = backend:GetPaneDisplay(layout.id, "top", 2, T.DamageDone)
+    check(damageShown and damageType == T.DamageDone and state.windows[1]:IsVisible()
+        and state.windows[1].sessionType == sessions.Overall and threatPane:GetFrame():IsVisible(),
+        "the primary Damage pane stays native with its saved session alongside Threat")
+    local ok, reason = backend:OpenNativeMenu("bottom", 1, "settings")
+    check(not ok and reason:find("New Window", 1, true), "missing pane points to the native New Window control")
+    check(#state.windows == 1 and state.typeCalls == 0 and state.sessionCalls == 0,
+        "restored startup does not create or configure a Blizzard window")
+
+    -- Native clicks call the original owner first and then dispatch its post-hook.
+    local function nativeClick(method, ...)
+        state.dm[method](state.dm, ...)
+        for _, hook in ipairs(state.hooks[state.dm][method]) do hook(state.dm, ...) end
+        state.drain()
+    end
+    nativeClick("ShowNewSecondarySessionWindow")
+    status = backend:GetLayoutStatus()
+    check(status.missingNativeWindows == 0 and status.missingTypes[1] == T.HealingDone
+        and status.sessionChoices[2].damageMeterType == T.DamageDone,
+        "native creation docks the new window and leaves the Healing type pending")
+    nativeClick("SetSessionWindowDamageMeterType", state.windows[2], T.HealingDone)
+    local shown, actual = backend:GetPaneDisplay(layout.id, "bottom", 1, T.HealingDone)
+    check(shown and actual == T.HealingDone and state.windows[2]:IsVisible()
+        and not backend:GetLayoutStatus().configurationRequired,
+        "the native Healing selection fills the saved slot through the existing layout hook")
+    state.activeTab = "Map"; backend:Hide()
+    state.activeTab = "Meter"; backend:Show(); state.drain()
+    check(state.windows[2]:IsVisible() and #state.windows == 2 and state.typeCalls == 1 and state.sessionCalls == 0,
+        "tab reopen redocks both native windows with their selected types and sessions")
+    backend:Cleanup()
+    state.event("PLAYER_ENTERING_WORLD"); state.drain()
+    check(state.windows[2]:IsVisible() and not backend:GetLayoutStatus().configurationRequired,
+        "startup redocks the already-configured native windows without requiring setup again")
+
+    layout = layouts.ApplyBuiltin(8)
+    backend:Embed(state.host, layout); state.drain()
+    status = backend:GetLayoutStatus()
+    check(status.missingNativeWindows == 1 and status.missingTypes[1] == T.Dispels
+        and status.visibleNativePanes == 2, "the four-pane preset keeps only native meter windows and Threat")
+    nativeClick("ShowNewSecondarySessionWindow")
+    nativeClick("SetSessionWindowDamageMeterType", state.windows[3], T.Dispels)
+    check(#state.windows == 3 and backend:GetLayoutStatus().visibleNativePanes == 3
+        and not backend:GetLayoutStatus().configurationRequired and threatPane:GetFrame():IsVisible(),
+        "three native meter windows dock alongside the independent Threat pane")
+end
+
+for _, gamepad in ipairs({false, true}) do
+    local env, state, threatPane, replaySkin = boot(true, gamepad)
+    local pixelFactor, scale, left, top = .64, 1.2, 234.271, 368.629
+    local pixelEnv = setmetatable({PixelUtil = {GetPixelToUIUnitFactor = function() return pixelFactor end}},
+        {__index = _G})
+    assert(loadfile("Battlezonemap/FluxMeterSkin.lua", "t", pixelEnv))()
+    replaySkin.GetGridPixelCoordinates = pixelEnv.FluxMeterSkin.GetGridPixelCoordinates
+    replaySkin.SnapGridOffset = pixelEnv.FluxMeterSkin.SnapGridOffset
+    local outer = env.CreateFrame()
+    outer.Content, outer.FluxBorderFrame = state.host, {}
+    function outer:GetWidth() return 405 end
+    function outer:GetHeight() return 270 end
+    function outer:GetLeft() return left end
+    function outer:GetTop() return top end
+    function outer:GetEffectiveScale() return scale end
+    env.FluxWindowFrame.frame = outer
+    function env.FluxWindowFrame:SetMeterPerimeterLayer(root) state.perimeterRoot = root end
+    local backend, layouts = env.FluxBlizzardMeter, env.FluxMeterLayout
+    state.windows[2].meterType = 2
+    backend:Embed(state.host, layouts.ApplyBuiltin(7))
+    local pane = threatPane:GetFrame()
+    local damage, healing = state.windows[1], state.windows[2]
+    local unit = pixelFactor / scale
+    local x = left + damage.points[1][4] * .8
+    local y = top - outer:GetHeight() + pane.points[2][5] * .8
+    check(near(x / unit, math.floor(x / unit + .5))
+        and near(pane.points[2][4] * .8 + outer:GetWidth(), damage.points[1][4] * .8),
+        "native and owned panes share a physical pixel at a fractional horizontal origin")
+    check(near(y / unit, math.floor(y / unit + .5)) and near(top + healing.points[1][5] * .8, y),
+        "the lower title starts at the shared row split without a two-unit gap")
+    check(replaySkin.neighbors[healing][5] == 0 and state.perimeterRoot == state.dm
+        and pane.points[1][4] == 0 and damage.points[2][4] == 0
+        and healing.points[1][4] == 0 and healing.points[2][4] == 0,
+        "the shell owns the perimeter and the native and owned bodies stay within its sides")
+    check(replaySkin.neighbors[pane][6] == 6 and replaySkin.neighbors[damage][6] == 6
+        and replaySkin.neighbors[healing][6] == nil,
+        "the upper divider extends above both title plates to the shell while the lower row uses its own join")
+
+    backend:SyncGeometryFromLayout({topColFracs = { .32, .68 }, topSlots = {native(0)}, bottomSlots = {}})
+    check(threatPane:GetFrame():IsVisible() and healing:IsVisible()
+        and not near(x, left + damage.points[1][4] * .8),
+        "a splitter request moves the existing panes without changing their layout slots")
+    backend:Embed(state.host, layouts.ApplyBuiltin(9))
+    check(state.perimeterRoot == nil, "a Threat-only preset restores the regular perimeter layer")
+    backend:Embed(state.host, layouts.ApplyBuiltin(7))
+    backend:Hide()
+    check(state.perimeterRoot == nil, "leaving Meter restores the regular perimeter layer")
+end
 
 print(string.format("native threat layout: %d checks, %d failures; nativeMax=%d ownedFrames=%d permanentEntryHooks=%d",
     checks, failures, #s.windows, owned:GetFrame() and 1 or 0, #s.hooks[s.windows[1]].InitEntry))

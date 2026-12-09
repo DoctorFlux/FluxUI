@@ -377,18 +377,17 @@ local function UnitFrameOf(healthBar)
 	return container and container.GetParent and container:GetParent()
 end
 
-local function SelectionShown(frame)
-	if not frame then
+local function SelectionFlag(frame, method)
+	if not frame[method] then
 		return false
 	end
-	local function On(method)
-		if not frame[method] then
-			return false
-		end
-		local ok, value = pcall(frame[method], frame)
-		return ok and NP.BoolTest(value, false)
-	end
-	return On("IsTarget") or On("IsFocus")
+	local ok, value = pcall(frame[method], frame)
+	return ok and NP.BoolTest(value, false)
+end
+
+local function SelectionShown(frame)
+	if not frame then return false end
+	return SelectionFlag(frame, "IsTarget") or SelectionFlag(frame, "IsFocus")
 end
 
 local function ShowTinted(region, r, g, b)
@@ -724,7 +723,10 @@ do
 
 	local function Text(value)
 		if not NP.IsSecret(value) and type(value) == "string" then
-			return (value:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):match("^%s*(.-)%s*$"))
+			if value:find("|", 1, true) then
+				value = value:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+			end
+			return (value:match("^%s*(.-)%s*$"))
 		end
 	end
 
@@ -741,26 +743,33 @@ do
 		return cache[id] or nil
 	end
 
-	local function MatchNative(rows, seen, id, text, cache)
-		text = Text(text)
-		if not text then return end
-		for index, objective in ipairs(NativeObjectives(id, cache) or {}) do
+	local function MatchNative(rows, seen, id, text, batch)
+		if not text then return seen end
+		local cache = batch.nativeObjectives
+		if not cache then
+			cache = {}
+			batch.nativeObjectives = cache
+		end
+		local objectives = NativeObjectives(id, cache)
+		if not objectives then return seen end
+		for index, objective in ipairs(objectives) do
 			if PublicTable(objective) then
 				local kind, finished = Text(objective.type), objective.finished
 				local current, required = Number(objective.numFulfilled), Number(objective.numRequired)
 				if (kind == "monster" or kind == "item") and not NP.IsSecret(finished) and not finished
 					and current and required and required > 0 and current < required
-					and text == Text(objective.text) and not seen[objective] then
+					and text == Text(objective.text) and not (seen and seen[objective]) then
+					seen = seen or {}
 					seen[objective] = true
 					rows[#rows + 1] = { questID = id, index = index, kind = kind, current = current, required = required }
 				end
 			end
 		end
+		return seen
 	end
 
 	local function NativeRows(unit, rows, batch)
-		local cache, seen = batch.nativeObjectives or {}, {}
-		batch.nativeObjectives = cache
+		local seen
 		if C_TooltipInfo and C_TooltipInfo.GetUnit then
 			local ok, data = pcall(C_TooltipInfo.GetUnit, unit)
 			local kinds = Enum and Enum.TooltipDataLineType
@@ -774,7 +783,7 @@ do
 						own = not NP.IsSecret(line.guid) and not NP.IsSecret(playerGUID)
 							and type(line.guid) == "string" and line.guid == playerGUID
 					elseif line.type == kinds.QuestObjective and own and id then
-						MatchNative(rows, seen, id, line.leftText, cache)
+						seen = MatchNative(rows, seen, id, Text(line.leftText), batch)
 					end
 				else id, own = nil, false end
 			end
@@ -803,13 +812,22 @@ do
 					local text = region.IsObjectType and region:IsObjectType("FontString") and Text(region:GetText())
 					if text then
 						if titles[text] ~= nil then id = titles[text] or nil
-						elseif id then MatchNative(rows, seen, id, text, cache) end
+						elseif id then
+							-- A color strip can expose a new escape. Plain trimmed text is final.
+							if text:find("|", 1, true) then text = Text(text) end
+							seen = MatchNative(rows, seen, id, text, batch)
+						end
 					end
 				end
 			end
 			scanner:Hide()
 			scanner:ClearLines()
 		end
+	end
+
+	local function EarlierObjective(a, b)
+		if a.questID == b.questID then return a.index < b.index end
+		return a.questID < b.questID
 	end
 
 	local function Rows(unit, cache)
@@ -831,33 +849,33 @@ do
 		if cache[key] then return cache[key] end
 		local rows = {}
 		local entries = tooltips and tooltips.lookupByKey and tooltips.lookupByKey["m_" .. npc]
-		if not tooltips then NativeRows(unit, rows, cache) end
-		local seen = {}
-		for _, entry in pairs(entries or {}) do
-			local objective = entry.objective
-			local id = Number(entry.questId)
-			local active = true
-			if id and C_QuestLog and C_QuestLog.IsOnQuest then
-				active = NP.BoolTest(C_QuestLog.IsOnQuest(id), false)
-			end
-			if objective and id and active and not seen[objective] then
-				seen[objective] = true
-				-- The same refresh contract Questie uses before drawing its icon.
-				if type(objective.Update) == "function" then objective:Update() end
-				local current, required = Number(objective.Collected), Number(objective.Needed)
-				local kind, completed = objective.Type, objective.Completed
-				if not NP.IsSecret(kind) and (kind == "monster" or kind == "item")
-					and not NP.IsSecret(completed) and not completed
-					and current and required and required > 0 and current < required then
-					rows[#rows + 1] = { questID = id, index = Number(objective.Index) or 0,
-						kind = kind, current = current, required = required }
+		if not tooltips then
+			NativeRows(unit, rows, cache)
+		elseif entries then
+			local seen = {}
+			for _, entry in pairs(entries) do
+				local objective = entry.objective
+				local id = Number(entry.questId)
+				local active = true
+				if id and C_QuestLog and C_QuestLog.IsOnQuest then
+					active = NP.BoolTest(C_QuestLog.IsOnQuest(id), false)
+				end
+				if objective and id and active and not seen[objective] then
+					seen[objective] = true
+					-- The same refresh contract Questie uses before drawing its icon.
+					if type(objective.Update) == "function" then objective:Update() end
+					local current, required = Number(objective.Collected), Number(objective.Needed)
+					local kind, completed = objective.Type, objective.Completed
+					if not NP.IsSecret(kind) and (kind == "monster" or kind == "item")
+						and not NP.IsSecret(completed) and not completed
+						and current and required and required > 0 and current < required then
+						rows[#rows + 1] = { questID = id, index = Number(objective.Index) or 0,
+							kind = kind, current = current, required = required }
+					end
 				end
 			end
 		end
-		table.sort(rows, function(a, b)
-			if a.questID == b.questID then return a.index < b.index end
-			return a.questID < b.questID
-		end)
+		if #rows > 1 then table.sort(rows, EarlierObjective) end
 		-- A provider can throw while updating objectives. Never let another
 		-- unit consume a partially built row set after the dispatcher reports it.
 		cache[key] = rows
@@ -886,7 +904,7 @@ do
 		host.icon = host:CreateTexture(nil, "OVERLAY")
 		host.icon:SetSize(10, 10)
 		host.icon:SetPoint("LEFT", host, "LEFT", 2, 0)
-		host.text = host:CreateFontString(nil, "OVERLAY")
+		host.text = (_G.FluxThemeText or host.CreateFontString)(host, nil, "OVERLAY")
 		host.text:SetFont(NP.FONT, 10, "OUTLINE")
 		host.text:SetShadowColor(0, 0, 0, 1)
 		host.text:SetShadowOffset(1, -1)
@@ -953,7 +971,7 @@ do
 		visibleUnits[unit] = visible
 		if not Enabled() or unit == NP.PREVIEW_UNIT or not container or not visible
 			then Release(unit); return end
-		local rows = Rows(unit, cache)
+		local rows = Rows(unit, cache or {})
 		if not rows or #rows == 0 then Release(unit); return end
 		local state = states[unit] or {}
 		states[unit] = state
@@ -980,17 +998,20 @@ do
 	end
 
 	function Quest.Added(unit)
-		if Enabled() then SuppressQuestieNameplates(); Update(unit, {}); retries = 3 end
+		if Enabled() then SuppressQuestieNameplates(); Update(unit); retries = 3 end
 	end
 	function Quest.Removed(unit)
 		Release(unit)
 		visibleUnits[unit] = nil
 	end
-	function Quest.Refresh(unit, batch) Update(unit, batch or {}) end
+	function Quest.Refresh(unit, batch) Update(unit, batch) end
 	function Quest.RefreshAll()
 		Subscribe()
 		dirty = true
-		if not Enabled() then
+		-- Disabled cleanup covers every row. Active quests still need a live
+		-- unit pass and the dirty poll for data that became readable later.
+		Quest.refreshAllCoversUnits = not Enabled()
+		if Quest.refreshAllCoversUnits then
 			for unit in pairs(states) do Release(unit) end
 			wipe(visibleUnits)
 			retries, dirty = 0, false
@@ -1002,11 +1023,16 @@ do
 		if not (dirty or retries > 0) then
 			-- Native name-only/style changes can hide a bar without a quest event.
 			-- Detect that transition without rescanning settled objective data.
-			local cache = {}
+			local cache
 			for unit in pairs(activeUnits) do
 				local uf, _, container, bar = NP.GetParts(unit)
-				if visibleUnits[unit] ~= IsVisible(uf, bar) then Update(unit, cache)
-				elseif container then Layout(unit, states[unit], container) end
+				if visibleUnits[unit] ~= IsVisible(uf, bar) then
+					cache = cache or {}
+					Update(unit, cache)
+				elseif container then
+					local state = states[unit]
+					if state then Layout(unit, state, container) end
+				end
 			end
 			return
 		end
@@ -1041,14 +1067,54 @@ end
 -- Reassert native layout only when it differs. These objects can have secret
 -- alpha/anchors: an unknown result never enters a Lua comparison and retains
 -- the original write path instead of claiming that cached artwork stayed put.
+local function SecureClassifier(name)
+	local fn = _G[name]
+	if type(fn) ~= "function" or type(issecurevariable) ~= "function" then return end
+	local ok, secure = pcall(issecurevariable, name)
+	if ok and secure == true then return fn end
+end
+
+local pointHasSecret = SecureClassifier("hasanysecretvalues")
+local pointCanAccessAll = SecureClassifier("canaccessallvalues")
+local scalarSecret = SecureClassifier(issecretvalue and "issecretvalue" or "IsSecretValue")
+local scalarAccess = SecureClassifier("canaccessvalue")
+local pointIsUsable, pointIsSecret = NP.IsUsable, NP.IsSecret
+local pointSecrets, pointBackend = Flux.Secrets, ns._secretsBackend
+local frontendSecret = pointSecrets and pointSecrets.IsSecretValue
+local frontendAccess = pointSecrets and pointSecrets.CanAccessValue
+local backendSecret = pointBackend and pointBackend.IsSecretValue
+local backendAccess = pointBackend and pointBackend.CanAccessValue
+local canGroupPoints = pointHasSecret and pointCanAccessAll and scalarSecret and scalarAccess
+	and frontendSecret and frontendAccess and backendSecret and backendAccess
+	and ns._secretsBackendKind == "midnight"
+
+local function ArePublicPointValues(p, r, rp, x, y)
+	-- GetPoint may invoke hooks. Check the live policy after the getter returns.
+	-- The bulk APIs take non-nil values. Unknown results use the scalar policy.
+	if canGroupPoints and p ~= nil and r ~= nil and rp ~= nil and x ~= nil and y ~= nil
+		and hasanysecretvalues == pointHasSecret and canaccessallvalues == pointCanAccessAll
+		and (issecretvalue or IsSecretValue) == scalarSecret and canaccessvalue == scalarAccess
+		and NP.IsUsable == pointIsUsable and NP.IsSecret == pointIsSecret
+		and Flux.Secrets == pointSecrets and ns._secretsBackend == pointBackend
+		and ns._secretsBackendKind == "midnight"
+		and pointSecrets.IsSecretValue == frontendSecret and pointSecrets.CanAccessValue == frontendAccess
+		and pointBackend.IsSecretValue == backendSecret and pointBackend.CanAccessValue == backendAccess then
+		local ok, secret = pcall(pointHasSecret, p, r, rp, x, y)
+		if ok and secret == false then
+			local checked, accessible = pcall(pointCanAccessAll, p, r, rp, x, y)
+			if checked and accessible == true then return true end
+		end
+	end
+	return NP.IsUsable(p) and NP.IsUsable(r) and NP.IsUsable(rp) and NP.IsUsable(x) and NP.IsUsable(y)
+end
+
 local function HasPublicPoint(region, point, relative, relativePoint, x, y)
 	if not (region.GetNumPoints and region.GetPoint) then return false end
 	local ok, count = pcall(region.GetNumPoints, region)
 	if not ok or not NP.IsUsable(count) or type(count) ~= "number" or count < 0 or count > 8 then return false end
 	for i = 1, count do
 		local got, p, r, rp, px, py = pcall(region.GetPoint, region, i)
-		if not got or not NP.IsUsable(p) or not NP.IsUsable(r) or not NP.IsUsable(rp)
-			or not NP.IsUsable(px) or not NP.IsUsable(py) then return false end
+		if not got or not ArePublicPointValues(p, r, rp, px, py) then return false end
 		if p == point then return r == relative and rp == relativePoint and px == x and py == y end
 	end
 	return false
@@ -1124,6 +1190,11 @@ local function StretchHealthBar(uf)
 	PullRightAuras(uf, health)
 end
 
+local function GetPlateUnitFrame(unit)
+	local plate = NP.GetPlate(unit)
+	return plate and plate.UnitFrame
+end
+
 local function ApplyForeverPlate(uf)
 	-- The single caller checks Settings once before walking the active batch.
 	if not uf then
@@ -1146,6 +1217,53 @@ local function ShowOnlyName(uf)
 	end
 	local ok, value = pcall(uf.IsShowOnlyName, uf)
 	return ok and NP.BoolTest(value, false)
+end
+
+local function PlaceCenteredHealthLabels(left, right, mid, bar, y)
+	right:ClearAllPoints()
+	right:SetPoint("RIGHT", bar, "CENTER", -2, y)
+	left:ClearAllPoints()
+	left:SetPoint("LEFT", bar, "CENTER", 2, y)
+	if mid then
+		mid:ClearAllPoints()
+		mid:SetPoint("CENTER", bar, "CENTER", 0, y)
+	end
+end
+
+local function PlaceNameInsideHealthBar(uf, health, right)
+	uf.name:ClearAllPoints()
+	uf.name:SetJustifyH("LEFT")
+	uf.name:SetPoint("LEFT", health, "LEFT", 4, 0)
+	uf.name:SetPoint("RIGHT", right, "LEFT", -4, 0)
+end
+
+local function PlaceNameAboveHealthBar(uf, health, gap)
+	uf.name:ClearAllPoints()
+	uf.name:SetPoint("BOTTOMLEFT", health, "TOPLEFT", 0, gap)
+	uf.name:SetPoint("BOTTOMRIGHT", health, "TOPRIGHT", 0, gap)
+end
+
+local function PlaceRightHealthLabels(uf, left, right, mid, bar, y, setup)
+	left:ClearAllPoints()
+	left:SetPoint("RIGHT", bar, "RIGHT", -4, y)
+	right:ClearAllPoints()
+	right:SetPoint("RIGHT", left, "LEFT", -2, 0)
+	if mid then
+		mid:ClearAllPoints()
+		mid:SetPoint("RIGHT", right, "LEFT", 2, 0)
+	end
+	if IsForeverClient() then
+		local base = setup.healthBarFontHeight or 12
+		local size = math.max(8, base - 2)
+		left:SetTextHeight(size)
+		right:SetTextHeight(size)
+		if mid then
+			mid:SetTextHeight(size)
+		end
+		if uf.name and uf.name.SetTextHeight then
+			uf.name:SetTextHeight(math.max(6, math.floor(base * 0.7 + 0.5)))
+		end
+	end
 end
 
 local function PlaceHealthReadout(uf)
@@ -1175,64 +1293,21 @@ local function PlaceHealthReadout(uf)
 		centerReadout = plateStyle == styles.Modern or plateStyle == styles.CastFocus
 	end
 	if centerReadout then
-		pcall(function()
-			right:ClearAllPoints()
-			right:SetPoint("RIGHT", bar, "CENTER", -2, y)
-			left:ClearAllPoints()
-			left:SetPoint("LEFT", bar, "CENTER", 2, y)
-			if mid then
-				mid:ClearAllPoints()
-				mid:SetPoint("CENTER", bar, "CENTER", 0, y)
-			end
-		end)
+		pcall(PlaceCenteredHealthLabels, left, right, mid, bar, y)
 		if uf.name and not ShowOnlyName(uf) then
 			if setup.unitNameAnchorStyle == anchors.InsideHealthBar then
-				pcall(function()
-					uf.name:ClearAllPoints()
-					uf.name:SetJustifyH("LEFT")
-					uf.name:SetPoint("LEFT", health, "LEFT", 4, 0)
-					uf.name:SetPoint("RIGHT", right, "LEFT", -4, 0)
-				end)
+				pcall(PlaceNameInsideHealthBar, uf, health, right)
 			else
 				local gap = setup.healthBarToNameAboveSpacing or 2
-				pcall(function()
-					uf.name:ClearAllPoints()
-					uf.name:SetPoint("BOTTOMLEFT", health, "TOPLEFT", 0, gap)
-					uf.name:SetPoint("BOTTOMRIGHT", health, "TOPRIGHT", 0, gap)
-				end)
+				pcall(PlaceNameAboveHealthBar, uf, health, gap)
 			end
 		end
 		return
 	end
-	pcall(function()
-		left:ClearAllPoints()
-		left:SetPoint("RIGHT", bar, "RIGHT", -4, y)
-		right:ClearAllPoints()
-		right:SetPoint("RIGHT", left, "LEFT", -2, 0)
-		if mid then
-			mid:ClearAllPoints()
-			mid:SetPoint("RIGHT", right, "LEFT", 2, 0)
-		end
-		if IsForeverClient() then
-			local base = setup.healthBarFontHeight or 12
-			local size = math.max(8, base - 2)
-			left:SetTextHeight(size)
-			right:SetTextHeight(size)
-			if mid then
-				mid:SetTextHeight(size)
-			end
-			if uf.name and uf.name.SetTextHeight then
-				uf.name:SetTextHeight(math.max(6, math.floor(base * 0.7 + 0.5)))
-			end
-		end
-	end)
+	pcall(PlaceRightHealthLabels, uf, left, right, mid, bar, y, setup)
 	if setup.unitNameAnchorStyle == anchors.AboveHealthBar and uf.name and not ShowOnlyName(uf) then
 		local gap = setup.healthBarToNameAboveSpacing or 2
-		pcall(function()
-			uf.name:ClearAllPoints()
-			uf.name:SetPoint("BOTTOMLEFT", health, "TOPLEFT", 0, gap)
-			uf.name:SetPoint("BOTTOMRIGHT", health, "TOPRIGHT", 0, gap)
-		end)
+		pcall(PlaceNameAboveHealthBar, uf, health, gap)
 	end
 end
 
@@ -1248,7 +1323,7 @@ if IsForeverClient() then
 			foreverElapsed = 0
 		end
 		for unit in pairs(activeUnits) do
-			local uf = NP.GetParts(unit)
+			local uf = GetPlateUnitFrame(unit)
 			-- Combat shows the level badge and Blizzard shortens the bar by that width.
 			ApplyForeverPlate(uf)
 			if placeText then PlaceHealthReadout(uf) end
@@ -1288,7 +1363,7 @@ if IsLiveClient() then
 			return
 		end
 		for unit in pairs(activeUnits) do
-			HideLiveLevel(NP.GetParts(unit))
+			HideLiveLevel(GetPlateUnitFrame(unit))
 		end
 	end)
 end

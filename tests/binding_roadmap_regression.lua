@@ -305,4 +305,19 @@ if not selected or selected == "BIND-06" then
     local keep = "ALT-/"; apply({ [keep] = desired[keep] }, {}, {})
     check(e[overrides[keep]].attrs.macrotext == desired[keep].text, "removing punctuation peer cannot poison survivor")
 end
-print("binding roadmap: " .. checks .. " checks passed (" .. (selected or "BIND-01..06") .. "; native acceptance pending)")
+if not selected or selected == "BIND-07" then
+    local s, e, ns = fixture("forever")
+    local owner = s.frames[#s.frames]
+    for col = 4, ns.FluxBindingChordMap.TOTAL_COLUMNS - 1 do
+        e.CreateFrame("Button", "FluxActionStripButton" .. col)
+    end
+    owner.scripts.OnEvent(owner, "PLAYER_ENTERING_WORLD")
+    check(owner.events.PLAYER_REGEN_ENABLED, "strip hook retry remains armed for a missing column")
+    local late = e.CreateFrame("Button", "FluxActionStripButton" .. ns.FluxBindingChordMap.TOTAL_COLUMNS)
+    owner.scripts.OnEvent(owner, "PLAYER_REGEN_ENABLED")
+    check(#late.hooks.PreClick == 1, "combat exit installs the missing strip hook once")
+    check(not owner.events.PLAYER_REGEN_ENABLED and owner.events.PLAYER_ENTERING_WORLD, "settled strip hooks retire the combat exit scan")
+    owner.scripts.OnEvent(owner, "PLAYER_ENTERING_WORLD")
+    check(#late.hooks.PreClick == 1, "world reentry keeps the existing hook")
+end
+print("binding roadmap: " .. checks .. " checks passed (" .. (selected or "BIND-01..07") .. "; native acceptance pending)")

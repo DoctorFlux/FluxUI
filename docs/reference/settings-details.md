@@ -619,200 +619,200 @@ Used when Accent is set to Custom.
 
 [AddonOptions/FluxOptionsBattlezone.lua](../../AddonOptions/FluxOptionsBattlezone.lua)
 
-### &lt;anonymous&gt; · FluxWindow · L105
+### &lt;anonymous&gt; · FluxWindow · L112
 
-Source: [AddonOptions/FluxOptionsBattlezone.lua:105](../../AddonOptions/FluxOptionsBattlezone.lua#L105). Type: `"group"`.
-
-| Contract | Source expression / implementation |
-|---|---|
-
-### headerTabs · Tabs · L110
-
-Source: [AddonOptions/FluxOptionsBattlezone.lua:110](../../AddonOptions/FluxOptionsBattlezone.lua#L110). Type: `"header"`.
+Source: [AddonOptions/FluxOptionsBattlezone.lua:112](../../AddonOptions/FluxOptionsBattlezone.lua#L112). Type: `"group"`.
 
 | Contract | Source expression / implementation |
 |---|---|
 
-### tabsDesc · Drag chips to reorder. Click a chip to turn that tab on or off (at least one must stay on). · L115
+### headerTabs · Tabs · L117
 
-Source: [AddonOptions/FluxOptionsBattlezone.lua:115](../../AddonOptions/FluxOptionsBattlezone.lua#L115). Type: `"description"`.
+Source: [AddonOptions/FluxOptionsBattlezone.lua:117](../../AddonOptions/FluxOptionsBattlezone.lua#L117). Type: `"header"`.
+
+| Contract | Source expression / implementation |
+|---|---|
+
+### tabsDesc · Drag chips to reorder. Click a chip to turn that tab on or off (at least one must stay on). · L122
+
+Source: [AddonOptions/FluxOptionsBattlezone.lua:122](../../AddonOptions/FluxOptionsBattlezone.lua#L122). Type: `"description"`.
 
 | Contract | Source expression / implementation |
 |---|---|
 
-### tabStrip · tabStrip · L121
+### tabStrip · tabStrip · L128
 
-Source: [AddonOptions/FluxOptionsBattlezone.lua:121](../../AddonOptions/FluxOptionsBattlezone.lua#L121). Type: `"input"`.
+Source: [AddonOptions/FluxOptionsBattlezone.lua:128](../../AddonOptions/FluxOptionsBattlezone.lua#L128). Type: `"input"`.
 
 | Contract | Source expression / implementation |
 |---|---|
-| get | `function() return "" end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L127) |
-| set | `function() end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L128) |
-| dialogControl | `"FluxBattlezoneTabStrip"` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L124) |
+| get | `function() return "" end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L134) |
+| set | `function() end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L135) |
+| dialogControl | `"FluxBattlezoneTabStrip"` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L131) |
 
-### resetTabs · Reset tabs · L130
+### resetTabs · Reset tabs · L137
 
-Source: [AddonOptions/FluxOptionsBattlezone.lua:130](../../AddonOptions/FluxOptionsBattlezone.lua#L130). Type: `"execute"`.
+Source: [AddonOptions/FluxOptionsBattlezone.lua:137](../../AddonOptions/FluxOptionsBattlezone.lua#L137). Type: `"execute"`.
 
 Restore Map → Meter → Respec → Buttons, all enabled.
 
 | Contract | Source expression / implementation |
 |---|---|
-| func | `function() if FluxWindowFrame and FluxWindowFrame.ResetTabConfigDefaults then FluxWindowFrame:ResetTabConfigDefaults() end local reg = LibStub("AceConfigRegistry-3.0", true) if reg then reg:NotifyChange("FluxUI") end end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L138) |
-| confirm | `true` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L136) |
-| confirmText | `"Reset Flux window tabs to defaults?"` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L137) |
+| func | `function() if FluxWindowFrame and FluxWindowFrame.ResetTabConfigDefaults then FluxWindowFrame:ResetTabConfigDefaults() end local reg = LibStub("AceConfigRegistry-3.0", true) if reg then reg:NotifyChange("FluxUI") end end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L145) |
+| confirm | `true` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L143) |
+| confirmText | `"Reset Flux window tabs to defaults?"` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L144) |
 
-### spacer · spacer · L146
+### spacer · spacer · L153
 
-Source: [AddonOptions/FluxOptionsBattlezone.lua:146](../../AddonOptions/FluxOptionsBattlezone.lua#L146). Type: `"description"`.
-
-| Contract | Source expression / implementation |
-|---|---|
-| hidden | `function() return not HasMeterLayoutBackend() end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L150) |
-
-### headerMeter · Meter layout · L154
-
-Source: [AddonOptions/FluxOptionsBattlezone.lua:154](../../AddonOptions/FluxOptionsBattlezone.lua#L154). Type: `"header"`.
+Source: [AddonOptions/FluxOptionsBattlezone.lua:153](../../AddonOptions/FluxOptionsBattlezone.lua#L153). Type: `"description"`.
 
 | Contract | Source expression / implementation |
 |---|---|
-| hidden | `function() return not HasMeterLayoutBackend() end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L158) |
+| hidden | `function() return not HasMeterLayoutBackend() end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L157) |
 
-### meterDesc · function() return MeterLayoutDescription() end · L162
+### headerMeter · Meter layout · L161
 
-Source: [AddonOptions/FluxOptionsBattlezone.lua:162](../../AddonOptions/FluxOptionsBattlezone.lua#L162). Type: `"description"`.
-
-| Contract | Source expression / implementation |
-|---|---|
-| hidden | `function() return not HasMeterLayoutBackend() end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L169) |
-
-### meterEditor · meterEditor · L173
-
-Source: [AddonOptions/FluxOptionsBattlezone.lua:173](../../AddonOptions/FluxOptionsBattlezone.lua#L173). Type: `"input"`.
+Source: [AddonOptions/FluxOptionsBattlezone.lua:161](../../AddonOptions/FluxOptionsBattlezone.lua#L161). Type: `"header"`.
 
 | Contract | Source expression / implementation |
 |---|---|
-| get | `function() return "" end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L179) |
-| set | `function() end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L180) |
-| hidden | `function() return not HasMeterLayoutBackend() end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L181) |
-| dialogControl | `"FluxMeterLayoutEmbed"` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L176) |
+| hidden | `function() return not HasMeterLayoutBackend() end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L165) |
 
-### noDetails · \|cffAAAAAAMeter layout options appear when Details! is loaded, or when this client ships Blizzard’s damage me… · L185
+### meterDesc · function() return MeterLayoutDescription() end · L169
 
-Source: [AddonOptions/FluxOptionsBattlezone.lua:185](../../AddonOptions/FluxOptionsBattlezone.lua#L185). Type: `"description"`.
+Source: [AddonOptions/FluxOptionsBattlezone.lua:169](../../AddonOptions/FluxOptionsBattlezone.lua#L169). Type: `"description"`.
 
 | Contract | Source expression / implementation |
 |---|---|
-| hidden | `function() return HasMeterLayoutBackend() end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L190) |
+| hidden | `function() return not HasMeterLayoutBackend() end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L176) |
 
-### minimapButtonsHeader · L.MINIMAP_BUTTONS_HEADER · L194
+### meterEditor · meterEditor · L180
 
-Source: [AddonOptions/FluxOptionsBattlezone.lua:194](../../AddonOptions/FluxOptionsBattlezone.lua#L194). Type: `"header"`.
+Source: [AddonOptions/FluxOptionsBattlezone.lua:180](../../AddonOptions/FluxOptionsBattlezone.lua#L180). Type: `"input"`.
 
 | Contract | Source expression / implementation |
 |---|---|
+| get | `function() return "" end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L186) |
+| set | `function() end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L187) |
+| hidden | `function() return not HasMeterLayoutBackend() end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L188) |
+| dialogControl | `"FluxMeterLayoutEmbed"` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L183) |
 
-### minimapButtonsHelp · L.MINIMAP_BUTTONS_HELP · L197
+### noDetails · \|cffAAAAAAMeter layout options appear when Details! is loaded, or when this client ships Blizzard’s damage me… · L192
 
-Source: [AddonOptions/FluxOptionsBattlezone.lua:197](../../AddonOptions/FluxOptionsBattlezone.lua#L197). Type: `"description"`.
+Source: [AddonOptions/FluxOptionsBattlezone.lua:192](../../AddonOptions/FluxOptionsBattlezone.lua#L192). Type: `"description"`.
+
+| Contract | Source expression / implementation |
+|---|---|
+| hidden | `function() return HasMeterLayoutBackend() end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L197) |
+
+### minimapButtonsHeader · L.MINIMAP_BUTTONS_HEADER · L201
+
+Source: [AddonOptions/FluxOptionsBattlezone.lua:201](../../AddonOptions/FluxOptionsBattlezone.lua#L201). Type: `"header"`.
 
 | Contract | Source expression / implementation |
 |---|---|
 
-### minimapButtonCount · L.MINIMAP_BUTTON_COUNT · L201
+### minimapButtonsHelp · L.MINIMAP_BUTTONS_HELP · L204
 
-Source: [AddonOptions/FluxOptionsBattlezone.lua:201](../../AddonOptions/FluxOptionsBattlezone.lua#L201). Type: `"range"`.
-
-| Contract | Source expression / implementation |
-|---|---|
-| min | `1` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L204) |
-| max | `120` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L204) |
-| step | `1` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L204) |
-| get | `function() return GetMinimapSetting("count") end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L206) |
-| set | `function(_, value) SetMinimapSetting("count", value) end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L207) |
-| disabled | `MinimapSettingsUnavailable` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L205) |
-
-### minimapSideHeader · L.MINIMAP_SIDE_HEADER · L209
-
-Source: [AddonOptions/FluxOptionsBattlezone.lua:209](../../AddonOptions/FluxOptionsBattlezone.lua#L209). Type: `"header"`.
+Source: [AddonOptions/FluxOptionsBattlezone.lua:204](../../AddonOptions/FluxOptionsBattlezone.lua#L204). Type: `"description"`.
 
 | Contract | Source expression / implementation |
 |---|---|
 
-### minimapButtonAutoGrow · L.MINIMAP_BUTTON_AUTO_GROW · L212
+### minimapButtonCount · L.MINIMAP_BUTTON_COUNT · L208
 
-Source: [AddonOptions/FluxOptionsBattlezone.lua:212](../../AddonOptions/FluxOptionsBattlezone.lua#L212). Type: `"toggle"`.
+Source: [AddonOptions/FluxOptionsBattlezone.lua:208](../../AddonOptions/FluxOptionsBattlezone.lua#L208). Type: `"range"`.
 
 | Contract | Source expression / implementation |
 |---|---|
-| get | `function() return GetMinimapSetting("autoGrow") end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L216) |
-| set | `function(_, value) SetMinimapSetting("autoGrow", value) end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L217) |
-| disabled | `MinimapSettingsUnavailable` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L215) |
+| min | `1` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L211) |
+| max | `120` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L211) |
+| step | `1` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L211) |
+| get | `function() return GetMinimapSetting("count") end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L213) |
+| set | `function(_, value) SetMinimapSetting("count", value) end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L214) |
+| disabled | `MinimapSettingsUnavailable` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L212) |
 
-### minimapSideEnabled · L.MINIMAP_SIDE_ENABLED · L219
+### minimapSideHeader · L.MINIMAP_SIDE_HEADER · L216
+
+Source: [AddonOptions/FluxOptionsBattlezone.lua:216](../../AddonOptions/FluxOptionsBattlezone.lua#L216). Type: `"header"`.
+
+| Contract | Source expression / implementation |
+|---|---|
+
+### minimapButtonAutoGrow · L.MINIMAP_BUTTON_AUTO_GROW · L219
 
 Source: [AddonOptions/FluxOptionsBattlezone.lua:219](../../AddonOptions/FluxOptionsBattlezone.lua#L219). Type: `"toggle"`.
 
 | Contract | Source expression / implementation |
 |---|---|
-| get | `function() return GetMinimapSetting("sideEnabled") end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L223) |
-| set | `function(_, value) SetMinimapSetting("sideEnabled", value) end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L224) |
+| get | `function() return GetMinimapSetting("autoGrow") end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L223) |
+| set | `function(_, value) SetMinimapSetting("autoGrow", value) end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L224) |
 | disabled | `MinimapSettingsUnavailable` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L222) |
 
-### minimapSideScale · L.MINIMAP_SIDE_SCALE · L226
+### minimapSideEnabled · L.MINIMAP_SIDE_ENABLED · L226
 
-Source: [AddonOptions/FluxOptionsBattlezone.lua:226](../../AddonOptions/FluxOptionsBattlezone.lua#L226). Type: `"range"`.
-
-| Contract | Source expression / implementation |
-|---|---|
-| min | `10` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L229) |
-| max | `200` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L229) |
-| step | `1` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L229) |
-| get | `function() return GetMinimapSetting("sideScale") end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L231) |
-| set | `function(_, value) SetMinimapSetting("sideScale", value) end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L232) |
-| disabled | `SideSettingsDisabled` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L230) |
-
-### minimapSideStart · L.MINIMAP_SIDE_START · L234
-
-Source: [AddonOptions/FluxOptionsBattlezone.lua:234](../../AddonOptions/FluxOptionsBattlezone.lua#L234). Type: `"select"`.
+Source: [AddonOptions/FluxOptionsBattlezone.lua:226](../../AddonOptions/FluxOptionsBattlezone.lua#L226). Type: `"toggle"`.
 
 | Contract | Source expression / implementation |
 |---|---|
-| values | `{ below = L.MINIMAP_SIDE_BELOW, top = L.MINIMAP_SIDE_TOP }` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L237) |
-| get | `function() return GetMinimapSetting("sideStart") end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L239) |
-| set | `function(_, value) SetMinimapSetting("sideStart", value) end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L240) |
-| disabled | `SideSettingsDisabled` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L238) |
+| get | `function() return GetMinimapSetting("sideEnabled") end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L230) |
+| set | `function(_, value) SetMinimapSetting("sideEnabled", value) end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L231) |
+| disabled | `MinimapSettingsUnavailable` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L229) |
 
-### minimapHideInCombat · L.MINIMAP_HIDE_COMBAT · L242
+### minimapSideScale · L.MINIMAP_SIDE_SCALE · L233
 
-Source: [AddonOptions/FluxOptionsBattlezone.lua:242](../../AddonOptions/FluxOptionsBattlezone.lua#L242). Type: `"toggle"`.
-
-| Contract | Source expression / implementation |
-|---|---|
-| get | `function() return GetMinimapSetting("hideInCombat") end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L252) |
-| set | `function(_, value) SetMinimapSetting("hideInCombat", value) end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L253) |
-| disabled | `function() return MinimapSettingsUnavailable() or not CanHideMinimapButtonsInCombat() end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L249) |
-
-### minimapSideHideEmpty · L.MINIMAP_SIDE_HIDE_EMPTY · L255
-
-Source: [AddonOptions/FluxOptionsBattlezone.lua:255](../../AddonOptions/FluxOptionsBattlezone.lua#L255). Type: `"toggle"`.
+Source: [AddonOptions/FluxOptionsBattlezone.lua:233](../../AddonOptions/FluxOptionsBattlezone.lua#L233). Type: `"range"`.
 
 | Contract | Source expression / implementation |
 |---|---|
-| get | `function() return GetMinimapSetting("sideHideEmpty") end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L259) |
-| set | `function(_, value) SetMinimapSetting("sideHideEmpty", value) end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L260) |
-| disabled | `SideSettingsDisabled` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L258) |
+| min | `10` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L236) |
+| max | `200` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L236) |
+| step | `1` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L236) |
+| get | `function() return GetMinimapSetting("sideScale") end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L238) |
+| set | `function(_, value) SetMinimapSetting("sideScale", value) end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L239) |
+| disabled | `SideSettingsDisabled` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L237) |
 
-### minimapSideVisibility · L.MINIMAP_SIDE_VISIBILITY · L262
+### minimapSideStart · L.MINIMAP_SIDE_START · L241
 
-Source: [AddonOptions/FluxOptionsBattlezone.lua:262](../../AddonOptions/FluxOptionsBattlezone.lua#L262). Type: `"select"`.
+Source: [AddonOptions/FluxOptionsBattlezone.lua:241](../../AddonOptions/FluxOptionsBattlezone.lua#L241). Type: `"select"`.
 
 | Contract | Source expression / implementation |
 |---|---|
-| values | `{ always = L.MINIMAP_SIDE_ALWAYS, mouseover = L.MINIMAP_SIDE_MOUSEOVER }` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L265) |
-| get | `function() return GetMinimapSetting("sideVisibility") end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L267) |
-| set | `function(_, value) SetMinimapSetting("sideVisibility", value) end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L268) |
-| disabled | `SideSettingsDisabled` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L266) |
+| values | `{ below = L.MINIMAP_SIDE_BELOW, top = L.MINIMAP_SIDE_TOP }` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L244) |
+| get | `function() return GetMinimapSetting("sideStart") end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L246) |
+| set | `function(_, value) SetMinimapSetting("sideStart", value) end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L247) |
+| disabled | `SideSettingsDisabled` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L245) |
+
+### minimapHideInCombat · L.MINIMAP_HIDE_COMBAT · L249
+
+Source: [AddonOptions/FluxOptionsBattlezone.lua:249](../../AddonOptions/FluxOptionsBattlezone.lua#L249). Type: `"toggle"`.
+
+| Contract | Source expression / implementation |
+|---|---|
+| get | `function() return GetMinimapSetting("hideInCombat") end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L259) |
+| set | `function(_, value) SetMinimapSetting("hideInCombat", value) end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L260) |
+| disabled | `function() return MinimapSettingsUnavailable() or not CanHideMinimapButtonsInCombat() end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L256) |
+
+### minimapSideHideEmpty · L.MINIMAP_SIDE_HIDE_EMPTY · L262
+
+Source: [AddonOptions/FluxOptionsBattlezone.lua:262](../../AddonOptions/FluxOptionsBattlezone.lua#L262). Type: `"toggle"`.
+
+| Contract | Source expression / implementation |
+|---|---|
+| get | `function() return GetMinimapSetting("sideHideEmpty") end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L266) |
+| set | `function(_, value) SetMinimapSetting("sideHideEmpty", value) end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L267) |
+| disabled | `SideSettingsDisabled` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L265) |
+
+### minimapSideVisibility · L.MINIMAP_SIDE_VISIBILITY · L269
+
+Source: [AddonOptions/FluxOptionsBattlezone.lua:269](../../AddonOptions/FluxOptionsBattlezone.lua#L269). Type: `"select"`.
+
+| Contract | Source expression / implementation |
+|---|---|
+| values | `{ always = L.MINIMAP_SIDE_ALWAYS, mouseover = L.MINIMAP_SIDE_MOUSEOVER }` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L272) |
+| get | `function() return GetMinimapSetting("sideVisibility") end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L274) |
+| set | `function(_, value) SetMinimapSetting("sideVisibility", value) end` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L275) |
+| disabled | `SideSettingsDisabled` [source](../../AddonOptions/FluxOptionsBattlezone.lua#L273) |
 
 ## FluxOptionsBinding.lua
 

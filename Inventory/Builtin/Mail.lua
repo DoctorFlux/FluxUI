@@ -19,9 +19,11 @@ local hasCompleted = false
 local predictedCounts
 local scanFrame
 local scan, scanAt, firstQueued
+local scanTimer, timerAt
 local retryCount = 0
 local QUIET_TIME, MAX_WAIT = 0.15, 0.6
 local MAX_CALLS_PER_FRAME, BUDGET_MS = 48, 1
+local NewTimer = C_Timer and C_Timer.NewTimer
 
 local MAIL_EXPIRY = 30 * 24 * 60 * 60
 local MAX_SEND = tonumber(_G.ATTACHMENTS_MAX_SEND) or 12
@@ -61,10 +63,18 @@ local function MailHasAttachments(hasItem)
 	return n and n > 0
 end
 
+local function CancelScanTimer()
+	if scanTimer then
+		scanTimer:Cancel()
+		scanTimer, timerAt = nil, nil
+	end
+end
+
 local function DiscardProviderScan()
 	scan, scanAt, firstQueued = nil, nil, nil
 	lastByIndex, lastCount, lastCaptured, hasCompleted = nil, nil, nil, false
 	retryCount = 0
+	CancelScanTimer()
 	if scanFrame then scanFrame:SetScript("OnUpdate", nil) end
 end
 
@@ -81,6 +91,37 @@ local function SameCounts(left, right)
 	for id, count in pairs(left) do if right[id] ~= count then return false end end
 	for id in pairs(right) do if left[id] == nil then return false end end
 	return true
+end
+
+local function SenderIdentity(value)
+	if (issecretvalue and issecretvalue(value)) or type(value) ~= "string" or value == "" then return end
+	local names = Flux.PlayerName
+	if names and names.UsesRegionalUniqueNames and names.UsesRegionalUniqueNames() then
+		local first, last = value:lower():match("^%s*([^%s%-]+)[%s%-]+([^%s%-]+)%s*$")
+		if first then return first .. "-" .. last end
+		return
+	end
+	local full = Store.NormalizeRecipient(value)
+	return full and full:lower()
+end
+
+local function VisibleDelivery(row, now)
+	return row.networkReference and type(row.networkSender) == "string"
+		and type(row.expirationTime) == "number" and row.expirationTime > now
+end
+
+local function StoreMailList(char, job)
+	if char.hasTrackedMail then
+		local retained
+		for _, row in ipairs(char.mail or {}) do
+			if VisibleDelivery(row, job.now) and not (job.observedDeliveries and job.observedDeliveries[row]) then
+				job.list[#job.list + 1] = row
+				retained = true
+			end
+		end
+		char.hasTrackedMail = retained
+	end
+	char.mail = job.list
 end
 
 local function ApplyList(job)
@@ -100,11 +141,11 @@ local function ApplyList(job)
 		snap.observedSource = observed and "builtin" or nil
 	end
 	if char then
-		char.mail = job.list
+		StoreMailList(char, job)
 		char.mailInboxObserved = observed or nil
 		Store.MarkPending(Store.GetCurrentCharacterName(), "all")
 	end
-	lastByIndex, lastCount, lastCaptured, hasCompleted = job.byIndex, #job.list, job.list, true
+	lastByIndex, lastCount, lastCaptured, hasCompleted = job.byIndex, #job.byIndex, job.list, true
 	predictedCounts = {} -- an authoritative inbox replaces purchase predictions
 	return true
 end
@@ -144,7 +185,7 @@ function Mail.RecordAuctionDelivery(itemID, quantity, link)
 		snap.byIndex, snap.counts = {}, {}
 		for _, row in ipairs(char.mail) do
 			local id, n = tonumber(row.itemID), tonumber(row.itemCount or row.count)
-			if id and n then
+			if id and n and not row.networkReference then
 				snap.byIndex[#snap.byIndex + 1] = { itemID = id, count = n, link = row.itemLink or row.link }
 				snap.counts[id] = (snap.counts[id] or 0) + n
 			end
@@ -164,6 +205,88 @@ function Mail.RecordAuctionDelivery(itemID, quantity, link)
 	return true
 end
 
+local function NotifyTrackedChange(character)
+	Store.MarkPending(character, "all")
+	local snap = Inv.snapshots and Inv.snapshots.mail
+	if snap then snap.generation = (snap.generation or 0) + 1 end
+	if Inv.Notify then Inv.Notify({ mail = true }) end
+end
+
+local function PositiveInteger(value)
+	return not (issecretvalue and issecretvalue(value)) and type(value) == "number"
+		and value > 0 and value < math.huge and value % 1 == 0
+end
+
+-- A native acknowledgement has already proved this exact attachment left the sender.
+-- Only the offline ledger forecasts it. The live snapshot still reflects the recipient's inbox.
+function Mail.RecordTrackedDelivery(recipient, itemID, quantity, reference)
+	if Store.UsesSyndicator() or not PositiveInteger(itemID) or not PositiveInteger(quantity)
+		or (issecretvalue and issecretvalue(reference)) or type(reference) ~= "string"
+		or not reference:match("^FL%-NET%-%d+%-%d+$") then return false end
+	local names = Flux.PlayerName
+	local sender = SenderIdentity(names and names.GetFullName and names.GetFullName("player")
+		or UnitName and UnitName("player"))
+	local fullname = sender and Store.ResolveAccountRecipient(recipient)
+	local char = fullname and Store.GetCharacter(fullname)
+	if not char or Store.UsesSyndicator() then return false end
+	char.mail = char.mail or {}
+	for _, row in ipairs(char.mail) do
+		if row.networkReference == reference and row.networkSender == sender then
+			return row.itemID == itemID and row.itemCount == quantity
+		end
+	end
+	char.mail[#char.mail + 1] = {
+		itemID = itemID, itemCount = quantity, networkReference = reference, networkSender = sender,
+		expirationTime = (time and time() or 0) + MAIL_EXPIRY,
+	}
+	char.hasTrackedMail = true
+	NotifyTrackedChange(fullname)
+	return true
+end
+
+function Mail.ForgetTrackedDelivery(reference, sender)
+	if Store.UsesSyndicator() or (issecretvalue and issecretvalue(reference))
+		or type(reference) ~= "string" then return false end
+	local key = SenderIdentity(sender)
+	local char = key and Store.GetCurrentCharacter()
+	for i, row in ipairs(char and char.mail or {}) do
+		if row.networkReference == reference and row.networkSender == key then
+			table.remove(char.mail, i)
+			NotifyTrackedChange(Store.GetCurrentCharacterName())
+			return true
+		end
+	end
+	return false
+end
+
+local function WatchTrackedDeliveries(job)
+	local char = Store.GetCurrentCharacter()
+	if not char or not char.hasTrackedMail then return end
+	for _, row in ipairs(char.mail or {}) do
+		if VisibleDelivery(row, job.now) then
+			job.deliveries = job.deliveries or {}
+			local rows = job.deliveries[row.networkReference]
+			if not rows then rows = {}; job.deliveries[row.networkReference] = rows end
+			rows[row.networkSender] = row
+		elseif row.networkReference then
+			job.changed = true
+		end
+	end
+end
+
+local function DeliveryForHeader(job, sender, subject)
+	if not job.deliveries or (issecretvalue and issecretvalue(subject)) or type(subject) ~= "string" then return end
+	local rows = job.deliveries[subject]
+	local key = rows and SenderIdentity(sender)
+	return key and rows[key]
+end
+
+local function ObserveTrackedDelivery(job, delivery)
+	job.observedDeliveries = job.observedDeliveries or {}
+	job.observedDeliveries[delivery] = true
+	job.changed = true
+end
+
 -- GetInboxItem only. GetInboxItemLink hitchs the client on a full inbox.
 local function CaptureAttachment(into, mailIndex, attachIndex, expiration, job)
 	if not GetInboxItem then
@@ -178,7 +301,8 @@ local function CaptureAttachment(into, mailIndex, attachIndex, expiration, job)
 	-- ID and quantity are sufficient for storage. Asking for item data here
 	-- caused auction mail to continually reload metadata and rescan the inbox.
 	count = tonumber(count) or 1
-	local previous = job and job.previousCaptured and job.previousCaptured[#into + 1]
+	local index = #into + 1
+	local previous = job and job.previousCaptured and index <= lastCount and job.previousCaptured[index]
 	-- Capture rows are immutable after publication. Exact metadata equality can
 	-- reuse them while retaining fresh metadata when a later real change commits.
 	if previous and previous.itemID == itemID and previous.itemCount == count
@@ -212,13 +336,14 @@ local function StepScan(self)
 		DiscardProviderScan()
 		return
 	end
-	if Now() < scanAt then return end
+	if not NewTimer and Now() < scanAt then return end
 	if not scan then
 		scan = { list = {}, byIndex = {}, counts = {}, previous = lastByIndex, previousCaptured = lastCaptured,
 			changed = not hasCompleted, index = 1,
 			maxAttach = MaxReceiveSlots(), now = (time and time()) or 0 }
 		firstQueued = nil
 		local job = scan
+		WatchTrackedDeliveries(job)
 		local n, total = GetInboxNumItems()
 		if not IsCurrentScan(job) then return end
 		if type(n) ~= "number" then
@@ -237,9 +362,10 @@ local function StepScan(self)
 		if not job.attach then
 			local daysLeft, hasItem
 			if GetInboxHeaderInfo then
-				local _, _, _, _, _, _, days, has = GetInboxHeaderInfo(job.index)
+				local _, _, sender, subject, _, _, days, has = GetInboxHeaderInfo(job.index)
 				if not IsCurrentScan(job) then return end
 				daysLeft, hasItem = days, has
+				job.delivery = DeliveryForHeader(job, sender, subject)
 			end
 			calls = calls + 1
 			-- A loaded header has a lifetime even when it carries no items.
@@ -252,12 +378,17 @@ local function StepScan(self)
 				job.attach, job.captured = 1, 0
 				job.expected = tonumber(hasItem) or 1
 			else
+				if job.delivery and job.inboxComplete then ObserveTrackedDelivery(job, job.delivery) end
 				job.index = job.index + 1
 			end
 		else
 			local rec, interrupted = CaptureAttachment(job.list, job.index, job.attach, job.expiration, job)
 			if interrupted then return end
 			if rec then
+				local delivery = job.delivery
+				if delivery and delivery.itemID == rec.itemID and delivery.itemCount == rec.itemCount then
+					ObserveTrackedDelivery(job, delivery)
+				end
 				job.captured = job.captured + 1
 				local index = #job.list
 				local old = job.previous and job.previous[index]
@@ -288,7 +419,6 @@ local function StepScan(self)
 		if mailboxOpen and retryCount < 2 then
 			retryCount = retryCount + 1
 			ArmInboxScan(nil, true)
-			scanAt = Now() + 0.5
 		end
 		return
 	end
@@ -301,18 +431,40 @@ local function StepScan(self)
 	if changed then Inv.Notify({ mail = true }) end
 end
 
+local function ArmScan(now)
+	if scanTimer then
+		if timerAt <= scanAt then return end
+		-- Fresh inbox data can bring an existing half-second retry forward.
+		CancelScanTimer()
+	end
+	if NewTimer and now < scanAt then
+		if scanFrame then scanFrame:SetScript("OnUpdate", nil) end
+		local timer
+		timerAt = scanAt
+		timer = NewTimer(scanAt - now, function()
+			if scanTimer ~= timer then return end
+			scanTimer, timerAt = nil, nil
+			if Store.UsesSyndicator() then DiscardProviderScan(); return end
+			ArmScan(Now())
+		end)
+		scanTimer = timer
+		return
+	end
+	scanFrame = scanFrame or CreateFrame("Frame")
+	scanFrame:SetScript("OnUpdate", StepScan)
+end
+
 ArmInboxScan = function(force, retry)
 	if Store.UsesSyndicator() then DiscardProviderScan(); return end
 	if not GetInboxNumItems or (not mailboxOpen and not force) then return end
 	local now = Now()
 	firstQueued = firstQueued or now
-	scanAt = math.min(now + QUIET_TIME, firstQueued + MAX_WAIT)
+	scanAt = retry and (now + 0.5) or math.min(now + QUIET_TIME, firstQueued + MAX_WAIT)
 	-- An inbox event can shift every mail index. Discard an interrupted scan;
 	-- only a complete view from one event generation may become the snapshot.
 	scan = nil
 	if not retry then retryCount = 0 end
-	scanFrame = scanFrame or CreateFrame("Frame")
-	scanFrame:SetScript("OnUpdate", StepScan)
+	ArmScan(now)
 end
 
 --- Queue a bounded scan; publication notifies listeners after the snapshot lands.
@@ -352,6 +504,14 @@ local function CaptureSendAttachments()
 	return items
 end
 
+local function ClearPendingOutgoing()
+	pendingOutgoing = nil
+	if not pendingFrame then return end
+	pendingFrame:UnregisterEvent("MAIL_SEND_SUCCESS")
+	pendingFrame:UnregisterEvent("MAIL_FAILED")
+	pendingFrame:UnregisterEvent("MAIL_SUCCESS")
+end
+
 local function EnsurePendingFrame()
 	if pendingFrame then
 		return pendingFrame
@@ -360,10 +520,7 @@ local function EnsurePendingFrame()
 	pendingFrame:SetScript("OnEvent", function(_, event)
 		-- Completion can arrive after Ready makes Store return provider-owned data.
 		if event == "MAIL_FAILED" or Store.UsesSyndicator() then
-			pendingOutgoing = nil
-			pendingFrame:UnregisterEvent("MAIL_SEND_SUCCESS")
-			pendingFrame:UnregisterEvent("MAIL_FAILED")
-			pendingFrame:UnregisterEvent("MAIL_SUCCESS")
+			ClearPendingOutgoing()
 			return
 		end
 		if (event == "MAIL_SEND_SUCCESS" or event == "MAIL_SUCCESS") and pendingOutgoing then
@@ -375,10 +532,7 @@ local function EnsurePendingFrame()
 				end
 				Store.MarkPending(pendingOutgoing.recipient, "all")
 			end
-			pendingOutgoing = nil
-			pendingFrame:UnregisterEvent("MAIL_SEND_SUCCESS")
-			pendingFrame:UnregisterEvent("MAIL_FAILED")
-			pendingFrame:UnregisterEvent("MAIL_SUCCESS")
+			ClearPendingOutgoing()
 		end
 	end)
 	return pendingFrame
@@ -413,12 +567,18 @@ function Mail.Start()
 		end)
 	end
 
+	local resolveRecipient = Store.ResolveAccountRecipient or Store.NormalizeRecipient
 	if hooksecurefunc and SendMail then
-		hooksecurefunc("SendMail", function(recipient)
+		hooksecurefunc("SendMail", function(recipient, subject)
 			if Store.UsesSyndicator() then
 				return
 			end
-			local full = Store.NormalizeRecipient(recipient)
+			local owner = Flux.Disenchant
+			if owner and owner.IsSendingTrackedNetworkMail and owner.IsSendingTrackedNetworkMail(recipient, subject) then
+				if pendingOutgoing then ClearPendingOutgoing() end
+				return
+			end
+			local full = resolveRecipient(recipient)
 			if not full or not Store.HasCharacter(full) then
 				return
 			end
@@ -438,7 +598,7 @@ function Mail.Start()
 				return
 			end
 			local _, _, recipient, _, _, _, daysLeft, hasItem = GetInboxHeaderInfo(mailIndex)
-			local full = Store.NormalizeRecipient(recipient)
+			local full = resolveRecipient(recipient)
 			if not full or not Store.HasCharacter(full) then
 				return
 			end

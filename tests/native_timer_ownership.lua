@@ -83,7 +83,8 @@ for _,handles in ipairs({false,true})do
         e.C_Item={GetItemInfo=function()return s.loaded and"Item"or nil end,IsItemDataCachedByID=function()return s.loaded end,
             RequestLoadItemDataByID=function(id)s.requests=s.requests+1;s.lastRequest=id end}
         local panel={RefreshList=function()s.refreshes=s.refreshes+1 end,InvalidateListCache=function()end}
-        local frame={scripts={}};function frame:IsShown()return s.shown end;function frame:SetScript(k,f)self.scripts[k]=f end
+        local frame={scripts={}};function frame:IsShown()return s.shown end;frame.IsVisible=frame.IsShown
+        function frame:SetScript(k,f)self.scripts[k]=f end;function frame:UnregisterEvent()end
         e.fixtureJunk={GetUsefulList=function()return{s.item}end,GetJunkTabList=function()return{s.item}end}
         e.fixtureRestock=function()return{{itemID=s.item}}end
         local path=kind=="junk"and"Inventory/Restock/Junk/FluxVendorJunkPanel.lua"or"Inventory/Restock/Vendor/FluxVendorRestockPanel.lua"
@@ -97,7 +98,7 @@ for _,handles in ipairs({false,true})do
         else
             code=code..cut(source,"local function GetItemInfoCompat(id)","local function GetItemIdFromCursor()")
                 ..cut(source,"QueryItems = function()","local function OnItemDrop()")
-                ..cut(source,'    panelFrame:SetScript("OnHide", function()','    return panelFrame\nend')
+                ..cut(source,'    panelFrame:SetScript("OnHide", function(', '    return panelFrame\nend')
                 .."\nreturn function()Panel:OnTabSelected()end"
         end
         local query=assert(load(code,"@production-vendor-retry","t",e))(panel,frame)
@@ -105,7 +106,7 @@ for _,handles in ipairs({false,true})do
         check(s.active()==1,"250 tab/query entries retain one metadata retry")
         local requests=s.requests;s.to(.199);check(s.requests==requests,"metadata retry retains200ms cadence")
         s.item=54321;s.to(.201);check(s.requests==requests+1 and s.lastRequest==54321,"single retry reads the current list instead of captured rows")
-        local stale=s.queue[#s.queue].fn;s.shown=false;frame.scripts.OnHide();s.shown=true;query();s.to(.201);local before=s.requests;stale()
+        local stale=s.queue[#s.queue].fn;s.shown=false;frame.scripts.OnHide(frame);s.shown=true;query();s.to(.201);local before=s.requests;stale()
         check(s.requests==before,"hidden owner's stale callback cannot query reopened panel")
         s.loaded=true;s.to(1);check(s.active()==0,"metadata completion ends the one retry chain")
     end

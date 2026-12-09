@@ -316,7 +316,11 @@ function FluxUnitFrames_ApplyRuntimePet(wantFlux)
             if pf.SetAlpha then
                 pf:SetAlpha(1)
             end
-            pf:Show()
+            -- Native Update owns pet, vehicle and Edit Mode visibility. Forcing
+            -- OnShow with no pet makes the stock health code read secret data.
+            if not (pf.Update and pf.UpdateShownState) then
+                pf:Show()
+            end
         end
         if pf.Update then
             pcall(function()

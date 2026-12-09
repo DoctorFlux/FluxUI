@@ -18,6 +18,7 @@ end
 local function boot(forever)
     local env = setmetatable({}, { __index = _G }); env._G = env
     local queue, locked, anchorWrites, editing, afterEdit = {}, false, 0, false, {}
+    local heightReads = 0
     local function frame(parent)
         local f = { parent = parent, width = 260, height = 400, scale = 1,
             shown = true, points = {}, scripts = {}, level = 0 }
@@ -81,13 +82,13 @@ local function boot(forever)
         local result = {}; for i = 1, select("#", ...) do for k, v in pairs(select(i, ...)) do result[k] = v end end
         return result
     end
-    env.DirtiableMixin = { SetDirtyMethod = function(self, fn) self.dirtyCallback = fn end }
     env.GenerateClosure = function(fn, self, value) return function() return fn(self, value) end end
     env.hooksecurefunc = function(object, key, hook)
         local original = assert(object[key], key)
         object[key] = function(...) local values = { original(...) }; hook(...); return unpack(values) end
     end
     env.C_Timer = { After = function(_, fn) queue[#queue + 1] = fn end }
+    env.RunNextFrame = function(fn) queue[#queue + 1] = fn end
     env.InCombatLockdown = function() return locked end
     env.FluxEditModeBusy = function() return editing end
     env.FluxAfterEditMode = function(fn, key) afterEdit[key] = fn end
@@ -98,12 +99,14 @@ local function boot(forever)
     env.C_GameRules = { IsGameRuleActive = function() return false end }
     env.Enum = { GameRule = { ObjectiveTrackerDisabled = 1 } }
     env.UIParent = frame()
-    local native = "../__AddonsForRef/wow-ui-source-" .. (forever and "forever" or "live") .. "/Interface/AddOns/Blizzard_ObjectiveTracker/"
+    local nativeUI = "../__AddonsForRef/wow-ui-source-" .. (forever and "forever" or "live") .. "/Interface/AddOns/"
+    local mixins = read(nativeUI .. "Blizzard_SharedXML/MixinUtil.lua")
+    compile(assert(mixins:match("DirtiableMixin = {};.-function DirtiableMixin:MarkDirty%(%).-\nend")), env)()
+    local native = nativeUI .. "Blizzard_ObjectiveTracker/"
     compile(read(native .. "Blizzard_ObjectiveTrackerContainer.lua"), env)()
     compile(read(native .. "Blizzard_ObjectiveTracker.lua"), env)()
     env.EditModeSystemMixin = {}
-    local editSource = read("../__AddonsForRef/wow-ui-source-" .. (forever and "forever" or "live")
-        .. "/Interface/AddOns/Blizzard_EditMode/Shared/EditModeSystemTemplates.lua")
+    local editSource = read(nativeUI .. "Blizzard_EditMode/Shared/EditModeSystemTemplates.lua")
     compile(assert(editSource:match("function EditModeSystemMixin:ApplySystemAnchor%([^)]*%)\n.-\nend")), env)()
     local tracker = frame(env.UIParent)
     for k, v in pairs(env.ObjectiveTrackerContainerMixin) do tracker[k] = v end
@@ -126,7 +129,7 @@ local function boot(forever)
     local function module(height)
         local m = frame(tracker); m.leftMargin, m.used = 0, height
         function m:Update() return self.used, false end
-        function m:GetContentsHeight() return self.used end
+        function m:GetContentsHeight() heightReads = heightReads + 1; return self.used end
         function m:IsTruncated() return false end
         return m
     end
@@ -144,6 +147,7 @@ local function boot(forever)
     tick()
     return { env = env, tracker = tracker, campaign = campaign, quests = quests, captured = captured,
         scroll = scroll, body = tracker.fluxScrollBody, child = tracker:GetParent(), tick = tick,
+        pending = function() return #queue end, reads = function() return heightReads end,
         profile = function() nativeDefault = true; tracker:ApplySystemAnchor(); nativeDefault = false end,
         edit = function(value)
             editing = value
@@ -184,6 +188,9 @@ for _, forever in ipairs({ false, true }) do
     local writes = r.writes()
     r.scroll:SyncAfterUpdate(r.tracker); r.tick()
     check(r.writes() == writes, label .. "settled sync avoids redundant anchor writes")
+    local reads = r.reads()
+    r.scroll:SyncAfterUpdate(r.tracker); r.tick()
+    check(r.reads() - reads == #r.tracker.modules, label .. "settled sync reads each module height once")
     -- A native layout/profile pass re-pins the tracker for a complete content
     -- layout. The list height can stay unchanged while the tracker is now tall.
     local savedOffset = r.body:GetVerticalScroll()
@@ -229,6 +236,32 @@ for _, forever in ipairs({ false, true }) do
     r.scroll:SizeScrollContent(r.tracker, 700, true)
     check(r.body:GetVerticalScroll() == 0, label .. "one-shot resize restores requested zero offset")
     r.body.rectOffset = nil
+    r.tracker:MarkDirty(); r.tick()
+    check(r.tracker.dirty == nil, label .. "successful native dirty callback clears dirty")
+    r.tick()
+    for _ = 1, 16 do r.env.ObjectiveTrackerContainerMixin.Update(r.tracker, true) end
+    check(r.pending() == 1, label .. "clean container updates only queue the shared scroll sync")
+    r.tick()
+    if forever then
+        local positionHeader = r.tracker.UpdateHeaderPosition
+        r.tracker.UpdateHeaderPosition = function() error("native header update failed") end
+        r.tracker:MarkDirty()
+        local ok = pcall(r.tick)
+        check(not ok and r.tracker.dirty, label .. "native error after container update leaves dirty set")
+        for _ = 1, 16 do r.env.ObjectiveTrackerContainerMixin.Update(r.tracker, true) end
+        check(r.pending() == 2, label .. "dirty burst retains one recovery and one scroll sync")
+        r.tick()
+        check(r.tracker.dirty == nil, label .. "shared recovery clears a stuck dirty flag")
+        r.tracker.UpdateHeaderPosition = positionHeader
+        r.tracker:MarkDirty(); r.tick(); r.tick()
+        check(r.tracker.dirty == nil and r.pending() == 0, label .. "subsequent dirty callback completes")
+        local timers = r.env.C_Timer
+        r.env.C_Timer = nil
+        r.tracker.dirty = true
+        r.env.ObjectiveTrackerContainerMixin.Update(r.tracker, true)
+        check(r.tracker.dirty == nil and r.pending() == 0, label .. "timerless recovery is immediate")
+        r.env.C_Timer = timers
+    end
     r.env.Questie, r.env.QuestieLoader = { db = { profile = { trackerEnabled = true } } }, {}
     r.quests:SetPoint("TOP", r.tracker, "TOP", 0, -38)
     r.scroll:SyncAfterUpdate(r.tracker); r.tick()

@@ -215,6 +215,19 @@ function FluxRaidCompat.GetOutOfRange(frame)
     return frame.outOfRange
 end
 
+local function SetRangeAlpha(frame, target, alpha)
+    target:SetAlpha(alpha)
+    for _, mirror in pairs(frame._fluxRangeMirrors or {}) do mirror:SetAlpha(alpha) end
+end
+
+local function SetRangeAlphaFromBoolean(frame, target, value, inAlpha, outAlpha)
+    target:SetAlphaFromBoolean(value, inAlpha, outAlpha)
+    for _, mirror in pairs(frame._fluxRangeMirrors or {}) do
+        if mirror.SetAlphaFromBoolean then mirror:SetAlphaFromBoolean(value, inAlpha, outAlpha)
+        elseif not IsSecretValue(value) then mirror:SetAlpha(value and inAlpha or outAlpha) end
+    end
+end
+
 --- Apply Flux option alphas for out-of-range fade on Flux raid/mini CUFs only.
 --- Midnight: SetAlphaFromBoolean accepts secret booleans (AllowedWhenTainted).
 function FluxRaidCompat.ApplyRangeAlpha(frame, sampledUnit, sampledConnection)
@@ -222,21 +235,10 @@ function FluxRaidCompat.ApplyRangeAlpha(frame, sampledUnit, sampledConnection)
         return
     end
     local target = frame._fluxContent or frame
-    local function SetAlpha(alpha)
-        target:SetAlpha(alpha)
-        for _, mirror in pairs(frame._fluxRangeMirrors or {}) do mirror:SetAlpha(alpha) end
-    end
-    local function SetAlphaFromBoolean(value, inAlpha, outAlpha)
-        target:SetAlphaFromBoolean(value, inAlpha, outAlpha)
-        for _, mirror in pairs(frame._fluxRangeMirrors or {}) do
-            if mirror.SetAlphaFromBoolean then mirror:SetAlphaFromBoolean(value, inAlpha, outAlpha)
-            elseif not IsSecretValue(value) then mirror:SetAlpha(value and inAlpha or outAlpha) end
-        end
-    end
     local opt = frame.optionTable
     local visuals = rawget(_G, "FluxRaidVisuals") or {}
     local base = visuals.FRAME_BASE_ALPHA or 1
-    if not opt or not opt.fadeOutOfRange then SetAlpha(base); return end
+    if not opt or not opt.fadeOutOfRange then SetRangeAlpha(frame, target, base); return end
     local unit = frame.displayedUnit or frame.unit
     local sampled = sampledUnit ~= nil and not IsSecretValue(unit) and unit == sampledUnit
     if not sampled and not FluxRaidCompat.UnitTokenValid(unit) then
@@ -249,30 +251,30 @@ function FluxRaidCompat.ApplyRangeAlpha(frame, sampledUnit, sampledConnection)
     if sampled then connected = sampledConnection
     else connected = UnitIsConnected and UnitIsConnected(unit) end
     if not IsSecretValue(connected) and connected == false then
-        SetAlpha(base)
+        SetRangeAlpha(frame, target, base)
         return
     end
     local inRange, checked = ReadUnitInRange(unit)
     -- Group range checks are often unavailable for an enemy MT target.
     -- Unknown range must not look like a confirmed far-away target.
     if targetMini and (IsSecretValue(checked) or checked~=true) then
-        SetAlpha(base)
+        SetRangeAlpha(frame, target, base)
         frame.outOfRange=false
         return
     end
     -- issecretvalue first so a later nil check never touches a secret boolean.
     if target.SetAlphaFromBoolean then
         if IsSecretValue(inRange) or inRange ~= nil then
-            SetAlphaFromBoolean(inRange, inAlpha, outAlpha)
+            SetRangeAlphaFromBoolean(frame, target, inRange, inAlpha, outAlpha)
         else
-            SetAlpha(inAlpha)
+            SetRangeAlpha(frame, target, inAlpha)
         end
         return
     end
     if FluxRaidCompat.GetOutOfRange(frame) then
-        SetAlpha(outAlpha)
+        SetRangeAlpha(frame, target, outAlpha)
     else
-        SetAlpha(inAlpha)
+        SetRangeAlpha(frame, target, inAlpha)
     end
 end
 

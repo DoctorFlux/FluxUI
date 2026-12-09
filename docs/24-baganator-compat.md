@@ -33,6 +33,11 @@ The compatibility files are TOC-loaded even when Baganator is absent; most meani
 | [`FluxBaganator_GearSetContext.lua`](../BaganatorCompat/FluxBaganator_GearSetContext.lua) | Treats protected vendor gear as a context mismatch so it fades like an unsellable item when Baganator context fading is enabled. |
 | [`FluxBaganator_GearSetShield.lua`](../BaganatorCompat/FluxBaganator_GearSetShield.lua) | Registers the Flux gear-set corner widget and replaces competing built-in equipment-set corner/border decoration with the Flux shield configuration. |
 | [`FluxBaganator_BankRestock.lua`](../BaganatorCompat/FluxBaganator_BankRestock.lua) | Tracks bank views/live-state signals, attaches the Flux restock button, and connects bank visibility/lifecycle to shared inventory state. |
+| [`FluxBaganator_Gold.lua`](../BaganatorCompat/FluxBaganator_Gold.lua) | Applies the shared gold ledger to character rows in the normal and Shift account hovers. |
+
+### Gold tooltip
+
+Baganator 870 creates its money hover in `ItemViewCommon/CurrencyBar.lua` and uses `ItemViewCommon/MoneyDisplay.lua` to draw realm/faction character rows from Syndicator 293. FluxUI hooks the existing button through skin-registered backpack and bank views, keeps its normal anchors and Shift interaction, and adds pending gold by canonical Syndicator identity. An ambiguous label keeps its recorded wallet value. The Shift account hover adds compact pending character rows and updates the verified grouped amounts. Baganator 871 uses the same money renderer. It leaves Blizzard bags available if Syndicator is disabled, so FluxUI attaches to the Blizzard gold widget in that case. [Validation](CLIENT_VALIDATION.md#pending-auction-gold-and-optional-bag-addons)
 
 Consumable category ownership is deterministic when a listed item belongs to multiple presets: the active preset wins; otherwise the first alphabetically traversed owner is retained. Source keys use the `flux_nc_cons_` prefix and a sanitized preset-name key. The bridge reconciles its managed sources/order entries instead of treating every Baganator category as Flux-owned.
 

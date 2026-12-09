@@ -1,0 +1,38 @@
+{
+  "change": "METER-AVAILABLE-PANES-20261122",
+  "scope": "Remove Flux's missing-window prompt and pinned settings gear. Fit existing panes to the space while retaining the saved requests, title alignment and native controls.",
+  "checkpoint": {
+    "directory": "meter-setup-removal-before-20261122T221358Z",
+    "main": "920d0d8c4fb203673190bf532b38d744084f2534",
+    "sourceFilesVerified": 27,
+    "sourceArchiveSha256": "4c71fb2a3068dd4f60e9cd63112ad8674979812693df00fcf392da0796dd39b2",
+    "historyBundleSha256": "66a4e0ce24c8ee56ee8c73faf8d6bc5821bba1634101e1da69d4182b6b049435",
+    "settingsMetadata": {"Retail": 6, "Forever": 10}
+  },
+  "baselineSha256": {
+    "Battlezonemap/FluxBlizzardMeter.lua": "164d69106d55c4e552e44671e9ce45bef4c7088e405a5d4daaf04a2efc355ba7",
+    "Battlezonemap/FluxMeterSkin.lua": "c0da5b12ab6728a8e5a84e2d3aebd40f83e5dee6a9e4141c51d2dd8dcdc7c423"
+  },
+  "candidateSha256": {
+    "Battlezonemap/FluxBlizzardMeter.lua": "e1143ca44dd43cca57c3e5d70395591c68bc50ac8a9fdb522fe4811a0cb28458",
+    "Battlezonemap/FluxMeterSkin.lua": "1ef34a72d240916add73e37dbb32f29328327805897f738ffe705b593e7a3195",
+    "tests/native_meter_controls.lua": "004a51e1792eb9fc73a71a2f392eaeb3fcbba2cd20bae56f86f2e60b5c319209",
+    "tests/native_meter_all_options.lua": "a6d9408977b8a0a5a543a0f0dc58e0f5c2f6d0df2c6e70f2dd4ce3830b810637",
+    "tests/native_meter_skin.lua": "72156cff066d3caa6ba18289bcf19f6605285a5dbb7e99099d05ad2d8996c4dd"
+  },
+  "installedRuntimeFileMatches": ["_retail_", "_forever_", "_classic_", "_classic_era_", "_anniversary_"],
+  "nativeSource": "Existing UI contracts and installed build pins retained from meter-layout-title-2026-11-22.json.",
+  "desktop": {
+    "runtime": "Lua 5.4.6",
+    "focusedScriptsPassed": 12,
+    "changedLuaFilesSyntaxPassed": 5,
+    "checks": {
+      "native_meter_controls": 262,
+      "native_meter_all_options": 134,
+      "native_meter_skin": 209,
+      "native_meter_grid_parity": 28992
+    },
+    "baselineReproduction": "The absence of a native window fails the new no-cover and no-chat assertion on the exact pre-removal renderer."
+  },
+  "nativeAcceptance": "Reload, visual layout, native hover and controller behavior, combat, taint and native timing pending."
+}

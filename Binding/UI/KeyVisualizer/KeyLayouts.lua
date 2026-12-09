@@ -18,7 +18,8 @@ local addonName, ns = ...
 --- @field public disabled? boolean
 
 --- @class KeyboardButtonLayout
---- @field public keys KeyButton[]
+--- @field public keys? KeyButton[]
+--- @field private createKeys? fun(): KeyButton[]
 --- @field public sizes table<KeyboardSize,string[]>
 
 --- @enum KeyboardLayout
@@ -48,9 +49,12 @@ function KeyButtonMixin:GetAbbreviation()
 	return self.abbreviation or self.key
 end
 
+local keyOverrideSize = ns.FluxKeyboardSizes.SIZE_60
+local mixKeyboardKey = Mixin
+
 --- @type KeyboardButtonLayout
 local KeyboardLayoutQwerty = {
-	keys = {
+	createKeys = function() return {
 		{ key="ESC", x=0, disabled=true },
 
 		{ key="F1", xOffset=1, relativeTo="ESC" },
@@ -67,7 +71,7 @@ local KeyboardLayoutQwerty = {
 		{ key="F12" },
 
 		{ key="`", x=0, yOffset=1.3, relativeTo="ESC" },
-		{ key="1", overrides = { [ns.FluxKeyboardSizes.SIZE_60] = { relativeTo="ESC" } } },
+		{ key="1", overrides = { [keyOverrideSize] = { relativeTo="ESC" } } },
 		{ key="2" },
 		{ key="3" },
 		{ key="4" },
@@ -81,7 +85,7 @@ local KeyboardLayoutQwerty = {
 		{ key="=" },
 		{ key="BACKSPACE", abbreviation="BACKSPACE", width=2 },
 
-		{ key="TAB", x=0, yOffset=1, width=1.5, relativeTo="`", overrides = { [ns.FluxKeyboardSizes.SIZE_60] = { relativeTo = "ESC" }} },
+		{ key="TAB", x=0, yOffset=1, width=1.5, relativeTo="`", overrides = { [keyOverrideSize] = { relativeTo = "ESC" }} },
 		{ key="Q" },
 		{ key="W" },
 		{ key="E" },
@@ -170,7 +174,7 @@ local KeyboardLayoutQwerty = {
 
 		{ key="NUMPAD0", abbreviation="0", xOffset=0.3, width=2, relativeTo="RIGHT" },
 		{ key="NUMPADDECIMAL", abbreviation="." },
-	},
+	} end,
 	sizes = {
 		[ns.FluxKeyboardSizes.SIZE_100] = {
 			"NUMLOCK", "NUMPADDIVIDE", "NUMPADMULTIPLY", "NUMPADMINUS",
@@ -200,7 +204,7 @@ local KeyboardLayoutQwerty = {
 
 --- @type KeyboardButtonLayout
 local KeyboardLayoutQwertz = {
-	keys = {
+	createKeys = function() return {
 		{ key="ESC", x=0, disabled=true },
 
 		{ key="F1", xOffset=1, relativeTo="ESC" },
@@ -217,7 +221,7 @@ local KeyboardLayoutQwertz = {
 		{ key="F12" },
 
 		{ key="^", x=0, yOffset=1.3, relativeTo="ESC" },
-		{ key="1", overrides = { [ns.FluxKeyboardSizes.SIZE_60] = { relativeTo="ESC" } } },
+		{ key="1", overrides = { [keyOverrideSize] = { relativeTo="ESC" } } },
 		{ key="2" },
 		{ key="3" },
 		{ key="4" },
@@ -231,7 +235,7 @@ local KeyboardLayoutQwertz = {
 		{ key="´" },
 		{ key="BACKSPACE", width=2 },
 
-		{ key="TAB", x=0, yOffset=1, width=1.5, relativeTo="^", overrides = { [ns.FluxKeyboardSizes.SIZE_60] = { relativeTo = "ESC" }} },
+		{ key="TAB", x=0, yOffset=1, width=1.5, relativeTo="^", overrides = { [keyOverrideSize] = { relativeTo = "ESC" }} },
 		{ key="Q" },
 		{ key="W" },
 		{ key="E" },
@@ -321,7 +325,7 @@ local KeyboardLayoutQwertz = {
 
 		{ key="NUMPAD0", abbreviation="0", xOffset=0.3, width=2, relativeTo="RIGHT" },
 		{ key="NUMPADDECIMAL", abbreviation="." },
-	},
+	} end,
 	sizes = {
 		[ns.FluxKeyboardSizes.SIZE_100] = {
 			"NUMLOCK", "NUMPADDIVIDE", "NUMPADMULTIPLY", "NUMPADMINUS",
@@ -351,7 +355,7 @@ local KeyboardLayoutQwertz = {
 
 --- @type KeyboardButtonLayout
 local KeyboardLayoutAzerty = {
-	keys = {
+	createKeys = function() return {
 		{ key="ESC", x=0, disabled=true },
 
 		{ key="F1", xOffset=1, relativeTo="ESC" },
@@ -368,7 +372,7 @@ local KeyboardLayoutAzerty = {
 		{ key="F12" },
 
 		{ key="²", x=0, yOffset=1.3, relativeTo="ESC" },
-		{ key="1", overrides = { [ns.FluxKeyboardSizes.SIZE_60] = { relativeTo="ESC" } } },
+		{ key="1", overrides = { [keyOverrideSize] = { relativeTo="ESC" } } },
 		{ key="2" },
 		{ key="3" },
 		{ key="4" },
@@ -382,7 +386,7 @@ local KeyboardLayoutAzerty = {
 		{ key="=" },
 		{ key="BACKSPACE", width=2 },
 
-		{ key="TAB", x=0, yOffset=1, width=1.5, relativeTo="²", overrides = { [ns.FluxKeyboardSizes.SIZE_60] = { relativeTo = "ESC" }} },
+		{ key="TAB", x=0, yOffset=1, width=1.5, relativeTo="²", overrides = { [keyOverrideSize] = { relativeTo = "ESC" }} },
 		{ key="A" },
 		{ key="Z" },
 		{ key="E" },
@@ -472,7 +476,7 @@ local KeyboardLayoutAzerty = {
 
 		{ key="NUMPAD0", abbreviation="0", xOffset=0.3, width=2, relativeTo="RIGHT" },
 		{ key="NUMPADDECIMAL", abbreviation="." },
-	},
+	} end,
 	sizes = {
 		[ns.FluxKeyboardSizes.SIZE_100] = {
 			"NUMLOCK", "NUMPADDIVIDE", "NUMPADMULTIPLY", "NUMPADMINUS",
@@ -506,10 +510,16 @@ local layouts = {
 	[ns.FluxKeyboardLayouts.AZERTY] = KeyboardLayoutAzerty
 }
 
-for _, layout in pairs(layouts) do
-	for i, key in ipairs(layout.keys) do
-		layout.keys[i] = Mixin(key, KeyButtonMixin)
+-- Menu metadata is available before a keyboard surface is built.
+local function GetLayoutKeys(layout)
+	if layout.keys then return layout.keys end
+	local keys = layout.createKeys()
+	for i, key in ipairs(keys) do
+		keys[i] = mixKeyboardKey(key, KeyButtonMixin)
 	end
+	layout.keys = keys
+	layout.createKeys = nil
+	return keys
 end
 
 --- @class KeyLayout
@@ -627,7 +637,7 @@ function KeyLayouts:GetKeyboardLayout(layout, size)
 	local keys = {}
 	local visible = {}
 
-	for _, data in ipairs(layouts[layout].keys) do
+	for _, data in ipairs(GetLayoutKeys(layouts[layout])) do
 		table.insert(keys, data)
 	end
 

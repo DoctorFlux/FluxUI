@@ -1,5 +1,77 @@
 # Native meter skin and standalone threat pane
 
+## Shared meter borders
+
+Embedded Blizzard windows, Details meters, and FluxUI-owned panes use
+FluxBorder for their sides and bottom. The existing title plates form the
+top edge and retain their original art and position. Headerless Blizzard
+drilldowns use all four sides of FluxBorder. The selected Appearance style
+and tint follow the layout. Meter fills, rows, and controls keep their
+existing owners.
+
+Each adjacent pair shares one vertical divider. The upper row contributes
+the horizontal divider, and both rows meet it at the active style's stroke
+center. The outer corners keep their caps. Staggered rows keep their
+authored column splits, and a closed or unavailable pane receives no edge.
+[Seam evidence](validation/meter-border-seams-2026-11-23.json).
+
+While docked, the Flux Window border supplies the perimeter. The Blizzard
+backend lifts that border over its session bodies and restores the layer
+when leaving the Meter tab. The top internal divider reaches the outer
+rail, and the lower title plates start at the row join. Both backends
+snap their shared splits in screen space and reflow onscreen changes.
+Pane bodies stay inside the window's side anchors. FluxUI crops its
+copied title textures at the header bounds while retaining their sampled
+scale and the native title and controls.
+[Pixel alignment and live layout evidence](validation/meter-pixel-layout-2026-11-23.json).
+
+The border rendering uses the existing layout and Appearance refresh paths.
+It adds no idle refresh work. In-game visual and controller verification is
+pending. [Client acceptance](CLIENT_VALIDATION.md#shared-meter-borders).
+[Exact sources and desktop evidence](validation/meter-flux-borders-2026-11-23.json).
+
+## Automatic native meter setup
+
+With fresh meter settings, Blizzard creates one Damage Done window on
+Retail and Forever. Every damage meter pane in the Flux Window is a
+Blizzard session window. Threat is the sole FluxUI pane on this backend.
+The editor marks a missing window **After reload**. When the current UI
+session ends normally, FluxUI saves the selected layout's missing windows
+and requested types in Blizzard's per-character configuration. The next
+ordinary login or reload lets Blizzard create the windows and FluxUI docks
+them in the saved slots. Players choose when to reload. Existing matching
+windows retain their native session and options. When the saved configuration
+is unavailable, the editor points to Blizzard's own New Window control.
+[Client and source evidence](CLIENT_VALIDATION.md#automatic-blizzard-meter-setup-on-reload).
+
+## Meter layout setup and title alignment
+
+The reported Forever preset requests one Flux Threat pane and three meter
+views. Threat is a FluxUI pane with a separate slot. Moving it swaps the
+displaced view into its old position. Flux retains each requested type and
+its fractions. Existing windows fill the available space while a missing
+window awaits setup. The picker uses the supported layout catalog even while
+the native dropdown cache is empty.
+
+If an available native window differs from the preset, its title, rows and
+controls stay visible. The editor identifies its live type.
+A native selection can fill its matching slot while the remaining requests
+keep their original types and positions. Native choices on configured panes
+can still update the working layout.
+
+Flux anchors the existing native title to the shared Threat inset and
+baseline. Initial docking can proceed while screen positions are still
+unresolved. The skin fits available title space against the native header
+controls and retains the existing combat deferral and geometry restoration.
+Blizzard owns the dropdowns, localized type labels, and session selection.
+[Native XML](https://github.com/Gethe/wow-ui-source/blob/734f065329cff4992835b01a84f210a297db91b6/Interface/AddOns/Blizzard_DamageMeter/DamageMeterSessionWindow.xml#L66-L80).
+[Native settings menu](https://github.com/Gethe/wow-ui-source/blob/734f065329cff4992835b01a84f210a297db91b6/Interface/AddOns/Blizzard_DamageMeter/DamageMeterSessionWindow.lua#L508-L519).
+
+[Client acceptance](CLIENT_VALIDATION.md#meter-layout-setup-and-title-alignment).
+[Earlier editor and title evidence](validation/meter-editor-live-2026-11-23.json).
+[Earlier available-pane layout](validation/meter-available-panes-2026-11-22.json).
+[Earlier title repair](validation/meter-layout-title-2026-11-22.json).
+
 ## Native meter control ownership — 22 November 2026
 
 The reported Forever 1.60.1.71037 stack enters Blizzard’s **New Window**
@@ -11,12 +83,12 @@ checks and native responder call boundary.
 [Forever menu responder](https://github.com/Gethe/wow-ui-source/blob/734f065329cff4992835b01a84f210a297db91b6/Interface/AddOns/Blizzard_Menu/Menu.lua#L934).
 [Forever session controls](https://github.com/Gethe/wow-ui-source/blob/734f065329cff4992835b01a84f210a297db91b6/Interface/AddOns/Blizzard_DamageMeter/DamageMeterSessionWindow.lua#L518).
 
-Flux layout and editor choices retain the requested panes and show
-setup guidance. Blizzard’s actual dropdowns now apply the type and
-session and create additional windows. **Current** is a manual choice,
-and later **Overall** or historical choices survive Flux layout changes.
-Native type choices still feed back into the working layout. This
-supersedes the 14 November automatic configuration path below.
+The 22 November control repair moved type and session selection back to
+Blizzard’s actual dropdowns. **Current** is a manual choice, and later
+**Overall** or historical choices survive Flux layout changes. Native type
+choices still feed back into the working layout. This supersedes the
+14 November automatic configuration path below. The current rules for
+unavailable panes are in [Meter layout setup and title alignment](#meter-layout-setup-and-title-alignment).
 
 Flux defers its own native reveal and geometry work while the combat
 addon restriction is activating or active. Blizzard’s visibility

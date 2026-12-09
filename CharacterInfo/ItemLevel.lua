@@ -63,9 +63,7 @@ function _G.FluxCSC_GetPlayerItemLevel()
                 if ok and type(v) == "number" and v > 0 then ilvl = v end
             end
             if not ilvl then
-                local ok, itemLevel = pcall(function()
-                    return select(4, GetItemInfo(link))
-                end)
+                local ok, _, _, _, itemLevel = pcall(GetItemInfo, link)
                 if ok and type(itemLevel) == "number" and itemLevel > 0 then
                     ilvl = itemLevel
                 end
@@ -207,8 +205,8 @@ local function EnsureGearScoreRow()
     if not f then
         f = CreateFrame("Frame", "FluxCSC_GearScoreStatRow", parent)
         f:SetSize(w, 16)
-        f.Label = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-        f.Value = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        f.Label = (_G.FluxThemeText or f.CreateFontString)(f, nil, "OVERLAY", "GameFontNormalSmall")
+        f.Value = (_G.FluxThemeText or f.CreateFontString)(f, nil, "OVERLAY", "GameFontHighlightSmall")
         f.Label:SetPoint("LEFT", f, "LEFT", 0, 0)
         f.Label:SetJustifyH("LEFT")
         f.Value:SetJustifyH("LEFT")
@@ -248,8 +246,8 @@ local function EnsureItemLevelRow()
         local w = wrist:GetWidth()
         if not w or w < 80 then w = 100 end
         f:SetSize(w, 16)
-        f.Label = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-        f.Value = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        f.Label = (_G.FluxThemeText or f.CreateFontString)(f, nil, "OVERLAY", "GameFontNormalSmall")
+        f.Value = (_G.FluxThemeText or f.CreateFontString)(f, nil, "OVERLAY", "GameFontHighlightSmall")
         f.Label:SetPoint("LEFT", f, "LEFT", 0, 0)
         f.Label:SetJustifyH("LEFT")
         f.Value:SetJustifyH("LEFT")

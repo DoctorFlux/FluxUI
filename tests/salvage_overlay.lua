@@ -255,6 +255,39 @@ for _, branch in ipairs({ "live", "classic_era", "classic_anniversary", "classic
     exercise(branch, { shine = true })
 end
 
+for _, branch in ipairs({ "live", "forever" }) do
+    local env, salvage = fixture(branch)
+    local slots, incomplete = 0, false
+    env.Enum = { SpellBookSpellBank = { Player = 0 } }
+    env.C_SpellBook = {
+        GetNumSpellBookSkillLines = function() return 1 end,
+        GetSpellBookSkillLineInfo = function() return { itemIndexOffset = 0, numSpellBookItems = 2 } end,
+        GetSpellBookItemInfo = function(slot)
+            slots = slots + 1
+            if incomplete and slots == 2 then return nil end
+            return { name = "Spell " .. slot, spellID = slot }
+        end,
+    }
+    env.IsPlayerSpell = function() return false end
+    env.wipe = function(values)
+        for key in pairs(values) do values[key] = nil end
+    end
+    salvage.Data, salvage.Colors = {}, {}
+    local classifyPath = arg[1] or "Salvage/FluxSalvage_Classify.lua"
+    assert(loadfile(classifyPath, "t", env))()
+    salvage.ResolveItemID = function() return 5000 end
+    salvage.ApplySpell = function() error("an ordinary item unexpectedly armed a spell") end
+    local tooltip = { IsForbidden = function() return false end, NumLines = function() return 0 end }
+    salvage.HandleTooltip(tooltip, {}, 0, 1, env.owner)
+    check(slots == 2, branch .. ": complete spellbook sampled once per cold hover")
+    salvage.HandleTooltip(tooltip, {}, 0, 1, env.owner)
+    check(slots == 2, branch .. ": complete miss still caches across hovers")
+    salvage.InvalidateClassifyCache()
+    slots, incomplete = 0, true
+    salvage.HandleTooltip(tooltip, {}, 0, 1, env.owner)
+    check(slots == 4, branch .. ": an unavailable slot keeps the second lookup")
+end
+
 -- Verify the behavioral checks catch regressions, including blank and miscolored fills.
 local function rejectsMutation(label, old, replacement, expectedFailure)
     local first, last = source:find(old, 1, true)

@@ -1467,14 +1467,15 @@ local function PopulateKeys()
     local utilMod = CurrentUtilMod()
 
     local function GetBinds(keyId)
-        local spellNames = {}
+        local spellNames
         local nameOrder = {}
         local icon = nil
         local chord = GetModifiedKey(keyId)
         local barChord = GetBarModifiedKey(keyId)
 
         local function Register(spellName, spellIcon, forceIcon)
-            if type(spellName) == "string" and spellName ~= "" and not spellNames[spellName] then
+            if type(spellName) == "string" and spellName ~= "" and (not spellNames or not spellNames[spellName]) then
+                spellNames = spellNames or {}
                 spellNames[spellName] = true
                 nameOrder[#nameOrder + 1] = spellName
                 icon = icon or spellIcon
@@ -1581,10 +1582,11 @@ local function PopulateKeys()
         local slot = ResolveBarSlot(keyId)
         local castName
         local barHandled = false
-        local coveredUid = {}
+        local coveredUid
         local meta = { desaturated = false, badges = {} }
         if wantBar and slot and not swapToOverlay then
             barHandled = true
+            coveredUid = {}
             local name, tex, spellId = ActionSlotDisplay(slot)
             castName = name
             meta.desaturated = IsSpellLowerRank(spellId)
@@ -1656,6 +1658,7 @@ local function PopulateKeys()
             AppendMultiCastExtrasFromDB(slot, nativeAk, meta, tipParts, coveredUid, formToken, TextureTag)
 
             if #tipParts > 0 then
+                spellNames = spellNames or {}
                 -- One tooltip line per spell/item, with that entry's profile on the same line.
                 for i = 1, #tipParts do
                     local line = tipParts[i]

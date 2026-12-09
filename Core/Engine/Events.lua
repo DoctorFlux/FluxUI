@@ -142,7 +142,6 @@ local function NotifyTiming(observer, token, key, fn, ms, failed)
 end
 
 local function CompactHandlers(event, list)
-	if not dirtyHandlers[event] then return end
 	dirtyHandlers[event] = nil
 	local nextIndex = 1
 	for i = 1, #list do
@@ -186,7 +185,7 @@ dispatch:SetScript("OnEvent", function(_, event, ...)
 	dispatchDepth[event] = dispatchDepth[event] - 1
 	if dispatchDepth[event] == 0 then
 		dispatchDepth[event] = nil
-		CompactHandlers(event, list)
+		if dirtyHandlers[event] then CompactHandlers(event, list) end
 	end
 	if trace and trace == eventTrace then
 		trace(event, (profilestop and profilestop() or 0) - t0)

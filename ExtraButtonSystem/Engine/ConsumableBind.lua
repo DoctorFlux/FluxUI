@@ -490,6 +490,11 @@ local function WaterAllowsComboDrinks(opts)
         return false
     end
     local Food = _G.FluxNCFood
+    local query = type(ns) == "table" and ns.QueryOwnedRecuperatePreference
+    if query then
+        local prefer = query(Food)
+        if prefer ~= nil then return prefer end
+    end
     return Food
         and Food.HasRecuperate and Food.HasRecuperate()
         and Food.GetPreferRecuperate and Food.GetPreferRecuperate()
@@ -2686,6 +2691,31 @@ local FACE_MODULES = {
     { key = "FluxCombatHealthstone", kind = "healthstone" },
 }
 local faceRefreshQueued = false
+local ownedButtonListeners = {}
+
+local function RegisterBestListener(key, callback, wantsPendingRead)
+    local best = _G.FluxConsumableBest
+    if not (best and best.RegisterListener) then return end
+    local registerOwned = type(ns) == "table" and ns.RegisterOwnedConsumableListener
+    if registerOwned and wantsPendingRead then
+        registerOwned(key, callback, wantsPendingRead)
+    else
+        best.RegisterListener(key, callback)
+    end
+end
+
+local ownedBest, ownedLadder, ownedPromote = Bridge.GetBestOwned, Bridge.GetOwnedLadder, Bridge.PromoteIfBetter
+local ownedCombatSwap, ownedApplySwap, ownedAfter = Bridge.GetConsumableCombatSwap, Bridge.ApplyCombatSwap, Bridge.After
+
+local function CanSkipStableBestNotification()
+    if SwapSecureBusy() then return false end
+    local options = _G.FluxUIOptionsFrame
+    if options and options.IsShown and options:IsShown() then return false end
+    return _G.FluxEBSConsumableBridge == Bridge and getmetatable(Bridge) == nil
+        and Bridge.GetBestOwned == ownedBest and Bridge.GetOwnedLadder == ownedLadder
+        and Bridge.PromoteIfBetter == ownedPromote and Bridge.GetConsumableCombatSwap == ownedCombatSwap
+        and Bridge.ApplyCombatSwap == ownedApplySwap and Bridge.After == ownedAfter
+end
 
 local function MacroHasItem(body, itemID)
     if type(body) ~= "string" or not itemID then
@@ -2777,10 +2807,24 @@ do
         -- Best now receives light bag pulses itself and owns the recompute.
         Bridge.QueueConsumableFaceRefresh()
     end
-    local BestMod = _G.FluxConsumableBest
-    if BestMod and BestMod.RegisterListener then
-        BestMod.RegisterListener("FluxConsumableFaces", queue)
+    local ownedQueue = Bridge.QueueConsumableFaceRefresh
+    local function WantsPendingRead()
+        if not CanSkipStableBestNotification() or Bridge.QueueConsumableFaceRefresh ~= ownedQueue then return nil end
+        local active = false
+        for i = 1, #FACE_MODULES do
+            local spec = FACE_MODULES[i]
+            local module = _G[spec.key]
+            local btn = module and module.Button
+            local swap = SWAP_PARTNER[spec.kind]
+            if btn and (btn._fluxCombatSwapBody or (swap and ownedCombatSwap(swap.setting))) then
+                local demand = ownedButtonListeners[spec.key]
+                if not demand or demand() == nil then return nil end
+                active = true
+            end
+        end
+        return active
     end
+    RegisterBestListener("FluxConsumableFaces", queue, WantsPendingRead)
     -- Per-button light listeners own counts. Swap partners refresh once Best
     -- publishes, rather than selecting four items again after every bag pulse.
 end
@@ -3634,23 +3678,46 @@ function Refresh.Attach(opts)
         end
     end
 
-    local BestMod = _G.FluxConsumableBest
-    if BestMod and BestMod.RegisterListener then
-        BestMod.RegisterListener(listenerKey, function()
-            if InCombat() then
-                if kind == "managem" and btn.ActionType == "macrotext" then
-                    Module.RefreshCountOnly()
-                else
-                    RefreshCountOnly()
-                end
-                Module._pendingUpdate = true
-                return
+    local function OnBestPublished()
+        if InCombat() then
+            if kind == "managem" and btn.ActionType == "macrotext" then
+                Module.RefreshCountOnly()
+            else
+                RefreshCountOnly()
             end
-            -- Selection stays off the publisher's callback stack and coalesces
-            -- through the grid. Count-only bag events never enter this path.
-            ScheduleUpdate()
-        end)
+            Module._pendingUpdate = true
+            return
+        end
+        -- Selection stays off the publisher's callback stack and coalesces
+        -- through the grid. Count-only bag events never enter this path.
+        ScheduleUpdate()
     end
+    local ownedUpdate, wantsPendingRead
+    for i = 1, #FACE_MODULES do
+        local spec = FACE_MODULES[i]
+        if spec.key == listenerKey and spec.kind == kind and _G[spec.key] == Module then
+            local create = Module.Create
+            local manager = opts.combatGridCoalesce and _G.FluxCombatManager
+            local schedule = manager and manager.ScheduleAllUpdates
+            -- These modules replace the base Update during their own Create.
+            local usesModuleUpdate = kind == "food" or kind == "managem" or kind == "healthstone"
+            wantsPendingRead = function()
+                if not CanSkipStableBestNotification() or _G[listenerKey] ~= Module
+                    or getmetatable(Module) ~= nil or Module.Create ~= create or Module.Button ~= btn
+                    or type(Module.Update) ~= "function" or (not usesModuleUpdate and Module.Update ~= ownedUpdate) then
+                    return nil
+                end
+                if opts.combatGridCoalesce and (_G.FluxCombatManager ~= manager
+                    or (manager and manager.ScheduleAllUpdates ~= schedule)) then return nil end
+                -- Visibility checks can themselves query Best, including for
+                -- empty slots. Retain hydration without evaluating them here.
+                return true
+            end
+            ownedButtonListeners[listenerKey] = wantsPendingRead
+            break
+        end
+    end
+    RegisterBestListener(listenerKey, OnBestPublished, wantsPendingRead)
 
     local inv = _G.FluxInv
     if inv and inv.RegisterListener then
@@ -3778,14 +3845,8 @@ function Refresh.Attach(opts)
             end
             return
         end
-        -- Leaving combat: food/water IsUsableItem flips true. Drop a combat-false
-        -- usable cache before rebinding so owned stacks cannot become placeholders.
-        do
-            local BestMod = _G.FluxConsumableBest
-            if BestMod and BestMod.Score and BestMod.Score.InvalidateUsableCache then
-                BestMod.Score.InvalidateUsableCache()
-            end
-        end
+        -- Best owns cache invalidation. Button selection uses the owned ladder
+        -- and permanent eligibility gates while recovering after combat.
         -- Mana Gem's native sequence resets on regen. Re-evaluate stock without
         -- forcing a secure rebind when the carried sequence is identical.
         Module.Update(kind ~= "managem")
@@ -3912,6 +3973,7 @@ function Refresh.Attach(opts)
             B.SyncSwapEmptyFace(btn)
         end
     end
+    ownedUpdate = Module.Update
 
     AssertLocked()
     ApplyMiddleNoUse()

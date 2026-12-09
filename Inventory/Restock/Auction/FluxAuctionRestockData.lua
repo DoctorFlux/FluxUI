@@ -307,6 +307,11 @@ function A.IsReliable()
     return A.IsInventoryReliable()
 end
 
+function A.GetNetworkIncomingCount(itemID)
+    local followup = A.Followup
+    return followup and followup.GetNetworkIncoming and followup.GetNetworkIncoming(itemID) or 0
+end
+
 local mailCounts = {}
 local restockMailFacts = {}
 function A.NoteRestockMailbox(counts, receipts)
@@ -474,8 +479,15 @@ function A.Need(row)
             end
         else
             count = tiers and tiers.GetTierCount and Number(tiers.GetTierCount(source.tierKind, nil, row.auctionTier))
-            stored = source.countBank and tiers and tiers.GetBankCountForKind and Number(tiers.GetBankCountForKind(source.tierKind, nil, row.auctionTier, row.auctionTier ~= nil)) or 0
-            if row.isTierRestock and row.auctionTier and source.countBank then row.bankCount = stored or 0 end
+            if source.countBank and tiers then
+                if tiers.GetPresetBankCountForKind and (source.tierKind == "healPotion"
+                    or source.tierKind == "manaPotion" or source.tierKind == "bandage") then
+                    stored = Number(tiers.GetPresetBankCountForKind(source.tierKind, row.auctionTier, row.auctionTier ~= nil))
+                elseif tiers.GetBankCountForKind then
+                    stored = Number(tiers.GetBankCountForKind(source.tierKind, nil, row.auctionTier, row.auctionTier ~= nil))
+                end
+                if row.isTierRestock then row.bankCount = stored or 0 end
+            end
         end
         if not count then return nil end
         local tierMissing = (Number(source.target) or 0) - count - (stored or 0) - pending
@@ -557,7 +569,7 @@ local vendorTargetList = FluxVendorAuto and FluxVendorAuto.GetRestockTargetItems
 local isFoodWater, auctionSettings = A.IsFoodWater, A.Settings
 
 local function BuildRows(list)
-    if A.CapturePotionTargets then A.CapturePotionTargets(list) end
+    local references = A.CapturePotionTargets and A.CapturePotionTargets(list)
     local rows, seen = {}, {}
     local bags, bank, warband = ChargeGenerations()
     local ordinaryRows = bags ~= nil and {}
@@ -574,12 +586,13 @@ local function BuildRows(list)
             seen[id] = row
         end
     end
-    -- Generic tier targets buy their existing remembered non-conjured reference.
-    -- Count every qualifying tier item through Tiers; never reset its threshold.
+    -- Prefer the remembered SKU. Potion and bandage presets can also use a
+    -- verified carried or counted bank item while their reference is unset.
     local best = _G.FluxConsumableBest
     for _, entry in ipairs(list) do
         if entry.isTierRestock and (Number(entry.target) or 0) >= 0 and not A.IsFoodWater(entry) then
-            local ref = best and best.GetBestRef and best.GetBestRef(entry.tierKind)
+            local ref = references and references[entry]
+            if ref == nil then ref = best and best.GetBestRef and best.GetBestRef(entry.tierKind) end
             local id = ref and Number(ref.itemID)
             if id and id > 0 and not ref.isConjured then
                 local row = seen[id]
@@ -594,6 +607,7 @@ local function BuildRows(list)
                     row.maxPrice = A.GetMaxPrice(id)
                     rows[#rows + 1], seen[id] = row, row
                 end
+                if ref.observed then row.auctionTier = ref.effective end
                 row.tiers = row.tiers or {}
                 row.tiers[#row.tiers + 1] = entry
             end
@@ -608,7 +622,8 @@ local function BuildRows(list)
 end
 
 function A.GetRows(refresh)
-    if not refresh then return A.rows end
+    if not refresh and (not A.vendorRowsExpiry or GetTime() < A.vendorRowsExpiry) then return A.rows end
+    A.vendorRowsExpiry = nil
     A.RefreshMailFacts()
     local getTargets = FluxVendorAuto.GetRestockTargetItems
     local options = { forOptionsPanel = true }
@@ -648,17 +663,33 @@ function A.GetRows(refresh)
         end
         row.need = A.Need(row)
     end
-    -- Keep hidden vendor targets available to the native price-only probe.
-    -- A fresh discount may admit them; remembered/historical prices may not.
-    local visible, hidden = {}, {}
-    for _, row in ipairs(rows) do
-        if A.IsVendorItem(row.itemID) then hidden[#hidden + 1] = row
-        else visible[#visible + 1] = row end
-    end
-    A.vendorScanRows, rows = hidden, visible
+    -- Build merged material targets before deciding whether a listing fits
+    -- the resulting physical shortage and both the user and plan price caps.
     if A.MaterialRows then A.MaterialRows(rows) end
+    local visible, hidden, expiry = {}, {}, nil
+    for _, row in ipairs(rows) do
+        if not A.HasUnlimitedVendor(row.itemID) then
+            visible[#visible + 1] = row
+        else
+            local cap = row.craftParents and A.MaterialLimit and A.MaterialLimit(row.itemID, row)
+                or A.PriceLimit(row.itemID)
+            local affordable, at
+            if row.need and row.need > 0 and cap > 0 and A.HasCheaperVendorBook then
+                affordable, at = A.HasCheaperVendorBook(row.itemID, row.need, cap, A.AllowExcessStacks(row))
+            end
+            if affordable then
+                visible[#visible + 1] = row
+                expiry = expiry and math.min(expiry, at) or at
+            else
+                hidden[#hidden + 1] = row
+            end
+        end
+    end
+    -- Hidden vendor rows remain available to the existing read-only probes.
+    A.vendorScanRows, rows = hidden, visible
     table.sort(rows, A.RowLess)
-    A.rows = rows
+    A.rows, A.vendorRowsExpiry = rows, expiry
+    if expiry and A.WatchVendorAuctionExpiry then A.WatchVendorAuctionExpiry(expiry) end
     return rows
 end
 
@@ -698,10 +729,26 @@ local function CommodityUnitPriceLess(a, b)
     return (Number(a.unitPrice) or math.huge) < (Number(b.unitPrice) or math.huge)
 end
 
+local function CommodityOffersAreOrdered(offers)
+    if getmetatable(offers) ~= nil then return false end
+    local previous = -math.huge
+    for _, offer in ipairs(offers) do
+        if getmetatable(offer) ~= nil then return false end
+        local price = Number(offer.unitPrice)
+        -- Equal prices still use the existing sort and accumulation order.
+        if not price or price <= previous then return false end
+        previous = price
+    end
+    return true
+end
+
 function A.CommodityOffer(offers, need, cap, minimum, budget)
-    local sorted = {}
-    for _, offer in ipairs(offers) do sorted[#sorted + 1] = offer end
-    table.sort(sorted, CommodityUnitPriceLess)
+    local sorted = offers
+    if not CommodityOffersAreOrdered(offers) then
+        sorted = {}
+        for _, offer in ipairs(offers) do sorted[#sorted + 1] = offer end
+        table.sort(sorted, CommodityUnitPriceLess)
+    end
     local quantity, total, highest = 0, 0, 0
     for _, offer in ipairs(sorted) do
         local price, available = Number(offer.unitPrice), Number(offer.quantity)

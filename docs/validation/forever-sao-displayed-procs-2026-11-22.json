@@ -1,0 +1,111 @@
+{
+  "change": "FOREVER-SAO-DISPLAY-20261122",
+  "main": "920d0d8c4fb203673190bf532b38d744084f2534",
+  "checkpoint": {
+    "path": "C:/Users/mario/.codex/visualizations/2026/11/22/01a20449-eb6c-7c23-8659-3a6ad147c180/forever-sao-display-before-20261122T180605Z/checkpoint.json",
+    "bundleSha256": "8480750a88b66db83d931c139766eb201911d0727c61e8503d68549666223fd8",
+    "verifiedSourceFiles": 25,
+    "settingsMetadataEntries": 7
+  },
+  "client": {
+    "version": "1.60.1.71037",
+    "interface": 16001,
+    "uiSource": "734f065329cff4992835b01a84f210a297db91b6",
+    "saoVersion": "3.0.0",
+    "saoSource": "ea2748a760a71251b07c8a445559fa5da92ef6ad",
+    "matchingSAOReferenceFiles": 8
+  },
+  "runtime": {
+    "Core/ButtonFX/Glow.lua": {
+      "beforeSha256": "9de117b779f76dfe2e548b5c1ad2e0d1521a68765e5407f99e211535e720b4e5",
+      "afterSha256": "b16455dd2478fecab150fb7ddd0f905be57d424e8615b2ec85459b02ce3b9319",
+      "installedClientsMatch": [
+        "_retail_",
+        "_forever_",
+        "_classic_",
+        "_classic_era_",
+        "_anniversary_"
+      ]
+    },
+    "Bars/BadgeHost.lua": {
+      "beforeSha256": "cad1990a0d05e3dd772710104b0d94b573b61d9b28176248a409e8feca3057ee",
+      "afterSha256": "76409cbedcff2415b7ab75bef72a5c792979306e1ec3e648d687e47d2614e360",
+      "installedClientsMatch": [
+        "_retail_",
+        "_forever_",
+        "_classic_",
+        "_classic_era_",
+        "_anniversary_"
+      ]
+    },
+    "ExtraButtonSystem/Engine/Badge.lua": {
+      "beforeSha256": "f123356fb42a1b75df492663776b8501a5ee141dcc28caa8d643dc29c4ee03d4",
+      "afterSha256": "7a0b7ab54ed39b35268eaa1dd2a2dec4f0bacc766f6c31a637a47f42f422f1d6",
+      "installedClientsMatch": [
+        "_retail_",
+        "_forever_",
+        "_classic_",
+        "_classic_era_",
+        "_anniversary_"
+      ]
+    },
+    "ExtraButtonSystem/Engine/Paint.lua": {
+      "beforeSha256": "ef47a6185644d71778bf952d9ad743c979ca138c402f985c0621a27e7d58c0f0",
+      "afterSha256": "e256f947f661b7cad4fe0f236721456d77492a2191a2935d5c8b50c50b164b91",
+      "installedClientsMatch": [
+        "_retail_",
+        "_forever_",
+        "_classic_",
+        "_classic_era_",
+        "_anniversary_"
+      ]
+    }
+  },
+  "focused": {
+    "runtimes": [
+      "Lua 5.1.5",
+      "Lua 5.4.6"
+    ],
+    "runs": 16,
+    "checksPerRuntime": 954,
+    "functionsUpvalues": "4 files, 350 prototypes, maximum 26, passed",
+    "evidence": "C:/Users/mario/.codex/visualizations/2026/11/22/01a20449-eb6c-7c23-8659-3a6ad147c180/forever-sao-display-before-20261122T180605Z/focused-validation.json",
+    "pairedReplay": {
+      "path": "C:/Users/mario/.codex/visualizations/2026/11/22/01a20449-eb6c-7c23-8659-3a6ad147c180/forever-sao-display-before-20261122T180605Z/visible-display-replay.json",
+      "pairs": 5,
+      "target": "Frozen throughout",
+      "phases": [
+        "visible",
+        "hidden",
+        "root fades to zero",
+        "root alpha 0.5",
+        "restored"
+      ],
+      "before": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "after": [
+        1,
+        0,
+        0,
+        0.5,
+        1
+      ]
+    },
+    "widerBarsSmoke": "Known NamePlateAurasMixin and NamePlateAuraItemMixin assertions also failed on the prior baseline. Bars refresh, ownership, and combat-grid checks passed."
+  },
+  "native": {
+    "status": "Pending",
+    "cases": [
+      "Scope mounted build adopts after reload",
+      "Center overlay fade in and fade out",
+      "Target switching and overlapping Freeze with Fingers of Frost",
+      "Bar paging and badge handoff",
+      "Taint and frame timing"
+    ]
+  }
+}

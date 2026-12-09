@@ -303,7 +303,7 @@ function Badge.Layout(badge, host, stackIndex, reusePlacement)
 	local slot, keepPlacement = badge.SlotFrame, false
 	if reusePlacement == true and slot then
 		local ok, matches = pcall(PlacementMatches, widget, slot, host, visualW, visualH, faceW, native, scale, y,
-			not widget._fluxSecureMissileGlow)
+			not widget._fluxSaoScreenGlow)
 		keepPlacement = ok and matches
 	end
 	if not keepPlacement then
@@ -331,7 +331,7 @@ function Badge.Layout(badge, host, stackIndex, reusePlacement)
 	end
 	SuppressBadgeChrome(badge)
 	if not keepPlacement and slot and slot.SetClipsChildren then
-		pcall(slot.SetClipsChildren, slot, not widget._fluxSecureMissileGlow)
+		pcall(slot.SetClipsChildren, slot, not widget._fluxSaoScreenGlow)
 	end
 	Badge.SyncFrameLevel(badge, badge._fluxBadgeIndex, keepPlacement)
 	Badge.SyncCountFont(badge)
@@ -362,7 +362,7 @@ function Badge.ShowVisual(badge)
 	widget._fluxBadgeCombatVisHidden = nil
 	widget:SetAlpha(badge._fluxBadgeAlpha or Badge.DEFAULT_ALPHA)
 	local G = Flux.ButtonFX and Flux.ButtonFX.Glow
-	if widget._fluxSecureMissileGlow and G and G.SyncSecureAura then
+	if widget._fluxSaoScreenGlow and G and G.SyncSecureAura then
 		G.SyncSecureAura(widget, ShownSecureSpell(badge), true)
 	end
 	-- Paint sweeps skip an alpha-0 badge, so a returning one is stale.
@@ -387,7 +387,7 @@ function Badge.HideVisual(badge)
 	widget:SetAlpha(0)
 	widget._fluxBadgeCombatVisHidden = true
 	local G = Flux.ButtonFX and Flux.ButtonFX.Glow
-	if widget._fluxSecureMissileGlow and G and G.SyncSecureAura then
+	if widget._fluxSaoScreenGlow and G and G.SyncSecureAura then
 		G.SyncSecureAura(widget, nil, false)
 	end
 	widget._fluxPaintChecked = false

@@ -318,6 +318,21 @@ local function SetOverlaySpellAction(spell, bagID, slotID)
     BindOverlayClickType("spell")
 end
 
+-- Used by the FluxUI-owned Logistics button during its hardware click only.
+function S.ConfigureDisenchantAction(button, bag, slot)
+    if InCombatLockdown() or not S.IsCarriedBag(bag) or not IsPlayerSpell(13262) then return false end
+    if ShouldUseCraftSalvage(13262) then
+        button:SetAttribute("macrotext", MACRO_SALVAGE:format(13262, bag, slot))
+        button:SetAttribute("type", "macro")
+    else
+        button:SetAttribute("spell", SpellAttributeValue(13262))
+        button:SetAttribute("target-bag", bag)
+        button:SetAttribute("target-slot", slot)
+        button:SetAttribute("type", "spell")
+    end
+    return true
+end
+
 local function TooltipHelp(msg, color)
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine(msg, color and color:GetRGB())
@@ -556,12 +571,13 @@ end)
 Overlay:HookScript("OnEnter", OverlayTooltipShow)
 
 Overlay:HookScript("PreClick", function(self, button, down)
-    if not down or self.spellID ~= 13262 then
+    if self.spellID ~= 13262 or InCombatLockdown() then
         return
     end
     local bagID = self:GetAttribute("target-bag")
     local slotID = self:GetAttribute("target-slot")
-    if not bagID or not slotID or not S.IsBagSlotProtected(bagID, slotID) then
+    if not bagID or not slotID or (not S.IsBagSlotProtected(bagID, slotID)
+        and not (S.IsDisenchantReserved and S.IsDisenchantReserved(bagID, slotID))) then
         return
     end
     ClearOverlayAction()

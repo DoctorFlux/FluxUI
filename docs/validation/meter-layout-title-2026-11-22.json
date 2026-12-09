@@ -1,0 +1,56 @@
+{
+  "change": "METER-LAYOUT-TITLE-20261122",
+  "checkpoint": {
+    "directory": "straight-shelf-stage1-before-20261122T185507Z",
+    "main": "920d0d8c4fb203673190bf532b38d744084f2534",
+    "sourceArchiveSha256": "e269fe9c87ed628ef4aac2b1477e2d1118d0949f9d7e3d5e8c732a2f1689afb8",
+    "historyBundleSha256": "81cd3cab14a5012c4295bb27464a152325629e3997605553eaa0ca422c368ff7",
+    "settings": "Six relevant Retail files verified by metadata before editing. Ten relevant Forever files also verified by metadata. Private settings were left in place."
+  },
+  "baselineSha256": {
+    "Battlezonemap/FluxBlizzardMeter.lua": "9afb02786f7dc4e44978fc71e1683dfa6fca0a374dfed047547c9ed00100602e",
+    "Battlezonemap/FluxMeterSkin.lua": "4a7af98fc448fb5d16fd8eb9a3539c686692c25874042902653e6b6435c401d4"
+  },
+  "candidateSha256": {
+    "Battlezonemap/FluxBlizzardMeter.lua": "164d69106d55c4e552e44671e9ce45bef4c7088e405a5d4daaf04a2efc355ba7",
+    "Battlezonemap/FluxMeterSkin.lua": "c0da5b12ab6728a8e5a84e2d3aebd40f83e5dee6a9e4141c51d2dd8dcdc7c423",
+    "tests/native_meter_controls.lua": "5113d11e3b3d4c23d57cb5b7668589d664366e7ab06360e8dcb9b0001f125928",
+    "tests/native_meter_all_options.lua": "4a9c22e77e4bcde654d8543d72204bba37aca8165381f796c8604d4111e2f890",
+    "tests/native_meter_skin.lua": "1876f428aeaed9cfca2455f62a454c5dd8da8a5087b762a6abb14c85416144bf"
+  },
+  "installedRuntimeFileMatches": ["_retail_", "_forever_", "_classic_", "_classic_era_", "_anniversary_"],
+  "nativeSource": {
+    "repository": "Gethe/wow-ui-source",
+    "path": "Interface/AddOns/Blizzard_DamageMeter",
+    "Retail": {
+      "version": "12.1.5.70961",
+      "pin": "ab5cb850a3f65e742959e379c4689353a2f4549f",
+      "DamageMeterSessionWindow.xml": "b9e2d67198b3aedf45656b51c6f3261136816bc5",
+      "DamageMeterSessionWindow.lua": "aa10f882984c4559b99fe252d9dfc6b2f74ee3c4"
+    },
+    "Forever": {
+      "version": "1.60.1.71037",
+      "pin": "734f065329cff4992835b01a84f210a297db91b6",
+      "DamageMeterSessionWindow.xml": "b9e2d67198b3aedf45656b51c6f3261136816bc5",
+      "DamageMeterSessionWindow.lua": "22ff4c51ac5e345fafe76c31b5ba5e1589809a12"
+    }
+  },
+  "desktop": {
+    "runtime": "Lua 5.4.6",
+    "focusedScriptsPassed": 12,
+    "changedFilesSyntaxPassed": 5,
+    "broaderValidation": "The full desktop sweep was stopped after failures outside the meter suites. Replays reproduced existing Bars, minimap, junk, alpha reader, crafting, and border fixture failures on the external checkpoint. The repository-wide documentation checker reported stale generated views. Meter evidence hashes, ledger rows and documentation anchors passed separate checks.",
+    "checks": {
+      "native_meter_controls": 260,
+      "native_meter_all_options": 132,
+      "native_meter_skin": 213,
+      "native_meter_grid_parity": 28992
+    },
+    "baselineReproduction": [
+      "An intermediate native type selection overwrites the unresolved Dispels request.",
+      "Five skin assertions reproduce unresolved title anchors and control width problems.",
+      "The intermediate build from the follow-up screenshot lacks a persistent native gear cue and still gives the empty pane its own click handler."
+    ]
+  },
+  "nativeAcceptance": "Pending reload, pixels, localization, controller, combat, taint and native timing. The desktop models exercise layout and ownership logic."
+}

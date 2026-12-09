@@ -210,6 +210,8 @@ local function Fixture(hostPresent, hudPresent)
     L.AH_FOLLOWUP_WINDOW_CRAFT="Craft next"
     L.AH_FOLLOWUP_WINDOW_PROCESS="Process"
     L.AH_FOLLOWUP_WINDOW_PREPARED="Use Create (%d)"
+    L.AH_FOLLOWUP_REVIEW="Review %s"
+    L.AH_FOLLOWUP_REVIEW_HELP="Open the stopped order in the crafting queue to check its result."
     L.AH_FOLLOWUP_RESUME="Resume %d × %s"
     L.AH_FOLLOWUP_RESUME_COMPLETE="Count %d × %s"
     L.AH_FOLLOWUP_RESUME_HELP="Count %d carried and continue %d."
@@ -334,10 +336,15 @@ do
         "the native dock shows running-craft information without an actionable badge")
     action=nil
     st.state=State("mail",1)
+    st.context.mail=true
     F.Refresh()
-    check(dock:IsVisible() and dock.parent==env.UIParent and dock.point[2]==env.FluxExtraAbilityHost
-        and dock.label.text=="MAIL 2 Restock" and not st.windowButton,
-        "the shared widget returns mail to the HUD even with a profession open")
+    CheckDock(dock,badge,native,hint,"BOTTOMRIGHT","TOPRIGHT")
+    st.press(1)
+    check(dock.label.text=="MAIL 2 Restock" and st.clicks==2 and st.actions[2][1001]==2 and not st.windowButton,
+        "mail moves to the existing profession dock and keeps its whole-stage action")
+    native:Hide()
+    check(dock:IsVisible() and dock.parent==env.UIParent and dock.point[2]==env.FluxExtraAbilityHost,
+        "closing professions returns the same mail reminder to the HUD")
 end
 do
     local F,st,env=Fixture(false)
@@ -375,6 +382,10 @@ do
 
     local workbench=env.CreateFrame("Frame",nil,page)
     local anchor=env.CreateFrame("Frame",nil,workbench)
+    local reads=0
+    F.SetProfessionSurfaceReader(function() reads=reads+1;return workbench,true end)
+    check(reads==1 and hud:IsVisible() and hud.parent==env.UIParent,
+        "an older Flowcraft keeps its own craft action and only one surface read repaints the HUD")
     F.SetProfessionSurfaceReader(function() return workbench,true,anchor end)
     CheckDock(hud,badge,workbench,anchor,"CENTER","CENTER")
     local previous=published
@@ -426,10 +437,10 @@ do
     st.state=State("vendor",1)
     st.context.vendor=true
     F.Refresh()
-    local anchor=F.frame.point
-    check(F.frame:GetFrameStrata()=="HIGH" and F.frame:GetFrameLevel()==163
+    CheckDock(F.frame,F.icons[1],native,native,"TOPRIGHT","TOPRIGHT")
+    check(F.frame:GetFrameStrata()=="HIGH" and F.frame:GetFrameLevel()==158
         and unrelated:GetFrameStrata()=="DIALOG" and unrelated:GetFrameLevel()==350,
-        "the vendor HUD still clears the visible native craft page without moving an unrelated dialog")
+        "the vendor reminder clears the visible native craft page without moving an unrelated dialog")
     local workbench=env.CreateFrame("Frame",nil,page)
     workbench:SetFrameLevel(185)
     local work=env.CreateFrame("Frame",nil,workbench)
@@ -439,37 +450,41 @@ do
     local fold=env.CreateFrame("Button",nil,card)
     fold:EnableMouse(true)
     check(F.SetProfessionSurfaceReader(function() return workbench end),"the Forever companion supplies the visible workbench")
+    CheckDock(F.frame,F.icons[1],workbench,workbench,"TOPRIGHT","TOPRIGHT")
     check(F.frame:GetFrameStrata()=="HIGH" and F.frame:GetFrameLevel()==193 and F.frame:GetFrameLevel()>fold:GetFrameLevel()
-        and F.frame.point==anchor and fold.mouse,"the HUD clears the Flowchart's nested mouse blocker without moving the anchor")
+        and fold.mouse,"the reminder clears the Flowchart's nested mouse blocker")
     workbench:Hide();page:Hide();book:Show();F.RefreshProfessionLayer()
-    check(F.frame:GetFrameLevel()==168,"the HUD keeps its input above the visible native profession Book page")
+    check(F.frame:GetFrameLevel()==163,"the reminder keeps its input above the visible native profession Book page")
     book:Hide();page:Show();F.RefreshProfessionLayer()
     local shell=env.CreateFrame("Frame",nil,env.UIParent)
     shell:SetFrameStrata("DIALOG");shell:SetFrameLevel(12)
     local classic=env.CreateFrame("Frame",nil,shell)
     classic:SetFrameLevel(48)
     check(F.SetProfessionSurfaceReader(function() return classic end), "the companion supplies its unnamed workbench")
-    check(F.frame:GetFrameStrata()=="DIALOG" and F.frame:GetFrameLevel()==100
-        and F.icons[1]:GetFrameStrata()=="DIALOG" and F.frame.point==anchor,
-        "the same position and click target now outrank the visible Classic workbench")
+    CheckDock(F.frame,F.icons[1],classic,classic,"TOPRIGHT","TOPRIGHT")
+    check(F.frame:GetFrameStrata()=="DIALOG" and F.frame:GetFrameLevel()==56
+        and F.icons[1]:GetFrameStrata()=="DIALOG",
+        "the same click target now sits in the visible Classic workbench")
     local levels, layers=st.work.SetFrameLevel, st.work.SetFrameStrata
     F.RefreshProfessionLayer();F.Refresh()
     check(st.work.SetFrameLevel==levels and st.work.SetFrameStrata==layers,
         "unchanged visible layers do not rewrite either frame property")
     shell:Hide()
     F.RefreshProfessionLayer()
-    check(F.frame:GetFrameStrata()=="HIGH" and F.frame:GetFrameLevel()==163,
+    check(F.frame:GetFrameStrata()=="HIGH" and F.frame:GetFrameLevel()==158,
         "hiding the companion shell restores the still-visible native layer")
     native:Hide()
     F.RefreshProfessionLayer()
-    check(F.frame:GetFrameStrata()=="HIGH" and F.frame:GetFrameLevel()==100 and F.frame.point==anchor
+    check(F.frame:GetFrameStrata()=="HIGH" and F.frame:GetFrameLevel()==100
+        and F.frame.point[2]==env.FluxExtraAbilityHost
         and F.icons[1].enabled and not F.frame.mouse,
         "closing professions restores ordinary HUD stacking and mouse ownership")
     env.TradeSkillFrame=shell
     shell:Show()
     check(F.SetProfessionSurfaceReader(function() return nil end), "the companion can clear its visible surface")
-    check(F.frame:GetFrameStrata()=="DIALOG" and F.frame:GetFrameLevel()==100 and F.frame.parent==env.UIParent,
-        "a visible standard legacy profession frame still sets the nearby vendor HUD layer")
+    CheckDock(F.frame,F.icons[1],shell,shell,"TOPRIGHT","TOPRIGHT")
+    check(F.frame:GetFrameStrata()=="DIALOG" and F.frame:GetFrameLevel()==15,
+        "the vendor reminder docks inside a visible legacy profession frame without a Create button")
     env.TradeSkillCreateButton=env.CreateFrame("Button",nil,shell)
     env.TradeSkillCreateButton:SetFrameLevel(80)
     st.state=State("craft",1);F.Refresh()
@@ -481,6 +496,39 @@ do
     CheckDock(F.frame,F.icons[1],overview,overview,"TOPRIGHT","TOPRIGHT")
     overview:Hide();F.RefreshProfessionLayer()
     CheckDock(F.frame,F.icons[1],shell,env.TradeSkillCreateButton,"BOTTOMRIGHT","TOPRIGHT")
+end
+do
+    local F,st,env=Fixture(true)
+    st.state=State("auction",2)
+    st.context.auction=true
+    F.GetProfessionWindowAction=function() return State("craft",1) end
+    F.ClickProfessionWindowAction=function() error("a docked auction item cannot dispatch a craft") end
+    F.Refresh()
+    local panel=F.frame
+    local craft=env.CreateFrame("Frame",nil,env.UIParent)
+    craft:Hide()
+    env.CraftFrame=craft
+    env.CraftCreateButton=env.CreateFrame("Button",nil,craft)
+    st.handlers.ADDON_LOADED(nil,"Blizzard_CraftUI")
+    check(panel.point[2]==env.FluxExtraAbilityHost, "loading a closed legacy craft window leaves the auction reminder on the HUD")
+    craft:Show()
+    check(panel.parent==craft and panel.point[1]=="BOTTOMRIGHT" and panel.point[2]==env.CraftCreateButton
+        and panel.point[3]=="TOPRIGHT" and panel.itemCount==2 and F.icons[2].x>F.icons[1].x,
+        "opening the legacy craft window places the full auction grid above Create")
+    st.press(2)
+    check(st.clicks==1 and st.actions[1][1001]==2 and st.actions[1][1002]==3,
+        "the docked auction grid still dispatches the same entire stage")
+    env.CraftCreateButton:Hide()
+    check(panel.parent==craft and panel.point[2]==craft, "a hidden legacy Create button falls back inside the craft window")
+    env.CraftCreateButton:Show()
+    st.state=State("auction",1)
+    F.Refresh()
+    CheckDock(panel,F.icons[1],craft,env.CraftCreateButton,"BOTTOMRIGHT","TOPRIGHT")
+    st.press(1)
+    check(st.clicks==2 and st.actions[2][1001]==2, "the compact auction control also keeps its own action")
+    craft:Hide()
+    check(panel:IsVisible() and panel.parent==env.UIParent and panel.point[2]==env.FluxExtraAbilityHost,
+        "closing the legacy craft window restores the same auction action to the HUD")
 end
 for _,client in ipairs({"Retail","Forever","MoP","Era","Anniversary"}) do
     profiles=profiles+1
@@ -558,6 +606,26 @@ do
     check(st.tipLines[1]=="7 Item1002" and #st.tipLines==3,
         "a reused first button shows its current item identity and physical quantity")
 end
+do
+    local F,st,env=Fixture(true)
+    st.state=State("vendor",60);st.context.vendor=true;F.Refresh()
+    local f=F.frame
+    local paint=st.work.ClearAllPoints
+    local sizeWrites=st.work.SetSize
+    local starts=st.starts
+    env.UIParent:SetSize(900,620)
+    st.emit("DISPLAY_SIZE_CHANGED");st.emit("UI_SCALE_CHANGED")
+    check(f.width==205 and f.height==377 and st.work.ClearAllPoints==paint
+        and st.work.SetSize==sizeWrites+1 and st.starts==starts,
+        "wide resize and scale keep the same grid, caption and effects without widget geometry writes")
+    st.state.canAct=false
+    st.emit("DISPLAY_SIZE_CHANGED")
+    check(not F.icons[1].enabled and st.glows()==0 and st.work.ClearAllPoints==paint,
+        "an unchanged layout still refreshes current action eligibility")
+    env.UIParent:SetSize(220,200);st.emit("DISPLAY_SIZE_CHANGED")
+    check(f.width<=188 and f.height<=168 and f.overflow and st.work.ClearAllPoints>paint,
+        "a tighter viewport updates the icon layout and restores scrolling")
+end
 -- Large lists use expanded columns first, then a real bounded scroll viewport.
 for _,n in ipairs({193,500,1000}) do
     local F,st,env=Fixture(true)
@@ -601,10 +669,12 @@ for _,n in ipairs({193,500,1000}) do
             check(not bar:IsShown() and not scroll.wheel and badge.enabled,
                 "the dock retires the previous vendor viewport and leaves the one craft badge usable")
             st.state=State("vendor",n);st.context.vendor=true;F.Refresh()
-            check(f.parent==env.UIParent and f.scroll==scroll and f.content.parent==scroll
+            check(f.parent==native and f.point[2]==native and f.scroll==scroll and f.content.parent==scroll
                 and F.icons[1]==badge and bar:IsShown() and scroll.wheel and F.icons[1].enabled,
-                "a later overflowing vendor stage recovers its viewport and original pooled badge")
+                "a later overflowing vendor stage recovers its viewport in the profession window")
             native:Hide()
+            check(f.parent==env.UIParent and f.point[2]==env.FluxExtraAbilityHost and bar:IsShown(),
+                "closing the profession returns the overflowing vendor stage to the HUD")
         end
         st.state=State("vendor",n);st.context.vendor=true;F.Refresh()
         env.UIParent:SetSize(400,300);st.emit("DISPLAY_SIZE_CHANGED")
@@ -650,6 +720,15 @@ do
     F.icons[1]:Fire("OnEnter")
     check(st.tipLines[4]=="Count 2 carried and continue 2.",
         "the reminder explains what the exact carry confirmation and next batch will do")
+    st.state={kind="review",name="Green Silk Pack",quantity=31,items={[5764]=31},logistics={review="stopped"}}
+    st.context.review=true;F.Refresh()
+    CheckDock(F.frame,F.icons[1],env.ProfessionsFrame,env.ProfessionsFrame,"TOPRIGHT","TOPRIGHT")
+    check(F.frame.label.text=="Review Green Silk Pack" and F.icons[1].count.text=="31" and F.icons[1].enabled,
+        "an ambiguous interrupted batch keeps a usable review reminder with its outstanding quantity")
+    check(st.tipLines[4]=="Open the stopped order in the crafting queue to check its result.",
+        "the reminder describes the review action instead of promising a craft")
+    st.press(1)
+    check(st.clicks==1 and st.actions[1][5764]==31, "the docked review icon forwards a current player press")
 end
 do
     local F,st,env=Fixture(false,false)
@@ -800,5 +879,37 @@ do
     local G,other=Fixture(true);other.atlas["UI-HUD-ActionBar-Proc-Loop-Flipbook"]=false;other.state=State("mail",1);other.context.mail=true;G.Refresh()
     other.atlas["UI-HUD-ActionBar-Proc-Loop-Flipbook"]=true;G.Refresh()
     check(other.styles[G.button]=="proc" and G.frame:IsShown(),"late central atlas availability upgrades the existing fallback owner")
+end
+do
+    local F,st=Fixture(true)
+    local waiting = {label="Log into Testalt-Realm and open mail",
+        help="Log into Testalt-Realm and open their mailbox. The parcel forwards automatically."}
+    local resumed
+    local function resume(id) resumed = id end
+    F.SetStorageRelayActions({waiting}, resume)
+    check(F.frame:IsShown() and F.frame.label.text == waiting.label, "standalone relay names the character in Pending")
+    check(F.icons[1].storageRelay and F.icons[1].itemID == nil and not F.icons[1].enabled,
+        "informational pending relay uses mail artwork without an actionable item identity")
+    F.icons[1]:Fire("OnEnter")
+    check(st.tipLines[1] == waiting.label and st.tipLines[2] == waiting.help, "relay tooltip explains the next mailbox visit")
+
+    st.state=State("mail",1);st.context.mail=true;F.Refresh()
+    check(F.frame.itemCount==2 and F.icons[1].itemID==1001 and F.icons[2].storageRelay,
+        "a relay stays alongside the existing item action")
+    st.press(1)
+    check(st.clicks==1 and resumed==nil, "the existing item still dispatches only its own action")
+    st.press(2)
+    check(resumed==nil, "a character handoff never opens or logs out through the item dispatcher")
+
+    local retry = {id="parcel-51", canResume=true, label="Resume mail relay", help="Open the mailbox and click to retry."}
+    F.SetStorageRelayActions({waiting,retry}, resume)
+    check(F.icons[2].enabled and F.icons[2].quantity==2, "relays retain their own action state and count")
+    st.press(2)
+    check(resumed=="parcel-51" and st.clicks==1, "retry dispatches exactly the actionable parcel through its callback")
+    F.SetStorageRelayActions({})
+    check(F.frame:IsShown() and F.frame.itemCount==1 and not F.icons[2]:IsShown(),
+        "settling relays retires their marker and leaves the other pending action visible")
+    st.state=nil;F.Refresh()
+    check(not F.frame:IsShown(), "settling all work retires the Pending display")
 end
 print(("Auction restock per-item follow-up UI: %d checks PASS; %d client profiles plus193/500/1000 overflow; native pixels/clipping/input/controller/taint NOT RUN"):format(checks,profiles))

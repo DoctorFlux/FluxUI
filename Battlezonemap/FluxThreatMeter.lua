@@ -168,10 +168,10 @@ local function NewRow(index)
     else row.Background:SetColorTexture(.619607, .619607, .619607, .116164) end
     row.Icon = row:CreateTexture(nil, "ARTWORK")
     row.Icon:SetPoint("LEFT", row, "LEFT", 0, 0)
-    row.Name = row:CreateFontString(nil, "OVERLAY")
+    row.Name = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY")
     row.Name:SetJustifyH("LEFT")
     row.Name:SetWordWrap(false); row.Name:SetNonSpaceWrap(false)
-    row.Value = row:CreateFontString(nil, "OVERLAY")
+    row.Value = (_G.FluxThemeText or row.CreateFontString)(row, nil, "OVERLAY")
     row.Value:SetJustifyH("RIGHT")
     row.Value:SetWordWrap(false); row.Value:SetNonSpaceWrap(false)
     rows[index] = row
@@ -182,13 +182,13 @@ local function VisibleRows()
     return math.max(0, math.floor((pane.Body:GetHeight() or 0) / ((rowHeight + rowGap) / scale)))
 end
 
-local function PlayerRow()
+local function PlayerRow(capacity)
+    if capacity < 2 then return end -- A single row cannot reserve a player pin.
     for i = 1, #data do if IsPlayer(data[i].unit) then return data[i], i end end
 end
 
-local function MaxOffset(capacity)
+local function MaxOffset(capacity, playerIndex)
     local lastPage = math.max(0, #data - capacity)
-    local _, playerIndex = PlayerRow()
     if capacity > 1 and playerIndex and playerIndex <= lastPage then return lastPage + 1 end
     return lastPage
 end
@@ -270,8 +270,8 @@ local function Paint()
     if not pane or not HostVisible() or not pane:IsVisible() then return end
     local capacity = VisibleRows()
     if capacity < 1 then for i = 1, #rows do rows[i]:Hide() end; return end
-    offset = math.min(offset, MaxOffset(capacity))
-    local player, playerIndex = PlayerRow()
+    local player, playerIndex = PlayerRow(capacity)
+    offset = math.min(offset, MaxOffset(capacity, playerIndex))
     local pin = capacity > 1 and player and (playerIndex <= offset or playerIndex > offset + capacity)
     local count = math.min(capacity, #data - offset + (pin and 1 or 0))
     if pin then count = math.min(capacity, math.max(1, count)) end
@@ -338,7 +338,7 @@ end
 local function CreatePane()
     pane = CreateFrame("Frame", "FluxStandaloneThreatMeter", host)
     pane:SetSize(150, 150)
-    pane.Title = pane:CreateFontString(nil, "OVERLAY")
+    pane.Title = (_G.FluxThemeText or pane.CreateFontString)(pane, nil, "OVERLAY")
     pane.Title:SetPoint("BOTTOMLEFT", pane, "TOPLEFT", 5 / scale, -(headerHeight - 1) / scale)
     StyleTitleFont(pane.Title, 12 / scale)
     pane.Title:SetJustifyH("LEFT")
@@ -350,7 +350,8 @@ local function CreatePane()
     pane:EnableMouseWheel(true)
     pane:SetScript("OnMouseWheel", function(_, delta)
         local capacity = VisibleRows()
-        offset = math.max(0, math.min(MaxOffset(capacity), offset - delta)); Paint()
+        local _, playerIndex = PlayerRow(capacity)
+        offset = math.max(0, math.min(MaxOffset(capacity, playerIndex), offset - delta)); Paint()
     end)
     pane:SetScript("OnShow", StartWork)
     pane:SetScript("OnHide", StopWork)

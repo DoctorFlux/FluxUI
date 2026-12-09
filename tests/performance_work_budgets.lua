@@ -93,7 +93,14 @@ local function plates(branch, count, mode)
     env.Enum = { NamePlateStyle = { Modern = 0, CastFocus = 1 } }
     env.C_CVar = { GetCVar = function() return "0" end }
     local work = { alpha = 0, points = 0, hides = 0, textPoints = 0 }
-    local function native(fields) return setmetatable({}, { __index = fields, __newindex = function() error("wrote native frame field") end }) end
+    local function native(fields)
+        return setmetatable({}, { __index = function(_, key)
+            if key == "UnitFrame" or key == "HealthBarsContainer" or key == "healthBar" then
+                work[key] = (work[key] or 0) + 1
+            end
+            return fields[key]
+        end, __newindex = function() error("wrote native frame field") end })
+    end
     local function region(style, fields)
         local d = { alpha = 1, shown = true, points = {}, mode = mode }
         fields = fields or {}
@@ -155,7 +162,12 @@ for _, target in ipairs({ { "PERF-02", "forever" }, { "PERF-03", "live" } }) do
     if not selected or selected == id then
         for _, count in ipairs({ 0, 1, 5, 40 }) do
             local s = plates(branch, count, "public")
+            s.work.UnitFrame, s.work.HealthBarsContainer, s.work.healthBar = 0, 0, 0
             s:tick(1 / 60)
+            check((s.work.UnitFrame or 0) == count, "active frames are resolved at the existing per-frame cadence")
+            local healthReads = branch == "forever" and count or 0
+            check((s.work.HealthBarsContainer or 0) == healthReads and (s.work.healthBar or 0) == healthReads,
+                "per-frame style routing resolves health fields only inside the Forever geometry owner")
             local alpha, points, hides = s.work.alpha, s.work.points, s.work.hides
             for _ = 1, 600 do s:tick(1 / 60) end
             check(s.work.alpha == alpha and s.work.points == points and s.work.hides == hides,

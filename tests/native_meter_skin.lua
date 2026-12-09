@@ -326,7 +326,8 @@ check(session.DamageMeterTypeDropdown == originalTypeButton and session.DamageMe
 session.SettingsDropdown:OnMenuClosed()
 check(gear.alpha == 0 and arrow.alpha == 0, "closing the native menu restores the unhovered appearance")
 skin:ApplyToWindow(session,.8)
-check(label.alpha == 0 and session.typeFont:GetAlpha() == 1, "font repaint does not unhide the native session menu label")
+check(gear.alpha == 0 and label.alpha == 0 and session.typeFont:GetAlpha() == 1,
+    "font repaint keeps the native gear and session controls hidden until hover")
 local hoverTextures, hoverFonts = h.textures, h.fonts
 for _ = 1,500 do pointer(true); pointer(false) end
 check(h.textures == hoverTextures and h.fonts == hoverFonts
@@ -697,11 +698,15 @@ local hidden = boot(true); local hiddenWindow = hidden.window("session")
 local resolved = false
 function hiddenWindow:GetLeft() if resolved then return 100 end end
 hidden.skin:ApplyToWindow(hiddenWindow, .8)
-check(#hiddenWindow.typeFont.points == 2, "unresolved hidden window geometry is left native")
+check(#hiddenWindow.typeFont.points == 1 and hiddenWindow.typeFont.points[1][1] == "BOTTOMLEFT"
+    and hiddenWindow.typeFont.points[1][4] == 6.25 and hiddenWindow.typeFont.points[1][5] == -16.25
+    and hiddenWindow.typeFont:GetWidth() == 160,
+    "an unresolved hidden pane aligns its title before screen coordinates can bound its width")
 resolved = true
 for _, fn in ipairs(hiddenWindow.scriptHooks.OnShow or {}) do fn(hiddenWindow) end
-check(#hiddenWindow.typeFont.points == 1 and hiddenWindow.typeFont.points[1][1] == "BOTTOMLEFT",
-    "first show retries hidden native title geometry without requiring a resize")
+check(#hiddenWindow.typeFont.points == 1 and hiddenWindow.typeFont.points[1][1] == "BOTTOMLEFT"
+    and hiddenWindow.typeFont:GetWidth() == 138.75,
+    "first show fits title width when screen coordinates resolve without a resize")
 
 local heading = boot(true); local nativeHeading = heading.window("session")
 nativeHeading.timerFont:SetPoint("TOPLEFT",nativeHeading.Header,"TOPLEFT",1,-9)
@@ -748,7 +753,8 @@ check(drawnLeft == 5, "Threat's visible name starts at the original five-pixel l
 
 local packed = boot(true); packed.geometryWrites = 0
 local panel = packed.window("session")
-function panel:GetWidth() return 300 end
+panel.width = 300
+function panel:GetWidth() return self.width end
 function panel:GetTop() return 600 end
 local function geometry(object,width,height,points,atlas)
     object.gwidth, object.gheight, object.points = width,height,points or {}
@@ -838,7 +844,14 @@ panel.SetMinimized,panel.SetSessionWindowMinimized=forbidden,forbidden
 panel.ResizeButton=geometry({},20,20,{{"BOTTOMRIGHT",panel,"BOTTOMRIGHT",0,0}})
 local oldClick,oldMenu,oldNormalCount=panel.MinimizeButton.OnClick,panel.SettingsDropdown.OnMenuOpened,normal:GetNumPoints()
 panel.typeFont.headingWidth=50
+local panelLeft, sessionLeft = panel.GetLeft, panel.SessionDropdown.GetLeft
+function panel:GetLeft() end
+function panel.SessionDropdown:GetLeft() end
 packed.skin:ApplyToWindow(panel,.8)
+check(panel.typeFont:GetWidth() == 50 and panel.timerFont:GetWidth() == 195.75
+    and panel.typeFont.point[1] == "BOTTOMLEFT" and panel.typeFont.point[4] == 6.25 and panel.typeFont.point[5] == -16.25,
+    "packed title and timer use local pane width while screen positions are unresolved")
+panel.GetLeft, panel.SessionDropdown.GetLeft = panelLeft, sessionLeft
 local function refreshPacked()
     if packed.skin.RefreshHeaderControls then packed.skin:RefreshHeaderControls() end
 end
@@ -877,6 +890,15 @@ check(panel.SessionDropdown:GetWidth()==18 and inside(panel.SessionDropdown),"na
 panel.CloseButton.shown=true; for _,fn in ipairs(panel.CloseButton.scriptHooks.OnShow or {}) do fn(panel.CloseButton) end
 check(inside(panel.CloseButton) and panel.SettingsDropdown:GetLeft()+panel.SettingsDropdown:GetWidth()<=panel.CloseButton:GetLeft()-1/.8+1e-8,
     "a newly shown native Close button is packed without overlap")
+check(panel.typeFont:GetWidth() == 50 and panel.timerFont:GetWidth() == 179.5,
+    "showing a native header control reserves its width from the timer")
+panel.width = 44
+for _,fn in ipairs(panel.scriptHooks.OnSizeChanged or {}) do fn(panel) end
+check(panel.typeFont:GetWidth() > 0 and panel.typeFont:GetWidth() < 1 and panel.timerFont:GetWidth() > 0
+    and panel.typeFont.point[4] == 6.25 and panel.typeFont.point[5] == -16.25,
+    "very narrow panes clip their native heading while keeping the shared title position")
+panel.width = 300
+for _,fn in ipairs(panel.scriptHooks.OnSizeChanged or {}) do fn(panel) end
 packed.combat=true; writes=packed.geometryWrites; panel.SettingsDropdown.Icon:SetAtlas("combat-hover"); packed.skin:ApplyToWindow(panel,.8)
 check(packed.geometryWrites==writes,"combat native art changes defer all header geometry setters")
 panel.MinimizeButton:Show()
@@ -908,5 +930,145 @@ sourcePanel.MinimizeButton=button(nil,18,19,"TOPRIGHT",sourcePanel,"TOPRIGHT",-3
 packed.skin:ApplyToWindow(sourcePanel,.8)
 check(sourcePanel.CloseButton:GetWidth()==32 and sourcePanel.CloseButton.points[1][4]==-8
     and sourcePanel.MinimizeButton:IsShown(),"source drilldowns without a native Header retain their original controls")
+
+-- The real shared service owns piece registration, recoloring and live style changes.
+-- This fixture models that public boundary while the earlier cases cover the legacy fallback.
+local shared = boot(true)
+local sharedBorder = shared.env.FluxBorder
+local borderFrames, borderApplications, sharedStyle = {}, 0, "type1"
+local neighborShapes = 0
+function sharedBorder:GetBorderType() return sharedStyle end
+function sharedBorder:LayoutMeterPane(border, keepHeader, left, right, above, below)
+    neighborShapes = neighborShapes + 1
+    border.shape = {sharedStyle, keepHeader, left, right, above, below}
+end
+shared.env.CreateFrame = function(kind, _, parent)
+    check(kind == "Frame", "meter chrome uses a passive frame")
+    shared.frameCreates = shared.frameCreates + 1
+    local frame = {parent = parent, shown = true, textures = {}, points = {}}
+    function frame:GetParent() return self.parent end
+    function frame:SetParent(value) self.parent = value end
+    function frame:SetScale(value) self.scale = value end
+    function frame:GetScale() return self.scale or 1 end
+    function frame:SetAllPoints(value) self.allPoints = value end
+    function frame:ClearAllPoints() self.points = {} end
+    function frame:SetPoint(...) self.points[#self.points + 1] = {...} end
+    function frame:EnableMouse(value) self.mouseEnabled = value end
+    frame.SetMouseClickEnabled = frame.EnableMouse
+    function frame:SetFrameLevel(value) self.level = value end
+    function frame:GetFrameLevel() return self.level or 2 end
+    function frame:SetFrameStrata(value) self.strata = value end
+    function frame:GetFrameStrata() return self.strata or "MEDIUM" end
+    function frame:Show() self.shown = true end
+    function frame:Hide() self.shown = false end
+    function frame:SetShown(value) self.shown = value end
+    function frame:IsShown() return self.shown end
+    function frame:CreateTexture()
+        local texture = shared.texture()
+        self.textures[#self.textures + 1] = texture
+        return texture
+    end
+    return frame
+end
+function sharedBorder:ApplyTo(owner)
+    borderApplications = borderApplications + 1
+    local art = owner:CreateTexture()
+    art:SetTexture(sharedStyle)
+    local border = {Top = art, owner = owner}
+    function border:SetFrameLevel(level) self.level = level end
+    function border:GetFrameLevel() return self.level or 12 end
+    function border:SetFrameStrata(strata) self.strata = strata end
+    function border:GetFrameStrata() return self.strata or "MEDIUM" end
+    function border:EnableMouse(value) self.mouseEnabled = value end
+    function border:Show() self.shown = true end
+    function border:Hide() self.shown = false end
+    function border:SetShown(value) self.shown = value end
+    owner.FluxBorderFrame = border
+    borderFrames[borderApplications] = border
+    return border
+end
+sharedBorder.SetBorderColor, sharedBorder.SetClassColor, sharedBorder.RemoveFrom = forbidden, forbidden, forbidden
+function sharedBorder:RefreshAppearanceDependents()
+    for _, border in ipairs(borderFrames) do border.Top:SetTexture(sharedStyle) end
+    for _, refresh in ipairs(shared.callbacks) do refresh() end
+end
+
+local sharedNative = shared.window("session")
+local sharedSource = shared.window("source")
+local sharedOwned = shared.window("source")
+sharedOwned.Title = shared.font()
+function sharedOwned.Title:SetText(text) self.text = text end
+sharedNative.Header:SetAlpha(.43)
+shared.skin:ApplyToWindow(sharedNative, .8)
+shared.skin:ApplyToWindow(sharedSource, .8)
+shared.skin:ApplyToOwnedPane(sharedOwned, "Dispels", .8)
+check(borderApplications == 3, "native sessions, drilldowns and Flux-owned panes all use FluxBorder once")
+local nativeBorder, sourceBorder, ownedBorder = table.unpack(borderFrames)
+check(nativeBorder and nativeBorder.owner:GetParent() == sharedNative.MinimizeContainer
+    and sourceBorder and sourceBorder.owner:GetParent() == sharedSource
+    and ownedBorder and ownedBorder.owner:GetParent() == sharedOwned,
+    "shared border layers are addon-owned children of the corresponding paint owners")
+check(nativeBorder and nativeBorder.owner.mouseEnabled == false
+    and nativeBorder.mouseEnabled == false and nativeBorder._FluxBorderOwnLayer
+    and nativeBorder.owner:GetScale() == 1 / .8
+    and sharedNative.Header:GetAlpha() == 0 and sharedOwned.Title.text == "Dispels",
+    "shared chrome preserves input and the existing title plate")
+check(#sharedNative.children == 4 and sharedNative.children[1].shown
+    and #sharedSource.children == 0 and #sharedOwned.children == 4 and sharedOwned.children[1].shown,
+    "shared chrome keeps the old title plates without their side and bottom perimeter")
+for _, pane in ipairs({sharedNative, sharedOwned}) do
+    local left, connector, right, strip = table.unpack(pane.children)
+    check(left.points[1][4] == 0 and right.points[1][4] == 0
+        and left.width == 21 / .8 and right.width == 32 / .8,
+        "the cropped cap art stays inside the pane and keeps the interior connector anchors")
+    check(left.height * .8 == 14 and connector.height * .8 == 14 and right.height * .8 == 14
+        and strip.height * .8 == 14 and left.points[1][5] * .8 == -14,
+        "the four decorative pieces fit the same fourteen-unit title band")
+    check(math.abs((left.uv[2] - left.uv[1]) / (expectedUV[1][2] - expectedUV[1][1]) - 21 / 128) < 1e-8
+        and math.abs((right.uv[2] - right.uv[1]) / (expectedUV[3][2] - expectedUV[3][1]) - 32 / 128) < 1e-8
+        and math.abs((strip.uv[4] - strip.uv[3]) / (expectedUV[4][4] - expectedUV[4][3]) - 14 / 128) < 1e-8,
+        "trimming the original cap and strip samples keeps their texture density")
+end
+check(nativeBorder and not nativeBorder.Top.shown and sourceBorder.Top.shown and not ownedBorder.Top.shown,
+    "title plates take the place of the shared top stroke while headerless drilldowns keep it")
+local sharedFrames = shared.frameCreates
+shared.skin:SetPaneNeighbors(sharedNative, true, false, nil, true)
+shared.skin:SetPaneNeighbors(sharedOwned, false, true, 2, false)
+local nativeShape, ownedShape = nativeBorder.shape, ownedBorder.shape
+check(neighborShapes == 2 and nativeShape[2] and nativeShape[3] and not nativeShape[4] and nativeShape[6]
+    and ownedShape[2] and not ownedShape[3] and ownedShape[4] and ownedShape[5] == 2 and not ownedShape[6]
+    and not sourceBorder.shape, "grid metadata reaches the existing native and owned border wrappers with header flags")
+for _ = 1, 50 do
+    shared.skin:ApplyToWindow(sharedNative, .8)
+    shared.skin:ApplyToOwnedPane(sharedOwned, "Dispels", .8)
+    shared.skin:SetPaneNeighbors(sharedNative, true, false, nil, true)
+    shared.skin:SetPaneNeighbors(sharedOwned, false, true, 2, false)
+end
+check(neighborShapes == 2 and shared.frameCreates == sharedFrames and borderApplications == 3,
+    "stable dock and skin passes reuse their existing border shape and wrapper")
+sharedStyle = "type3"
+sharedBorder:RefreshAppearanceDependents()
+check(nativeBorder and nativeBorder.Top.path == "type3" and sourceBorder.Top.path == "type3"
+    and ownedBorder.Top.path == "type3" and shared.frameCreates == sharedFrames
+    and nativeBorder.Top.tintCalls == 0 and sourceBorder.Top.tintCalls == 0 and ownedBorder.Top.tintCalls == 0,
+    "style changes delegate to the shared service without an extra meter tint or frames")
+check(neighborShapes == 4 and nativeBorder.shape[1] == "type3" and nativeBorder.shape[6]
+    and ownedBorder.shape[1] == "type3" and ownedBorder.shape[5] == 2 and not sourceBorder.shape,
+    "style changes recompute connected geometry with the same pane neighbors and wrappers")
+shared.skin:ReleaseWindow(sharedNative)
+check(nativeBorder and not nativeBorder.owner:IsShown() and sharedNative.Header:GetAlpha() == .43
+    and ownedBorder.owner:IsShown(), "release hides only its shared border and restores native header alpha")
+shared.skin:ApplyToWindow(sharedNative, .8)
+check(nativeBorder and nativeBorder.owner:IsShown() and sharedNative.Header:GetAlpha() == 0
+    and shared.frameCreates == sharedFrames and borderApplications == 3,
+    "native reactivation reuses its shared border and suppresses its old header")
+shared.skin:HidePaneBorder(sharedOwned)
+sharedBorder:RefreshAppearanceDependents()
+check(not ownedBorder.owner:IsShown(), "appearance refresh leaves an explicitly hidden border hidden")
+check(shared.skin:ApplyPaneBorder(sharedOwned, 1, 4)
+    and ownedBorder.owner:IsShown() and ownedBorder.owner:GetScale() == 1
+    and ownedBorder.owner.points[1][2] == sharedOwned and ownedBorder.owner.points[1][5] == 4
+    and borderApplications == 3, "the same wrapper supports reactivation and different public pane geometry")
+
 print(string.format("native meter skin: %d checks, %d failures; no native secrets/rendering/taint emulated", checks, failures))
 assert(failures == 0, "native meter skin regressions")

@@ -158,6 +158,10 @@ for _, client in ipairs({ "live", "forever", "classic", "classic_era", "classic_
     e.FluxRaid_RunPendingCombatWork()
     check(near(snapshot().width, beforeCombat.width * 2) and not next(e.FluxRaidState.pendingCombatWork),
         client .. " actual combat queue resumes the requested live aura size")
+    local idleQueue = e.FluxRaidState.pendingCombatWork
+    e.FluxRaid_RunPendingCombatWork()
+    check(e.FluxRaidState.pendingCombatWork == idleQueue,
+        client .. " clean combat exit leaves the existing empty raid queue in place")
     tab.args.maxBuffs.set(nil, 4); tab.args.maxDebuffs.set(nil, 5)
     check(frame._fluxAuraRowMetrics.buffs.count == 4 and frame._fluxAuraRowMetrics.debuffs.count == 5,
         client .. " independent four/five limits reach the same live refresh bridge")

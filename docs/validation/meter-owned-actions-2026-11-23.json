@@ -1,0 +1,42 @@
+{
+  "change": "METER-OWNED-ACTIONS-20261123",
+  "scope": "Automatically display Current-session Dispels and Interrupts with Flux-owned readouts when there is no exact Blizzard window. Native settings and the independent Threat pane retain their existing owners.",
+  "checkpoint": {
+    "directory": "meter-type-reassignment-before-20261123T081816Z",
+    "main": "920d0d8c4fb203673190bf532b38d744084f2534",
+    "sourceFilesVerified": 27,
+    "sourceArchiveSha256": "811731a4dbef3de114dad56dafa19ce3f30456a872569924eb2bf40a7a73ce39",
+    "historyBundleSha256": "66a4e0ce24c8ee56ee8c73faf8d6bc5821bba1634101e1da69d4182b6b049435",
+    "settingsMetadata": {"Retail": 6, "Forever": 10}
+  },
+  "baselineSha256": {
+    "Battlezonemap/FluxBlizzardMeter.lua": "f815460532d48c686da4f4588888c231631d8f7cc6c692afe667545bca8a811b",
+    "Battlezonemap/FluxMeterLayout.lua": "0622da5d7f54b7a40990e95f394be8a43f170ff8fb70b0d601c2038a5f0f27e2",
+    "tests/native_threat_layout.lua": "98ef9052452dfc3094ee5741400a1aadd6228d8837401a69f190ac711ad6ac7b"
+  },
+  "candidateSha256": {
+    "Battlezonemap/FluxBlizzardMeter.lua": "8fa4f8d84c5a0bd333f4be78b513d53ff8e75c67f68949a2b61ec55120295fe9",
+    "Battlezonemap/FluxMeterLayout.lua": "d4bdb1b93d6b8340ff43ebb0b7729790f28d0d722f7bc4aefa9d003c824e4c6e",
+    "Battlezonemap/FluxMeterReadout.lua": "64cbb3a3714c13b0f57b1495d9deab06f6a93f8f2cf472d00829c56f2d7f7759",
+    "tests/native_threat_layout.lua": "f4f0b467deb26c6649105eef856896019186497ec3ef20b4fd81187f0f975e88",
+    "tests/owned_meter_readout.lua": "703e4a4f1e5587e27094217b1a568e158c2ee1d7fba28da4394812968e3dc946",
+    "_FluxUI.toc": "f87a1f93a6d1ef71ed6334a803ccb4976c74b5d306833f3bed8389781f911864"
+  },
+  "installedRuntimeFileMatches": ["_retail_", "_forever_", "_classic_", "_classic_era_", "_anniversary_"],
+  "nativeSource": {
+    "Forever": "734f065329cff4992835b01a84f210a297db91b6",
+    "Retail": "ab5cb850a3f65e742959e379c4689353a2f4549f",
+    "query": "C_DamageMeter.GetCombatSessionFromType with ordinary Current and meter type enums. Guard tables before reading fields. Preserve Blizzard's source order.",
+    "fontString": "97448b164fc7e86d17178c832134f3744b449af8",
+    "statusBar": "99dd0b3ad25e5bdf33bfeb9d694652b6badfeb90",
+    "refreshEvidence": "https://github.com/tomoaniki93/TomoDamageMeter/blob/main/Core/Database.lua#L309-L388"
+  },
+  "desktop": {
+    "runtime": "Lua 5.4.6",
+    "focusedScriptsPassed": 14,
+    "changedLuaFilesSyntaxPassed": 5,
+    "checks": {"owned_meter_readout": 58, "native_threat_layout": 99, "native_meter_grid_parity": 28992},
+    "baselineReproduction": "The same integration fixture fails 20 assertions on the prior renderer because it has no owned action pane for the missing slot."
+  },
+  "nativeAcceptance": "In-game reload, populated Dispels and Interrupts, combat restrictions, visual alignment, controller scrolling and timing pending."
+}

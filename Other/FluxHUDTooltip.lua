@@ -9,15 +9,20 @@ local addonName, ns = ...
 local anchorFrame = nil
 
 local function ReapplyTooltipContainer()
-    ns.ApplyHUDTooltipPosition(GameTooltipDefaultContainer or GameTooltip)
+    if GameTooltipDefaultContainer then
+        ns.ApplyHUDTooltipPosition(GameTooltipDefaultContainer)
+    end
 end
 
 -- Function to get the anchor frame (FluxWindowFrame), initializing it if needed
 local function GetAnchorFrame()
     if anchorFrame then return anchorFrame end
     
-    if FluxWindowFrame and FluxWindowFrame.GetFrame then
-        anchorFrame = FluxWindowFrame:GetFrame()
+    if FluxWindowFrame then
+        anchorFrame = FluxWindowFrame.frame
+        if not anchorFrame and FluxWindowFrame.GetFrame and not (InCombatLockdown and InCombatLockdown()) then
+            anchorFrame = FluxWindowFrame:GetFrame()
+        end
     end
     
     return anchorFrame
@@ -26,6 +31,22 @@ end
 local function PublicScale(value)
     if issecretvalue and issecretvalue(value) then return nil end
     if type(value) == "number" and value > 0 and value < math.huge then return value end
+end
+
+local function HasPublicFlag(frame, method, expected)
+    local probe = frame[method]
+    if not probe then return true end
+    local result = probe(frame)
+    return not (issecretvalue and issecretvalue(result)) and result == expected
+end
+
+local function CanPosition(frame, asRelativeFrame)
+    if not frame or (FluxEditModeBusy and FluxEditModeBusy()) then return false end
+    if not HasPublicFlag(frame, "IsForbidden", false)
+        or not HasPublicFlag(frame, "IsAnchoringRestricted", false)
+        or not HasPublicFlag(frame, "CanChangeProtectedState", true) then return false end
+    return not (InCombatLockdown and InCombatLockdown())
+        or ((asRelativeFrame or not frame.SetPointBase) and HasPublicFlag(frame, "IsProtected", false))
 end
 
 -- SetOwner/default anchoring does not reset a scale left by a previous hover
@@ -51,9 +72,17 @@ local function RestoreTooltipScale(tooltip)
     if current and math.abs(current - scale) > 0.0001 then tooltip:SetScale(scale) end
 end
 
---- Same placement as the HUD tooltip hook: above FluxWindowFrame TOPLEFT (+30y).
---- @param tooltip? GameTooltip or default container; defaults to GameTooltipDefaultContainer or GameTooltip
---- @return boolean true if points were applied
+local function PlaceAboveWindow(tooltip, frame)
+    RestoreTooltipScale(tooltip)
+    -- The saved widget methods avoid updating Edit Mode's snapping metadata.
+    local clear = tooltip.ClearAllPointsBase or tooltip.ClearAllPoints
+    local point = tooltip.SetPointBase or tooltip.SetPoint
+    clear(tooltip)
+    point(tooltip, "BOTTOMLEFT", frame, "TOPLEFT", 0, 30)
+    return true
+end
+
+--- Position an explicit Flux tooltip or Blizzard's default tooltip container.
 function ns.ApplyHUDTooltipPosition(tooltip)
     local t = tooltip or GameTooltipDefaultContainer or GameTooltip
     if not t then return false end
@@ -68,73 +97,106 @@ function ns.ApplyHUDTooltipPosition(tooltip)
         if combat and combat.Defer then combat.Defer("hud.tooltip.position", ReapplyTooltipContainer) end
         return false
     end
-    RestoreTooltipScale(t)
+    if not CanPosition(t) then return false end
     local frame = GetAnchorFrame()
-    if not frame then return false end
-    -- Edit Mode's overrides write snapping and the manager's dirty flag. Use
-    -- its saved widget methods; native protection still applies to these calls.
-    local clear = t.ClearAllPointsBase or t.ClearAllPoints
-    local point = t.SetPointBase or t.SetPoint
-    clear(t)
-    point(t, "BOTTOMLEFT", frame, "TOPLEFT", 0, 30)
-    return true
+    if not CanPosition(frame, true) then return false end
+    return PlaceAboveWindow(t, frame)
 end
 
 --- SetOwner(owner) for hide-on-leave / IsOwned, then place like the HUD tooltip.
---- Mirror Blizzard GameTooltip_SetDefaultAnchor: SetOwner(ANCHOR_NONE) then SetPoint the
---- actual tooltip. GameTooltip is parented to UIParent — moving only GameTooltipDefaultContainer
---- leaves the tip unanchored on post-DF retail.
+--- An explicit Flux hover needs its own anchor after SetOwner(ANCHOR_NONE).
 --- @return boolean true if HUD position was applied to the tooltip
 function ns.SetHUDTooltipOwner(tooltip, owner)
-    if FluxEditModeBusy and FluxEditModeBusy() then return false end
     local t = tooltip or GameTooltip
-    if not t or not owner then return false end
-    if t.IsForbidden and t:IsForbidden() then return false end
+    if not owner or not CanPosition(t) then return false end
+    local frame = GetAnchorFrame()
+    if not CanPosition(frame, true) then return false end
     t:SetOwner(owner, "ANCHOR_NONE")
     -- Sync container so UberTooltips / default-anchor paths stay consistent.
     if GameTooltipDefaultContainer and t ~= GameTooltipDefaultContainer then
         ns.ApplyHUDTooltipPosition(GameTooltipDefaultContainer)
     end
-    return ns.ApplyHUDTooltipPosition(t)
+    return PlaceAboveWindow(t, frame)
 end
 
 -- LibActionButton and other non-ns chunks resolve via globals.
 _G.FluxApplyHUDTooltipPosition = ns.ApplyHUDTooltipPosition
 _G.FluxSetHUDTooltipOwner = ns.SetHUDTooltipOwner
 
-local function ApplyTooltipPosition(tooltip)
-    ns.ApplyHUDTooltipPosition(tooltip)
+local pendingWorldTooltip, pendingCursor, worldMoveQueued
+local hookedTooltip
+
+local function ApplyWorldPosition()
+    local tooltip, cursor = pendingWorldTooltip, pendingCursor
+    pendingWorldTooltip, pendingCursor, worldMoveQueued = nil, nil, false
+    if not tooltip or tooltip ~= GameTooltip or not CanPosition(tooltip)
+        or not tooltip.IsShown or not HasPublicFlag(tooltip, "IsShown", true) then return end
+    local frame = GetAnchorFrame()
+    if not CanPosition(frame, true) then return end
+    if cursor then
+        if not tooltip.SetAnchorType then return end
+        tooltip:SetAnchorType("ANCHOR_NONE", 0, 0)
+    end
+    PlaceAboveWindow(tooltip, frame)
 end
 
--- ---------------------------------------------------------------------------
--- 1. Immediate Hook (Don't wait for LOGIN)
--- ---------------------------------------------------------------------------
-
--- Hook default anchor to redirect to our position
--- We hook this immediately so it catches even the earliest tooltips
--- Flux compat: guard so Classic Era builds without GameTooltip_SetDefaultAnchor
--- (very old Wrath/Vanilla clients) don't raise on addon load.
-if _G.GameTooltip_SetDefaultAnchor then
-    hooksecurefunc("GameTooltip_SetDefaultAnchor", function(tooltip, parent)
-        if not tooltip then return end
-        RestoreTooltipScale(tooltip)
-
-        -- Check if this is one of the main tooltips
-        local isMainTooltip = (tooltip == GameTooltip) or (tooltip == GameTooltipDefaultContainer)
-
-        -- If it's a main tooltip and anchored to World/UIParent (default behavior), override it
-        if isMainTooltip and (parent == UIParent or parent == nil) then
-            ApplyTooltipPosition(tooltip)
+local function QueueWorldPosition(tooltip, cursor, expectedOwner)
+    if tooltip.GetOwner then
+        local owner = tooltip:GetOwner()
+        if (issecretvalue and issecretvalue(owner)) or owner ~= expectedOwner then
+            pendingWorldTooltip = nil
+            return
         end
-    end)
+    end
+    pendingWorldTooltip, pendingCursor = tooltip, cursor
+    if worldMoveQueued then return end
+    worldMoveQueued = true
+    C_Timer.After(0, ApplyWorldPosition)
 end
+
+local function CancelWorldPosition()
+    pendingWorldTooltip = nil
+end
+
+local function InstallWorldHooks()
+    local tooltip = GameTooltip
+    if hookedTooltip or not tooltip or not hooksecurefunc or not (C_Timer and C_Timer.After) then return end
+    local mode = Enum and Enum.WorldCursorAnchorType
+    local modern = tooltip.SetWorldCursor and mode
+    if not modern and not GameTooltip_SetDefaultAnchor then return end
+    hookedTooltip = tooltip
+    -- A subsequent hover may reuse GameTooltip before the queued move runs.
+    hooksecurefunc(tooltip, "SetOwner", CancelWorldPosition)
+    if tooltip.HookScript then tooltip:HookScript("OnHide", CancelWorldPosition) end
+    if modern then
+        -- Queue only geometry after the native method has rendered its data.
+        hooksecurefunc(tooltip, "SetWorldCursor", function(tip, anchorType, parent)
+            if issecretvalue and (issecretvalue(anchorType) or issecretvalue(parent)) then CancelWorldPosition(); return end
+            if anchorType == mode.Default or anchorType == mode.Cursor or anchorType == mode.Nameplate then
+                local cursor = anchorType == mode.Cursor
+                QueueWorldPosition(tip, cursor, cursor and UIParent or parent or UIParent)
+            else
+                CancelWorldPosition()
+            end
+        end)
+    else
+        -- The Classic world renderer supplies the owner before filling its data.
+        hooksecurefunc("GameTooltip_SetDefaultAnchor", function(tip, owner)
+            if tip ~= tooltip or (issecretvalue and issecretvalue(owner)) then return end
+            if owner == UIParent or owner == WorldFrame or owner == nil then
+                QueueWorldPosition(tip, false, owner)
+            end
+        end)
+    end
+end
+InstallWorldHooks()
 
 -- ---------------------------------------------------------------------------
 -- 2. Edit Mode & Initialization (On LOGIN)
 -- ---------------------------------------------------------------------------
 
 local function SetupEditModeOverride()
-    local tooltipFrame = GameTooltipDefaultContainer or GameTooltip
+    local tooltipFrame = GameTooltipDefaultContainer
     if not tooltipFrame then return end
 
     if FLUX_API and FLUX_API.hasEditMode then
@@ -153,27 +215,20 @@ local function SetupEditModeOverride()
     end
     
     -- Initial application
-    ApplyTooltipPosition(tooltipFrame)
+    ns.ApplyHUDTooltipPosition(tooltipFrame)
 end
 
 -- Startup event
 local startupFrame = CreateFrame("Frame")
 startupFrame:RegisterEvent("PLAYER_LOGIN")
 startupFrame:SetScript("OnEvent", function()
-    -- Ensure FluxWindowFrame is initialized
-    if FluxWindowFrame and FluxWindowFrame.GetFrame then
-        FluxWindowFrame:GetFrame() -- Force create if not created
-    end
+    InstallWorldHooks()
+    GetAnchorFrame()
     
     -- Setup Edit Mode overrides
     SetupEditModeOverride()
     
     -- Re-apply one more time after a short delay to fight other addons
-    C_Timer.After(2, function()
-        local tooltipFrame = GameTooltipDefaultContainer or GameTooltip
-        if tooltipFrame then
-            ApplyTooltipPosition(tooltipFrame)
-        end
-    end)
+    if GameTooltipDefaultContainer then C_Timer.After(2, ReapplyTooltipContainer) end
 end)
 

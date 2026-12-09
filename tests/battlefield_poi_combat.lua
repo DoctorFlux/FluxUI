@@ -1,6 +1,7 @@
 -- Full Flux battlefield owner with modeled Blizzard frame and POI event delivery.
 -- Counts verify ownership and replay. They do not represent the native taint VM.
 local source = arg[1] or "Battlezonemap/FluxBattlefieldMap.lua"
+local zoneBefore = arg[2] == "--zone-before"
 local poiEvent = "AREA_POIS_UPDATED"
 local restrictionEvent = "ADDON_RESTRICTION_STATE_CHANGED"
 local combatType, inactive, activating, active = 0, 0, 1, 2
@@ -176,6 +177,7 @@ local function fixture(client)
         replacement:RegisterEvent(poiEvent)
         return replacement
     end
+    s.env = env
     return s, map, owner
 end
 
@@ -291,5 +293,73 @@ classic:Fire("PLAYER_REGEN_DISABLED")
 classic:Fire(poiEvent)
 check(oldMap:IsEventRegistered(poiEvent) and classic:Counts() == 1,
     "legacy map receives native POI updates during combat")
+
+for _, client in ipairs({ "Retail", "Forever" }) do
+    local s, map, owner = fixture(client)
+    s:Embed()
+    local fast, delayed = {}, {}
+    s.env.C_Timer.After = function(delay, callback)
+        local queue = delay == 0 and fast or delayed
+        queue[#queue + 1] = callback
+    end
+    local function flushFast()
+        local ready = fast
+        fast = {}
+        for _, fn in ipairs(ready) do fn() end
+    end
+    local reads, onRead = 0
+    s.env.C_Map.GetBestMapForUnit = function()
+        reads = reads + 1
+        local mapID = s.mapID
+        if onRead then onRead() end
+        return mapID
+    end
+    local writes = s.mapWrites
+    for zone = 38, 57 do
+        s.mapID = zone
+        s:Fire("PLAYER_ENTERING_WORLD")
+        s:Fire("ZONE_CHANGED_NEW_AREA")
+        s:Fire("NEW_WMO_CHUNK")
+    end
+    local wakes = zoneBefore and 60 or 1
+    check(#fast == wakes and #delayed == 1 and reads == 0, client .. " zone burst has one embedded layout wake")
+    flushFast()
+    check(reads == wakes and map:GetMapID() == 57 and s.mapWrites == writes + 1,
+        client .. " next-frame map layout applies only the final zone")
+    table.remove(delayed, 1)()
+    check(reads == wakes + 1 and s.mapWrites == writes + 1, client .. " long recovery retains its separate deadline")
+    print(("ZONE_MAP client=%s fast=%d reads=%d writes=%d"):format(client, wakes, reads, s.mapWrites - writes))
+
+    s:Fire("NEW_WMO_CHUNK")
+    s.mapID = 58
+    onRead = function()
+        onRead = nil
+        s.mapID = 59
+        s:Fire("NEW_WMO_CHUNK")
+    end
+    flushFast()
+    check(map:GetMapID() == 58 and #fast == 1, client .. " notification in a layout read queues fresh work")
+    flushFast()
+    check(map:GetMapID() == 59 and #fast == 0, client .. " fresh notification settles the following zone")
+
+    s:Fire("NEW_WMO_CHUNK")
+    local oldWake = table.remove(fast, 1)
+    owner:Hide()
+    owner:Show()
+    flushFast()
+    s.mapID = 60
+    s:Fire("NEW_WMO_CHUNK")
+    local liveReads = reads
+    oldWake()
+    check(reads == liveReads + (zoneBefore and 1 or 0) and #fast == 1,
+        client .. " stale wake retired without dropping the new embed's wake")
+    flushFast()
+    check(map:GetMapID() == 60 and map:IsShown(), client .. " new embed applies its current zone")
+
+    s.env.C_Timer = nil
+    s.mapID = 61
+    s:Fire("NEW_WMO_CHUNK")
+    check(map:GetMapID() == 61, client .. " timerless zone notification keeps immediate layout")
+end
 
 print(("Battlefield POI combat: %d checks passed"):format(checks))

@@ -4,6 +4,7 @@
     Public facade + legacy globals for Options / Vendor / Junk.
 ]]
 
+local _, ns = ...
 local Tiers = FluxRestockTiers
 local P = Tiers._Private
 
@@ -69,10 +70,28 @@ function Tiers.Init()
 
     local Best = P.Best()
     if Best and Best.RegisterListener then
-        Best.RegisterListener("FluxRestockTiers", function()
+        local function RefreshFromBest()
             -- Owned/vendor best may have ratcheted; refresh counts + inferior marks.
             Tiers.RequestRecompute({ scope = "inferior", notify = true })
-        end)
+        end
+        if ns and ns.RegisterOwnedConsumableListener then
+            local request = Tiers.RequestRecompute
+            local remember = Tiers.RememberOwnedTiers
+            local recompute = Tiers.RecomputeInferior
+            local reference = Tiers.GetReferenceTier
+            ns.RegisterOwnedConsumableListener("FluxRestockTiers", RefreshFromBest, function()
+                if (InCombatLockdown and InCombatLockdown()) or _G.FluxRestockTiers ~= Tiers
+                    or Tiers.RequestRecompute ~= request or Tiers.RememberOwnedTiers ~= remember
+                    or Tiers.RecomputeInferior ~= recompute or Tiers.GetReferenceTier ~= reference then
+                    return nil
+                end
+                -- The former idle tier scan read Best for each eligible kind.
+                -- Keep tooltip recovery active while skipping the unchanged tier rebuild.
+                return true
+            end)
+        else
+            Best.RegisterListener("FluxRestockTiers", RefreshFromBest)
+        end
     end
 
     -- Bag/bank identity changes: instant mark added weaker consumables, then

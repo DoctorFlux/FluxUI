@@ -1,5 +1,1387 @@
 # Work log
 
+## 9 December 2026 - Retail snapshot publication
+
+Prepared the current local addon snapshot for an ordinary push to GitHub main.
+Confirmed the external Git metadata directory behind the installed checkout's
+`.git` pointer, verified the external source and history checkpoint and checked
+the current TOC file references. [Publication record](GITHUB_PUBLICATION.md#9-december-2026---retail-working-snapshot)
+
+
+## 7 December 2026 - Forever action bar cooldown and protected calls
+
+Matched the supplied traces to Forever 71309, verified the pinned Blizzard setters and callback paths, and replayed the expanded diagnostic on Lua 5.1 and 5.4. The live Forever window was verified in the background. [Source identities and validation](CLIENT_VALIDATION.md#7-december-2026---forever-action-bar-cooldown-and-protected-calls)
+
+
+## 7 December 2026 - Binding Browser engraving lookup
+
+Measured the guarded catalogue path, installed both owners across five targets and sealed the actual installed readbacks. [Browser results](PERFORMANCE_REVIEW_2026-12-05.md#binding-browser-and-inactive-engraving)
+
+
+## 7 December 2026 - Profession observer and Workbench row trial
+
+Verified and installed the profession observer, replayed historical input, and sealed the Workbench trial and background eligibility observations. [Profession observer](PERFORMANCE_REVIEW_2026-12-05.md#installed-native-profession-observer) · [Workbench trial](PERFORMANCE_REVIEW_2026-12-05.md#workbench-row-layout-readback-trial)
+
+
+## 7 December 2026 - Native graphics resize pair
+
+Verified and sealed the background graphics pair, the stopped addon-state preparation and the staged profession observer. [Graphics evidence](PERFORMANCE_REVIEW_2026-12-05.md#forever-graphics-intervals-at-resize-and-restoration)
+
+
+## 7 December 2026 - Baganator, Classic Catalog and resize boundary checks
+
+Verified both histories and 62 settings paths before replacing eight runtime Lua files and one optional diagnostic. Sealed installed checks, analyzer replays and the guarded native setup evidence. [Baganator](PERFORMANCE_REVIEW_2026-12-05.md#baganator-consumable-category-refresh) · [Catalog](PERFORMANCE_REVIEW_2026-12-05.md#classic-catalog-availability-watcher) · [Resize probe](PERFORMANCE_REVIEW_2026-12-05.md#background-resize-boundary-evidence)
+
+
+## 7 December 2026 - Native v6 resize, Respec and mailbox procurement
+
+Archived the live resize pair and recovered endpoint readback, preserved the original profile, and independently measured and installed the Respec and mailbox paths. [Native v6 resize](PERFORMANCE_REVIEW_2026-12-05.md#forever-v6-resize-and-fixed-size-control) · [Respec](PERFORMANCE_REVIEW_2026-12-05.md#respec-saved-binding-summary) · [Mailbox procurement](PERFORMANCE_REVIEW_2026-12-05.md#mailbox-procurement-preview-counts)
+
+
+## 7 December 2026 - Button System recheck and background observations
+
+Sealed the excluded outdoor attempt, verified the original addon profile, and reran exact desktop and installed-source checks for the three restored paths. Recorded the Workbench queue census and resize certificate. [Source and desktop evidence](PERFORMANCE_REVIEW_2026-12-05.md#reverified-trinket-and-mount-paths) · [Native follow-up](PERFORMANCE_REVIEW_2026-12-05.md#forever-outdoor-character-and-observer-preflight)
+
+
+## 7 December 2026 - Character panel and Workbench
+
+Excluded two closed-control attempts, verified the completed pair and original enablement, and installed both measured paths from dated source checkpoints. [Forever Character panel](PERFORMANCE_REVIEW_2026-12-05.md#forever-character-panel-visit-and-closed-control) · [Paper Doll labels](PERFORMANCE_REVIEW_2026-12-05.md#paper-doll-stat-label-allocations) · [Workbench output](PERFORMANCE_REVIEW_2026-12-05.md#workbench-outstanding-output-allocations)
+
+
+## 7 December 2026 - Crowded idle and nameplate threat
+
+Completed three native idle repeats per addon state, excluded an unknown foreground-owner run, restored the profile, and installed the tested nameplate owner. [Idle matrix](PERFORMANCE_REVIEW_2026-12-05.md#crowded-forever-idle-across-three-addon-states) · [Nameplate threat](PERFORMANCE_REVIEW_2026-12-05.md#nameplate-threat-selection-allocations)
+
+
+## 7 December 2026 - Background capture intake
+
+Sealed the stable settings replay, stricter intake checks, and scratch aura text and auction projection candidates. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#strict-background-native-intake).
+
+
+## 7 December 2026 - Probe timing and tooltip and mailbox allocations
+
+Verified six Forever timing controls, replayed 27 archived native windows with exact report parity, and installed two source-guarded owners in five client folders. [Optional probe nomemory capture](PERFORMANCE_REVIEW_2026-12-05.md#probe-timing-without-the-addon-memory-refresh) · [Binding tooltip lookup reuse](PERFORMANCE_REVIEW_2026-12-05.md#binding-tooltip-label-allocations) · [Mailbox attachment grouping](PERFORMANCE_REVIEW_2026-12-05.md#mail-storage-attachment-group-allocations)
+
+
+## 7 December 2026 - Forever backpack addon-state comparison
+
+Completed the Forever Baganator backpack comparison with three recordings per addon state. All nine passed native admission and background verification. Rejected one interrupted attempt, verified original runtime enablement, and sealed the [measurements and captures](PERFORMANCE_REVIEW_2026-12-05.md#forever-backpack-visits-across-three-addon-states).
+
+7 December native startup and paired desktop work. Sealed the measured probe-start control, unsuccessful key transport, and both installed optimization groups. [Probe startup](PERFORMANCE_REVIEW_2026-12-05.md#native-probe-start-cost) · [Nameplates](PERFORMANCE_REVIEW_2026-12-05.md#nameplate-aura-lane-child-results) · [Workbench](PERFORMANCE_REVIEW_2026-12-05.md#workbench-linked-order-grouping)
+
+7 December follow-through. Installed and tested Planner from the Retail files. Restored test-owned backpack and chat state after the interrupted rehearsal. [Planner](PERFORMANCE_REVIEW_2026-12-05.md#workbench-planner-inventory-zero-counts) · [Foreground witness](PERFORMANCE_REVIEW_2026-12-05.md#foreground-witness-during-matrix-rehearsal)
+
+7 December exact native and replay work. Archived the accepted backpack pair, validated the passive foreground observer, and installed the measured Settings owner. [Backpack pair](PERFORMANCE_REVIEW_2026-12-05.md#forever-matched-background-backpack-pair) · [Typography](PERFORMANCE_REVIEW_2026-12-05.md#settings-typography-tree-allocations)
+
+7 December native and desktop work. Sealed the warmed backpack visit, closed observation, strict analyzer controls, and both installed Retail source revisions. [Bank](PERFORMANCE_REVIEW_2026-12-05.md#classic-combined-bank-host-reuse) · [Shopping](PERFORMANCE_REVIEW_2026-12-05.md#auction-shopping-failed-offer-revision) · [Forever rehearsal](PERFORMANCE_REVIEW_2026-12-05.md#forever-background-backpack-rehearsal)
+
+7 December performance continuation. Verified the three original Lua files against the dated checkpoint, installed the measured candidates and reran the maintained suites in the installed folders. Captured the background Forever window before it became minimized. [Respec](PERFORMANCE_REVIEW_2026-12-05.md#respec-gear-slot-tooltips) · [Classic reagents](PERFORMANCE_REVIEW_2026-12-05.md#classic-profession-reagent-allocation)
+
+7 December checkpoint resumption. Reconciled the two admitted native backpack captures with their source, host data and screenshots. [Backpack pilot](PERFORMANCE_REVIEW_2026-12-05.md#forever-backpack-visit-and-closed-control)
+
+6 December merchant tint and backpack observer. Verified two exact installed tint owners, added strict named-backpack visibility and frame pairing, and retained the rejected Auction Shopping candidate in scratch. [Merchant tint](PERFORMANCE_REVIEW_2026-12-05.md#alreadyknown-merchant-tint-settings-reads) · [Backpack observer](PERFORMANCE_REVIEW_2026-12-05.md#named-backpack-visit-measurement)
+
+6 December Spellbook placement and linked profession search. Reproduced the deferred left-to-center change, verified the preserved position and removed the diagnostic state. Installed and tested the exact linked browser candidate in the Retail source. [Spellbook placement](PERFORMANCE_REVIEW_2026-12-05.md#forever-spellbook-placement-after-open) · [Linked profession search](PERFORMANCE_REVIEW_2026-12-05.md#classic-linked-profession-search-section-labels)
+
+6 December Forever Spellbook matrix. Automated the three addon states, retained exact captures and restored both loaded addons. Recorded the same page with one different layout and its controls. [Forever Spellbook evidence](PERFORMANCE_REVIEW_2026-12-05.md#forever-spellbook-visits-across-three-addon-states)
+
+6 December Retail source readback and raid health text. Reconciled the two live addon folders with their snapshots, retained the current mount and Trinket Menu files, and installed the exact two-file Raid candidate. [Installation readback](PERFORMANCE_REVIEW_2026-12-05.md#retail-addon-installation-readback) · [Raid health text](PERFORMANCE_REVIEW_2026-12-05.md#raid-health-text-formatter-allocations)
+
+6 December Settings visibility and passive host sample. Verified passive host recording and installed the tested Settings observer in the existing Forever probe folder. [Settings visibility matching in native captures](PERFORMANCE_REVIEW_2026-12-05.md#settings-visibility-matching-in-native-captures) · [Passive Forever host capture verification](PERFORMANCE_REVIEW_2026-12-05.md#passive-forever-host-capture-verification)
+
+6 December Mail Storage packing patterns during retries. Installed the verified mailbox retry optimization in Retail and passed the exact installed checks. [Mail Storage packing patterns during retries](PERFORMANCE_REVIEW_2026-12-05.md#mail-storage-packing-patterns-during-retries)
+
+6 December Respec icon grid refresh. Installed the verified Retail Respec icon grid change and recorded its 14 installed-source checks. [Respec icon grid refresh](PERFORMANCE_REVIEW_2026-12-05.md#respec-icon-grid-refresh)
+
+6 December installed syntax refresh. Recompiled both addons and inline XML scripts from the five installed paths. Matched the current native Forever window without sending input. [Current installed addon syntax across five clients](PERFORMANCE_REVIEW_2026-12-05.md#current-installed-addon-syntax-across-five-clients)
+
+6 December merchant visit matching. Added opt-in merchant transport and rejected the unequal action workload across all modeled clients. Verified the exact installed Forever source. [Merchant visit matching in native captures](PERFORMANCE_REVIEW_2026-12-05.md#merchant-visit-matching-in-native-captures)
+
+6 December mana overlays and storage pickup identity. Installed the verified mana overlay and pickup identity optimizations in Retail and passed the installed source checks. [MP5 overlay frame list during mana updates](PERFORMANCE_REVIEW_2026-12-05.md#mp5-overlay-frame-list-during-mana-updates) · [Storage pickup actor identity reads](PERFORMANCE_REVIEW_2026-12-05.md#storage-pickup-actor-identity-reads)
+
+6 December Forever probe frame-cap readback. Updated the installed Forever probe and preserved its prior source, manifest and saved-data metadata. [Forever probe frame-cap readback](PERFORMANCE_REVIEW_2026-12-05.md#forever-probe-frame-cap-readback)
+
+6 December Restock scrolling and compact preview Play. Installed the verified Restock and compact preview candidates in Retail and passed their focused installed-source checks. [Restock scrolling and edit keys](PERFORMANCE_REVIEW_2026-12-05.md#restock-scrolling-and-edit-keys) · [Compact Party and Raid preview Play targets](PERFORMANCE_REVIEW_2026-12-05.md#compact-party-and-raid-preview-play-targets)
+
+6 December native CPU evidence completeness. Added CPU evidence validation and passed all 30 analyzer tests and the five-family modeled checks. [Native addon CPU evidence completeness](PERFORMANCE_REVIEW_2026-12-05.md#native-addon-cpu-evidence-completeness)
+
+6 December Account Stock observed coverage lookups. Recorded coverage lookups, exact expiry and stock totals, and both Lua timing profiles. [Account Stock observed coverage lookups](PERFORMANCE_REVIEW_2026-12-05.md#account-stock-observed-coverage-lookups)
+
+6 December Account Stock search, routes and merchant trials. Recorded route-field and merchant tuple comparisons. Installed and replayed the blank Account Stock search optimization in Retail. [Account Stock recipe route table trial](PERFORMANCE_REVIEW_2026-12-05.md#account-stock-recipe-route-table-trial) · [BuyEmAll token cost tuple trials](PERFORMANCE_REVIEW_2026-12-05.md#buyemall-token-cost-tuple-trials) · [Account Stock with a blank search](PERFORMANCE_REVIEW_2026-12-05.md#account-stock-with-a-blank-search)
+
+6 December standalone probe readiness. Verified the exact two-file probe package and read both observer sources without using the desktop client. [Standalone native probe readiness across five clients](PERFORMANCE_REVIEW_2026-12-05.md#standalone-native-probe-readiness-across-five-clients)
+
+6 December gear-set bag tooltip posthook. Installed the exact verified gear-set bag tooltip candidate in Retail and recorded paired CPU and heap evidence. [Gear-set bag tooltip posthook](PERFORMANCE_REVIEW_2026-12-05.md#gear-set-bag-tooltip-posthook)
+
+6 December native memory completeness. Added the optional native memory completeness check and passed all 23 analyzer tests. [Native addon memory completeness](PERFORMANCE_REVIEW_2026-12-05.md#native-addon-memory-completeness)
+
+6 December Account Stock craft receipt routes. Recorded repeated receipt, warm-open, unchanged-receipt and one-character baseline measurements. [Account Stock after craft receipt publication](PERFORMANCE_REVIEW_2026-12-05.md#account-stock-after-craft-receipt-publication)
+
+6 December nameplate skull level colors. Recorded paired timing and allocation samples and the exact installed verification across five client paths. [Nameplate skull level color lookup](PERFORMANCE_REVIEW_2026-12-05.md#nameplate-skull-level-color-lookup)
+
+6 December Account Stock container projection trials. Recorded both snapshot trials, exact ordered parity, and the full-path and direct-owner measurements. [Account Stock container projection trials](PERFORMANCE_REVIEW_2026-12-05.md#account-stock-container-projection-trials)
+
+6 December chat markup scan trials. Recorded exact three-locale filter parity, focused speaker-color controls, and paired chat timing and heap results. [Chat URL markup guard trial](PERFORMANCE_REVIEW_2026-12-05.md#chat-url-markup-guard-trial) · [Chat transcript color reset scan trial](PERFORMANCE_REVIEW_2026-12-05.md#chat-transcript-color-reset-scan-trial)
+
+6 December Retail cold item metadata and native receipt scope. Recorded Retail cold-slot refresh behavior, the three-state desktop samples and the verified scope of archived native receipts. [Retail cold item metadata and visible Account Stock](PERFORMANCE_REVIEW_2026-12-05.md#retail-cold-item-metadata-and-visible-account-stock)
+
+6 December scheduler callback lists and scratch trials. Recorded exact scheduler heap and ordering, installed tests, and the warm Settings navigation trial. [Scheduler buckets without direct callbacks](PERFORMANCE_REVIEW_2026-12-05.md#scheduler-buckets-without-direct-callbacks) · [Scheduler follow-up timer ordering trial](PERFORMANCE_REVIEW_2026-12-05.md#scheduler-follow-up-timer-ordering-trial) · [Settings inactive-page guard trial](PERFORMANCE_REVIEW_2026-12-05.md#settings-inactive-page-guard-trial)
+
+6 December linked-supply order admission. Recorded populated linked-supply order history timings, exact operation counts and provider reentry checks. [Linked-supply quote admission for saved orders](PERFORMANCE_REVIEW_2026-12-05.md#linked-supply-quote-admission-for-saved-orders)
+
+6 December Anniversary quest reward and equipment. Recorded Anniversary reward, bag and equipment stock operations in matched desktop states. [Anniversary quest reward, equipment and Account Stock](PERFORMANCE_REVIEW_2026-12-05.md#anniversary-quest-reward-equipment-and-account-stock)
+
+6 December raid aura snapshots and loot attribution trial. Recorded paired Classic raid aura heap values, changing controls, exact traces and installed suite results. [Classic raid aura refresh snapshot allocation](PERFORMANCE_REVIEW_2026-12-05.md#classic-raid-aura-refresh-snapshot-allocation) · [Mists loot slot-claim attribution trial](PERFORMANCE_REVIEW_2026-12-05.md#mists-loot-slot-claim-attribution-trial)
+
+6 December personal-bank Pickup Queue. Recorded bank Pickup Queue lookup work across seven profiles, acquisition controls and installed suite results. [Personal-bank Pickup Queue job validation](PERFORMANCE_REVIEW_2026-12-05.md#personal-bank-pickup-queue-job-validation)
+
+6 December Mists partial loot and Account Stock. Recorded exact three-state partial-loot samples, stock changes, source guards and the two alert attribution controls. [Mists partial corpse loot and visible Account Stock](PERFORMANCE_REVIEW_2026-12-05.md#mists-partial-corpse-loot-and-visible-account-stock)
+
+6 December display context refresh verification. Recorded display-context three-arm pairs, exact operations, secret model controls and installed suite results. [Display context refresh allocation and comparisons](PERFORMANCE_REVIEW_2026-12-05.md#display-context-refresh-allocation-and-comparisons)
+
+6 December Retail installation audit. Verified documented Lua hashes against Retail and reconciled six older owner revisions with dated source and history checkpoints. [Retail installed Lua reconciliation](PERFORMANCE_REVIEW_2026-12-05.md#retail-installed-lua-reconciliation)
+
+6 December Sort, Craft Order, timers and provider handoff. Recorded exact Classic Sort, Craft Order preview, timer capability and Era provider readiness measurements. [Classic bag Sort item metadata](PERFORMANCE_REVIEW_2026-12-05.md#classic-bag-sort-item-metadata) · [Craft Order preview with raw-material shortages](PERFORMANCE_REVIEW_2026-12-05.md#craft-order-preview-with-raw-material-shortages) · [Native timer fallback allocation](PERFORMANCE_REVIEW_2026-12-05.md#native-timer-fallback-allocation) · [Classic Era inventory provider readiness handoff](PERFORMANCE_REVIEW_2026-12-05.md#classic-era-inventory-provider-readiness-handoff)
+
+6 December Mail Storage craft browse verification. Recorded Mail Storage craft browse pairs, exact operation counters, combined-source checks and installed suite results. [Mail Storage craft browsing and group construction](PERFORMANCE_REVIEW_2026-12-05.md#mail-storage-craft-browsing-and-group-construction)
+
+6 December Baganator protection and Anniversary mail. Recorded Baganator protection pairs, installed fixture checks and Anniversary Open All receipt load states. [Baganator protection slot refreshes](PERFORMANCE_REVIEW_2026-12-05.md#baganator-protection-slot-refreshes) · [Anniversary Open All and delayed receipts](PERFORMANCE_REVIEW_2026-12-05.md#anniversary-open-all-and-delayed-receipts)
+
+6 December Account Stock index verification. Recorded standalone index pairs, the matched Retail Warband tape and the installed stock and crafting suites. [Account Stock index item-key collection](PERFORMANCE_REVIEW_2026-12-05.md#account-stock-index-item-key-collection)
+
+6 December Account Craft price badge verification. Recorded normal and amplified Account Craft badge pairs, controls and installed suite checks. [Cached Account Craft price badges](PERFORMANCE_REVIEW_2026-12-05.md#cached-account-craft-price-badges)
+
+6 December Micro Menu, chat and shared storage. Recorded Micro Menu callback pairs, Retail Warband handoff load states, and the chat anchor trial. [Micro Menu editor mode paints](PERFORMANCE_REVIEW_2026-12-05.md#micro-menu-editor-mode-paints) · [Edit Mode chat anchor writes at idle](PERFORMANCE_REVIEW_2026-12-05.md#edit-mode-chat-anchor-writes-at-idle) · [Retail Warband Bank cold open and transfer](PERFORMANCE_REVIEW_2026-12-05.md#retail-warband-bank-cold-open-and-transfer)
+
+6 December Auction and profession optimization. Recorded Auction and queue callback pairs, gem startup allocation and lookup pairs, and the Anniversary merchant load states. [Auction commodity quotes with ordered price levels](PERFORMANCE_REVIEW_2026-12-05.md#auction-commodity-quotes-with-ordered-price-levels) · [Gem cut records at startup and lookup](PERFORMANCE_REVIEW_2026-12-05.md#gem-cut-records-at-startup-and-lookup) · [Recipe revalidation with closed queue history](PERFORMANCE_REVIEW_2026-12-05.md#recipe-revalidation-with-closed-queue-history) · [Anniversary token-cost merchant checkout](PERFORMANCE_REVIEW_2026-12-05.md#anniversary-token-cost-merchant-checkout)
+
+6 December craft queue and profession action replays. Recorded five-client Queue verification, paired readiness timings, and Era trained-cap load states. [Craft queue vendor readiness](PERFORMANCE_REVIEW_2026-12-05.md#craft-queue-vendor-readiness) · [Classic Era trained Alchemy cap and reopen](PERFORMANCE_REVIEW_2026-12-05.md#classic-era-trained-alchemy-cap-and-reopen) · [Mists empty bank bag capacity reuse trial](PERFORMANCE_REVIEW_2026-12-05.md#mists-empty-bank-bag-capacity-reuse-trial) · [Action bar spell identifier lookup trials](PERFORMANCE_REVIEW_2026-12-05.md#action-bar-spell-identifier-lookup-trials)
+
+6 December Vendor Junk, personal bank and allocation trials. Recorded Vendor Junk item-read pairs, Mists bank replacement states, and two allocation trials. [Mists personal bank bag replacement by addon load state](PERFORMANCE_REVIEW_2026-12-05.md#mists-personal-bank-bag-replacement-by-addon-load-state) · [Vendor Junk row metadata reuse](PERFORMANCE_REVIEW_2026-12-05.md#vendor-junk-row-metadata-reuse) · [Ranked Cooking output records at startup](PERFORMANCE_REVIEW_2026-12-05.md#ranked-cooking-output-records-at-startup) · [Linked profession requirement formatting at idle](PERFORMANCE_REVIEW_2026-12-05.md#linked-profession-requirement-formatting-at-idle)
+
+6 December Settings sliders, perk startup, inbox and casts. Recorded slider, perk index and inbox pairs plus Classic Era cast load-state measurements. [Classic Era player casts by addon load state](PERFORMANCE_REVIEW_2026-12-05.md#classic-era-player-casts-by-addon-load-state) · [Forever Settings slider hidden fill work](PERFORMANCE_REVIEW_2026-12-05.md#forever-settings-slider-hidden-fill-work) · [Profession perk scope lists at startup](PERFORMANCE_REVIEW_2026-12-05.md#profession-perk-scope-lists-at-startup) · [Open mailbox routing plan reuse](PERFORMANCE_REVIEW_2026-12-05.md#open-mailbox-routing-plan-reuse)
+
+6 December cold startup with the full companion manifest. Recorded 90 cold-start children and 30 per-module execution traces, with exact inputs and provider migration checks. [Details](PERFORMANCE_REVIEW_2026-12-05.md#full-fluxlogistics-manifest-at-cold-startup-by-addon-state)
+
+6 December status tooltip and action replays. Recorded the status tooltip pairs and matching Retail attachment load-state measurements. The fixed-slot replay covers an actual change to a recipe hidden by a filter. [Status tooltip hover height reads](PERFORMANCE_REVIEW_2026-12-05.md#status-tooltip-hover-height-reads) · [Retail mail attachment editing by addon load state](PERFORMANCE_REVIEW_2026-12-05.md#retail-mail-attachment-editing-by-addon-load-state) · [Forever Catalog fixed reagent slot trials](PERFORMANCE_REVIEW_2026-12-05.md#forever-catalog-fixed-reagent-slot-trials)
+
+6 December package compilation. Recorded 90 fresh Lua children with source closure identities, CPU, RSS, private bytes, and collected heap. [Details](PERFORMANCE_REVIEW_2026-12-05.md#file-backed-lua-compilation-by-addon-load-state)
+
+6 December quest badges, Queue paging and profession filters. Recorded quest tooltip parsing pairs, tracked recipe placement trials, Workbench Queue paging pairs and the Forever profession filter load states. [Quest tooltip](PERFORMANCE_REVIEW_2026-12-05.md#quest-badges-and-tooltip-text) · [Recipe pane trials](PERFORMANCE_REVIEW_2026-12-05.md#tracked-recipe-pane-placement-trials) · [Queue paging](PERFORMANCE_REVIEW_2026-12-05.md#workbench-paging-and-interrupted-crafts) · [Forever filters](PERFORMANCE_REVIEW_2026-12-05.md#forever-profession-filters-by-addon-load-state)
+
+6 December spellbook, stock and objectives follow-up. Recorded five-client bag slot reuse trials, spellbook signature pairs, Character Stock hover formatting, and Anniversary objective load-state samples. [Bag scan trials](PERFORMANCE_REVIEW_2026-12-05.md#carried-slot-record-reuse-trials) · [Spellbook signatures](PERFORMANCE_REVIEW_2026-12-05.md#spellbook-signature-arrays-during-settled-bursts) · [Stock tooltip](PERFORMANCE_REVIEW_2026-12-05.md#character-stock-tooltip-formatting-on-first-hover) · [Anniversary objectives](PERFORMANCE_REVIEW_2026-12-05.md#anniversary-quest-objective-tracking-by-addon-load-state)
+
+6 December bag update and equipment follow-up. Recorded five-client bag events, durability pulses, dense procurement CPU and the Mists same-item enchant triad before and after the Init change. [Deferred inventory sets](PERFORMANCE_REVIEW_2026-12-05.md#deferred-inventory-listener-sets-across-bag-updates) · [Durability pulse](PERFORMANCE_REVIEW_2026-12-05.md#character-durability-refresh-secrecy-checks) · [Procurement hold](PERFORMANCE_REVIEW_2026-12-05.md#populated-queue-procurement-holds-during-carried-updates) · [Mists equipped enchant](PERFORMANCE_REVIEW_2026-12-05.md#mists-same-item-equipped-enchant-by-addon-load-state)
+
+6 December routine callback and salvage follow-up. Recorded range sweep trials, raid HoT cast pairs, five-client empty-journal CPU pairs and the Forever three-state salvage receipt. [Range trials](PERFORMANCE_REVIEW_2026-12-05.md#action-bar-range-cache-and-unit-resolution-trials) · [Forever raid HoTs](PERFORMANCE_REVIEW_2026-12-05.md#forever-raid-hot-targets-without-realm-qualifiers) · [Empty order reconciliation](PERFORMANCE_REVIEW_2026-12-05.md#fluxlogistics-reconciliation-with-no-saved-order-journal) · [Forever scroll salvage](PERFORMANCE_REVIEW_2026-12-05.md#forever-manual-scroll-salvage-and-late-receipt-by-addon-load-state)
+
+6 December FluxLogistics startup follow-up. Recorded five-client startup, targeted and broad first lookups, and child CPU pairs for the installed Classic prerequisite owners. [Classic recipe prerequisites](PERFORMANCE_REVIEW_2026-12-05.md#classic-recipe-prerequisites-at-startup-and-first-lookup)
+
+6 December startup and manual crafting follow-up. Recorded Key Visualizer boot and first-layout pairs, startup character alias resolution and the Anniversary manual Spellcloth receipt replay. [Key Visualizer](PERFORMANCE_REVIEW_2026-12-05.md#key-visualizer-geometry-at-startup-and-first-open) · [Character alias startup](PERFORMANCE_REVIEW_2026-12-05.md#current-character-alias-resolution-at-inventory-startup) · [Anniversary Spellcloth](PERFORMANCE_REVIEW_2026-12-05.md#anniversary-manual-spellcloth-receipt-by-addon-load-state)
+
+6 December bag anchors, Workbench supply, and tooltip performance follow-up. Recorded matched bag layouts and Workbench lookup pairs, a Retail reagent-quality comparison, and two shared HUD tooltip readback trials. [Bag anchors](PERFORMANCE_REVIEW_2026-12-05.md#classic-combined-bag-anchors-on-repeated-refresh) · [Workbench supply](PERFORMANCE_REVIEW_2026-12-05.md#workbench-lookup-for-an-existing-supply-request) · [Retail reagent quality](PERFORMANCE_REVIEW_2026-12-05.md#retail-reagent-allocation-and-output-tooltip-by-addon-load-state) · [HUD tooltip trials](PERFORMANCE_REVIEW_2026-12-05.md#shared-hud-tooltip-anchor-readback-trials)
+
+6 December exact placement, shopping and bag performance follow-up. Recorded matched exact slot, Auction Shopping, and Classic bag collector pairs and a Classic Era unchanged-count stack movement comparison. [Binding exact place](PERFORMANCE_REVIEW_2026-12-05.md#binding-lookups-for-an-exact-bar-slot) · [Auction mail match](PERFORMANCE_REVIEW_2026-12-05.md#auction-shopping-mail-matching-by-item-and-character) · [Combined Bag slots](PERFORMANCE_REVIEW_2026-12-05.md#classic-combined-bag-open-and-live-slot-order) · [Era stack split](PERFORMANCE_REVIEW_2026-12-05.md#classic-era-stack-split-and-account-stock-by-addon-load-state)
+
+6 December Binding, personal bank, meter and discovery follow-up. Recorded matched Binding sort/search, personal bank and stock meter pairs and a Classic progression discovery comparison using the installed build shape. [Binding sort and search](PERFORMANCE_REVIEW_2026-12-05.md#binding-browser-open-group-key-sorting-and-search) · [Bank quotes](PERFORMANCE_REVIEW_2026-12-05.md#personal-bank-pickup-quote-reuse-for-unavailable-offers) · [Damage meter](PERFORMANCE_REVIEW_2026-12-05.md#stock-damage-meter-entry-details-ownership-probe) · [Mists discovery](PERFORMANCE_REVIEW_2026-12-05.md#mists-jewelcrafting-discovery-by-addon-load-state)
+
+6 December binding, mailbox and client performance follow-up. Recorded matched binding and mailbox pairs, the five-client cold startup comparison, the Forever seller-receipt replay, and the recovered archived native background capture. [Binding browser](PERFORMANCE_REVIEW_2026-12-05.md#binding-browser-collapsed-groups-and-all-filter) · [Mailbox projection](PERFORMANCE_REVIEW_2026-12-05.md#mailbox-reconciliation-order-projection) · [Cold startup](PERFORMANCE_REVIEW_2026-12-05.md#cold-inventory-startup-across-five-client-families) · [Forever seller](PERFORMANCE_REVIEW_2026-12-05.md#forever-auction-sale-and-receipt-by-addon-load-state) · [Archived capture](PERFORMANCE_REVIEW_2026-12-05.md#additional-archived-forever-background-capture)
+
+6 December Workbench, Group Finder and linked idle follow-up. Recorded Workbench reservation and graph pairs, Group Finder owner parity, and two linked profession idle durations. Replaced the previous quantity triad with an exact full-context rerun. [Offer holds](PERFORMANCE_REVIEW_2026-12-05.md#workbench-quantity-previews-and-reserved-offers) · [Graph actors](PERFORMANCE_REVIEW_2026-12-05.md#workbench-graph-stock-actor-projection) · [Group Finder](PERFORMANCE_REVIEW_2026-12-05.md#forever-group-finder-toggle-readiness) · [Linked idle](PERFORMANCE_REVIEW_2026-12-05.md#anniversary-linked-profession-idle-by-addon-load-state)
+
+6 December Questie, status and Workbench quantity follow-up. Recorded Questie frame writes, status number formatting pairs and three Workbench load states with child memory measurements. [Questie](PERFORMANCE_REVIEW_2026-12-05.md#questie-overlay-and-quest-timer-refreshes) · [Status bars](PERFORMANCE_REVIEW_2026-12-05.md#xp-and-reputation-progress-formatting) · [Workbench quantity](PERFORMANCE_REVIEW_2026-12-05.md#anniversary-workbench-quantity-edits-by-addon-load-state)
+
+6 December Account Stock picker follow-up. Recorded matched Account Stock picker work, malformed journal and provider controls. [Account Stock quantity](PERFORMANCE_REVIEW_2026-12-05.md#account-stock-quantity-picker-and-order-holds)
+
+6 December paper-doll, health, readiness and trade follow-up. Recorded exact paired item-level, health and readiness cases, installed regression suites and matched Retail trade load states. [Paper doll](PERFORMANCE_REVIEW_2026-12-05.md#classic-paper-doll-item-level-fallback) · [Health labels](PERFORMANCE_REVIEW_2026-12-05.md#health-label-paints-on-unit-events) · [Craft readiness](PERFORMANCE_REVIEW_2026-12-05.md#craft-readiness-for-tasks-without-dependencies) · [Retail trade](PERFORMANCE_REVIEW_2026-12-05.md#retail-trade-target-and-carried-receipt-by-addon-load-state)
+
+6 December proc, trinket, footer and Restock-mode follow-up. Recorded exact paired proc, trinket and native footer behavior. Verified three load states for Retail Restock settings and the visible Workbench. [Proc lookup](PERFORMANCE_REVIEW_2026-12-05.md#proc-glow-lookup-across-exported-spell-sources) · [Trinket scan](PERFORMANCE_REVIEW_2026-12-05.md#trinket-bag-scan-row-reuse) · [Profession footer](PERFORMANCE_REVIEW_2026-12-05.md#native-profession-priority-footer-reads) · [Retail Restock mode](PERFORMANCE_REVIEW_2026-12-05.md#retail-shared-restock-mode-by-addon-load-state)
+
+6 December mount, Workbench and shared Restock follow-up. Recorded exact mount and Workbench pairs, installed regressions and the frozen Classic Restock triads. The Classic strict recheck also passed with installed Queue. [Mount defaults](PERFORMANCE_REVIEW_2026-12-05.md#automatic-mount-defaults-in-journal-order) · [Mount vendor index](PERFORMANCE_REVIEW_2026-12-05.md#vendor-mount-spell-index-during-collection-refresh) · [Workbench hint](PERFORMANCE_REVIEW_2026-12-05.md#first-outstanding-material-in-the-workbench-hint) · [Classic Era Restock](PERFORMANCE_REVIEW_2026-12-05.md#classic-era-shared-auction-restock-by-addon-load-state)
+
+6 December equipment candidate follow-up. Recorded exact rendered and provider traces for the equipment slot map and verified its source across the five installs. [Equipment flyout](PERFORMANCE_REVIEW_2026-12-05.md#equipment-flyout-slot-classification)
+
+6 December Workbench and merchant follow-up. Recorded matched Workbench queue clicks for cold, warm and stale timing books and exact merchant callback controls for conflicting slot identity and freshness. [Workbench ETA](PERFORMANCE_REVIEW_2026-12-05.md#queue-eta-lookups-with-missing-or-stale-timing-books) · [Merchant trial](PERFORMANCE_REVIEW_2026-12-05.md#merchant-slot-identity-and-coordinate-trial)
+
+6 December attachment and Forever observation. Recorded matched attachment scans, a regression for a filled slot that moved to an earlier opening, and 13 passive Forever process samples. [Mail attachment](PERFORMANCE_REVIEW_2026-12-05.md#attachment-slot-checks-during-a-mail-category-scan) · [Passive Forever process](PERFORMANCE_REVIEW_2026-12-05.md#passive-forever-process-observation)
+
+6 December chat, crafting, casting and merchant follow-up. Recorded exact paired chat, craft status, and active-cast replays, checked source hashes across five installations, and traced the two cold vendor-opening timers in 18 matched load-state runs. [Chat](PERFORMANCE_REVIEW_2026-12-05.md#url-detection-in-incoming-chat) · [Craft status](PERFORMANCE_REVIEW_2026-12-05.md#craft-batch-status-polling) · [Cast timer](PERFORMANCE_REVIEW_2026-12-05.md#cast-duration-checks-during-active-casts) · [Cold merchant](PERFORMANCE_REVIEW_2026-12-05.md#cold-merchant-visits-by-addon-load-state)
+
+6 December seller and personal-bank follow-up. Verified the seller source at five installation paths, reran the installed sale and Pending Gold suites, measured 18 tabbed-bank children, and traced the loaded Extra Ability HUD action hooks. [Seller evidence](PERFORMANCE_REVIEW_2026-12-05.md#seller-receipt-allocation-during-auction-and-mail-updates) · [Tabbed Bank evidence](PERFORMANCE_REVIEW_2026-12-05.md#tabbed-personal-bank-by-addon-load-state) · [Extra Ability review](PERFORMANCE_REVIEW_2026-12-05.md#manifest-reachability-and-extra-ability-layout)
+
+6 December pricing and bank measurements. Recorded identical quote and timer sequences on both engines and matching personal-bank visit outcomes in the Forever and Era models. [Recipe pricing evidence](PERFORMANCE_REVIEW_2026-12-05.md#revision-checks-during-visible-recipe-pricing) · [Personal bank load states](PERFORMANCE_REVIEW_2026-12-05.md#personal-bank-visits-by-addon-load-state)
+
+6 December inventory fixtures and pending reminder audit. Replayed five target manifests on both engines, with the current merge and a disabled-merge control. Repaired the currency balance assertion and the bulk and late-binding fixture inputs. [Pending reminder ordering](PERFORMANCE_REVIEW_2026-12-05.md#current-pending-reminder-refresh-ordering) · [Inventory fixture evidence](PERFORMANCE_REVIEW_2026-12-05.md#inventory-fixture-follow-up)
+
+6 December loot claims, live drafts, and visible cooldown idle. Recorded the exact replay and client identities. Both changed sources match across five installations. The visible board stopped its watcher when hidden. [Loot evidence](PERFORMANCE_REVIEW_2026-12-05.md#loot-alert-claim-expiry) · [Draft evidence](PERFORMANCE_REVIEW_2026-12-05.md#mailbox-follow-up-with-a-live-outgoing-draft) · [Cooldown idle replay](PERFORMANCE_REVIEW_2026-12-05.md#visible-cooldown-overview-during-idle-by-addon-state)
+
+6 December test repair. Updated the reminder parent and visibility mocks, current-character store read, minimap helper scope and outdated companion vendor and essence assertions. All eight installed fixture runs passed. [Fixture evidence](PERFORMANCE_REVIEW_2026-12-05.md#ordinary-action-fixture-follow-up)
+
+6 December account craft preview and Salvage hover. Recorded the paired replays and installed regression outcomes. Both runtime hashes match across five installations. Native action measurements remain open. [Account crafting evidence](PERFORMANCE_REVIEW_2026-12-05.md#stock-sources-in-account-craft-previews) · [Salvage evidence](PERFORMANCE_REVIEW_2026-12-05.md#spellbook-reads-on-cold-salvage-hovers)
+
+6 December corpus and native archive. Confirmed all 11 Lua 5.1 syntax reports were stock parser reactions to existing byte-order markers. Replayed the repaired probe and Restock membership fixtures and checked the native archive against the current analyzer. [Desktop validation](PERFORMANCE_REVIEW_2026-12-05.md#current-desktop-validation-and-fixture-triage) · [Native archive](PERFORMANCE_REVIEW_2026-12-05.md#archived-native-idle-and-load-state-coverage)
+
+6 December equipment-set metadata replay. Both Lua engines passed the modeled event and installed equipment completion suites. Verified the new source hash across five client paths. [Equipment-set evidence](PERFORMANCE_REVIEW_2026-12-05.md#equipment-set-reconciliation-metadata)
+
+6 December craft readiness and mailbox replay. Verified the scoped reservation against stocked, sparse, empty and bulk controls. Recorded 36 BlackBook desktop runs across the three load states, two picker shapes and two Lua engines. [Craft queue evidence](PERFORMANCE_REVIEW_2026-12-05.md#single-reagent-holds-in-craft-readiness) · [BlackBook load states](PERFORMANCE_REVIEW_2026-12-05.md#blackbook-mailbox-visit-by-addon-load-state)
+
+6 December mail and recipe planning. Matched both BlackBook surfaces and exact-reagent preview outputs on Lua 5.1 and 5.4. Verified both current runtime SHA-256 values across five installed source paths. The change used desktop replay while the user was using the PC. [Mail evidence](PERFORMANCE_REVIEW_2026-12-05.md#mail-recipient-projection-and-visible-rows) · [Planner evidence](PERFORMANCE_REVIEW_2026-12-05.md#exact-reagent-preview-alternatives)
+
+6 December v6 branch planning. Verified byte-identical dense, sparse and fallback geometry, including the versioned source. Twenty installed checks passed across both Lua engines. The exact current source matches across five installs. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#ordinary-fluxborder-field-grouping)
+
+6 December verified v5 resize and ordinary action replays. Captured the native resize and fixed-size control with exact background process data. Windows confirmed exact resize restoration. Both Lua engines passed the current gold, inbox and receipt fixtures. [Resize evidence](PERFORMANCE_REVIEW_2026-12-05.md#live-forever-v5-resize-and-fixed-size-control) · [Gold evidence](PERFORMANCE_REVIEW_2026-12-05.md#tracked-counts-on-the-gold-bar) · [Mail evidence](PERFORMANCE_REVIEW_2026-12-05.md#incoming-mail-projection-for-one-recipient)
+
+6 December background resize and action replays. Captured a v3 Forever repeat and verified exact size restoration, actual Lua bytes and original enablement hashes. Tested quest and catalog changes on both Lua engines and checked the three runtime file hashes across five installs. [Resize evidence](PERFORMANCE_REVIEW_2026-12-05.md#repeated-forever-resize-on-v3) · [Quest evidence](PERFORMANCE_REVIEW_2026-12-05.md#quest-nameplate-lookup-and-visibility-polls) · [Catalog evidence](PERFORMANCE_REVIEW_2026-12-05.md#single-option-profession-reagent-slots)
+
+6 December v5 branch planning. Measured dense and sparse replays on both Lua versions, confirmed 34 matching meshes at exact and fractional endpoints and caps, and passed 20 installed scoped suites. The Forever chat readiness check did not confirm a command entry. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#contained-polygon-clipping-in-fluxborder)
+
+5 December auction and Stock action replays. Captured 40 paired auction trials and verified exact survivor and notification parity. Verified companion actor, expiry and request behavior on both Lua engines, with Windows CPU counters for paired 240-scroll runs. [Auction evidence](PERFORMANCE_REVIEW_2026-12-05.md#ordered-listing-publication-after-auction-sales) · [Stock evidence](PERFORMANCE_REVIEW_2026-12-05.md#selected-character-stock-paging)
+
+5 December resize analyzer. Passed all 19 regressions and matched the two archived Windows resize sequences to their process CPU and memory values. Rejected the fixed-size run as a resize and verified that it still qualifies as a fixed-size control. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#observed-resize-sequences-in-process-captures)
+
+5 December merchant open admission. Exercised 44 alternating before/after pairs across Forever, Retail, and Classic models. Verified an immediate eligibility change, present and absent index admissions, receipt-covered demand, and the full purchase workflow on both Lua versions. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#merchant-opening-and-automatic-purchase-eligibility)
+
+5 December solver input reuse. Verified source and history for both repositories and metadata for 47 settings paths. Captured 20 alternating benchmark pairs and verified the overlap-cut, fallback, reparent, and paint regressions. The existing reparent test also reproduced its first-flush mismatch on the exact baseline and now waits for the scheduled adoption to complete. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#shared-inputs-for-full-fluxborder-solves)
+
+5 December coalesced window resize. Verified both repositories' source and history checkpoint and metadata for 47 settings paths. Captured full phase timings before and after the change on Forever with both addons loaded. The exact window bounds, background state, and four enablement-file hashes were verified. Both Lua engines reproduced matching settled meshes and 26 to 2 full solves. The analyzer passed 17 regressions. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#coalesced-fluxborder-window-resize-rebuilds)
+
+5 December resize field reuse. Verified source and history for both repositories and metadata for 47 settings paths. Captured ten paired full-reflow trials across two Lua engines, passed current and archived fallback checks, and completed the timed Forever resize and fixed-size control. Verified the embedded Minimap and Baganator mail-button changes. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#fluxborder-resize-field-reuse-and-anchor-repairs)
+
+5 December resize timing and Mail Storage. Verified an external source and history checkpoint for both repositories and metadata for 47 settings paths. Exercised FluxBorder leases and probe event ordering on both Lua versions and ran all 16 analyzer regressions. Verified the installed mailbox change with six focused runs. Staged and verified the timed Forever probe, joined both native captures to process samples, and recorded 20 timed border passes with exact size restoration. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#resize-timing-and-mail-storage-placement)
+
+5 December confirmed background resize and World Map reflow. Verified current source and history archives for both repositories and metadata for 47 settings paths. Captured the acknowledged Forever resize, its fixed-size comparison, and exact process bytes for the resize. Both Lua engines passed 22,773 World Map lifecycle checks and all five focused desktop models. [Evidence](PERFORMANCE_REVIEW_2026-12-05.md#confirmed-background-resize-and-world-map-resize-work)
+
+5 December anchor refreshes, profession details, bag hovers, and live resizing. Verified current archives, both Git bundles and metadata for 47 settings paths. Captured 80 Shopping resize A/B runs and 36 bag-hover load-state runs. Verified the trinket, Pet bar and reagent retry fixtures on both Lua versions. The authorized Forever sweep recorded 24 size changes and verified restoration to 1,890 × 993. [Desktop evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-anchor-refreshes-profession-details-and-bag-hovers) · [Live resize observation](PERFORMANCE_REVIEW_2026-12-05.md#native-background-resize-sweep)
+
+5 December visible viewport resizing. Verified current archives, both Git bundles and metadata for 47 settings paths before editing. Compared 60 paired reminder samples and 36 matched load-state runs. Both Lua engines passed installed follow-up, native meter, linked list, and companion manifest tests. Captured exact before and after identities. [Desktop viewport resize evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-viewport-resizing-for-visible-panels)
+
+5 December panel discovery, recipe search, merchant receipts, and CPU and RAM pairing. Verified dated source archives, history, and metadata for 47 settings paths. Captured 36 merchant receipt runs, matched panel and recipe output on both Lua engines, and reran the installed companion manifest. Verified nine paired synthetic exports through the analyzer and the collector with a mocked process. [Desktop discovery, search, and receipt evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-panel-discovery-recipe-search-and-merchant-receipts)
+
+5 December Settings help, spellbook, storage, and equipment switches. Verified dated source archives and Git bundles, plus metadata for 47 settings paths. Found matching Settings search responses in 1,425 queries across five models. Both engines passed 8,038 Settings navigation checks and 14,997 spellbook eligibility checks, plus the installed pickup and companion manifest suites. Captured 36 matched equipment runs with normal and paused collection. The 580-file FluxUI run has 568 passes after six initial timeouts passed on retry, with the same 12 remaining failures as the previous run. Quoted two existing aura-resize evidence fields so the parity and performance ledgers parse with their declared columns. [Desktop Settings, spellbook, storage, and equipment evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-settings-help-spellbook-storage-and-equipment-switches)
+
+5 December mailbox, Settings search, and craft progress. Verified both current source archives, history bundles, and metadata for 47 settings paths. Captured 18 matched queue-progress runs and 80 provider tail runs. Verified the installed Settings, Syndicator, and Classic tracker owners on both Lua engines. The Lua 5.4 syntax scan covered 1,310 FluxUI files and Lua 5.1 compiled the six focused files. The four previous mailbox handoff assertions now pass. The broad 579-file run recorded 566 passes after rerunning the corrected flyout fixture, with 13 previously reported failure paths. [Desktop mailbox, Settings, and crafting evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-mailbox-settings-search-and-craft-progress)
+
+5 December startup, inventory deadlines, and active effects. Verified both current source archives, history bundles, and metadata for 47 settings paths. Captured 54 selected cold startup and 80 inventory deadline runs. Compared exact mana spark traces and verified installed procurement and companion manifest fixtures on both Lua versions. The full Lua 5.4 syntax scan covered 1,309 FluxUI files and Lua 5.1 compiled the six focused files. The unchanged deferred handoff fixture still reported four mail assertions on each engine. [Desktop startup and active effects evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-startup-inventory-deadlines-and-active-effects)
+
+5 December resize geometry and visible text. Verified both current source archives, history bundles, and metadata for 47 settings paths. Captured 54 matched raid and stock resize replays and ran the stock geometry before and after comparisons. Verified the installed chat, minimap, stock, and craft tooltip changes and exercised both Lua versions. Lua 5.4 compiled 1,308 FluxUI files and Lua 5.1 compiled the eight focused runtime and fixture files. [Desktop resize and text evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-resize-geometry-and-visible-text)
+
+5 December quest tracker, action bars, and Account Stock. Verified both current source archives, history bundles, and metadata for 47 settings paths. Captured 18 matched action bar replays and 80 quest tracker runs. Verified the installed action-bar and Account Stock runtime and fixture bytes and replayed the focused suites on both Lua versions. Lua 5.4 compiled 1,307 FluxUI files and Lua 5.1 compiled the six focused runtime and fixture files. [Desktop quest, action bar, and stock evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-quest-tracker-action-bars-and-account-stock)
+
+5 December combat panels and production graph. Verified both current source archives, history bundles, and metadata for 47 settings paths. Captured 18 short and nine amplified combat replays. Compared aura fit and Threat output against archived sources, installed the byte-verified companion graph optimization, and replayed the current graph fixtures on both Lua versions. Lua 5.4 compiled 1,307 FluxUI files and Lua 5.1 compiled the four focused files. [Desktop combat and graph evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-combat-panels-and-production-graph)
+
+5 December character and professions. Verified both current source archives, history bundles, and metadata for 47 settings paths. Recorded 18 matched profession replays from frozen sources. Compared binding catalogue and map outputs to the archived owners and verified the applied FluxLogistics order source and both-engine native mail fixture. [Desktop character and profession evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-character-and-profession-activity)
+
+5 December bag, mail, and nameplate activity. Verified both current source archives, history bundles, and metadata for 47 settings paths. Captured 18 matched carried-stock replays from frozen sources. Verified exact mailbox and combo point outputs, then applied the checked FluxLogistics essence changes and ran both-engine workspace regressions. Lua 5.4 compiled 1,305 FluxUI files. [Desktop bag and mail evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-bag-mail-and-nameplate-activity)
+
+5 December action bursts. Verified fresh source archives, history bundles, and metadata for 47 settings paths. Replayed the strict raid display, Settings controls, and populated Shopping List callbacks against exact checkpoints. Recorded 18 matched Auction House load-state runs with frozen source inputs. Verified the companion writes and the installed Shopping List regression on both Lua versions. Lua 5.4 compiled 1,305 FluxUI files and Lua 5.1 accepted the four focused source and fixture files. [Desktop action evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-action-bursts)
+
+5 December desktop load states. Verified both current source archives, history bundles, and metadata for 47 settings paths. Captured 60 action replays, 60 amplified Windows CPU samples, and 30 quiet-world samples with the client untouched. Added inventory tooltip and Classic stat regressions and verified the companion stock window source against its staged hashes. The broad validation compiled 1,305 files, retained 21 inherited failures, and cleared the standalone potion retry. [Desktop load-state evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-load-states-item-tooltips-and-stock-window)
+
+5 December desktop pass. Verified fresh external source archives, history bundles, source manifests, and metadata for 47 settings files. Changed the FluxUI border and mouseover owners and the FluxLogistics workbench grouping. Verified the three companion writes against the staged hashes and replayed the installed workspace fixtures on both Lua engines. Recorded desktop CPU and Lua heap in a flight-module comparison for the five modeled clients. A taxi data packing experiment preserved the lookup but increased startup time and stayed outside the repositories. [Desktop performance evidence](PERFORMANCE_REVIEW_2026-12-05.md#desktop-border-mouseover-craft-queue-and-flight-replays)
+
+5 December runtime pass. Verified fresh external source and history checkpoints and 47 settings paths before editing. Replayed raid, minimap, loot and profession startup against the archive. Rebasing on newer FluxLogistics sources preserved concurrent crafting changes. Added the same-item receipt-order regression and verified live-source hashes across five installs. The read-only Forever capture recorded 2,061 native presents and whole-process CPU and memory. Verified the synchronized recorder against the same window and retained raw evidence outside AddOns. [Runtime and native evidence](PERFORMANCE_REVIEW_2026-12-05.md#runtime-notifications-and-startup-data)
+
+5 December follow-up. Verified a fresh checkpoint for both working trees and replayed the aura, combined-bag and background order changes against their exact archive sources. Measured compilation CPU and retained chunks for each manifest with FluxUI and FluxLogistics source sets. Regenerated the vendor data with identical facts and licenses, then verified the final installed hashes across five clients. Validated the in-game recorder’s data format through the native comparison analyzer with controlled captures. The running Forever process had no connected in-game recorder for this comparison. [Follow-up performance evidence](PERFORMANCE_REVIEW_2026-12-05.md#follow-up-resize-bags-and-background-orders)
+
+5 December. Verified both external source and history checkpoints and on-disk settings metadata before editing. Replayed FluxUI portrait and scale resize, cold settings, closed-merchant bag events, and the 500-sale snapshot. Compared both FluxLogistics resize paths with the exact archived source, then verified six installed runtime files by SHA-256. Added an independent native performance recorder and sampled the running Forever process with the read-only Windows sampler. In-game timing and known addon load states remain pending. [Performance review and setup](PERFORMANCE_REVIEW_2026-12-05.md)
+
+4 December. Verified the external `FluxUI-combat-actionbars-2026-12-04-ma81nzlm`
+source checkpoint with 3,511 archived files, 15 available settings metadata
+records, and the complete 3 December history bundle at main
+`920d0d8c4fb203673190bf532b38d744084f2534`. Matched the reported Forever
+cooldown and protected-call paths against the installed 71139 source and
+reviewed the equivalent contracts on the four other installed clients.
+Captured the candidate source identity and baseline comparisons under the
+same external checkpoint. All three source files match across five installs.
+The full runner compiled 1,296 Lua files. All 23 desktop failures also
+occurred on the checkpoint. [Validation](CLIENT_VALIDATION.md#combat-action-bar-taint-on-4-december)
+
+3 December. Verified the full checkout archives for FluxUI 920d0d8c4fb203673190bf532b38d744084f2534 and FluxLogistics 5b3f87ae9e9441330baa8eb2e8f12db699c149a1, both history bundles, and metadata for 42 settings files in the external Flux-restock-2026-12-03-eionbdvq checkpoint. The pending UI fixture passed 64,007 checks. The exact material search and logout fixtures passed. Runtime hashes match all five installations. [Builds, source hashes and native scope](CLIENT_VALIDATION.md#restock-and-logistics-pending-actions)
+
+3 December. Verified the pre-edit defaults files and TOC across five installs. Captured 34 source and continuity files, complete Git history and read-only metadata for 52 settings files outside AddOns. The exact baseline reproduced the cold identity error before reset handler registration. The installed repair passes desktop checks on Lua 5.1 and 5.4. [Validation](CLIENT_VALIDATION.md#classic-and-anniversary-first-load-defaults)
+
+2 December follow-up. Matched the latest Forever screenshot to three saved payouts carried across the restart. Verified the new source checkpoint and fixed native snapshot lifetime, missed wake-ups, and repeated native owner identities. [Validation](CLIENT_VALIDATION.md#native-sold-auction-snapshot-parity)
+
+2 December. Traced the 51g 36s 40c pending sale report to native gross in Auctionator 358. Fixed FluxUI's owner-list admission and Baganator gold hovers. Verified the external checkpoint and 75 settings paths. [Validation](CLIENT_VALIDATION.md#pending-auction-gold-and-optional-bag-addons)
+
+2 December. Routed Open All and its fallback through the FluxLogistics
+storage exclusion, checked it again at dispatch, and added the verified
+ordinary-mail filter to the minimap indicator. Live client mailbox checks
+are pending. [Mail integration](MAIL_INTEGRATION.md#fluxlogistics-mailbox-storage-2-december-2026)
+
+1 December. Compared the installed-build Classic merchant XML with Forever and reproduced the template mismatch in the launcher and Junk header fixtures. Confirmed the source and Git checkpoint and the installed runtime hashes across Classic progression, Era, Anniversary and Forever. [Validation](CLIENT_VALIDATION.md#classic-merchant-restock-and-junk-tabs)
+
+1 December. Reproduced Shift and Ctrl selecting the main slot when a Classic bound click hides its modifiers. Added scoped secure click selectors and checked the selected slot against pinned Blizzard handlers. Verified the external source and history checkpoint, on-disk settings across five clients and the three synced runtime files. [Validation](CLIENT_VALIDATION.md#classic-action-bar-modifier-key-presses)
+
+1 December follow-up. Combined carried and pending gold into one character amount and connected the Baganator gold hover to the shared formatter. Verified the external source and history checkpoint and 88 installed settings paths. [Validation](CLIENT_VALIDATION.md#compact-gold-tooltips-in-fluxui-and-baganator)
+
+1 December. Added character-row mailbox and auction amounts to the shared gold tooltip. Verified the external source and history checkpoint and 69 installed settings paths. The two focused suites cover independent deadlines, exact invoice arithmetic, provider combinations, collection, and idle timer ownership. [Validation](CLIENT_VALIDATION.md#mail-and-auction-gold-on-character-tooltips)
+
+1 December. Added Auction House price checks to vendor restock queue admission and purchase dispatch. Scoped desktop fixtures cover grouped offers, fresh observed prices after auction close, equal prices, owned listings, historical age, and smaller merchant purchases. Verified the external source and history checkpoint and the installed settings metadata. [Validation](CLIENT_VALIDATION.md#vendor-restock-auction-price-precedence)
+
+1 December. Verified the essence pending action with the Followup lifecycle, logistics, UI, integration, automation, craft, closed-profession and render fixtures. The existing complete history bundle matches the source checkout. The external source checkpoint includes metadata for 22 settings paths.
+
+1 December follow-up. Added shutdown provisioning for missing native meter panes. Verified the external checkpoint and the three runtime files on Retail and Forever. Blizzard's pinned loader passed the 34-check replay on both Lua versions. Native serialization and combat remain pending. [Validation](CLIENT_VALIDATION.md#automatic-blizzard-meter-setup-on-reload).
+
+1 December follow-up. Rechecked automatic Blizzard window creation against the installed Retail and Forever source pins. Confirmed the shared factory, public session API, and Settings and Edit Mode controls. The 573 focused desktop checks passed with the installed runtime source. [Validation](CLIENT_VALIDATION.md#native-meter-windows-on-first-login).
+
+1 December. Removed the FluxUI combat readouts from the Blizzard backend. Added first-login guidance for the native menu and verified startup, setup, and reopening in 13 focused desktop suites. Verified the external checkpoint and the installed Retail and Forever source. [Validation](CLIENT_VALIDATION.md#native-meter-windows-on-first-login).
+
+30 November. Fixed the first-login Threat, Damage Done and Healing Done preset. Verified the external source and history checkpoint, 85 settings metadata records, and the Retail and Forever runtime copies. The archived source reproduced the missing pane and all 14 focused candidate scripts passed. [Validation](CLIENT_VALIDATION.md#meter-panes-on-first-login).
+
+30 November. Added exact gold vendor quantities to the FluxLogistics restock bridge. The 152-check bridge fixture passed on Lua 5.1 and 5.4. The vendor price, routing, queue, learning and catalog checks passed. Both runtime files matched across the five installed clients. Live purchase confirmation remains pending. [Vendor behavior](20-vendor-restock-junk.md).
+
+30 November. Matched the screenshot Nameplates preset on setup and native reset. Verified the external source and history checkpoint and the installed settings metadata. All 14 focused Lua fixture runs passed. [Validation](CLIENT_VALIDATION.md#screenshot-nameplate-defaults).
+
+30 November. Corrected the Forever name inserted by the To picker and added ruleset, realm and faction hints from available character data. Verified the external source, complete history and settings metadata checkpoint. The 94 recipient checks passed on both Lua engines and both runtime files matched all five installs. The archived baseline reproduced the address failure. [Source and checks](MAIL_INTEGRATION.md#recipient-addresses-and-route-hints-30-november-2026).
+
+30 November. Reproduced the automatic Junk mark for Minor Arcane Elixir. Verified the pre-edit source and history checkpoint and 43 available settings files. All 1,467 focused checks passed in five matched runs on each Lua engine, and seven neighboring suites passed on both. The tested runtime matches the Retail and Forever installs. [Source and checks](CLIENT_VALIDATION.md#buff-consumable-junk-protection).
+
+30 November. Restored overlapping known alts to the To picker and added character class and race/sex presentation. Verified the external source and history checkpoint and settings metadata. All 20 focused scripts passed, including 51 recipient checks on both Lua engines. Both runtime files matched across the five installations. [Source and checks](MAIL_INTEGRATION.md#mail-alt-roster-and-character-labels-30-november-2026).
+
+30 November. Fixed the Restock tab's selected strip on first open. Verified source and history in the external `FluxUI-auction-tab-first-open-20261130T124823Z` checkpoint and inspected metadata for twelve available settings files. [Validation](CLIENT_VALIDATION.md#restock-tab-on-first-open).
+
+30 November. Removed the matching Flux Mail payout summary from visits covered by Blizzard's loaded receipt owner. Verified the pre-edit checkpoint and settings metadata. All 20 focused scripts passed, including 56 mailbox checks in both Lua engines. The five installed copies matched the candidate. [Source and checks](MAIL_INTEGRATION.md#mail-payout-receipt-ownership-30-november-2026).
+
+30 November. Added exact target double-click to Auction Restock. Verified the external source and history checkpoint and checked available Retail settings metadata. [Validation](CLIENT_VALIDATION.md#purchase-an-exact-restock-target).
+
+30 November. Added gross merchant-visit spending to the existing coin summary. Verified an external source and history checkpoint and inspected metadata for twelve available settings files. All 26 related desktop scripts passed, the baseline reproduced the missing stock-purchase report, and the runtime matched all five installed copies. [Implementation and validation](20-vendor-restock-junk.md#vendor-spending-summary-30-november-2026).
+
+30 November. Reproduced the shared-amount hybrid mana offer and the missing bandage preset. Verified the external source and history checkpoint and checked available Retail settings metadata. [Validation](CLIENT_VALIDATION.md#auction-hybrid-upgrades-and-bandage-presets).
+
+30 November. Replaced the mailbox gain's raw copper fallback with separate coin icons and added the namespaced formatter route. Verified the pre-edit checkpoint and settings metadata. All 20 focused scripts passed, including 43 mailbox checks and the vendor denomination fixture. The five installed copies matched the candidate. [Source and validation](MAIL_INTEGRATION.md#mail-and-vendor-chat-coin-amounts-30-november-2026).
+
+30 November. Updated automatic potion eligibility and Auction Restock item resolution. Removed the bank, vendor, and Auction House Restock Plans dropdowns. Verified the external source and history checkpoint and checked available Retail settings metadata. [Validation](CLIENT_VALIDATION.md#dedicated-potion-restock-and-panel-controls).
+
+30 November. Fixed the crafting icon on the player cast bar, including Forever's question mark. Verified the external source and history checkpoint and available Retail settings metadata before editing. The focused fixture passed 876 checks on Lua 5.4.6 and Lua 5.1.5 across five client models. The archived baseline reproduced the wrong icon. Both runtime files match across all five installs. [Validation](CLIENT_VALIDATION.md#crafted-item-cast-bar-icons).
+
+30 November. Updated mailbox dropdown routing, recipient field spacing and the Open All
+footer anchor. Replaced the title arrow with a labeled native Settings button
+clear of Close, labeled the dropdown Flux Mail and resolved duplicate menu
+activation on a physical click. Changed the implicit opening speed to 0.00 and both implicit
+reserves to two slots. Added whole-message collection for eligible zero-delay
+mail with bag headroom and a confirmed native command gate. The existing
+worker handles completion, fallback and exact Restock. Focused mailbox
+checks passed, including 4,180 scheduling and 14,800 native-command checks.
+[Source, recovery and validation](MAIL_INTEGRATION.md#mailbox-controls-and-opening-speed-30-november-2026).
+
+30 November. Fixed first-load bank preset selection for all five consumable kinds and connected late item data to the bank target and button refresh. Preset tooltips now update both displayed restore amounts from verified stock. Verified an external source and history checkpoint and inspected available Retail settings metadata. [Validation](CLIENT_VALIDATION.md#first-load-bank-restock-tiers).
+
+30 November, keybinding follow-up. Moved the binding transaction to the frame after reset confirmation. Captured a fresh external source and history checkpoint and verified the installed settings metadata. [Validation](CLIENT_VALIDATION.md#keybindings-refresh-before-closing-options).
+
+30 November. Fixed first-load verification, selected-category setting ownership and the native binding row parser. Declared the 24 Flux shortcut defaults in Bindings.xml and connected the dedicated Blizzard keybinding reset. Captured the dirty source and Git history outside AddOns and verified available WTF settings metadata. [Validation](CLIENT_VALIDATION.md#first-load-defaults-and-blizzard-resets).
+
+30 November. Network pending steps distinguish the character bank, mailbox and Warband bank. Native carried slots include the advertised reagent bag, and eligible oversized tracked stacks can split into an empty carried slot before mail stages. Desktop owner and pending-button tests passed. In-game verification is pending after reload.
+
+30 November. Without Syndicator, a confirmed tracked send publishes the exact attachment under the recipient Mail count immediately. The native inbox replaces that entry when it sees the parcel. The character handoff puts /logout in Blizzard chat and the player presses Enter. Desktop regressions passed. In-game verification is pending after reload.
+
+30 November. The FluxUI pending button displays the destination character and starts WoW logout when the player clicks. The handoff expires after 30 seconds. Desktop host tests passed. Live logout remains pending after reload.
+
+30 November. Network parcel receipt proof now covers the native Inbox autoloot shortcut and verifies matching live carried quantities. The exact envelope must be removed, then the owner reports the receipt when the expected stock arrives. Lua 5.1 and 5.4 fixtures passed for native attachment and Inbox clicks, exact item counts and mismatched receipt rejection. The owner matches across five clients. Live acceptance is pending after reload.
+
+30 November. Tracked Network mail verifies its exact attached item against native carried slots before sending. The send check supports a client retaining the same stack locked at its original slot. The prior owner reproduced the persistent wait with a stale inventory snapshot. Candidate tests passed on Lua 5.1 and 5.4, including exact draft, busy state, double dispatch and late confirmation. The owner module matches across five clients. Live acceptance is pending after reload.
+
+29 November. A verified Network mail draft can now wait for the native Send button, an idle mailbox and a coherent bag snapshot before submitting. Lua 5.1 and Lua 5.4 fixtures covered delayed readiness and single dispatch. The owner module matches across five clients. Live acceptance is pending after reload.
+
+29 November. FluxUI now retains authenticated Network mail sends and verified inbox removals through mailbox close while their matching acknowledgement or carried update is pending. Exact send and pickup timing, timeout, reopen and rejection fixtures passed on Lua 5.1 and Lua 5.4. The owner module matches across five clients. Live acceptance is pending after reload.
+
+29 November. Built-in Inventory Awareness selects one complete cached summary per saved profile. The Forever replay reproduced 3,996 Rough Arrows from two cache keys and now reports 1,998 from one profile, including when viewed from another character. The summary regression covers an emptied bank and separate PvE and PvP profiles. The verified Lua is installed in the Retail source and Forever. Live tooltip acceptance is pending after reload.
+
+27 November. Verified source and complete main history in `C:/Users/mario/AppData/Local/Temp/FluxUI-world-tooltip-position-20261127T195820429Z` at `920d0d8c4fb203673190bf532b38d744084f2534` and 84 settings metadata records. The checkpoint retains the exact client source and before and installed hashes. Both Lua engines passed 323 checks. All five installs match and the running game received no input. The broad addon validator still reports existing texture errors. [Validation](CLIENT_VALIDATION.md#world-hover-tooltips-above-fluxwindow).
+
+27 November, evening. Verified external checkpoint `C:/Users/mario/AppData/Local/Temp/FluxUI-forever-combat-taint-20261127T190109195Z` with complete main history at `920d0d8c4fb203673190bf532b38d744084f2534` and 17 settings metadata records. The exact before and installed hashes are in `source-hashes.json`. Both Lua engines passed four focused fixtures. Five neighboring suites passed on Lua 5.4. The addon-wide check still reports existing media errors. Forever's running game was left in place. [Evidence](CLIENT_VALIDATION.md#forever-evening-tooltip-and-action-bar-taint).
+
+27 November. Verified the external account-gold checkpoint `C:/Users/mario/AppData/Local/Temp/FluxUI-account-gold-20261127T140854Z` with complete main history at `920d0d8c4fb203673190bf532b38d744084f2534`. The checkpoint's `source-hashes.json` records the eight baseline and installed source hashes. Read available Retail and Forever saved data. A read-only replay of nine Forever keys produced three character identities and restored their balances in both provider modes. Lua 5.4.6 passed the focused 67, 309 and 512 check suites. Installed and hash-verified the eight FluxUI files in Forever. [Validation](CLIENT_VALIDATION.md#account-gold-ledger)
+
+27 November, 10:53 follow-up. Verified the external checkpoint `C:/Users/mario/AppData/Local/Temp/FluxUI-stock-action-owners-20261127T095733190Z` at `920d0d8c4fb203673190bf532b38d744084f2534`, full main history and 84 settings metadata records. `source-hashes.json` retains all five before and after runtime digests. The installed files match on all five clients. The focused stock bar, startup and alpha fixtures passed. Exact Retail and Forever secure click replays passed on both Lua engines. [Log and validation](CLIENT_VALIDATION.md#native-action-bar-cooldown-and-pet-layout).
+
+27 November. Verified the external source and full-history checkpoint `C:/Users/mario/AppData/Local/Temp/FluxUI-forever-native-mouseover-20261127T080730275Z` at `920d0d8c4fb203673190bf532b38d744084f2534` and 17 settings metadata records. Installed and hash-verified `Bars/State.lua` `12c4707442353af96b461640ef0d31076db0fba928e2132c87f2eff66f6e2f13`, `Bars/Clicks.lua` `66136d567678492c0b857a35198309b21d6d076af3f78456dedb3061f69b1cba` and `Core/Engine/MouseoverCast.lua` `46c632818d3aa14c0ea664df07c33eb7ba715830c3ba323d9e3d31d5db399e12` in Forever. The exact click replay passed 1,208 checks on each Lua engine and rejected both baseline controls. Four neighboring suites passed. The addon-wide static validator still flags existing LibKeyBound media paths and texture dimensions. [Validation](CLIENT_VALIDATION.md#forever-native-action-bar-mouseover).
+
+
+26 November. Checkpointed the Arcane Missiles input owners at `C:/Users/mario/AppData/Local/Temp/FluxUI-arcane-missiles-target-20261126T212046749Z` on `920d0d8c4fb203673190bf532b38d744084f2534`, with verified main history and 12 settings metadata records. Installed `Core/Engine/MouseoverCast.lua` SHA-256 `92fde7164616652bb20f6997e2a28cafd3831e4a4e635f12791ea95a9692dd93` and `Bars/Clicks.lua` SHA-256 `7131484164863dba0c5b2125037b95720cc763041738b46c44fea18c414229fc` in Forever. The exact native handler replay distinguishes implicit and explicit targeting. The broader plugin static check reported existing media path and dimension errors. [Validation](CLIENT_VALIDATION.md#forever-arcane-missiles-selected-target-fallback).
+
+26 November, 19:11 follow-up. Confirmed `_FluxUI` attribution in the user's BugTabs screenshot and traced the first group through the exact 71139 shared button collector. Added an opt-in capture to `Other/FluxInputDebug.lua`. External checkpoint `FluxUI-forever-bar-attribution-20261126T181408587Z` retains the exact original source and fixture, verified history and 12 settings metadata records. Runtime SHA-256 moved from `436282031fb0411d1bbb838d93cce89292647dd509b1170ff41ab6dbfaf44c2c` to `1c19b83f0349e51661fcb86bae4f07fe5dbb6c145834c00f8303cc38b2c31abf` and matches the Forever install. Focused tests passed on Lua 5.1 and 5.4. The native capture is pending. [Validation](CLIENT_VALIDATION.md#forever-combat-pet-action-bars).
+
+26 November, 08:54:55 follow-up. Verified Forever 1.60.1.71139 and its host window. The new tame report includes protected pet-frame anchoring and button visibility as well as the controller failures. The installed `Bars/Blizzard.lua` matches the earlier `43ba731b46d4d959a0b44b22ef5a1b0780a9ef971bc44d65ece75865dbfdac38` patch. Traced the report to the pinned Blizzard pet and controller handlers. Taint data available from 08:57:15 onward has yet to include the action-bar recurrence. [Evidence](CLIENT_VALIDATION.md#forever-combat-pet-action-bars).
+
+26 November. Checked the 00:10:42 Forever pet transition against the exact 71091 source and updated `Bars/Blizzard.lua`. Verified external source and complete history checkpoint `FluxUI-forever-pet-transition-20261125T231811058Z` under the Windows temporary directory at HEAD `920d0d8c4fb203673190bf532b38d744084f2534`, with 12 settings metadata records. Runtime SHA-256 changed from `925370b3c1321418dd756534809176522f3489f4d118f024e1335d2c770fa9b5` to `43ba731b46d4d959a0b44b22ef5a1b0780a9ef971bc44d65ece75865dbfdac38` and matched the Forever install. The focused fixture passed 122 checks on each Lua engine. Native combat acceptance is pending. [Validation](CLIENT_VALIDATION.md#forever-combat-pet-action-bars).
+
+25 November. Checkpointed the pre-change owner mail sources at C:/Users/mario/AppData/Local/Temp/FluxUI-DE-purchase-lease-20261125-192614-260031 on revision 920d0d8c4fb203673190bf532b38d744084f2534. Updated Mail/Select.lua, Mail/Restock.lua and Salvage/FluxSalvage_Logistics.lua. FluxLogistics desktop fixtures verified the native command gap, an open inbox letter, pending Restock resumption and an interrupted take under Lua 5.1 and 5.4. The three installed Forever files match their source.
+
+25 November. Checkpointed the companion mailbox owner at C:/Users/mario/AppData/Local/Temp/FluxUI-DE-managed-inbox-20261125-191453-060023 on revision 920d0d8c4fb203673190bf532b38d744084f2534. Verified send-only registration and shared mailbox ownership with 37 mail convenience checks, 4,620 Restock checks across 20 profiles, and 14,800 native-command fixture checks.
+
+25 November. Checkpointed the latest mail owner and complete
+main history, then edited the installed owner Lua. Verified
+the exact before and after pair on Lua 5.1, Lua 5.4 and all
+five source installations. Closed the blank background editor
+left by the interrupted native reload attempt.
+[Exact source and reload evidence](PASSIVE_IDLE_2026-11-24.md#mail-receipt-bag-event-lifetime).
+
+25 November. Added the Disenchant mailbox worklist launcher. Its external source and fixture checkpoint is `C:/Users/mario/AppData/Local/Temp/FluxUI-DE-mail-launcher-20261125-131720` at FluxUI revision `920d0d8c4fb203673190bf532b38d744084f2534`. The pre-edit and installed mail convenience source digests are `e5af0d19ab6848ee9efede2139803678eee9a1072cadeab3d85324e104aa13f9` and `4ccb2d04506c393d10fcf96ea8f5dafed385f2bd471e34c0fa0b50c6fb3690d5`. Equipment recovery uses a separate identical-history checkpoint, `C:/Users/mario/AppData/Local/Temp/FluxUI-DE-equipment-recovery-20261125-131514`. Its recorded owner SHA-256 moved from `4e0d02c45dea65fa4eea3cd7a0f2b30b8a266941cdce45178fccce386481b0c6` to `732c49af41622c6d7b1c5d212873675656b17662cae5b2e6313f8823642243c4`. Both checkpoints recorded two available Retail settings files. [Desktop and native evidence](CLIENT_VALIDATION.md#fluxlogistics-mailbox-worklist-and-equipment-draft-recovery).
+
+25 November. Ordinary auction-depth scans keep only quantities and prices. Exact equipment review opts in to listing identity using the same query lease. Desktop depth fixtures cover modern and legacy results, native-token exclusion, and lease reuse. Native auction verification remains pending. Recovery source and revision are in C:/Users/mario/AppData/Local/Temp/FluxUI-DE-auction-depth-20261125-130525.
+
+25 November. Checkpointed the existing owner at C:/Users/mario/AppData/Local/Temp/FluxUI-DE-stockpile-20261125-125609 before adding the bank observation API. The checkpoint records HEAD 920d0d8c4fb203673190bf532b38d744084f2534. Owner SHA-256 changed from 840bc8883daf0dbbfc2e9326d08d13a74abe136a0f191ddade4c07d064a1b1b1 to 4e0d02c45dea65fa4eea3cd7a0f2b30b8a266941cdce45178fccce386481b0c6. Companion queue and owner fixtures passed under Lua 5.4. [Desktop and native scope](CLIENT_VALIDATION.md#fluxlogistics-character-bank-receipt).
+
+25 November. Exact material return and draft recovery use the positively identified envelope and receipt. Generic collection skips these logistics parcels. The native Send draft is checked before exact attachment, and an observed expiry deadline leaves unresolved parcels in review. Desktop mailbox fixtures passed. Native activation remains pending. Recovery copies are in C:/Users/mario/AppData/Local/Temp/FluxUI-DE-mail-20261125-122630.
+
+25 November. Verified the dated source and history checkpoint
+and available settings. Edited the border observer Lua and
+verified it on both Lua engines and all five installs. Recorded
+a clean stock reload and a background observer pilot. A separate
+scan found companion source changes around the reload.
+[Source, desktop and native receipts](PASSIVE_IDLE_2026-11-24.md#border-observer-secrecy-checks).
+
+25 November. Read 12 displayed FPS samples during active
+desktop use with the same foreground window and fixed camera
+landmarks. The mean was 181.75 FPS. Both jumps in the bounded
+background pair landed at the same spot.
+[Current native receipts](PASSIVE_IDLE_2026-11-24.md#forever-reload-and-background-observer).
+
+25 November. Patched FluxLogistics Disenchant/Execution.lua
+after approval to include the companion. Saved an external
+source and history checkpoint and verified the final exact
+bytes on five clients. Replayed native registration modes on
+Lua 5.1 and Lua 5.4.
+[Exact results](PASSIVE_IDLE_2026-11-24.md#fluxlogistics-disenchant-player-event-delivery).
+
+25 November. Completed the second rectangle order and verified
+128 restorations. Recovered the in-game results with a separate
+read-only capture after the automatic capture rejected its tag.
+Verified fixed terrain across the two order brackets.
+[Native results](PASSIVE_IDLE_2026-11-24.md#dun-morogh-ordinary-rectangle-timing).
+
+25 November. FluxLogistics now uses the version 1 FluxUI disenchant owner for carried GUIDs, protected salvage actions, exact auction receipts and account mail. Source checkpoint at C:/Users/mario/AppData/Local/Temp/FluxUI-DE-source-20261125-114614 retains the previous owner files and revision. Native casts, bindings and mailbox actions require their own acceptance. [Companion contract](FLUXLOGISTICS_RESTOCK.md#disenchant-owner-bridge).
+
+25 November. Captured four valid rectangle timing arms in the
+Forever background window. Checked three terrain patches and
+the restoration count against the 128 admitted rectangles.
+[Raw arm data and native receipts](PASSIVE_IDLE_2026-11-24.md#dun-morogh-ordinary-rectangle-timing).
+
+25 November. Recorded a read-only 16-sample Forever FPS
+average while the PC was in use. Sent the exact scoped
+rectangle readiness command in a background idle interval
+and saved the native response.
+[Capture and readiness evidence](PASSIVE_IDLE_2026-11-24.md#dun-morogh-background-sample-and-rectangle-readiness).
+
+25 November. Edited and verified the scheduler in all five
+installations. Matched its behavior to the checkpoint on both
+Lua versions. Checked the visible reload draft and later chat
+closure, then captured the new Dun Morogh camera angle before
+any follow-up game input. A later scoped reload produced startup
+messages. The main worker and independent watchdog verified
+restoration of the installed border source.
+[Exact results](PASSIVE_IDLE_2026-11-24.md#scheduler-work-for-populated-tiers).
+
+25 November. Edited the shared event dispatcher and two border
+alpha paths in the installed Lua. Replayed event mutation and
+border paint on both Lua engines, then verified the source hashes
+on five clients. Ended the native preflights before opening chat
+or staging the rectangle probe. The latest jump preflight saw
+Forever in the foreground.
+[Exact results](PASSIVE_IDLE_2026-11-24.md#clean-event-dispatch-and-border-alpha-reads).
+
+25 November. Edited and verified the nameplate countdown source in
+all five installed clients. Matched its provider and hook calls
+against the checkpoint on both Lua engines. Recorded 12 displayed
+FPS readings in Forever without changing window focus or sending
+input. A later reload attempt stopped before text entry. A
+separately verified key pair restored the blank chat editor.
+[Source and readback](PASSIVE_IDLE_2026-11-24.md#nameplate-fallback-clock-reads-and-background-fps).
+
+25 November. Edited the modern absorb glow and Auction Restock
+blocked-action handlers and verified both source hashes across the
+five clients. Desktop input held the native border reload before
+temporary source staging. A later readback showed closed chat
+and current production border bytes.
+[Exact results](PASSIVE_IDLE_2026-11-24.md#absorb-prediction-and-auction-receipt-guards).
+
+25 November. Changed the existing protected callbacks in the
+spell-cost overlay, numeric-coercion bridge and own-aura lookup.
+Compared actual sources with the dated checkpoint on two Lua
+engines and verified byte-identical copies across five installs.
+Read-only host checks confirmed the Forever window stayed minimized.
+[Source evidence](PASSIVE_IDLE_2026-11-24.md#protected-spell-cost-and-aura-readers).
+
+25 November. Reused numeric and opaque-safe raid range-alpha
+callbacks in installed Lua and verified all five copies. Confirmed
+that the ordinary rectangle diagnostic can run both mirrored
+orders in one loaded generation. Forever minimized before the
+reload guard, so no diagnostic source or game input was sent.
+[Source proof](PASSIVE_IDLE_2026-11-24.md#raid-range-alpha-callbacks).
+
+25 November. Collected a read-only foreground FPS preflight and
+then used stock Reload UI to load the installed Lua. Verified
+BugTabs and completed a loaded, disabled, restored FPS sequence.
+Checked the one-line disabled selection and byte-matched original
+after restoration. Native world captures verified the same view.
+Retested the three-minute jump cadence using the visible chat rail
+and held input witness. Both jumps and landings were visible and the
+worker exited after the scheduled pair.
+[Raw runs and restoration evidence](PASSIVE_IDLE_2026-11-24.md#forever-71091-foreground-same-place-fps-comparison).
+
+25 November. Reused the existing border observer helper slot,
+skipped empty paint-owner work, and removed temporary tables from
+display context and public Info stat refreshes. Verified five
+installed copies of each file. Rebased and replayed the external
+rectangle diagnostic. Host checks found Forever in the foreground
+and sent no game input in this continuation.
+[Replay and source identities](PASSIVE_IDLE_2026-11-24.md#border-refresh-and-hud-allocation-reductions).
+
+25 November. Closed the first empty probe edit box after the desktop
+input witness changed. Ran the second background BugTabs readback
+and observed an empty session error table. The later diagnostic
+reload displayed a blocked interface action. Edited the deferred
+cast argument copy in the installed Lua, replayed the callback on
+Lua 5.1 and 5.4, and verified matching copies across all five installs.
+[Readback and source evidence](PASSIVE_IDLE_2026-11-24.md#forever-71091-live-error-check-and-reload-probe).
+
+25 November. Recorded exact Forever process and 3D engine counters
+with the game in the background. Edited the installed nameplate,
+unit aura and unified border Lua. Exact paired proofs and maintained
+suites passed and the three files match across all five clients.
+The bridge cadence verified one jump and landing with a held
+background witness, then stopped before the second dispatch.
+[Process evidence](PASSIVE_IDLE_2026-11-24.md#forever-71091-background-process-counters)
+and [source replays](PASSIVE_IDLE_2026-11-24.md#nameplate-health-readout-protected-paint).
+
+25 November. Verified the new Forever terrace view in the background.
+Direct Lua edits filtered three player-only event subscriptions and
+eliminated recurring protected callback allocations in two paths.
+The exact paired tests and installed copies match.
+Verified a background terrace jump and landing. The cadence worker
+stopped before the second dispatch when its background witness failed.
+[Source replays](PASSIVE_IDLE_2026-11-24.md#paper-doll-and-swing-timer-player-events)
+and [terrace readings](PASSIVE_IDLE_2026-11-24.md#forever-71091-terrace-hud-sample).
+
+25 November. Verified Forever build and profiling status, then
+reloaded the current Lua in its existing background window. The
+stock eight-sample run averaged 203.18 FPS. Live BugTabs was empty.
+Foreground movement stopped the disabled arm before submission.
+Staged and replayed ordinary rectangle timing outside AddOns.
+[Native run and source hashes](PASSIVE_IDLE_2026-11-24.md#forever-71091-current-source-loaded-fps).
+
+25 November. Sampled Forever's existing FPS counter ten times without
+input. Removed the second settled Trinket slot cooldown read in the
+installed Lua. Both exact replays and six maintained suites passed.
+[Loaded HUD sample](PASSIVE_IDLE_2026-11-24.md#forever-71091-loaded-hud-readback)
+and [Trinket evidence](PASSIVE_IDLE_2026-11-24.md#settled-trinket-cooldown-refresh).
+Reused the existing private Classic Era Chronoboon preset list and
+verified the saved and live item order in both Lua engines.
+[Era preset evidence](PASSIVE_IDLE_2026-11-24.md#classic-era-chronoboon-preset-copy).
+
+25 November. Edited the installed Consumables editor and nameplate
+Lua to remove unused recurring reads. Dual-engine replays preserved
+the editor lifecycle and hostile nameplate behavior. All five
+installed source copies match their receipts.
+[Consumables evidence](PASSIVE_IDLE_2026-11-24.md#closed-consumables-settings-aura-scans)
+and [nameplate evidence](PASSIVE_IDLE_2026-11-24.md#nonattackable-nameplate-level-reads).
+
+25 November. Removed a duplicate Info render-list build in the
+overflow layout. Dual-engine replay verified the same widget calls
+and stat reads. Verified a later Forever UI reset in the client log
+and tested a landmark check for background jump cadence.
+[Info layout evidence](PASSIVE_IDLE_2026-11-24.md#info-hud-overflow-render-list)
+and [Forever evidence](PASSIVE_IDLE_2026-11-24.md#forever-71091-background-jump-interval).
+
+25 November. Checked Forever's background action tooltip and verified
+a jump and landing without changing desktop focus. A changed view
+stopped the next preflight. Edited three event registrations and
+removed the unused durability widget directly in the installed Lua.
+[Live and source evidence](PASSIVE_IDLE_2026-11-24.md#forever-71091-background-jump-interval).
+
+25 November. Edited the installed Addon Micro discovery and Info
+tooltip Lua. The exact paired replays confirmed lower work with
+matching discovery and tooltip output across both Lua versions.
+The resized background jump preflight stopped on a changed camera.
+[Addon Micro evidence](PASSIVE_IDLE_2026-11-24.md#addon-micro-discovery-prefix-checks)
+and [Info tooltip evidence](PASSIVE_IDLE_2026-11-24.md#info-tooltip-metric-reads).
+
+25 November. Edited nameplate threat polling, shared threat ranking
+and raid HoT expiry in the installed Lua.
+Paired output matched in Lua 5.1 and 5.4. The renderer replay also
+confirmed that sorting texture records can hide an ordering change.
+[Threat evidence](PASSIVE_IDLE_2026-11-24.md#recurring-nameplate-threat-poll)
+and [HoT evidence](PASSIVE_IDLE_2026-11-24.md#raid-hot-expiry-pass).
+
+25 November. Edited the installed Info position watcher and health-loss
+overlay Lua. Exact Lua 5.1 and 5.4 replays confirmed hidden-driver
+shutdown and protected callback reuse. All five copies match.
+[Info evidence](PASSIVE_IDLE_2026-11-24.md#hidden-info-strip-position-recovery)
+and [health loss evidence](PASSIVE_IDLE_2026-11-24.md#health-loss-range-callback-reuse).
+
+25 November. Battle.net detected and installed official EU Forever
+build 71091 after the earlier roster failures. Mario-Super entered
+Darnassus in the verified background game window. The saved addon
+selection matched the prior hash. A local readback confirmed the
+running build and script profiling off.
+The same-place background comparison averaged 209.67 FPS with FluxUI
+alone and 227.05 FPS with both disabled. Stock Reload UI restored both
+addons and the original saved selection. The restored session reported
+zero Lua errors and zero FluxBorder idle layout work over ten seconds.
+[Native comparison](PASSIVE_IDLE_2026-11-24.md#forever-71091-same-place-fps-comparison).
+A finite background run then confirmed two jumps 180.101 seconds apart
+with the foreground unchanged. [Jump evidence](PASSIVE_IDLE_2026-11-24.md#forever-71091-background-jump-interval).
+
+25 November. Edited the timer fallback and the perpendicular border
+solver in the installed Lua. The timer replay restored the inventory
+budget of eight callbacks per frame. The repaired border solver
+passed its proxy, ordinary junction, private paint and regional
+drawing checks. Both runtime files match across the five clients.
+The broader pre-fix desktop run had zero syntax failures, 569 passing
+scripts, 15 recurring failures, one border assertion later fixed
+and one shadow timeout that passed on isolated retry.
+[Timer evidence](PASSIVE_IDLE_2026-11-24.md#shared-timer-fallback-frame-boundary)
+and [border evidence](PASSIVE_IDLE_2026-11-24.md#perpendicular-border-metadata-compatibility).
+
+25 November. Edited the installed shared spell-charge reader to reuse
+its protected callback. Both Lua engines preserved the read and paint
+trace. The authenticated Forever connection identified the previous
+PvP realm. The roster picker reported that PvP was temporarily
+unavailable, so the client stayed at login.
+[Spell evidence](PASSIVE_IDLE_2026-11-24.md#shared-spell-charge-reader)
+and [native login evidence](PASSIVE_IDLE_2026-11-24.md#forever-reconnect-and-ruleset-prompt).
+
+25 November. The installed shared item cooldown reader reuses its
+stateless helpers. In 100 paired reads, temporary closures fell
+from 500 to 100. Both Lua engines matched provider and result
+traces. All five installed copies match.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#shared-item-cooldown-closures).
+
+25 November. Removed the duplicate native numeric cooldown read in
+the installed consumables Lua and reused that reader in the tooltip.
+Both Lua engines preserved the selection and tooltip traces, and all
+five installed sources match. The stricter straight-border census
+now reports the private full-span prototype's eligibility separately.
+[Consumables evidence](PASSIVE_IDLE_2026-11-24.md#consumable-cooldown-tuple-reuse)
+and [border evidence](PASSIVE_IDLE_2026-11-24.md#uncut-straight-border-fragments).
+
+25 November. The installed mouseover Lua passes only the current
+child to its geometry check. Both Lua engines verified the exact
+installed source, and five copies match. Background Reconnect
+reached the gameplay ruleset prompt. The private full-span border
+prototype passed the partial-rebuild replay and remains off-tree.
+[Hover evidence](PASSIVE_IDLE_2026-11-24.md#hover-child-argument-count)
+and [reconnect evidence](PASSIVE_IDLE_2026-11-24.md#forever-reconnect-and-ruleset-prompt).
+
+25 November. Edited the installed Info HUD Lua to reuse its hover,
+leave, and right-click handlers. Both Lua engines passed all 985 paired
+checks and the five installed files match. Forever dismissed the
+disconnect notice in the background. Its normal Reconnect action
+returned a server-unavailable dialog.
+[Info callback replay](PASSIVE_IDLE_2026-11-24.md#info-hud-tooltip-callback-reuse).
+
+25 November. Reused the dimensions already read by the visible Info
+HUD when it relayouts its vertical rows. The six-scenario replay passed
+in both Lua engines and all five installed sources match. The guarded
+Forever border count confirmed 23 split pairs after a scoped copy
+while the mirror was delayed.
+[Info HUD replay](PASSIVE_IDLE_2026-11-24.md#standard-info-dimension-reads)
+and [native census](PASSIVE_IDLE_2026-11-24.md#visible-forever-junction-census).
+
+25 November. Skipped empty paint-owner walks during perpendicular border
+rebuilds and reused the minimap indicator placement helper. Both Lua
+engines passed the paired work and parity checks. The fixed-position
+Forever timing measured 0.247 ms per frame for 609 visible junction
+textures in the tested alpha comparison. The probe restored all
+texture alphas and was removed. The clean reload had no session errors.
+[Source changes](PASSIVE_IDLE_2026-11-24.md#perpendicular-border-ownership-and-minimap-indicators)
+and [native census](PASSIVE_IDLE_2026-11-24.md#visible-forever-junction-census).
+
+25 November. Completed the four-arm Forever background FPS comparison
+at the Temple steps and restored both addons. The two full-stack arms
+averaged 175.7 FPS combined. FluxUI alone averaged 186.3 FPS and both
+disabled averaged 225.6 FPS. The original selection file matched byte
+for byte. The separate direct consumable edit removes options table
+allocations on canonical count-only bag refreshes.
+[Native comparison](PASSIVE_IDLE_2026-11-24.md#reported-late-forever-fps-drop)
+and [consumable replay](PASSIVE_IDLE_2026-11-24.md#consumable-count-only-options).
+
+25 November. Edited the installed border junction queue and chat URL
+filter Lua. Paired replays passed on Lua 5.1 and 5.4, and the files match
+across all five installs. Forever reloaded in the background and returned
+to the same camera view. The character and default enable readbacks were
+both 2 for both addons. Windows declined an earlier guarded jump.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#border-queue-and-chat-url-work).
+
+24 November. Verified a local command and live cap, profiler and addon
+readbacks in Forever with background focus retained at the brackets.
+Eight native readings averaged 175.9 FPS with both Flux addons loaded.
+The same-spot disabled control remains open.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#reported-late-forever-fps-drop).
+
+24 November. Edited the installed watched-unit Lua and its native access
+reference after the source, history, and settings checkpoints. The grouped
+checks use the same public health and power readings. Both desktop Lua
+engines passed 204 cases, and the five installations match.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#watched-unit-grouped-health-and-power-checks).
+
+24 November. Reused the existing Info HUD render list during vertical
+relayout in the installed Lua. Horizontal and vertical font and anchor
+traces matched in both Lua engines. All five installed copies match.
+The full desktop run matched the previous outcomes after retrying two
+timeouts. All 1,284 syntax checks passed.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#info-hud-recurring-relayout-overhead).
+
+24 November. Removed unused relayout closures and the duplicate timer
+visibility read in the installed Info HUD Lua. Both paired engines
+preserved the layout traces and all five installed copies matched.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#info-hud-recurring-relayout-overhead).
+
+24 November. Recorded two later Darnassus snapshots while Forever held
+focus naturally. The changed view and addon selection prevent attributing
+the single 140 and 106 FPS readings. No test input was sent.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#reported-late-forever-fps-drop).
+
+24 November. Applied and tested the gamepad Info size recovery diff in the
+installed Lua. The later FPS report shifted priority to read-only live
+triage. Added the screenshot and 20-second process receipt and deferred
+the full smoke rerun during live observation. The later idle-priority
+suite passed 571 tests, and 15 existing failures matched the prior run.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#reported-late-forever-fps-drop).
+
+24 November. Edited the installed FluxBorder owner indexing path after the
+dated source and settings checkpoint. The exact before and current sources
+pass the paired allocation and reentrant repaint checks.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#fluxborder-paint-owner-allocation).
+
+24 November. Updated FluxBorder Lua directly after checking the dated
+source history and settings metadata. The five installed files match.
+The first native state check for visible border work found Forever
+minimized. [Evidence](PASSIVE_IDLE_2026-11-24.md#fluxborder-paint-overhead-and-visible-draw-coverage).
+
+24 November. Patched the installed swing timer and restored the maintained
+desktop fixture's raid health mock. Its active swing assertion checks one
+speed read per frame. Exact Lua 5.1 and 5.4 replays retain all 13 traces.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#active-swing-timer-attack-speed-reads).
+
+24 November. Edited one condition in the installed junk overlay after the
+source history and settings checkpoint. Ten combined-bag paints for 64
+non-junk slots removed 64 temporary residents and 640 visibility writes in
+each client model. Both Lua versions passed the paired paint checks.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#bag-junk-coin-allocation).
+
+24 November. Edited the installed Map Pins Lua after checking the dated
+archive, history and settings. The protected-state fallback and hover
+lifecycle passed the original and expanded paired replays. The expanded
+replay fixed 40 modeled callback divergences across 184 traces per engine.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#idle-map-pins-checkbox-visibility).
+
+24 November. Patched the timeless aura retry in the installed Lua after
+verifying the dated source and settings checkpoint. Both exact-source
+engines eliminated 120 callbacks in the timeless replay. The maintained
+fixture now exercises timed replacement and late-font delivery.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#timeless-aura-cooldown-retry).
+
+24 November. Applied the aura region and Layout Preview Lua edits directly
+after verifying external checkpoints and settings metadata. Both exact
+replays passed on Lua 5.1 and 5.4. Forever remained in the background during
+desktop use and no live inputs were sent for these changes.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#aura-duration-region-reads-and-layout-preview-geometry).
+
+24 November. Forever's first fixed-position pair gave descriptive
+means of 156.08 FPS loaded and 184.49 FPS disabled. The full host
+guard rejected one loaded pre-timing gap. Both addon flags and
+normal loaded state were restored and verified.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#fixed-position-forever-stack-trial).
+
+24 November. Verified two external source/settings checkpoints and
+the two Lua patches across five installs. Forever confirmed six bag
+regions, all eight durability regions and the active tracker after reload.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#objective-tracker-dispatch-and-chat-bag-textures).
+
+24 November. Forever's clean loaded mean after reload was 164.40 FPS.
+Room activity failed the loaded bracket before a fresh disabled leg.
+Both addons were loaded and session errors were zero.
+[Current evidence](PASSIVE_IDLE_2026-11-24.md#reloaded-forever-stack-average).
+
+24 November. Verified the external source and settings checkpoint.
+Applied the inactive charge-duration shortcut and checked all five
+installed hashes and exact paired cooldown replays.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#inactive-charge-duration-probes).
+
+24 November. Verified the external checkpoint and on-disk settings,
+updated the Era stats callback, and confirmed all five installed hashes.
+Paired exact-source replays removed unrelated aura deliveries.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#classic-era-stats-panel-aura-routing).
+
+24 November. Applied the shared writer parking and Lua 5.1 Reset All
+reentry fixes. Verified five installed paths and the native idle writer.
+The portrait control restored both states. Its scene changed during timing.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#shared-settings-queue-idle-watcher).
+
+24 November. Found the resident Settings poll in the unprofiled
+native census. Parked the watcher when idle, validated the retained
+close and combat paths, and verified its removal in Forever.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#forever-idle-settings-watcher).
+
+24 November. Checkpointed Info source and settings. Fixed empty
+native formatting and verified the installed Lua and live Forever
+text. Read the minimap visibility callbacks and preserved its state.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#empty-info-formatting-passes).
+
+24 November. Checkpointed the mana-overlay source and settings.
+Removed two transparent background textures and verified identical
+installed files and both native bars after reload.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#mana-overlay-transparent-textures).
+
+24 November. Added and replayed a temporary short-block sampler.
+Recorded four native blocks, restored both addon entries and verified
+that the current floor activity did not support a paired difference.
+[Current evidence](PASSIVE_IDLE_2026-11-24.md#short-stack-blocks-and-room-activity).
+
+24 November. Completed the stable control-first disabled arm.
+The restored loaded scene failed floor qualification before
+timing. Verified both addon states and a clean Lua session.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#control-first-fps-repeat).
+
+24 November. Checkpointed inventory and verified on-disk settings.
+Applied the item-data listener fix and verified five matching installed
+copies. The live Forever session verified Syndicator still owns the bags.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#built-in-bag-metadata-listener).
+
+
+24 November. Verified dated source and settings checkpoints. Applied
+the single-segment Info and status backdrop Lua fixes. Confirmed the
+native HUD after reload, recorded the matched loaded scene and rejected
+the disabled scene before timing. Restored both addons and verified the
+original enablement.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#single-info-segments-and-the-status-backdrop).
+
+
+24 November. Measured the owned player portrait with its
+asset retained while hidden. One timing order passed both
+image checks. Recorded two reverse scene mismatches, five
+exact restorations and the final zero-error HUD state.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#player-portrait-visibility-timing).
+
+24 November. Applied the shared Info power value-check reuse
+and verified the same live output after reloading Forever.
+Verified a second foreground jump cadence and removed the
+temporary cue.
+[Stat evidence](PASSIVE_IDLE_2026-11-24.md#info-power-stat-value-checks) ·
+[Jump evidence](PASSIVE_IDLE_2026-11-24.md#repeated-three-minute-jumps).
+
+24 November. Measured a settled foreground loaded stack.
+Aborted the disabled leg after the floor view changed.
+Restored the two original addon flags and verified both
+loaded after a normal reload.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#indoor-forever-stack-comparison).
+
+24 November. Applied the settled watched-target click guard
+reuse. Replayed all six capability paths and verified the
+single native visibility read after reloading Forever.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#settled-target-frame-click-guard-reads).
+
+24 November. Timed the isolated direct border fills in both
+orders. Confirmed the same 13 layers up front, 39 completed
+restorations and both diagnostic roots cleared.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#direct-border-background-fills).
+
+24 November. Completed both owned player portrait model-alpha
+orders. Three original-alpha restorations completed. Native
+frame timings varied between orders, and the normal portrait
+was visible with zero errors after cleanup.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#player-portrait-model-alpha-timing).
+
+24 November. Applied the shared action-slot reader fix and
+verified the fallback read count after reloading Forever. The
+20-second native baseline had zero action-bar lane passes.
+Two diagnostic stub errors were cleared by a normal reload.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#shared-action-slot-lookup).
+
+24 November. Verified two native jumps at the three-minute
+cadence while Forever already had focus. Both visual witnesses
+were fresh through the one-shot guard. The cue and observation
+timer were cleared.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#repeated-three-minute-jumps).
+
+24 November. Calibrated and decoded the temporary readiness cue
+from the exact foreground Forever client. A bounded scheduled
+Space pair produced a falling transition and cleared AFK. The cue
+was removed with zero Lua errors.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#live-jump-readiness-cue).
+
+24 November. Verified the settled hosted map uses twelve active
+tiles per canvas and both native backdrop getters return no art.
+The initial probe stopped at acquisition. The detail-only probe
+stopped at coverage before any write, and both scratch roots
+were cleared. The setup diagnostics identified the texture API
+capability difference.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#settled-map-ownership-and-tile-coverage).
+
+24 November. Applied matching anchor reuse to the gamepad Info
+strip in the runtime Lua. Verified the same raw hash across all five
+installs. Extended the strip settlement fixture for split owners,
+native ordering and drift repair.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#gamepad-info-strip-recovery).
+
+24 November. Timed the dormant fallback rectangle cohort in four
+foreground idle arms. The probe restored each of the 133 touched
+slots and released its scratch state. Timed a separate Classic chat
+metadata proposal and found slower candidate work.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#dormant-border-rectangle-timing).
+
+24 November. Matched the Stormwind portal room camera after restoring
+both Flux addons. The same-camera short arms averaged 154.36 FPS
+loaded and 180.11 FPS disabled. Preserved the earlier loaded reading
+as a separate view and verified the original addon flags.
+The approved idle Space pair confirmed prior focus restoration and
+the native witness observed a falling state outside sampling.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#indoor-forever-stack-comparison).
+
+24 November. Traced recurring PvP widget repositioning through the
+Info recovery caller. Applied the equality check in the two Lua
+owners and updated the existing strip settlement fixture. Replayed
+automatic and explicit paths from baseline and current source.
+The first exact stack sampler failed during diagnostic setup.
+[Evidence](PASSIVE_IDLE_2026-11-24.md#pvp-widget-position-recovery).
+
+24 November. Traced the live two-second border checks to Info layout
+writes. Patched the authored-height comparison and the native anchor
+readback. Added the native-style readback to the strip settlement
+test. The optional status border reuses matching attachments and
+focus-target has independent registration fallbacks.
+[Exact evidence](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. A temporary drop persisted through the portrait
+diagnostic's original animation state and recurred after reload.
+Retained loaded averages of 121.83, 136.64 and 162.84 FPS. Context
+counters and addon flags remained stable in the later checks.
+[Exact evidence](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Accepted a same-camera Forever measurement for the
+same two native plate GUIDs. Restored both addons and checked zero
+Lua errors. Applied the Context hover timer change directly in the
+addon Lua and replayed its native and timerless paths.
+[Exact evidence](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Applied player-only aura registration to the two
+Classic character stats handlers in the addon Lua. Compared exact
+source arms and verified all five installed copies. Forever's latest
+disabled preflight had a tooltip and a changed camera image. Both
+addons were restored and confirmed with zero Lua errors.
+The progression handler now reads its first event argument
+directly, and its exact behavior replay passed 250 checks per arm.
+[Exact evidence](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Applied the Power Cost cast reader change directly in
+the addon Lua. Compared exact sources for idle and active reads,
+opaque values, replacement getters, and temporary errors. Verified the
+Class Power native registration and measured a quiet 30-second window
+with no power updates in either observer.
+[Exact evidence](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Applied the Class Power player event filter in the
+addon Lua. Five client models retain player and related lifecycle
+behavior. The single matching Forever event-frame signature changed
+from broad to player after reload. An embedded-map timing completed
+four phases. The reverse order stopped on a scene guard and both
+original layer alphas were verified after each attempt.
+[Exact evidence](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Applied the settled watched-frame mouse allocation
+fix directly in Lua. Replayed six models and loaded Forever normally.
+Verified the idle health timer and target-of-target compatibility
+route. Observed a native click flag that differed from the requested
+cache. The short FPS run had stable host focus and camera landmarks
+but a changing plate census. The action-icon inventory stopped before
+any texture change when Forever got focus. A later guarded pulse
+restored all 35 icons. Acquired and preserved the two recentered
+addon-stack windows, then restored both addons and verified zero
+Lua errors.
+[Exact evidence](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Applied two recurring Info HUD fixes directly in
+StatusBars/FluxInfoFrame.lua. Compared the installed source with the
+checkpoint for font retry, scroll, opaque normal reads, and hover
+behavior. The regular native retry had zero accepted readings.
+A second sampler skipped transient tooltip and plate states and
+expired without a matching interval. The host registered a focus
+change during that run. Both addons stayed enabled. A normal
+background reload confirmed the three Info rows and live FPS text
+refresh with zero errors. The full desktop suite matched the
+checkpoint failures. A later retry retained seven addon-on readings.
+Camera and focus changes kept the disabled leg from starting.
+[Raw evidence](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Applied two recurring-work fixes directly in Lua, for
+empty action-slot cooldowns and repeated carried Chronoboon scans.
+The stationary Dun Morogh preflight reached readiness with a stable
+nameplate identity. Focus changed before the timer was armed. Windows
+declined the later guarded jump activation, and the movement witness
+remained clear. Reloaded the candidate, reset a diagnostic-only
+restricted anchor error, and completed 12 addon-on FPS readings.
+The off leg stayed pending. Cleared the diagnostics and confirmed
+both addons loaded with zero current session errors.
+[Raw evidence](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Located and fixed repeated public-anchor classification
+in the per-frame Forever nameplate driver. Seven alternating
+comparisons confirm the measured improvement in active-plate models.
+The fresh addon-stack preflight found a target and active cast. The
+sampler now rejects casts, channels and travel through the whole run.
+[Replay and native eligibility](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Completed a stable-host short HUD pair with 22 in-game
+readings and 18 interior CPU/GPU counter intervals. Traced unwanted full
+World Map restoration, applied the fix and verified live HUD and explicit
+map transitions. Border scene guards stopped twice before layer changes.
+Saved the diagnostics and restored the embedded interface.
+[Raw evidence](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Ran a stable-background 20-second Windows CPU and GPU pilot
+and a separate 20-reading native profiler series. The profiler series
+had a changing scene. Implemented the guarded watched-unit numeric return
+and verified exact replays and installed hashes. Kept the fresh target
+lookup after an external retarget surfaced the parity dependency. Saved
+51 native readings from the longer HUD comparison. A foreground change
+and a later native scene change prevented a paired counter result. The
+HUD came back and the temporary state was released. The full desktop
+run passed 570 scripts and 1,284 syntax checks, with 16 checkpoint failures.
+[Exact evidence](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Ran an enabled shoreline FPS window and two disabled windows.
+Focus changes made the FPS comparison exploratory. Separate UI callback
+interval windows completed behind the same foreground app. Restored and
+verified both addon flags, profiling off and zero startup errors. Reused
+one retry per visible legacy aura cooldown and canceled retired retries.
+Exact-source removal tests passed for both fallback routes.
+[Raw evidence](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Collected eight native terrain windows with exact checksums
+and recorded the focus changes that limited attribution. Verified both
+terrain alphas were restored. Reduced-volume PresentMon and two filtered
+DXGI traces still reported event loss and closed their owned sessions.
+The desktop replays verify two additional HUD work reductions across
+the supported client models. All 1,284 Lua files passed syntax validation.
+The suite passed 570 scripts and reproduced the same 16 checkpoint failures.
+Forever reloaded with both Flux addons enabled and zero startup errors.
+A background UI interval pilot recorded 3,759 intervals and validated its
+20-second stop. Display interval attribution is open.
+[Source and native evidence](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Replayed the Map Pins visibility path in five desktop models
+and confirmed native embedded ownership. Repeated background Forever FPS
+with the full-map guard and restored the original 2/2 enable flags and
+profiling off. Nearby world actors changed during the exploratory block.
+Two exact-source replays cover deferred Character press notifications
+and the Assisted Combat no-suggestion path. Both changed runtime files
+match across all five installations.
+[Raw evidence](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Repeated the Forever visibility controls after the consumable
+fix, captured recurring proc glow work, and confirmed that the resting
+flipbook stayed stopped after the HUD returned. The candidate restored the
+native resting animation and recorded zero session errors. Exact-source
+replays eliminated settled zero-alpha glow traversal and stale macro
+display ticker calls. Windows declined the idle jump activation and the
+native movement witness stayed false. Original user settings and the
+diagnostic root were confirmed after normal reload.
+[Raw results and source identities](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Resolved the three Forever consumable classifications that
+kept the idle callback chain awake. Native tooltips confirmed the food's
+Well Fed effect and both potion use spells, including the cached bank
+potion. The candidate kept the same selected food and water with no
+classification queue, publications during the eight-second sample, or
+Lua errors. Verified unchanged callback handling and late tooltip
+publication on the Builtin and Syndicator providers. Water skips
+Recuperate searches with its preference off.
+[Exact source, replay and live samples](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Captured a fresh native presentation census and compared the
+normal HUD, root alpha and native visibility. The scripted visibility
+control exposed Quick Join's protected anchor chain. The fixed durability
+row keeps its secure opener and the same column offset. The native
+visibility replay passed with zero errors. Replaced Forever's closed
+Character frame poll and stopped trinket key polling in layouts without a
+key route. The source identities match across all five installed copies.
+The short legacy CPU capture exposed steady consumable work and the
+scheduled tier request's duplicate owned sweep was removed. The original
+profiler setting and diagnostics root were restored.
+[HUD evidence](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Isolated FluxLogistics and restored both addons at 2/2.
+Two flat portrait controls and a stock player-frame control localized
+part of the idle cost. The stock player-frame switch also exposed
+an addon-forced show of a petless Blizzard PetFrame. The exact Forever
+switch passed after removing that forced show for stock frames with
+native visibility. Verified original HUD settings after the replay.
+[Native evidence](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Verified a second external checkpoint with 3,505 files,
+main history and 92 settings metadata entries. Forever restored its
+original 2/2 enable values and both Flux addons after the on/off test.
+Two adjacent matched background legs averaged 137.34 FPS loaded and
+225.87 FPS disabled. The earlier raw 127.17 and 195.45 FPS pair remains
+exploratory because focus changed during the off leg. The temporary map
+comparison restored the pane and its original CVar. Two temporary 2D
+portrait controls measured a repeatable improvement, and both restored
+the original 3D display. Replayed the
+watched-unit alpha change across five clients and the regional border
+owner. All five installed copies match and 41 affected desktop tests pass.
+[Evidence](validation/forever-idle-followup-2026-11-24.json).
+
+24 November. Compared the current worktree against a verified 3,502-file
+source archive and full Git bundle. Checked 92 on-disk settings paths
+across five installations. The idle changes cover transparent proc
+animations, closed spellbook observers, unchanged anchors, hidden
+minimap flyouts, consumable eligibility, and pending inventory waits.
+Gethe source pins and actual executable metadata are recorded. The
+foreground Forever client was observed without input or preference changes.
+The full desktop run passed 569 scripts and 1,283 syntax checks. All
+16 failures reproduce on the checkpoint, and all 12 changed fixtures pass.
+[Idle audit](PASSIVE_IDLE_2026-11-24.md).
+
+24 November. Reproduced duplicate four-water purchases from one merchant
+open in the desktop runner. The single open owner and receipt guard reduce
+that replay from two requests for four to one. The full merchant fixture
+passes 903 checks. The Forever source matches the checkout and native
+delivery remains pending. [Evidence](CLIENT_VALIDATION.md#duplicate-vendor-restock-requests).
+
+24 November. The merchant index now uses the item stack when an unlimited
+gold offer reports a cap smaller than its listed bundle. Three paired
+desktop runs replace twenty single-item requests with one 20-item request
+and preserve the exact carried quantity in the model. Native delivery
+remains pending after reload.
+[Evidence](CLIENT_VALIDATION.md#vendor-food-restock-batching).
+
+24 November. Applied a stock action-bar taint repair after Forever
+reported blocked slot visibility and press-and-hold writes alongside
+the cooldown error. Stock buttons inherit parent alpha and their input
+uses the restricted handler. Flux keeps glow observation state in its
+own table. The dated checkpoint verifies 3,493 files and main history.
+Twelve focused suites passed, and the checkpoint version failed both
+new regression cases. Both runtime files match the Forever mirror.
+Native reload, input and combat verification remain pending.
+[Evidence](validation/forever-action-collector-2026-11-24.json).
+
+24 November. Matched the recurring cooldown failure to Forever
+1.60.1.71037. The native log records 913 failures across shared and
+gamepad action-button paths after a UI reload. Expanded the opt-in
+capture to inspect both. Five focused Lua 5.4 suites passed. The two
+diagnostic suites also passed on Lua 5.1 with a fixture loader adapter.
+The verified checkpoint contains 3,492 files, main history and 25 settings
+metadata entries. The installed Forever file matches the checkout. The
+updated diagnostic still needs a native capture to attribute the fault.
+[Evidence](validation/forever-action-cooldown-2026-11-24.json).
+
+23 November. Tightened Auction Restock’s vendor price qualification and
+expired-offer display. The external checkpoint verifies 482 owner and
+companion files, 107 settings metadata entries and complete main history.
+The frozen owner admitted an oversized listing and kept the cached row
+after the live price expired. The candidate covers both regressions,
+including queued offers and the purchase quote. The final 11 owner suites
+passed. All six runtime files match across five installations. The
+post-install guard found WoW in the foreground and sent no input.
+[Validation](CLIENT_VALIDATION.md#auction-restock-vendor-price-eligibility).
+
+23 November. Restored the default action bars from the verified
+pre-feature checkpoint. Replaced 25 runtime files with their original
+bytes and removed six feature-only runtime files. Restored two original
+tests and removed four feature-only tests. All five installed copies
+matched on disk. The in-game check remains pending a normal reload.
+[Restore evidence](validation/default-action-bars-2026-11-23.json).
+
+23 November. Implemented the first native Button Appearance candidate in
+Retail. Verified 3,489 source files, complete main history and metadata for
+56 binding or settings files before edits. Added portrait geometry, shared
+material painting, a preview with the same geometry and style owners,
+appearance-only presets, and cooldown and badge controls. Pinned source
+evidence for the five installed builds and historical targets. Thirty-seven
+focused suites passed. The full desktop run passed 572 scripts and reproduced
+all 16 pre-edit failures. Verified two existing sync loops and matching
+candidate files in all four non-Retail destinations. Live runtime edits are
+held while the mirrors are active. Native operation and additional layer
+controls remained pending at that stage.
+[Historical evidence](validation/button-appearance-native-2026-11-23.json).
+
+23 November. The follow-up Forever screenshots showed a one-pixel outside
+rail step, a hidden bottom stroke under Healing Done, and a silver segment
+between the top divider and the Flux Window rim. The window now owns the
+perimeter and lifts its border above Blizzard content. The first-row
+divider extends through the title row. The row seam meets the next title
+plate. The editor coalesces splitter drags, keeps the selected preset's
+geometry, and retires old Details anchors and resize work on layout
+changes. Verified a 168-file external checkpoint before editing.
+[Evidence](validation/meter-pixel-layout-2026-11-23.json).
+
+23 November. The Forever follow-up screenshot showed a 2–3 px step where
+the middle divider crossed the row seam. The stock left and right
+strokes were competing for the same boundary and both bottom caps
+reached into the divider. Docked panes now use one divider and extend
+straight strokes to the same track. Both backends keep their saved
+splits and use the existing Appearance refresh. Verified the exact
+167-file checkpoint before editing.
+[Evidence](validation/meter-border-seams-2026-11-23.json).
+
+23 November. Connected the Blizzard, Details, and FluxUI-owned meter panes
+to the shared FluxBorder styling. Verified 164 pre-edit files, complete
+main history, and metadata for 63 settings files in the external checkpoint.
+The follow-up screenshot showed the first pass covering the old top plates.
+Restored those plates and kept the shared border on the sides and bottom.
+Meter fills, title placement, controls, and the existing Appearance route
+retain their owners. Native appearance and controller checks are pending.
+[Evidence](validation/meter-flux-borders-2026-11-23.json).
+
+23 November. The user asked FluxUI to fill the missing Dispels and Interrupts
+panes automatically. Added owned Current readouts that query Blizzard's meter
+data and reuse FluxUI meter styling. Exact native types still take priority.
+Desktop checks exercise row and pane reuse, opaque data sinks, sparse events,
+and hidden teardown. Native layout, combat, and controller remain pending.
+[Evidence](validation/meter-owned-actions-2026-11-23.json).
+
+23 November. Removed Straight shelf from the existing Retail checkout
+at the user's request. Restored action-bar layout, options and button art
+from the pre-feature checkpoint. Preserved the intervening combat-exit
+changes and Meter test. Archived the removed fixtures in the pre-rollback
+source checkpoint. Forty-nine focused desktop suites passed.
+[Rollback evidence](validation/straight-shelf-removal-2026-11-23.json).
+
+23 November. Replayed the Forever screenshot with Threat and two Blizzard
+panes. Corrected the options copy, restored the picker with an empty menu
+cache, and verified that moving Threat keeps the displaced native type.
+The preview explains the unavailable Dispels request, and a different
+native type keeps its rows and controls visible. Thirteen focused suites
+passed. [Evidence](validation/meter-editor-live-2026-11-23.json).
+
+23 November. The user's two Retail screenshots showed distorted fitted
+art compared with the Regular strip. Replaced fitted presentation with
+dedicated icon, text, chrome, cooldown and effect regions. Retained the
+configured column layouts and the original secure hosts. Verified the
+dated 3,496-file source and history checkpoint and Retail settings
+metadata before editing. Native appearance remains pending.
+[Evidence](validation/straight-shelf-renderer-2026-11-23.json).
+
+22 November. Followed up on the user's report that Straight shelf showed
+bare icons and offered no individual column layout control. Reinstated a
+fitted perimeter and added an explicit Columns page. Replayed unequal
+widths, independent mini positions, drag/drop, combat deferral and reset.
+The dated source and history checkpoint preserves 3,495 files and 66
+settings metadata entries. [Evidence](validation/straight-shelf-feedback-2026-11-22.json).
+
+22 November. Audited the combat-exit event and deferred work through the
+TOC/XML load paths. Fixed repeated work in borders, bars, bindings, raid,
+nameplates, minimap, vehicle controls, consumables, and mail. Replayed an early
+lockdown edge and superseded diagnostic timers. The external checkpoint
+verified 3,480 files, complete main history and 59 settings metadata entries.
+Native combat timing remains pending. [Exact before and after evidence](validation/combat-exit-work-2026-11-22.json).
+
+22 November. Expanded Straight shelf in the existing Retail checkout with
+scoped controls for the column, mini, spacing, badge, icon, seam, cooldown,
+and text appearance. Tested fitting, appearance-only repaint, malformed
+values and drag/drop in the 952-check layout fixture on Lua 5.1 and 5.4.
+The dated checkpoint verified 3,493 source files, complete main history,
+and 66 settings metadata entries. Retail bindings and SavedVariables stayed
+with their existing owners. Native checks remain pending.
+[Receipt](validation/straight-shelf-options-2026-11-22.json).
+
+22 November. Completed Straight shelf Stage 2 in the existing Retail checkout.
+Verified a dated source and history checkpoint and checked binding, routing,
+TOC and settings metadata. Fit the strip and its button layers, and kept the
+fitted geometry during normal drag/drop. Forty-six focused desktop scripts
+passed. A matched 30-cycle drag replay used 420 resize writes, down from
+1,140, with the same secure mapping writes. Standalone native probes were
+skipped at the user's request. [Receipt](validation/straight-shelf-stage2-2026-11-22.json).
+
+22 November. Removed Meter placeholders for uncreated windows and the
+associated settings gear cue at the user's request. The runtime fits the
+available panes into the layout and preserves the requested preset and
+saved geometry. Existing type-mismatch guidance and title alignment retain
+their original roles. Native layout, combat, and controller verification
+remain pending. [Evidence](validation/meter-available-panes-2026-11-22.json).
+
+Earlier on 22 November. Replayed the reported Threat, Damage, Dispels, and Healing
+preset and an out-of-order setup sequence. The dated checkpoint reproduces
+the lost Dispels request. The candidate keeps the request until a matching
+window docks. The follow-up shows the missing-window guide after reload.
+The candidate now keeps a real settings gear visible while setup needs a
+window. Covered its visibility, dismissal, and title placement in desktop
+fixtures. Native reload, rendering, combat, and controller remain pending.
+[Evidence](validation/meter-layout-title-2026-11-22.json).
+
+22 November. Implemented Straight shelf in the existing Retail checkout after
+verifying a dated external source/history checkpoint and settings metadata.
+The option defaults off. Forty focused desktop scripts passed, and eight
+stock scenarios matched the pre-edit geometry and work counts. The user
+skipped standalone native probes. [Receipt](validation/straight-shelf-stage1-2026-11-22.json).
+
+22 November. Reproduced the Type 3 material persisting on pooled junction
+fields after returning to Type 2. The old repaint updated the native field
+without updating its stored material and UV. The new regression checks live
+and settled switches on a connected player and action-strip fixture.
+[Evidence](validation/border-style-switch-2026-11-22.json).
+
+22 November. Wired native countdown text to the Block theme on the shared
+button paths and restored the action strip's cooldown number setting
+listener. Captured the preceding sources, main history and settings
+metadata. The older alpha reader fixture still expects an earlier badge
+layout signature and reproduces independently of these changes.
+[Evidence](validation/block-cooldown-countdown-2026-11-22.json).
+
+22 November. Compared the original Block art with the installed Minecraft
+Java 1.20.2 sprites and the Bedrock samples after the user reported a visual
+mismatch. Replaced the checkerboard wells and gold pressed state. Verified
+that the regenerated canonical sheets retain every alpha byte and that the
+eight assets and Lua source match in all five installed clients.
+[Evidence](validation/block-theme-art-2026-11-22.json).
+
+22 November. The user reported `IsVisible` at `Glow.lua:1686` failing on
+a forbidden SAO display in Forever. The dated
+`forever-sao-secure-visibility-before-20261122T182309Z` checkpoint verifies
+the failing source, full main history, and settings metadata. The candidate
+uses the original SAO rules through addon-owned secure slots.
+[Evidence](validation/forever-sao-secure-visibility-2026-11-22.json).
+
+22 November. Added the Block theme with original generated TGA art and a
+licensed, static Pixelify Sans font. The first artwork pass missed some
+cast-rim and T-junction alpha samples. Guard texels and a graded shadow profile
+closed those gaps in the desktop raster replay. The button checks exercise
+art refresh, squeeze and return to the prior skin without changing action IDs.
+[Validation](validation/block-theme-2026-11-22.json).
+
+22 November. The user showed an Ice Lance button glow remaining after
+the center alert. Replaced the aura-based mirror with the actual SAO
+display visibility. The dated `forever-sao-display-before-20261122T180605Z`
+checkpoint holds the preceding runtime, full main history, and settings
+metadata. [Evidence](validation/forever-sao-displayed-procs-2026-11-22.json).
+
+22 November. Straight shelf Stage 0 passed 85,781 offline checks on Lua 5.1
+and 5.4.6 and 16 focused desktop suites. The fixture measures geometry and
+replays existing action routing outside the production TOC. Native texture,
+cooldown, hardware input, combat and timings remain pending.
+[Fixture results](BUTTON_SHAPES_AUDIT.md#stage-0-fixture-results).
+
+22 November. Source review found that Blizzard's AuraContainer expects an
+explicit refresh after a target-token change. FluxUI uses SAO's registered
+Freeze targets and refreshes their secure slots on target changes. The
+dated `forever-sao-freeze-before-20261122T174935Z` checkpoint verified the
+prior runtime file, complete main history, and settings metadata.
+[Evidence](validation/forever-sao-freeze-target-2026-11-22.json).
+
+22 November. Audited fitted button geometry against the working tree on main
+and the supplied mirrored lab. Traced strip and related button owners, pinned
+five installed client sources, and passed 47 focused desktop scripts and 7,020
+lab geometry cases. The next milestone is an isolated Straight shelf fixture.
+[Audit and follow-on prompt](BUTTON_SHAPES_AUDIT.md).
+
+22 November. Audited the installed SpellActivationOverlay 3.0.0 Forever
+effects across all nine classes. Extended the existing FluxUI secure
+glow path for player buffs, frozen targets and minimum stacks. Verified
+five runtime files across all five installed copies and eight reference
+hashes for SAO. The external `forever-proc-glow-before-20261122T172747Z`
+checkpoint verifies the pre-edit sources, complete main history and
+settings metadata. [Coverage](FOREVER_SAO_GLOW.md#spellactivationoverlay-300-coverage-on-forever).
+
+22 November. The closed merchant reminder was masking ready companion
+actions. The FluxUI owner now shows **Open profession** or **Craft** first
+in that case. The Green Silk Pack regression opens Tailoring for the
+exact order, processes five of six remaining crafts and keeps the last
+pack queued. The expanded owner fixture passes 265 checks. Fifteen
+paired renderer trials preserve all 45 modeled work vectors.
+[Validation](CLIENT_VALIDATION.md#restock-profession-and-partial-final-craft).
+
 22 November. The prior mount painter stayed bright when the journal returned
 usable for a dead character. The shared usability lane now dims mount faces
 for death, ghost state and taxis. Forever retains the secure action and binding
@@ -11122,3 +12504,144 @@ open; see `validation/options-native-readiness-2026-11-09.json`.
 Native continuation17:40UTC: Forever background readback confirms zero session errors, solo/OOC, profiling0, all three merchant input toggles configured, party v7 ready/secure with four hidden solo members. No runtime/settings/gameplay changes. User reports a real test party/raid with combat roster changes is unavailable now; actual combat/grouped acceptance remains pending. First consecutive unavailable-scenario audit; goal active. See FOREVER_NATIVE_PERFORMANCE.md and its validation JSON.
 
 9 November goal blocker audit3: actual combat roster and grouped performance acceptance remain unavailable after three consecutive goal turns. User cannot arrange the real test group now. Goal blocked pending that scenario; no new runtime, input, settings or profiler changes. Completed evidence and exact pending checks remain in FOREVER_NATIVE_PERFORMANCE.md.
+
+## 25 November 2026 - protected material delivery
+
+FluxLogistics projects confirmed held material through the existing craft-material
+protection. FluxUI verifies the current GUID, slot, variant, stack count and scope
+before attaching. A synchronous companion allocation check can authorize the job's
+own craft-protected material. Gear sets, locked stacks and generic attachments
+continue through their existing protections.
+
+Retail owner source on main at `920d0d8c4fb203673190bf532b38d744084f2534`.
+The owner source changed from SHA-256
+`732C49AF41622C6D7B1C5D212873675656B17662CAE5B2E6313F8823642243C4`
+to `6D45E79456F25AA06E36F727CEF966D48F19EC1D2E79F91BE6B2400B1263F1D8`.
+Recovery copy and source identity are in
+`C:/Users/mario/AppData/Local/Temp/FluxUI-DE-material-hold-20261125-132540`.
+The owner syntax check and FluxLogistics execution, owner, planning, character-bank
+and restock fixtures passed. Native mailbox, junk and taint checks remain pending.
+
+
+## 5 December 2026 - Inventory presentation and automated native probe
+
+Integrated the reviewed changes to the inventory tooltip and FluxLogistics character roster on the existing main checkouts. Verified current source, history and settings metadata in Flux-performance-matrix-and-hover-2026-12-05-rh6tvwzy. Compared live provider behavior, tooltip lines, roster filters and selection in desktop fixtures.
+
+The verified Forever window answered the addressed diagnostic in the background. Three samples were saved and read automatically. Both addons were loaded. The temporary FluxLogistics disablement was restored after the second state did not yield complete samples. Native disabled comparisons, resize attribution, rendering and taint remain pending.
+
+[Performance evidence](PERFORMANCE_REVIEW_2026-12-05.md#automated-native-forever-probe)
+
+
+## 5 December 2026 - Cooldown overview and installed source identities
+
+Verified source and Git history for both repositories in Flux-performance-source-and-live-work-2026-12-05-fyddeeuy. Integrated the cooldown overview and its regression on FluxLogistics main. All six focused installed checks passed.
+
+Captured pre-edit manifest closures from five installed clients in Flux-installed-source-receipt-2026-12-05-a8yfnkog. The optional host sampler returned 13 live Forever viewport and process observations. The matched native comparison is still pending.
+
+[Evidence](PERFORMANCE_REVIEW_2026-12-05.md#cooldown-overview-and-native-window-observations)
+
+
+## 5 December 2026 - Nameplate frame lookup and native window guard
+
+Integrated the frame lookup correction on main using the exact reviewed candidate. Recorded 23,040 fewer modeled health-field reads in each 40-plate test without changing paint counts. Verified the tracked and legacy capture schemas on the same live Forever window.
+
+[Evidence](PERFORMANCE_REVIEW_2026-12-05.md#nameplate-frame-lookups-and-native-comparison-guards)
+
+
+## 5 December 2026 - FluxBorder resize attribution
+
+Compared actual connected-border code under duplicate display notifications and moving anchors in Flux-border-resize-audit-2026-12-05. Installed the two exact desktop corrections, outer anchor reuse and Classic recipe details viewport work, from the verified source checkpoint Flux-performance-border-resize-2026-12-05-r55ejqrk. Preserved the native global transaction after the scratch far-source counterexample.
+
+[Evidence](PERFORMANCE_REVIEW_2026-12-05.md#fluxborder-and-window-resize-attribution)
+
+
+## 5 December 2026 - Resize probe, border cells and Mail Storage
+
+Confirmed native Forever loaded state and staged read-only resize counters in the optional workspace probe. Integrated exact candidates for border cell allocation, viewport keys, and Mail Storage browse on main using the verified source and history checkpoint Flux-performance-resize-probe-and-actions-2026-12-05-p4c5ayx8. Preserved the native cold path and current in-game probe installation.
+
+[Evidence](PERFORMANCE_REVIEW_2026-12-05.md#resize-probe-border-allocation-and-mail-browsing)
+
+
+## 5 December 2026 - Native viewport pilot and desktop actions
+
+Updated the authorized optional probe in Forever with its prior file preserved. Verified one background reload, exact background viewport and outer box restoration, and a separate fixed-size native probe with matched host samples. Kept the failed resize capture out of the matched matrix. Integrated exact Layout Preview and Restock preset candidates from checkpoint Flux-performance-viewport-pilot-and-stock-2026-12-05-w8d0eri3.
+
+[Evidence](PERFORMANCE_REVIEW_2026-12-05.md#live-viewport-pilot-and-layout-actions)
+
+## 6 December 2026 - Background Forever idle
+
+Ran and inspected the background Forever probe across the three load states. Matched eight native windows against Windows CPU, private memory, working set, and focus samples. Verified exact restoration of the five enablement files and retained the eight-run descriptive summary.
+
+[Evidence](PERFORMANCE_REVIEW_2026-12-05.md#background-forever-idle-by-addon-load-state)
+
+## 6 December 2026 - Retail Minimap and Baganator order work
+
+Integrated the two exact staged owners in the Retail installations after verifying the external source and history checkpoints. The 24 Minimap and 16 FluxLogistics installed checks passed across both Lua engines. Readback on the four other installed clients found the earlier source revisions.
+
+[Minimap zone label fitting](PERFORMANCE_REVIEW_2026-12-05.md#minimap-zone-label-fitting) · [Order edits without Baganator](PERFORMANCE_REVIEW_2026-12-05.md#order-edits-without-baganator)
+
+## 6 December 2026 - Native Settings and Retail binding macros
+
+Captured and exported one complete Settings visit in background Forever with both addons loaded. Verified the first-sample host receipt and the analyzer's action timing range. Installed the measured macro factory on Retail and verified its bytes and dependent binding checks.
+
+[Background Forever Settings pilot](PERFORMANCE_REVIEW_2026-12-05.md#background-forever-settings-pilot) · [Binding macro byte budget](PERFORMANCE_REVIEW_2026-12-05.md#binding-macro-byte-budget)
+
+## 6 December 2026 - Retail auction settlement
+
+Integrated the verified auction settlement owner after checking the source and Git history checkpoint. Confirmed exact transaction summaries, the reentrant payout path and the 18 installed tests. Preserved the native pending checks.
+
+[Evidence](PERFORMANCE_REVIEW_2026-12-05.md#auction-settlement-with-no-legacy-receipts)
+
+## 6 December 2026 - Matched Forever Settings visits
+
+Captured the stock Controls panel in all three native addon states, with three accepted repetitions each. Verified CPU, memory, action timing, foreground ownership and restoration. Preserved original traces, the interrupted off-state attempt, and the successful retry.
+
+[Evidence](PERFORMANCE_REVIEW_2026-12-05.md#matched-forever-settings-visits)
+
+## 6 December 2026 - Retail modifier repaint and merchant preflight
+
+Installed the measured Key Visualizer and FluxLogistics owners after verifying their source and history checkpoints. The 20 Key Visualizer and 26 logistics installed checks passed on Lua 5.1 and 5.4. Re-read the four other installed paths at their prior source revisions.
+
+[Key Visualizer modifier repaint allocations](PERFORMANCE_REVIEW_2026-12-05.md#key-visualizer-modifier-repaint-allocations) · [Merchant acquisition preflight](PERFORMANCE_REVIEW_2026-12-05.md#merchant-acquisition-preflight)
+
+## 6 December 2026 - Action frame trace and Retail crafted loot
+
+Added and verified the optional probe trace across both Lua engines and five client models. Activated it on Forever, then paired the action and closed-panel controls with Windows observations. Kept the callback pre-sizing trial in scratch after mixed and near-resolution results. Integrated the exact Retail crafted-loot owner from its verified external checkpoint and ran 18 installed checks.
+
+[Settings spike timing and action frame trace](PERFORMANCE_REVIEW_2026-12-05.md#settings-spike-timing-and-action-frame-trace) · [Settings callback allocation trial](PERFORMANCE_REVIEW_2026-12-05.md#settings-callback-allocation-trial) · [Crafted-loot parser allocations](PERFORMANCE_REVIEW_2026-12-05.md#crafted-loot-parser-allocations)
+
+### 6 December Spellbook and Workbench replay
+
+Verified the Spellbook mouse-catcher and Workbench metadata changes against their external source checkpoints and installed the exact candidates in Retail. The two Lua engines passed 22 installed Spellbook checks and 18 installed Workbench checks. Recorded the five client model comparisons, verified 50 earlier probe exports byte for byte, and staged the opt-in Spellbook trace source in Forever. Its live HWND remained in the foreground during the status checks, so the trace has desktop model coverage and the native action remains pending.
+
+[Spellbook row refresh allocations](PERFORMANCE_REVIEW_2026-12-05.md#spellbook-row-refresh-allocations) · [Spellbook action frame probe](PERFORMANCE_REVIEW_2026-12-05.md#spellbook-action-frame-probe) · [Workbench recipe metadata allocations](PERFORMANCE_REVIEW_2026-12-05.md#workbench-recipe-metadata-allocations)
+
+### 6 December Settings interiors and Classic skill-range decode
+
+Replayed the nine accepted native Settings captures with the optional action-phase report and verified that the default comparison stayed identical. Rechecked the later chronological visit and closed-panel control after excluding their first counted frames. Installed the shared FluxLogistics skill-range decoder in the Retail source folder from the exact tested candidate. Repeated the actual installed tests on both Lua versions and read back all five client copies.
+
+[Settings phase comparison](PERFORMANCE_REVIEW_2026-12-05.md#settings-while-open-and-after-closing) · [Classic startup](PERFORMANCE_REVIEW_2026-12-05.md#classic-skill-range-startup-allocations)
+
+Verified the Retail Salvage classifier against the pre-change history snapshot, reproduced the duplicate spellbook sweep, and restored the exact archived optimized source after a current 17-module hosted replay. Recorded the separate exclusion data trial and refreshed the remaining native coverage by client.
+
+[Salvage recovery](PERFORMANCE_REVIEW_2026-12-05.md#salvage-classifier-source-recovery) · [Native coverage](PERFORMANCE_REVIEW_2026-12-05.md#native-coverage-at-the-action-phase-review)
+
+### 6 December executed core and companion comparison
+
+Froze all 736 exact inputs across five installed client shapes. Expanded the inventory startup harness to execute 54 or 55 core files in order, and retained the complete 80-file companion load. Verified all three states in 90 normally collected children and 90 paused-collection children. Captured Windows action CPU and collected memory before the verification checks.
+
+[Executed core startup](PERFORMANCE_REVIEW_2026-12-05.md#executed-core-startup-by-addon-load-state)
+
+Recorded the separate 1,626-row core parse and execution trace. Replayed accepted craft receipts and verified the optimized account queue totals against the full saved and visible Workbench outputs. Installed the two exact candidate files in Retail from the measured source.
+
+[Account queue totals](PERFORMANCE_REVIEW_2026-12-05.md#account-craft-queue-totals-during-receipt-publication)
+
+Repeated the full companion readiness replay after installing the queue summary owners. Measured Consumables target normalization with the saved profile and export controls, then installed the exact Retail candidate with the public export behavior intact.
+
+[Consumables presets](PERFORMANCE_REVIEW_2026-12-05.md#consumables-preset-normalization-at-startup-and-target-reads)
+
+### 6 December background Spellbook and ButtonFX
+
+Activated the optional Forever probe, completed a verified Class Spellbook visit and closed control, and archived exact probe and host records. The background helper recovered from the prewarm focus change and verified the timed close. Installed the tested Retail Glow candidate and kept the Overlay and craft journal trials in scratch. Recorded the production non-border viewport replay and its unchanged-dimensions aura repair.
+
+[Native Spellbook](PERFORMANCE_REVIEW_2026-12-05.md#native-forever-spellbook-visit-and-closed-control) · [ButtonFX Glow](PERFORMANCE_REVIEW_2026-12-05.md#buttonfx-proc-membership-and-forever-screen-startup-data) · [Non-border resize replay](PERFORMANCE_REVIEW_2026-12-05.md#non-border-viewport-notification-replay)

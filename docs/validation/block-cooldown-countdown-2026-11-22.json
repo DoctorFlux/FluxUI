@@ -1,0 +1,170 @@
+{
+  "changeId": "BLOCK-COUNTDOWN-20261122",
+  "capturedAtUTC": "2026-11-22T18:44:27.636967+00:00",
+  "head": "920d0d8c4fb203673190bf532b38d744084f2534",
+  "paths": {
+    "Core/Theme.lua": "3351f37b173b27b934ee8a542245c9616d1ab798cd34f65a84f70b24e6adaa69",
+    "Bars/Hosts.lua": "adf2b7d34f779cafdd5be9ab3c5a4524845aff762e574dbf97bb83d43eff5047",
+    "ExtraButtonSystem/Engine/Widget.lua": "c4b3c26879b55f4e0b34a7a5e154f38937e96e12c86909cafc733d34cfa35025",
+    "ExtraButtonSystem/Engine/Paint.lua": "9b5241e6890a18e13b98d8bc95f77a5995050f6b0b90084e363035c615aca3c4",
+    "tests/block_theme.lua": "4b9d23d714227348699011e32d72ebba8fb339acd2e04acf2461688b3aeaa446"
+  },
+  "checkpoint": {
+    "createdUTC": "2026-11-22T18:39:44.1850816Z",
+    "head": "920d0d8c4fb203673190bf532b38d744084f2534",
+    "branch": "main",
+    "history": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\22\\01a20449-eb6c-7c23-8659-3a6ad147c180\\forever-sao-freeze-before-20261122T174935Z\\main-history.bundle",
+    "historySha256": "8480750a88b66db83d931c139766eb201911d0727c61e8503d68549666223fd8",
+    "settingsCounts": {
+      "_retail_": 2,
+      "_forever_": 3,
+      "_classic_": 2,
+      "_classic_era_": 4,
+      "_anniversary_": 10
+    },
+    "files": {
+      "Core/Theme.lua": "5e0609632468af7d27b759059cbfbfd60d181bbdfdb29a77241a996a39591736",
+      "Bars/Hosts.lua": "744dec3ed82e305f2d2ccb5f5dd404f910dce4e63b3f5948941cbaab09710c86",
+      "ExtraButtonSystem/Engine/Widget.lua": "8098976270f86599eb74e6c78f364d4b7df570e10789f200216b1d529d25b241",
+      "ExtraButtonSystem/Engine/Paint.lua": "e256f947f661b7cad4fe0f236721456d77492a2191a2935d5c8b50c50b164b91",
+      "tests/block_theme.lua": "07cf610dfa6d43b562f788efc62aad37ab9a2b57bcb6272bda8e34ef1d56d4bb"
+    }
+  },
+  "installed": {
+    "retail": {
+      "filesMatching": 4,
+      "build": "12.1.5.70961",
+      "referenceSha": "ab5cb850a3f65e742959e379c4689353a2f4549f"
+    },
+    "forever": {
+      "filesMatching": 4,
+      "build": "1.60.1.71037",
+      "referenceSha": "734f065329cff4992835b01a84f210a297db91b6"
+    },
+    "classic": {
+      "filesMatching": 4,
+      "build": "5.5.4.70631",
+      "referenceSha": "e5d9b3a22c3f0f6f41ebac0e454f4969594261cf"
+    },
+    "classic_era": {
+      "filesMatching": 4,
+      "build": "1.15.9.70576",
+      "referenceSha": "4192ac60067fc55566182291bc67c85dd9b6794d"
+    },
+    "anniversary": {
+      "filesMatching": 4,
+      "build": "2.5.6.70577",
+      "referenceSha": "68e0a2ec559d9761dfc4e7f864c3944f9d758a49"
+    }
+  },
+  "references": {
+    "path": "Interface/AddOns/Blizzard_APIDocumentationGenerated/FrameAPICooldownDocumentation.lua",
+    "blobs": {
+      "retail": "6d5dde57d7cc36efcdbd7ae96795c64d03d22e7f",
+      "forever": "d80cbe2331f526e74bb4d4b79f6c54cdb77526d3",
+      "legacy": "80640d6090204a445724a697775cc37a9cef819a"
+    },
+    "contract": "Native SetCountdownFont takes a font object name. The client's timer continues to own formatted digits.",
+    "actionBarVisibility": "https://github.com/Gethe/wow-ui-source/blob/ab5cb850a3f65e742959e379c4689353a2f4549f/Interface/AddOns/Blizzard_ActionBar/Shared/ActionButton.lua"
+  },
+  "desktop": {
+    "passed": 11,
+    "failed": 1,
+    "results": [
+      {
+        "path": "tests/block_theme.lua",
+        "exitCode": 0,
+        "output": "Block typography: native cooldown digits, late creation, CVar, combat deferral, reversible text and CJK fallback passed",
+        "scope": "BLOCK-COUNTDOWN-20261122",
+        "observedAtUTC": "2026-11-22T18:44:27.636967+00:00"
+      },
+      {
+        "path": "tests/border_types.lua",
+        "exitCode": 0,
+        "output": "Border types: 826 checks PASS; atlas/legacy/partial families; native pixels/controller pending",
+        "scope": "BLOCK-COUNTDOWN-20261122",
+        "observedAtUTC": "2026-11-22T18:44:27.636967+00:00"
+      },
+      {
+        "path": "tests/strip_drag_button_chrome.lua",
+        "exitCode": 0,
+        "output": "STRIP_PARKED_CHROME retail first=5/5 steps=60 sizes=0/0 writes=0/0\r\nSTRIP_PARKED_CHROME forever first=5/5 steps=60 sizes=0/0 writes=0/0\r\nSTRIP_PARKED_CHROME classic first=5/5 steps=60 sizes=0/0 writes=0/0\r\nSTRIP_BUTTON_CHROME|retail|1|sizing=57/5|writes=3135/275\r\nSTRIP_BUTTON_CHROME|retail|2|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|retail|3|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|retail|4|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|forever|1|sizing=57/5|writes=3135/275\r\nSTRIP_BUTTON_CHROME|forever|2|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|forever|3|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|forever|4|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|classic|1|sizing=57/5|writes=3192/280\r\nSTRIP_BUTTON_CHROME|classic|2|sizing=57/0|writes=3192/0\r\nSTRIP_BUTTON_CHROME|classic|3|sizing=57/0|writes=3192/0\r\nSTRIP_BUTTON_CHROME|classic|4|sizing=57/0|writes=3192/0\r\nStrip button chrome: exact layout, visible art, squeeze, native repair and accent controls pass.",
+        "scope": "BLOCK-COUNTDOWN-20261122",
+        "observedAtUTC": "2026-11-22T18:44:27.636967+00:00"
+      },
+      {
+        "path": "tests/strip_grid_packing.lua",
+        "exitCode": 0,
+        "output": "Action-strip root anchors pass relative ownership, repair, gamepad and lockdown.\r\nStrip grid packing passes both client shapes, changed squeeze and occupancy, repair, binding, batch and lockdown.",
+        "scope": "BLOCK-COUNTDOWN-20261122",
+        "observedAtUTC": "2026-11-22T18:44:27.636967+00:00"
+      },
+      {
+        "path": "tests/badge_cooldown_secrets.lua",
+        "exitCode": 0,
+        "output": "Badge cooldown secrets: 80 checks passed (desktop boundary only)",
+        "scope": "BLOCK-COUNTDOWN-20261122",
+        "observedAtUTC": "2026-11-22T18:44:27.636967+00:00"
+      },
+      {
+        "path": "tests/stance_aura_sync.lua",
+        "exitCode": 0,
+        "output": "Stance aura sync: 26 checks passed; duplicate-sweep mutation rejected",
+        "scope": "BLOCK-COUNTDOWN-20261122",
+        "observedAtUTC": "2026-11-22T18:44:27.636967+00:00"
+      },
+      {
+        "path": "tests/stance_aura_text_cache.lua",
+        "exitCode": 0,
+        "output": "Stance aura text cache: 2075 checks passed; three mutations rejected; 1000 stable ticks write owned text once; native rendering/performance unverified",
+        "scope": "BLOCK-COUNTDOWN-20261122",
+        "observedAtUTC": "2026-11-22T18:44:27.636967+00:00"
+      },
+      {
+        "path": "tests/cooldown_defaults.lua",
+        "exitCode": 0,
+        "output": "[FluxUI] Cooldown defaults stopped: native metadata changed; reload before continuing.\r\ncooldown defaults: 202 checks PASS (desktop data/guard scope)",
+        "scope": "BLOCK-COUNTDOWN-20261122",
+        "observedAtUTC": "2026-11-22T18:44:27.636967+00:00"
+      },
+      {
+        "path": "tests/alpha_reader_safety.lua",
+        "exitCode": 1,
+        "output": "FAIL separate secrecy/access guard secret-readable tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL separate secrecy/access guard notsecret-denied tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity live badge alpha=0 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity live badge alpha=0.01 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity live badge alpha=0.4 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity live badge alpha=0.40001 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity live badge alpha=0.75 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity live badge alpha=1 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity forever badge alpha=0 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity forever badge alpha=0.01 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity forever badge alpha=0.4 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity forever badge alpha=0.40001 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity forever badge alpha=0.75 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity forever badge alpha=1 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic_era badge alpha=0 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic_era badge alpha=0.01 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic_era badge alpha=0.4 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic_era badge alpha=0.40001 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic_era badge alpha=0.75 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic_era badge alpha=1 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic_anniversary badge alpha=0 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic_anniversary badge alpha=0.01 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic_anniversary badge alpha=0.4 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic_anniversary badge alpha=0.40001 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic_anniversary badge alpha=0.75 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic_anniversary badge alpha=1 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic badge alpha=0 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic badge alpha=0.01 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic badge alpha=0.4 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic badge alpha=0.40001 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic badge alpha=0.75 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nFAIL public parity classic badge alpha=1 tests/alpha_reader_safety.lua:14: assertion failed! / tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nREJECTION ALPHA-01 baseline=false candidate=true\r\nREJECTION ALPHA-03 baseline=false candidate=true\r\nREJECTION ALPHA-04-cast baseline=false candidate=true\r\nFAIL baseline rejects ALPHA-04-badge\r\nFAIL candidate avoids unreadable alpha operation ALPHA-04-badge tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nREJECTION ALPHA-04-badge baseline=false candidate=false\r\nREJECTION ALPHA-05-numeric baseline=false candidate=true\r\nREJECTION ALPHA-05-duration baseline=false candidate=true\r\nlua: tests/alpha_reader_safety.lua:31: function BadgeHost.RefreshLayout()\r\nstack traceback:\r\n\t[C]: in function 'assert'\r\n\ttests/alpha_reader_safety.lua:31: in upvalue 'part'\r\n\ttests/alpha_reader_safety.lua:139: in local 'badgeVisible'\r\n\ttests/alpha_reader_safety.lua:221: in main chunk\r\n\t[C]: in ?",
+        "scope": "BLOCK-COUNTDOWN-20261122",
+        "observedAtUTC": "2026-11-22T18:44:27.636967+00:00"
+      },
+      {
+        "path": "tests/trinket_squeeze_geometry_work.lua",
+        "exitCode": 0,
+        "output": "TRINKET_SQUEEZE_WORK|10notifications|20sourceCalls|geometry=0|nativeReads=380|clipWrites=40|styleCalls=40|arrowLayers=20\r\nTrinket squeeze geometry: 628 checks PASS; original calls/cadence/recovery retained; native timing pending",
+        "scope": "BLOCK-COUNTDOWN-20261122",
+        "observedAtUTC": "2026-11-22T18:44:27.636967+00:00"
+      },
+      {
+        "path": "tests/border_combat_transitions.lua",
+        "exitCode": 0,
+        "output": "Border combat transitions: 20 checks PASS; actual clean10exits0reads/solves/full requests/resources; pending native geometry/material/UV/style retained once; unchanged dirty preflight; coalesced wakes; no native FPS/taint claim",
+        "scope": "BLOCK-COUNTDOWN-20261122",
+        "observedAtUTC": "2026-11-22T18:44:27.636967+00:00"
+      },
+      {
+        "path": "tests/border_native_unit_rgb.lua",
+        "exitCode": 0,
+        "output": "Native unit RGB: 600 checks PASS; cold/warm, combat, fallbacks, real reflow, native-only opaque channels; no native taint/FPS claim",
+        "scope": "BLOCK-COUNTDOWN-20261122",
+        "observedAtUTC": "2026-11-22T18:44:27.636967+00:00"
+      }
+    ],
+    "baselineFailure": "Existing alpha reader fixture expects BadgeHost.RefreshLayout() and fails on the current signature.",
+    "syntaxRechecked": [
+      "Bars/Hosts.lua",
+      "Core/Theme.lua",
+      "ExtraButtonSystem/Engine/Paint.lua",
+      "ExtraButtonSystem/Engine/Widget.lua",
+      "tests/block_theme.lua"
+    ]
+  },
+  "nativeResult": "Pending",
+  "nativeScope": "Native countdown appearance, scale and combat behavior remain pending."
+}

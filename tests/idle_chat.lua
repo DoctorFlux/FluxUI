@@ -168,4 +168,159 @@ end)
 rejected("lose delayed source reconciliation", "trailing refresh includes the source counter's delayed update", function()
     bagChecks(replace(bagBody, "        if remaining > 0 then", "        if false then"))
 end)
-print(string.format("idle chat: %d checks; %d mutations rejected; open-panel writes/2400frames %d -> %d; 200-event bag callbacks %d -> %d", checks, mutants, oldSteady, steady, oldCallbacks, callbacks))
+
+local function eventPressChecks(body, fallback)
+    local shown, visible, held, over, combat, nativeStack = false, true, false, false, false, false
+    local watch, recovery
+    local queue, callbacks, events, hooks = {}, {}, {}, {}
+    local samples, updates, writes, now, recoverAt = 0, 0, 0, 0, 1
+    local env = setmetatable({}, { __index = _G })
+    env._G = env
+    local panel = { IsShown = function() samples = samples + 1; return shown end }
+    env.CharacterFrame = panel
+    if fallback == "WoWHack" then
+        env.C_GameRules = { IsWoWHack = function() return true end }
+        env.CharacterFrame = nil
+    end
+    env.InCombatLockdown = function() return combat end
+    env.IsMouseButtonDown = function(button)
+        assert(button == "LeftButton")
+        return held
+    end
+    env.CreateFrame = function()
+        assert(not watch, "press driver registered twice")
+        watch = {
+            RegisterEvent = function(_, event)
+                if fallback and event == fallback then return false end
+                events[event] = true
+                return true
+            end,
+            UnregisterAllEvents = function() events = {} end,
+            SetScript = function(self, script, fn) self[script] = fn end,
+        }
+        return watch
+    end
+    env.EventRegistry = { RegisterCallback = function(_, event, fn) callbacks[event] = fn end }
+    env.C_Timer = {
+        After = function(delay, fn)
+            assert(delay == 0 and #queue == 0, "deferred work must coalesce next frame")
+            queue[1] = fn
+        end,
+        NewTicker = function(interval, fn)
+            assert(interval == 1 and not recovery, "one one-second recovery ticker")
+            recovery = fn
+        end,
+    }
+    local btn = {
+        IsProtected = function() return true end,
+        IsShown = function() return true end, -- Hidden via an ancestor.
+        IsVisible = function() return visible end,
+        IsMouseOver = function() return over end,
+        HookScript = function(_, script, fn) hooks[script] = fn end,
+        _fluxBg = { SetAlpha = function()
+            assert(not nativeStack, "paint ran inside native dispatch")
+            assert(not combat, "paint ran in lockdown")
+            writes = writes + 1
+        end },
+    }
+    local track, refresh = assert(load(portraitBody .. body .. "\nreturn TrackCharacterPress, ApplyPortrait",
+        "@actual-chat-event-press-handler", "t", env))()
+    track(btn); track(btn)
+    local function step(elapsed)
+        now = now + (elapsed or 1 / 120)
+        local fn = table.remove(queue, 1)
+        if fn then fn() end
+        if recovery and now + 1e-9 >= recoverAt then
+            recoverAt = recoverAt + 1
+            recovery()
+        end
+        if visible and watch.OnUpdate then updates = updates + 1; watch:OnUpdate() end
+    end
+    local function native(fn, ...)
+        nativeStack = true
+        if fn then fn(...) end
+        nativeStack = false
+    end
+    local function event(name, button)
+        if events[name] then native(watch.OnEvent, watch, name, button) end
+    end
+    local function panelStatus(value)
+        shown = value
+        native(callbacks[value and "CharacterFrame.Show" or "CharacterFrame.Hide"])
+    end
+
+    step()
+    check(btn._fluxPlatePushed == false, "initial deferred plate is up")
+    if fallback then
+        check(watch.OnUpdate and not recovery and not next(events), "unsupported input leaves original watcher")
+        if fallback == "WoWHack" then env.WoWHackCharacterUI = panel end
+        shown = true; step()
+        check(btn._fluxPlatePushed == true, "fallback tracks native panel without notification")
+        return
+    end
+    check(not watch.OnUpdate, "closed panel parks steady driver")
+    local before = samples
+    for _ = 1, 2400 do step() end
+    local idleSamples = samples - before
+    check(updates == 0 and idleSamples == 20, "parked panel has zero updates and one recovery read per second")
+
+    -- Left-down is synchronous and may arrive before the physical state read.
+    event("GLOBAL_MOUSE_DOWN", "LeftButton")
+    held = true; step()
+    check(watch.OnUpdate and btn._fluxPlatePushed == false, "outside left down arms drag-in tracking")
+    over = true; step()
+    check(btn._fluxPlatePushed == true, "drag-in works without a hover event")
+    over = false; step()
+    check(btn._fluxPlatePushed == false, "drag-out restores the raised plate")
+    over = true; step()
+    check(btn._fluxPlatePushed == true, "held pointer can drag back in")
+    held = false
+    event("GLOBAL_MOUSE_UP", "LeftButton")
+    check(btn._fluxPlatePushed == true, "global up leaves secure click pending")
+    panelStatus(true); step()
+    check(btn._fluxPlatePushed == true and not watch.OnUpdate, "secure up-click keeps the open plate without holding")
+    panelStatus(false); panelStatus(true); step()
+    check(btn._fluxPlatePushed == true, "rapid close and open read final state once")
+    refresh(btn); step()
+    check(btn._fluxPlatePushed == true, "portrait invalidation reconciles next frame")
+    panelStatus(false); step()
+    check(btn._fluxPlatePushed == false, "closing notification resets plate on next frame")
+
+    held = true; native(hooks.OnEnter); step()
+    check(btn._fluxPlatePushed == true, "hover recovers a missed mouse-down")
+    held = false; step()
+    check(btn._fluxPlatePushed == false and not watch.OnUpdate, "lost mouse-up samples physical release and parks")
+    visible = false
+    local beforeWrites, beforeSamples = writes, samples
+    panelStatus(true); step(1)
+    check(writes == beforeWrites and samples == beforeSamples, "hidden ancestor blocks deferred and recovery work")
+    visible = true; native(hooks.OnShow); step()
+    check(btn._fluxPlatePushed == true, "profile visibility resamples the current panel")
+    shown = false; step(1)
+    check(btn._fluxPlatePushed == false, "missing close notification is recovered")
+    combat = true; panelStatus(true); step()
+    check(btn._fluxPlatePushed == false, "lockdown preserves the outstanding plate change")
+    event("PLAYER_REGEN_ENABLED"); step()
+    combat = false; step()
+    check(btn._fluxPlatePushed == true, "deferred regen retries after lockdown clears")
+    return idleSamples
+end
+
+local idleSamples = eventPressChecks(pressBody)
+eventPressChecks(pressBody, "WoWHack")
+eventPressChecks(pressBody, "GLOBAL_MOUSE_UP")
+rejected("gate input on current hover", "outside left down arms drag-in tracking", function()
+    eventPressChecks(replace(pressBody, 'elseif button == "LeftButton" then', 'elseif button == "LeftButton" and btn:IsMouseOver() then'))
+end)
+rejected("repaint before the secure click", "paint ran inside native dispatch", function()
+    eventPressChecks(replace(pressBody, 'elseif button == "LeftButton" then\n            QueueSample()',
+        'elseif button == "LeftButton" then\n            if event == "GLOBAL_MOUSE_UP" then SampleVisible() else QueueSample() end'))
+end)
+rejected("ignore ancestor visibility", "hidden ancestor blocks deferred and recovery work", function()
+    eventPressChecks(replace(pressBody, "if not btn:IsVisible() or not Sample() then", "if not btn:IsShown() or not Sample() then"))
+end)
+rejected("lose ordinary closing notification", "closing notification resets plate on next frame", function()
+    eventPressChecks(replace(pressBody, 'registry:RegisterCallback("CharacterFrame.Hide", QueueSample, watch)', ""))
+end)
+print(string.format("idle chat: %d checks; %d mutations rejected; open-panel writes/2400frames %d -> %d; 200-event bag callbacks %d -> %d; event watcher idle reads/20s %d",
+    checks, mutants, oldSteady, steady, oldCallbacks, callbacks, idleSamples))

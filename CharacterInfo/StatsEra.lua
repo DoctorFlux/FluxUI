@@ -486,19 +486,10 @@ local core = module.core
 
 local characterStatsClassicEventFrame = CreateFrame("Frame");
 characterStatsClassicEventFrame:RegisterEvent("PLAYER_ENTERING_WORLD");
-characterStatsClassicEventFrame:RegisterEvent("UNIT_AURA");
+module.RegisterPlayerStatUnitEvents(characterStatsClassicEventFrame);
 characterStatsClassicEventFrame:RegisterEvent("PLAYER_DAMAGE_DONE_MODS");
 characterStatsClassicEventFrame:RegisterEvent("SKILL_LINES_CHANGED");
 characterStatsClassicEventFrame:RegisterEvent("UPDATE_SHAPESHIFT_FORM");
-characterStatsClassicEventFrame:RegisterEvent("UNIT_DAMAGE");
-characterStatsClassicEventFrame:RegisterEvent("UNIT_ATTACK_SPEED");
-characterStatsClassicEventFrame:RegisterEvent("UNIT_RANGEDDAMAGE");
-characterStatsClassicEventFrame:RegisterEvent("UNIT_ATTACK");
-characterStatsClassicEventFrame:RegisterEvent("UNIT_RESISTANCES");
-characterStatsClassicEventFrame:RegisterEvent("UNIT_STATS");
-characterStatsClassicEventFrame:RegisterEvent("UNIT_MAXHEALTH");
-characterStatsClassicEventFrame:RegisterEvent("UNIT_ATTACK_POWER");
-characterStatsClassicEventFrame:RegisterEvent("UNIT_RANGED_ATTACK_POWER");
 characterStatsClassicEventFrame:RegisterEvent("COMBAT_RATING_UPDATE");
 characterStatsClassicEventFrame:RegisterEvent("VARIABLES_LOADED");
 
@@ -515,7 +506,7 @@ characterStatsClassicEventFrame:SetScript("OnEvent",
             return;
         end
 
-        local args = {...};
+        local unit = ...;
 
         if event == "VARIABLES_LOADED" then
             core.UIConfig:UpdateStats();
@@ -523,7 +514,7 @@ characterStatsClassicEventFrame:SetScript("OnEvent",
 
         if event == "COMBAT_RATING_UPDATE" or event == "PLAYER_DAMAGE_DONE_MODS" then
             module.QueuePlayerStatRefresh();
-        elseif args[1] == "player" then
+        elseif unit == "player" then
             if ( event == "UNIT_DAMAGE" or
                 event == "UNIT_ATTACK_SPEED" or
                 event == "UNIT_RANGEDDAMAGE" or

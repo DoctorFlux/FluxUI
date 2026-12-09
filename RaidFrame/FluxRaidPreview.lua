@@ -186,7 +186,7 @@ local function EnsurePreviewAuraIcons(frame)
                     button._fluxDispelTypeSize = 11
                 end
             end
-            local count = textLayer:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+            local count = (_G.FluxThemeText or textLayer.CreateFontString)(textLayer, nil, "OVERLAY", "NumberFontNormal")
             count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 2)
             button.count = count
             button:Hide()
@@ -265,7 +265,7 @@ local function DemoAuraDuration(button, index, member)
     if not text then
         -- A plain synthetic label remains useful on a client lacking that native
         -- countdown accessor; the game still owns its visible cooldown swipe.
-        if not button.duration then button.duration = button.textLayer:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall") end
+        if not button.duration then button.duration = (_G.FluxThemeText or button.textLayer.CreateFontString)(button.textLayer, nil, "OVERLAY", "GameFontHighlightSmall") end
         text = button.duration
         text:SetText(tostring(duration))
     end
@@ -417,7 +417,7 @@ end
 local function AcquireLabel(scene, i)
     local fs = scene.labels[i]
     if not fs then
-        fs = scene.frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        fs = (_G.FluxThemeText or scene.frame.CreateFontString)(scene.frame, nil, "OVERLAY", "GameFontNormalSmall")
         fs:SetShadowOffset(1, -1)
         scene.labels[i] = fs
     end

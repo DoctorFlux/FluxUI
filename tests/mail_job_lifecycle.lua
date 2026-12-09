@@ -22,7 +22,7 @@ local function boot(label, cancellable)
         function f:SetText(text) self.text = text end
         function f:SetEnabled(on) self.enabled = on end
         function f:GetFrameLevel() return 1 end
-        for _, key in ipairs({"SetPoint", "SetSize", "SetFrameLevel", "SetNormalTexture",
+        for _, key in ipairs({"SetPoint", "SetSize", "SetFrameLevel", "RegisterForClicks", "SetNormalTexture",
             "SetHighlightTexture", "SetDisabledTexture", "SetPushedTexture"}) do f[key] = function() end end
         s.frames[#s.frames + 1] = f
         if name then e[name] = f end
@@ -114,6 +114,35 @@ for _, client in ipairs({"retail", "forever", "era", "anniversary", "mists"}) do
  for _, cancellable in ipairs({false, true}) do
     local label = client .. "/" .. (cancellable and "NewTimer" or "After")
     for _, owner in ipairs({"OpenAll", "Select"}) do
+        local protected = boot(label .. "/" .. owner .. "/storage", cancellable)
+        protected.env.FluxLogistics_IsStorageMail = function(index)
+            return protected.inbox[index] and protected.inbox[index].managed == true
+        end
+        protected.env.FluxLogistics_IsStorageMailBusy = function() return true end
+        protected:start(owner)
+        check(not protected.running and #protected.calls == 0, protected.label .. " yields to storage command owner")
+        protected.env.FluxLogistics_IsStorageMailBusy = function() return false end
+        protected.commandPending = true
+        protected:start(owner)
+        check(protected.running and protected.env.FluxUI_IsInboxBatchActive(), protected.label .. " owns the waiting batch")
+        protected.inbox[1].managed = true
+        protected.commandPending = false
+        protected:advance(0.11)
+        check(not protected.running and #protected.calls == 0, protected.label .. " rechecks the live inbox index before dispatch")
+    end
+    local fallback = boot(label .. "/storageFallback", cancellable)
+    fallback.env.FluxLogistics_IsStorageMail = function() return false end
+    fallback.commandPending = true
+    fallback:start("OpenAll")
+    fallback.mail.SetSetting("Modules", "OpenAll", false)
+    check(not fallback.running and fallback.env.FluxMailOpenAllButton:IsShown(),
+        fallback.label .. " disabling filters stops the original job and keeps the guarded fallback")
+    fallback:start("OpenAll")
+    check(fallback.running and #fallback.calls == 0,
+        fallback.label .. " fallback starts its own guarded job")
+    fallback:start("OpenAll")
+
+    for _, owner in ipairs({"OpenAll", "Select"}) do
      for _, change in ipairs({"direct", "switch", "copy", "replace"}) do
         local s = boot(label .. "/" .. owner .. "/" .. change, cancellable)
         local m = s.mail
@@ -135,7 +164,9 @@ for _, client in ipairs({"retail", "forever", "era", "anniversary", "mists"}) do
         s:ackMoney(); s:advance(20)
         check(#s.calls == 1, s.label .. " stale acknowledgements cannot issue another native action")
         check(not s.running, s.label .. " remains stopped after old deadlines")
-        m.SetSetting("Modules", owner, true); s:closed()
+        m.SetSetting("Modules", owner, true)
+        m.SetSetting("OpenSpeed", nil, .5)
+        s:closed()
         s.inbox = {{sender = "Friend", subject = "Reopen", money = 100, cod = 0, items = {205}}}
         local beforeReopen = #s.calls
         s.env.MailFrame.shown = true; s.commandPending = false; s:event("MAIL_SHOW"); s:start(owner)

@@ -153,6 +153,17 @@ end
 
 _G.FluxSpellBindingProfile_ResolveRuneLearnedSpellId = Engraving.ResolveLearnedSpellId
 
+local DefaultResolver = Engraving.ResolveLearnedSpellId
+
+--- Only skip a physically absent API when the caller uses the stock resolver.
+function ns.FluxBindingDefaultEngravingResolverInactive(engraving)
+    if not rawequal(engraving, Engraving) or rawget(engraving, "ResolveLearnedSpellId") ~= DefaultResolver then
+        return false
+    end
+    local api = rawget(_G, "C_Engraving")
+    return api == false or (api == nil and getmetatable(_G) == nil)
+end
+
 --- Remap a saved/placeholder id using its current texture for pass C.
 function Engraving.MapSavedRuneId(oldId)
     if type(oldId) ~= "number" then return nil end

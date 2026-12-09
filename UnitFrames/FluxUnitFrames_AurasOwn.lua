@@ -251,6 +251,10 @@ function AuraOwn.SourceIsPlayerPetOrVehicle(sourceUnit)
     return false
 end
 
+local function ReadOwnAuraInstance(instanceSet, aid)
+    return instanceSet[aid]
+end
+
 --- True when this harmful aura should use own-debuff size/sort.
 --- instanceSet comes from HARMFUL|PLAYER (never-secret auraInstanceIDs).
 function AuraOwn.IsOwnHarmful(unit, data, instanceSet)
@@ -259,9 +263,7 @@ function AuraOwn.IsOwnHarmful(unit, data, instanceSet)
     end
     local aid = AuraOwn.GetAuraInstanceID(data)
     if instanceSet and aid then
-        local ok, hit = pcall(function()
-            return instanceSet[aid]
-        end)
+        local ok, hit = pcall(ReadOwnAuraInstance, instanceSet, aid)
         if ok and hit then
             return true
         end

@@ -12,7 +12,6 @@ end
 local ERR_COLOR = CreateColor(1, 32 / 255, 32 / 255)
 local hooksInstalled = false
 
-local pendingBagSlot = {}
 -- Do not store even nil-valued decoration flags on Blizzard's shared tooltip.
 local decoratedTooltips = setmetatable({}, { __mode = "k" })
 local protectionShown = setmetatable({}, { __mode = "k" })
@@ -227,18 +226,7 @@ local function OnSetBagItem(tooltip, bagID, slotID)
     if not tooltip or tooltip:IsForbidden() or tooltip ~= GameTooltip then
         return
     end
-    pendingBagSlot[tooltip] = { bag = bagID, slot = slotID }
-end
-
-local function OnSetBagItemAfter(tooltip)
-    if not tooltip or tooltip:IsForbidden() or tooltip ~= GameTooltip then
-        return
-    end
-    local pending = pendingBagSlot[tooltip]
-    pendingBagSlot[tooltip] = nil
-    if pending then
-        GearSetLock.DecorateProtectedTooltip(tooltip, pending.bag, pending.slot)
-    end
+    GearSetLock.DecorateProtectedTooltip(tooltip, bagID, slotID)
 end
 
 local pendingInvSlot = {}
@@ -291,10 +279,7 @@ function GearSetLock.InstallTooltipHooks()
     end
 
     if GameTooltip and GameTooltip.SetBagItem then
-        hooksecurefunc(GameTooltip, "SetBagItem", function(tooltip, bagID, slotID)
-            OnSetBagItem(tooltip, bagID, slotID)
-            OnSetBagItemAfter(tooltip)
-        end)
+        hooksecurefunc(GameTooltip, "SetBagItem", OnSetBagItem)
     end
 
     if GameTooltip and GameTooltip.SetInventoryItem then

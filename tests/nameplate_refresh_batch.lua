@@ -134,12 +134,14 @@ local probe = [=[
         local oldGUID = guids.nameplate1
         guids.nameplate1 = secret
         queries, tooltips = calls.objectives, calls.tooltip
-        NP.RefreshAll()
+        frame:OnEvent("PLAYER_REGEN_ENABLED")
         check(calls.objectives == queries + 1 and calls.tooltip == tooltips + 1
             and unitRows("nameplate1") == 0 and unitRows("nameplate2") == 2,
             "secret unit identity is rechecked before consuming any public batch result")
         guids.nameplate1 = oldGUID
-        NP.RefreshAll()
+        module.Poll()
+        check(unitRows("nameplate1") == 2 and unitRows("nameplate2") == 2,
+            "combat refresh leaves a bounded poll to recover a newly readable plate without a quest event")
         if nativeTooltip then
             local get = env.C_TooltipInfo.GetUnit
             env.C_TooltipInfo.GetUnit = function(unit)
@@ -221,6 +223,20 @@ local probe = [=[
             inInstance = false
             nextFull()
         end
+        local partsLookups, getParts = 0, NP.GetParts
+        NP.GetParts = function(unit)
+            partsLookups = partsLookups + 1
+            return getParts(unit)
+        end
+        db.questOverlayEnabled = false
+        frame:OnEvent("PLAYER_REGEN_ENABLED")
+        check(partsLookups == 0 and #visible() == 0,
+            "disabled quest overlay releases all rows without visiting each plate on combat exit")
+        db.questOverlayEnabled = true
+        nextFull()
+        check(partsLookups == 2,
+            "enabling quest overlay restores the per-plate refresh immediately")
+        NP.GetParts = getParts
         for _ = 1, 4 do module.Poll() end
     end
 ]=]

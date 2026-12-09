@@ -205,18 +205,19 @@ local function GetFluxLayoutAnchorForCaptureStandalone()
     return "top_center", UIParent, "TOP", GetVirtualHorizontalMenuCenterOffsetX(), OBJECTIVE_TOP_Y
 end
 
+local function AnchorPoints(mode, relativePoint)
+    if mode == "topleft" then return "TOPLEFT", "TOPLEFT" end
+    if mode == "top_center" then return "TOP", relativePoint or "TOP" end
+    return "TOP", relativePoint
+end
+
 local function ApplyAnchorSpec(self, mode, frame, relPoint, ox, oy)
     if not mode or not frame then
         return false
     end
+    local point, relativePoint = AnchorPoints(mode, relPoint)
     self:ClearAllPoints()
-    if mode == "top_center" then
-        self:SetPoint("TOP", frame, relPoint or "TOP", ox or 0, oy or 0)
-    elseif mode == "topleft" then
-        self:SetPoint("TOPLEFT", frame, "TOPLEFT", ox or 0, oy or 0)
-    else
-        self:SetPoint("TOP", frame, relPoint, ox or 0, oy or 0)
-    end
+    self:SetPoint(point, frame, relativePoint, ox or 0, oy or 0)
     return true
 end
 
@@ -315,10 +316,68 @@ local function EnsureFluxLayoutHooksForPVP()
     end)
 end
 
-UpdatePositions = function()
+local function PublicRead(value)
+    return not (issecretvalue and issecretvalue(value))
+end
+
+local function WidgetOffsetMatches(actual, expected)
+    if type(actual) ~= "number" or not (math.abs(actual) < math.huge) then return false end
+    return actual == expected or expected ~= 0 and math.abs(actual - expected) <= math.abs(expected) * 2^-23
+end
+
+local function WidgetPositionMatches(widget, mode, anchor, relativePoint, x, y, level)
+    if not mode or not anchor or not widget.GetNumPoints or not widget.GetPoint then return false end
+    local count = widget:GetNumPoints()
+    if not PublicRead(count) or count ~= 1 then return false end
+    local point, relative, rp, ox, oy = widget:GetPoint(1)
+    if not (PublicRead(point) and PublicRead(relative) and PublicRead(rp) and PublicRead(ox) and PublicRead(oy)) then
+        return false
+    end
+    local wantedPoint, wantedRelativePoint = AnchorPoints(mode, relativePoint)
+    if point ~= wantedPoint or relative ~= anchor or rp ~= wantedRelativePoint
+        or not WidgetOffsetMatches(ox, x or 0) or not WidgetOffsetMatches(oy, y or 0) then return false end
+    local shown = widget:IsShown()
+    if not PublicRead(shown) then return false end
+    if not shown then return true end
+    if not widget.GetFrameStrata or not widget.GetFrameLevel then return false end
+    local currentStrata, currentLevel = widget:GetFrameStrata(), widget:GetFrameLevel()
+    return PublicRead(currentStrata) and PublicRead(currentLevel)
+        and currentStrata == "BACKGROUND" and currentLevel == level
+end
+
+local function ObjectivePositionMatches()
+    local objective = _G.UIWidgetTopCenterContainerFrame
+    if not objective then return false end
+    local mode, anchor, relativePoint, x, y = GetFluxLayoutAnchorForObjective()
+    return WidgetPositionMatches(objective, mode, anchor, relativePoint, x, y, 2)
+end
+
+local function CapturePositionMatches()
+    local capture = _G.UIWidgetBelowMinimapContainerFrame
+    if not capture then return false end
+    local objective = _G.UIWidgetTopCenterContainerFrame
+    local stacks = objective and objective.IsShown and objective:IsShown()
+    if not PublicRead(stacks) then return false end
+    local level = (objective and objective.GetFrameLevel and objective:GetFrameLevel()) or 2
+    if not PublicRead(level) then return false end
+    level = math.max(0, level - 1)
+    if stacks then
+        return WidgetPositionMatches(capture, "below", objective, "BOTTOM", 0, CAPTURE_GAP_BELOW, level)
+    end
+    local mode, anchor, relativePoint, x, y = GetFluxLayoutAnchorForCaptureStandalone()
+    return WidgetPositionMatches(capture, mode, anchor, relativePoint, x, y, level)
+end
+
+local function KeepPosition(check, reuse)
+    if reuse ~= true then return false end
+    local ok, matches = pcall(check)
+    return ok and matches == true
+end
+
+UpdatePositions = function(reuseAnchors)
     EnsureFluxLayoutHooksForPVP()
-    PositionObjectiveTracker()
-    PositionCaptureBar()
+    if not KeepPosition(ObjectivePositionMatches, reuseAnchors) then PositionObjectiveTracker() end
+    if not KeepPosition(CapturePositionMatches, reuseAnchors) then PositionCaptureBar() end
 end
 
 -------------------------------------------------------------------------------

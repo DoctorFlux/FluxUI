@@ -436,6 +436,16 @@ local function ListMatchesSnapshot(slotArray, snap)
 	end
 	local remaining = 0
 	if type(slotArray) == "table" then
+		local indexed = snap.byIndex
+		if not getmetatable(slotArray) and not getmetatable(indexed) then
+			-- A missing cached tail or a newly valid tail proves the list changed.
+			-- Sparse and unchanged rows still go through the full comparison.
+			local tail = #slotArray
+			local previousTail = #indexed
+			if previousTail > tail and rawget(slotArray, previousTail) == nil then return false end
+			local record = tail > previousTail and not indexed[tail] and rawget(slotArray, tail)
+			if record and NumericItemID(record.itemID) then return false end
+		end
 		for index, rec in pairs(slotArray) do
 			local id = rec and NumericItemID(rec.itemID)
 			if id then
@@ -538,7 +548,7 @@ function Adapter.RebuildWarbandCurrency()
 	if not snap then
 		return
 	end
-	local api = API()
+	local api = Inv.HasWarband() and API()
 	local war = api and api.GetWarband and api.GetWarband(1)
 	snap.warbandMoney = war and tonumber(war.money) or 0
 	snap.generation = (snap.generation or 0) + 1
@@ -575,7 +585,7 @@ local function QueueAuctions()
 	Flux.Scheduler.Request("inventory", "syndicatorAuctionRefresh", FlushAuctions)
 end
 
-local function FlushMail()
+local function FlushMail(physicalChanged)
 	local now = (GetTime and GetTime()) or 0
 	if now < mailDue and C_Timer and C_Timer.After then
 		C_Timer.After(mailDue - now, FlushMail)
@@ -596,16 +606,16 @@ local function FlushMail()
 		end
 		inboxObservation = nil
 	end
-	if changed then Request("mail") end
+	if changed or physicalChanged == true then Request("mail") end
 end
 
-local function QueueMail()
+local function QueueMail(physicalChanged)
 	local now = (GetTime and GetTime()) or 0
 	if not mailPending then mailFirst = now end
 	mailDue = math.min(now + MAIL_DEBOUNCE, mailFirst + 0.6)
 	if mailPending then return end
 	mailPending = true
-	if C_Timer and C_Timer.After then C_Timer.After(MAIL_DEBOUNCE, FlushMail) else FlushMail() end
+	if C_Timer and C_Timer.After then C_Timer.After(MAIL_DEBOUNCE, FlushMail) else FlushMail(physicalChanged) end
 end
 
 local function OnMailboxUpdateBeforeBind()
@@ -871,6 +881,7 @@ local function Bind(fromReady)
 		local current, name = CurrentCharacter()
 		if character and name and character ~= name then return end
 		local inboxMail = current and current.mail
+		local publishPhysicalWithSnapshot
 		-- The provider finishes an inbox scan by replacing its mail table.
 		-- Auction receipts append to that table and cannot establish coverage.
 		if character and character == name and type(inboxMail) == "table" and inboxMail ~= observedMail then
@@ -891,13 +902,19 @@ local function Bind(fromReady)
 				scan.observation = inboxObservation
 				scan.published = published
 			end
-			if changed then Request("mail") end
+			if changed then
+				if C_Timer and C_Timer.After then
+					Request("mail")
+				else
+					publishPhysicalWithSnapshot = true
+				end
+			end
 		end
 		observedMail = inboxMail
 		if Inv.NotifyBagStorm then
 			Inv.NotifyBagStorm()
 		end
-		QueueMail()
+		QueueMail(publishPhysicalWithSnapshot)
 	end)
 	cb:RegisterCallback("VoidCacheUpdate", function(_, character)
 		if not IsCurrentCharacter(character) then

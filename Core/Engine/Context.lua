@@ -9,6 +9,7 @@ local addonName, ns = ...
 local Flux = ns.Flux
 
 local Context = {}
+local emptyRequestOptions = {}
 Flux.Context = Context
 Flux.Engine = Flux.Engine or {}
 Flux.Engine.Context = Context
@@ -22,11 +23,14 @@ local refreshForce = false
 local refreshMouseoverOnly = false
 local refreshForm = false
 local lastUfPeek = nil
+-- The cached fingerprint is built from readable tokens.
 local lastContextFp = nil
 local mouseoverScheduled = false
 local mouseoverAt = nil
 local mouseoverStartedAt = nil
 local poller
+local pollTimer, pollTimerCallback
+local newPollTimer = C_Timer and C_Timer.NewTimer
 local pollAccum = 0
 local POLL_INTERVAL = 0.05
 local stats = {
@@ -137,11 +141,7 @@ local function ParseFingerprint(fp)
 	if type(fp) ~= "string" then
 		return nil
 	end
-	local uf, mods, tgt, foc, mo, combat = string.match(fp, "([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)")
-	if not uf then
-		return nil
-	end
-	return { ufPeek = uf, mods = mods, tgt = tgt, foc = foc, mo = mo, combat = combat }
+	return string.match(fp, "([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)")
 end
 
 local function DiffKinds(prevFp, fp, force, form, mouseoverOnly)
@@ -164,25 +164,25 @@ local function DiffKinds(prevFp, fp, force, form, mouseoverOnly)
 		info.combat = true
 		return info
 	end
-	local prev = ParseFingerprint(prevFp)
-	local nextp = ParseFingerprint(fp)
-	if not prev or not nextp then
+	local prevPeek, prevMods, prevTarget, prevFocus, prevMouseover, prevCombat = ParseFingerprint(prevFp)
+	local nextPeek, nextMods, nextTarget, nextFocus, nextMouseover, nextCombat = ParseFingerprint(fp)
+	if not prevPeek or not nextPeek then
 		info.all = true
 		return info
 	end
-	if prev.ufPeek ~= nextp.ufPeek then
+	if prevPeek ~= nextPeek then
 		info.ufPeekChanged = true
 	end
-	if prev.mods ~= nextp.mods then
+	if prevMods ~= nextMods then
 		info.mods = true
 	end
-	if prev.tgt ~= nextp.tgt or prev.foc ~= nextp.foc then
+	if prevTarget ~= nextTarget or prevFocus ~= nextFocus then
 		info.target = true
 	end
-	if prev.mo ~= nextp.mo then
+	if prevMouseover ~= nextMouseover then
 		info.mouseover = true
 	end
-	if prev.combat ~= nextp.combat then
+	if prevCombat ~= nextCombat then
 		info.combat = true
 	end
 	if mouseoverOnly then
@@ -235,7 +235,7 @@ local function DoRefresh()
 	lastUfPeek = ufPeek
 	local fp = ContextFingerprint(ufPeek)
 	local prev = lastContextFp
-	if not force and not form and FingerprintsEqual(prev, fp) then
+	if not force and not form and prev == fp then
 		stats.skippedFp = stats.skippedFp + 1
 		return
 	end
@@ -309,7 +309,7 @@ function Context.HasSubscribers()
 end
 
 function Context.Request(force, opts)
-	opts = opts or {}
+	opts = opts or emptyRequestOptions
 	stats.requests = stats.requests + 1
 	if not HasSubscribers() then
 		return
@@ -346,7 +346,7 @@ function Context.Request(force, opts)
 	end
 	if not force and not refreshForce and not refreshForm then
 		local ufPeek = IsUfPeek()
-		if FingerprintsEqual(ContextFingerprint(ufPeek), lastContextFp) then
+		if ContextFingerprint(ufPeek) == lastContextFp then
 			stats.skippedFp = stats.skippedFp + 1
 			return
 		end
@@ -371,7 +371,7 @@ function Context.RequestMouseover()
 		return
 	end
 	local fp = ContextFingerprint(false)
-	if FingerprintsEqual(fp, lastContextFp) then
+	if fp == lastContextFp then
 		stats.skippedFp = stats.skippedFp + 1
 		return
 	end
@@ -425,31 +425,45 @@ function Context.ResetStats()
 	end
 end
 
+local function StopPoll()
+	if pollTimer then
+		local timer = pollTimer
+		pollTimer, pollTimerCallback = nil, nil
+		timer:Cancel()
+	end
+	if poller then
+		poller:Hide()
+	end
+end
+
+local function SampleUfPeek()
+	if not HasSubscribers() then
+		StopPoll()
+		return
+	end
+	local peek = IsUfPeek()
+	if peek ~= lastUfPeek then
+		Context.Request()
+	elseif not peek then
+		StopPoll()
+		local mo = UnitExists and UnitExists("mouseover")
+		if not mo then
+			Context.RequestMouseover()
+		end
+	end
+end
+
 local function EnsurePoller()
 	if poller then
 		return poller
 	end
 	poller = CreateFrame("Frame")
 	poller:Hide()
-	poller:SetScript("OnUpdate", function(self, elapsed)
+	poller:SetScript("OnUpdate", function(_, elapsed)
 		pollAccum = pollAccum + elapsed
-		if pollAccum < POLL_INTERVAL then
-			return
-		end
-		pollAccum = 0
-		if not HasSubscribers() then
-			self:Hide()
-			return
-		end
-		local peek = IsUfPeek()
-		if peek ~= lastUfPeek then
-			Context.Request()
-		elseif not peek then
-			self:Hide()
-			local mo = UnitExists and UnitExists("mouseover")
-			if not mo then
-				Context.RequestMouseover()
-			end
+		if pollAccum >= POLL_INTERVAL then
+			pollAccum = 0
+			SampleUfPeek()
 		end
 	end)
 	return poller
@@ -457,6 +471,19 @@ end
 
 local function ArmPoll()
 	if not HasSubscribers() then
+		return
+	end
+	if type(newPollTimer) == "function" then
+		StopPoll()
+		local function Sample()
+			if pollTimerCallback ~= Sample then return end
+			-- Reset from this deadline, as the frame accumulator does. A
+			-- failed sample still leaves the next recovery attempt armed.
+			pollTimer = newPollTimer(POLL_INTERVAL, Sample)
+			SampleUfPeek()
+		end
+		pollTimerCallback = Sample
+		pollTimer = newPollTimer(POLL_INTERVAL, Sample)
 		return
 	end
 	pollAccum = 0
@@ -565,9 +592,7 @@ function Context.DisarmEvents()
 	mouseoverAt = nil
 	mouseoverStartedAt = nil
 	refreshForce, refreshMouseoverOnly, refreshForm = false, false, false
-	if poller then
-		poller:Hide()
-	end
+	StopPoll()
 	if Flux.Modifier and Flux.Modifier.Unregister then
 		Flux.Modifier.Unregister("Flux.Context")
 	end

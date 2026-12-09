@@ -892,6 +892,30 @@ local BUTTONS_TO_IGNORE = {
 local FluxHiddenParent = CreateFrame("Frame", "FluxHiddenParent", UIParent)
 FluxHiddenParent:Hide()
 
+local stockMicroMenuPresentation
+local DIM_STOCK_MICRO_MENU = [[
+    local target = self:GetFrameRef("target")
+    if target then target:SetAlpha(0) end
+]]
+
+local function DimForeverMicroMenuContainer(container)
+    if container.IsForbidden and container:IsForbidden() then return end
+    local restricted = Flux and Flux.Restricted
+    if not (restricted and restricted.PagingWorks and restricted.ExecutePaging and restricted.PagingWorks()) then return end
+    if container.GetAlpha then
+        local ok, alpha = pcall(container.GetAlpha, container)
+        if ok and not (issecretvalue and issecretvalue(alpha)) and alpha == 0 then return end
+    end
+    if not stockMicroMenuPresentation then
+        local handler = CreateFrame("Frame", nil, UIParent, "SecureHandlerBaseTemplate")
+        if not (handler and handler.SetFrameRef and handler.Execute) then return end
+        stockMicroMenuPresentation = handler
+    end
+    if pcall(stockMicroMenuPresentation.SetFrameRef, stockMicroMenuPresentation, "target", container) then
+        restricted.ExecutePaging(stockMicroMenuPresentation, DIM_STOCK_MICRO_MENU)
+    end
+end
+
 local function DisableBlizzardLayout()
     -- Taint Guard: Do not touch UI frames during combat
     if InCombatLockdown() then 
@@ -942,9 +966,16 @@ local function DisableBlizzardLayout()
     end
     
     if MicroMenuContainer then
-        MicroMenuContainer:UnregisterAllEvents()
-        if not InCombatLockdown() and MicroMenuContainer.SetAlpha then
-            MicroMenuContainer:SetAlpha(0)
+        local client = Flux and Flux.Client
+        if client and (client.isForever or client.isCamelot) then
+            -- Forever anchors the main action bar to this native container.
+            -- Keep its layout events and mute only its presentation.
+            DimForeverMicroMenuContainer(MicroMenuContainer)
+        else
+            MicroMenuContainer:UnregisterAllEvents()
+            if not InCombatLockdown() and MicroMenuContainer.SetAlpha then
+                MicroMenuContainer:SetAlpha(0)
+            end
         end
     end
 end

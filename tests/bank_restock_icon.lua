@@ -93,7 +93,7 @@ for _, family in ipairs({ "retail", "forever", "era", "anniversary", "classic" }
     env.FluxBankRestock.RunManual = function() ordinaryCalls = ordinaryCalls + 1; return true end
     env.Flux.RestockPolicy = {
         Text = {materialQuantity = "%s × %d", bankReceiptPending = "%s  •  %d waiting for bags"},
-        CreateActions = function() end,
+        CreateActions = function() error("bank must not create the removed Plans menu") end,
         Subscribe = function(_, callback) callbacks.queue = callback end,
         GetAcquisitionRequirements = function(surface) assert(surface == "bank"); return queued end,
         AcquireRequirement = function(surface, row)

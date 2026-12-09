@@ -89,6 +89,42 @@ local function EligibilityOwnersMatch()
         and Persist.NormalizePotion == refNormalize
 end
 
+local function HybridPotionClassification(kind, itemID)
+    if kind ~= "healPotion" and kind ~= "manaPotion" then return nil end
+    local classifier = _G.FluxConsumableClassify
+    local cls = classifier and classifier.Classify and classifier.Classify(itemID)
+    if classifier and classifier.IsHybridRestorePotion and classifier.IsHybridRestorePotion(cls) then
+        return cls
+    end
+end
+
+local function ExcludeHybridRef(refs, kind, ref)
+    local cls = HybridPotionClassification(kind, ref.itemID)
+    if not cls then return false end
+    local tiers = _G.FluxRestockTiers
+    if tiers and tiers.DiscardSavedHybridPotionTier then
+        refs[kind] = nil
+        tiers.DiscardSavedHybridPotionTier(kind, ref, cls)
+    end
+    return true
+end
+
+function Persist.ExcludeHybridPotionRef(kind, itemID)
+    if kind ~= "healPotion" and kind ~= "manaPotion" then return false end
+    local refs = EnsureRoot().refs
+    local ref = refs[kind]
+    if type(ref) ~= "table" or not tonumber(ref.itemID)
+        or (itemID and tonumber(ref.itemID) ~= itemID) then
+        return false
+    end
+    return ExcludeHybridRef(refs, kind, ref)
+end
+
+function Persist.OnItemDataLoaded(itemID)
+    Persist.ExcludeHybridPotionRef("healPotion", itemID)
+    Persist.ExcludeHybridPotionRef("manaPotion", itemID)
+end
+
 local function ReadRef(kind, approval)
     if not Best.IsValidKind(kind) then
         return nil
@@ -98,6 +134,7 @@ local function ReadRef(kind, approval)
     if type(ref) ~= "table" or not tonumber(ref.itemID) then
         return nil
     end
+    if ExcludeHybridRef(refs, kind, ref) then return nil end
     -- Scrub legacy/bad writes: conjured IDs must never live in refs.
     if ref.isConjured then
         refs[kind] = nil
@@ -142,6 +179,7 @@ local function UpdateRef(kind, candidate, approval)
     if not itemID then
         return false
     end
+    if HybridPotionClassification(kind, itemID) then return false end
     local Score = Best.Score
     -- Vendor discoveries are not owned yet; IsUsableItem often lies for those IDs.
     if Score and Score.IsExcludedFromBest and Score.IsExcludedFromBest(itemID) then return false end

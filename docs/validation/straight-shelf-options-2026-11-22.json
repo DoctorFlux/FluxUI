@@ -1,0 +1,272 @@
+{
+  "change": "BUTTON-SHAPES-STRAIGHT-SHELF-OPTIONS-20261122",
+  "captured_utc": "2026-11-22T22:37:26.728531+00:00",
+  "checkout": "Existing Retail addon checkout on main",
+  "main": "920d0d8c4fb203673190bf532b38d744084f2534",
+  "checkpoint": {
+    "path": "C:/Users/mario/.codex/visualizations/2026/11/22/01a20455-9121-7241-8cc9-f80e38d0b7d5/straight-shelf-options-before-20261122T222302Z/checkpoint.json",
+    "source_files": 3493,
+    "source_sha256": "34f6d6ec9c82a62c97d999f709496321c11e0ff3dec697f302cb48594914be02",
+    "history_sha256": "818ad0669adece22f1969e930114ed6e807210ac85c8c9d237d4199ec5878029",
+    "verified_archive_and_history": true,
+    "settings_metadata_counts": {
+      "_retail_": 6,
+      "_forever_": 8,
+      "_classic_era_": 13,
+      "_anniversary_": 34,
+      "_classic_": 5
+    },
+    "retail_settings_metadata_matches": 6,
+    "settings_contents_copied": false
+  },
+  "runtime_sources": {
+    "AddonOptions/FluxOptionsActionBars_Bar.lua": {
+      "before_sha256": "1f041ab00b76e8e6fefb46fdd41d2d8cc57adabb3b871de7644a0d91383f2863",
+      "candidate_sha256": "95344908b2aa6c15572cc3faac6447fd34fb6fc605290fcbbe7f162a3dcecae7"
+    },
+    "AddonOptions/FluxOptionsRender.lua": {
+      "before_sha256": "36a5d6b3797200fa0e588b142c4d298d3efb4db563d008d60ce36d5988311c45",
+      "candidate_sha256": "4d229e9273d6c8446ce3102af7bfaf1a95085b366cc020097b04fd1b4d5d15b8"
+    },
+    "Bars/BadgeHost.lua": {
+      "before_sha256": "9718058687755bd4f82521a6edd4cbc97bd8cfb0254974f2f1a4b083592eb9c0",
+      "candidate_sha256": "00b975b8b2ca84c7af8ef98a93d43c43b35bcdf7648f34bc488437e5a05393d5"
+    },
+    "Bars/Blizzard.lua": {
+      "before_sha256": "74c209f15618bb22457a7b0e65f9ebadabc17e205033ab50c0e04d457f8321d5",
+      "candidate_sha256": "33ead6858d40284571b22f905bb652630d66394c4132a7588c2100a6d616c104"
+    },
+    "Bars/Hosts.lua": {
+      "before_sha256": "34d19546e40f24f35b164bdb8003a06493d1f9f451763249f77932a14b9b29fd",
+      "candidate_sha256": "99f2fbc9db7eccd6f59716e27ddf548e4cfe68943282ec62e9bf62c95c36ac51"
+    },
+    "Bars/Layout.lua": {
+      "before_sha256": "b42c642176cba151571450f46fd707fce1bb4471fb59ac42fa259c61a01f53f9",
+      "candidate_sha256": "184578c400949c85a2d5c37a838b0949218cb84a34dce11bd155b2b59604c5a4"
+    },
+    "Bars/Paint.lua": {
+      "before_sha256": "b5fe2f9b5f3a0a754e0ef874de552d4bff794d9ab6e1728c23a6bd616e429e76",
+      "candidate_sha256": "0a34626f79e441a6b9751296491d33a6267b373531b8629119a9cb2c7a99c1f3"
+    },
+    "Bars/Strip.lua": {
+      "before_sha256": "e2b24920c3debffd55a2062dab6c8d6fb9300a31448a0a0c5ace43f69a35233f",
+      "candidate_sha256": "76155fa8915323c7f278b50d8d19adf25875c17b1bd6bc87b382d9524356ac73"
+    },
+    "Bars/Watch.lua": {
+      "before_sha256": "29724980f53807d7146062c13046510083546f27ed7639a25cdd21cb4c6f97fd",
+      "candidate_sha256": "fab99979408c838ad5d0160428ea06c8adb3741f82fad73ac28390ee59bf8123"
+    },
+    "Core/Theme.lua": {
+      "before_sha256": "3351f37b173b27b934ee8a542245c9616d1ab798cd34f65a84f70b24e6adaa69",
+      "candidate_sha256": "898df2ced6e0cec110995d48de83d852a6fc5a4314f6302bdb49bc9bc627528f"
+    },
+    "Core/ButtonFX/Charges.lua": {
+      "before_sha256": "c74e67ca35e1a0684eb9ec57476be5536c94e442c606f59ee6715d86c930f62d",
+      "candidate_sha256": "a8ae3ec9d526c0bba116b24af5a6df9f2b320667c5fe20ea8b38565d1f11fdee"
+    },
+    "ExtraButtonSystem/Engine/Badge.lua": {
+      "before_sha256": "89e0d7a3d4eb5e8fcf15458650b655736bbc97e1c75f5a8213626b1d28edc10b",
+      "candidate_sha256": "12c2385d14ae0b7aa42859a2693e4117cd4ab42ef116b9764e2ad3162e0f704a"
+    },
+    "ExtraButtonSystem/Engine/Paint.lua": {
+      "before_sha256": "48e2fcab365e18694c9493fad8c1fd8822f58c46f070dee0188fdcdd13035336",
+      "candidate_sha256": "b5b064fa10d0215e66d64569155c44b5d6e8f0370cd615ce2b6016fac05d4810"
+    },
+    "ExtraButtonSystem/Engine/Util.lua": {
+      "before_sha256": "4fbd956bf4bd62389a7cc737f4ebc1aa726f9f17d3de9326bab15ccaa2492f50",
+      "candidate_sha256": "bb8f3ea3fc7c68b059454a45ab4286e4e9576f3529092c5d1c1abfb370281a11"
+    }
+  },
+  "fixture_sources": {
+    "tests/options_navigation.lua": {
+      "before_sha256": "e6fd9fa03eb7060976586a20dbe74641fc36a4f0c530c6b75cab2c9224399675",
+      "candidate_sha256": "49a7c1ac35186488d4aa17daa601d58ba82ca66bd1cab27e0a25931cb910fa99"
+    },
+    "tests/options_rework.lua": {
+      "before_sha256": "1dc26ce3d49c2a5155c5c9a7be1e27095cfcbefb548f85513ec4cd1a0694169a",
+      "candidate_sha256": "15b45b1eb355043dc4f14fc210cc01dae6842d864669845d771eb43eaad261a2"
+    },
+    "tests/bars_hotkey_range.lua": {
+      "before_sha256": "725d5986bc8b2dc744017370125883d9612938f3eac201d0c219861d244f9cf7",
+      "candidate_sha256": "04457a609bdf9eb9d27060bcea6ed9d58ef6308a258fe3b53196d0ff63e710eb"
+    },
+    "tests/block_theme.lua": {
+      "before_sha256": "4b9d23d714227348699011e32d72ebba8fb339acd2e04acf2461688b3aeaa446",
+      "candidate_sha256": "e0f5e6a67f29b0ff68ba640f127414b8af2f711aae1db3eec02f9c4990674625"
+    },
+    "tests/button_shapes_straight_shelf_badges.lua": {
+      "before_sha256": "8438059f5aa87c7f45dcc930a0535b81847df871609e6ba151abd1935a5a49ca",
+      "candidate_sha256": "9c6b045a675994eea88f08397e582d1c0d7234b6568460f6165d8912de581c2f"
+    },
+    "tests/button_shapes_straight_shelf_live_layout.lua": {
+      "before_sha256": "29ba45f0f2c01ae59926408f9d259b26e98fee465c553f3baa86e1c050230ef0",
+      "candidate_sha256": "1f044a9222ebf814968396cd930ae21f1d282924df18175c141e0e47fba4b454"
+    },
+    "tests/straight_shelf_chrome.lua": {
+      "before_sha256": "7c3452e71ca24d6550471123cd8cefd5f5d8d2d1542f8adc7064a918ca1d5fcd",
+      "candidate_sha256": "234330e18365cbac6dbc423cf5355a17d8d9d2f81b2c415fbc2731e816df7ec2"
+    },
+    "tests/straight_shelf_cooldowns.lua": {
+      "before_sha256": "3b378e6609d90dccf3c69aa2ef5de08307085c4d800d7939f6d97f6f430ccc87",
+      "candidate_sha256": "6141b29124d8622af255c4280ea2cbb4cd6a6317ece50c89ec81a8c9dbd1cceb"
+    },
+    "tests/straight_shelf_icon_autocast.lua": {
+      "before_sha256": null,
+      "candidate_sha256": "7375e777b18b6032acd430589859f6d42091e8bc43bd3ae69cbd076c859c27cd"
+    }
+  },
+  "protected": {
+    "byte_for_byte_source_matches": 47,
+    "new_saved_variable_roots": false,
+    "existing_installations_updated": [
+      "Retail"
+    ],
+    "saved_variables_or_binding_cache_files_written": false
+  },
+  "settings": {
+    "location": "Action Bars > Bars > Straight shelf",
+    "scope": "Existing account-wide or character-specific Action Bars settings",
+    "default": "Regular",
+    "controls": [
+      "Style",
+      "Column width",
+      "Column height",
+      "Mini height",
+      "Badge size",
+      "Column spacing",
+      "Icon crop",
+      "Seam opacity",
+      "Cooldown size",
+      "Button text size",
+      "Reset Straight shelf settings"
+    ],
+    "shared_mini_placement": true,
+    "pointer_drag_update": "Commit on slider release"
+  },
+  "desktop": {
+    "version": "Lua 5.4.6",
+    "run_each": "lua tests/<name>.lua",
+    "focused_passed": 47,
+    "focused_passed_suites": {
+      "layout": [
+        "button_shapes_straight_shelf_live_layout",
+        "bars_strip_layout_work",
+        "strip_drag_button_chrome",
+        "strip_grid_packing",
+        "strip_panel_settle",
+        "strip_drag_hover_edges",
+        "rapid_strip_drops",
+        "strip_border_spacing",
+        "border_strip_envelope",
+        "border_strip_poses",
+        "border_cap_junctions"
+      ],
+      "options": [
+        "options_navigation",
+        "options_rework",
+        "mouseover_native"
+      ],
+      "routes": [
+        "button_shapes_straight_shelf",
+        "bars_contract_regression",
+        "bars_modifier_matrix",
+        "bars_modifier_visuals",
+        "bars_native_click_route",
+        "bars_explicit_modifier_keys",
+        "bars_hotkey_range",
+        "bars_refresh_regression",
+        "bars_startup_retry",
+        "binding_hover_modifier_routes",
+        "default_flux_grid_bindings",
+        "possession_layout"
+      ],
+      "layers": [
+        "button_shapes_straight_shelf_badges",
+        "straight_shelf_chrome",
+        "straight_shelf_icon_autocast",
+        "button_shapes_straight_shelf_fx",
+        "assisted_highlight_work",
+        "badge_page_owners",
+        "badge_cooldown_secrets",
+        "block_theme",
+        "ebs_glow_startup",
+        "ebs_proc_refresh",
+        "forever_sao_badge_preparation",
+        "forever_sao_face_paging",
+        "forever_sao_glow",
+        "forever_sao_combat_signal",
+        "forever_sao_auracontainer",
+        "forever_badge_combat_row_swap",
+        "buttonfx_paint_recovery",
+        "utility_modifier_vfx",
+        "cast_slot_pass_lifecycle",
+        "trinket_squeeze_geometry_work",
+        "straight_shelf_cooldowns"
+      ]
+    },
+    "focused_checks": {
+      "options_navigation": 8396,
+      "options_rework": 1358,
+      "bars_hotkey_range": 1014,
+      "button_shapes_straight_shelf_live_layout": 952,
+      "button_shapes_straight_shelf_badges": 292,
+      "straight_shelf_chrome": 135,
+      "straight_shelf_cooldowns": 81,
+      "straight_shelf_icon_autocast": 25
+    },
+    "lua_5_1_repeated": [
+      "button_shapes_straight_shelf_live_layout",
+      "button_shapes_straight_shelf_badges",
+      "straight_shelf_chrome",
+      "straight_shelf_cooldowns",
+      "straight_shelf_icon_autocast",
+      "block_theme"
+    ],
+    "lua_syntax_passes_each_version": 23,
+    "stock_scenarios_matching_checkpoint": 8,
+    "appearance_only_strip_geometry_writes": 0,
+    "drag_replay": {
+      "cycles": 30,
+      "replay": "C:/Users/mario/.codex/visualizations/2026/11/22/01a20455-9121-7241-8cc9-f80e38d0b7d5/straight-shelf-options-before-20261122T222302Z/layout-replay/compare.lua",
+      "baseline": {
+        "SetSize": 420,
+        "SetScale": 0,
+        "ClearAllPoints": 540,
+        "SetPoint": 540,
+        "secure_mapping_writes": 5940,
+        "layout_settlements": 60
+      },
+      "candidate": {
+        "SetSize": 420,
+        "SetScale": 0,
+        "ClearAllPoints": 540,
+        "SetPoint": 540,
+        "secure_mapping_writes": 5940,
+        "layout_settlements": 60
+      }
+    }
+  },
+  "native": {
+    "source_pin": {
+      "addon": "Gethe/wow-ui-source",
+      "reference_sha": "ab5cb850a3f65e742959e379c4689353a2f4549f",
+      "build": 70961,
+      "files": [
+        "Interface/AddOns/Blizzard_ActionBar/Mainline/ActionButtonOverrides.lua",
+        "Interface/AddOns/Blizzard_ActionBar/Mainline/ActionButtonTemplate.xml",
+        "Interface/AddOns/Blizzard_ActionBar/Shared/ActionButton.lua",
+        "Interface/AddOns/Blizzard_APIDocumentationGenerated/ActionBarFrameDocumentation.lua",
+        "Interface/AddOns/Blizzard_APIDocumentationGenerated/SpellDocumentation.lua",
+        "Interface/AddOns/Blizzard_APIDocumentationGenerated/FrameAPICooldownDocumentation.lua",
+        "Interface/AddOns/Blizzard_APIDocumentationGenerated/LossOfControlDocumentation.lua"
+      ]
+    },
+    "ran": false,
+    "pending": [
+      "Retail settings and controller interaction",
+      "Retail hardware input and drag performance",
+      "Cooldown, autocast and other button-layer rendering",
+      "Combat and protected runtime behavior"
+    ]
+  }
+}

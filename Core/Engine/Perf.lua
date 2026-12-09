@@ -244,30 +244,31 @@ end
 
 function Regen.OnRegen()
 	local t0 = profilestop and profilestop() or 0
-	regenCapture = {
+	local capture = {
 		t0 = t0,
 		keys = {},
 		tick = {},
 		after0 = {},
 	}
-	regenBucket = regenCapture.tick
-	lastRegen = regenCapture
+	regenCapture = capture
+	regenBucket = capture.tick
+	lastRegen = capture
 	local after = (Flux.Timer and Flux.Timer.After) or (C_Timer and C_Timer.After)
 	if not after then
 		return
 	end
 	after(0, function()
-		if not regenCapture then
+		if regenCapture ~= capture then
 			return
 		end
-		regenCapture.tickWall = (profilestop and (profilestop() - regenCapture.t0)) or 0
-		regenBucket = regenCapture.after0
+		capture.tickWall = (profilestop and (profilestop() - capture.t0)) or 0
+		regenBucket = capture.after0
 		local t1 = profilestop and profilestop() or 0
 		after(0, function()
-			if not regenCapture then
+			if regenCapture ~= capture then
 				return
 			end
-			regenCapture.after0Wall = (profilestop and (profilestop() - t1)) or 0
+			capture.after0Wall = (profilestop and (profilestop() - t1)) or 0
 			regenBucket = nil
 		end)
 	end)
@@ -281,12 +282,13 @@ function Regen.NoteFlushKeys(keys)
 end
 
 function Regen.Begin(name)
-	if not regenBucket or not profilestop then
+	local bucket = regenBucket
+	if not bucket or not profilestop then
 		return nil
 	end
 	local t0 = profilestop()
 	return function()
-		RegenAdd(name, profilestop() - t0)
+		if regenBucket == bucket then RegenAdd(name, profilestop() - t0) end
 	end
 end
 
@@ -294,12 +296,13 @@ function Regen.Time(name, fn, ...)
 	if type(fn) ~= "function" then
 		return
 	end
-	if not regenBucket or not profilestop then
+	local bucket = regenBucket
+	if not bucket or not profilestop then
 		return fn(...)
 	end
 	local t0 = profilestop()
 	local a, b, c, d = fn(...)
-	RegenAdd(name, profilestop() - t0)
+	if regenBucket == bucket then RegenAdd(name, profilestop() - t0) end
 	return a, b, c, d
 end
 

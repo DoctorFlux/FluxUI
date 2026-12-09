@@ -1,0 +1,211 @@
+{
+  "change": "BUTTON-SHAPES-STRAIGHT-SHELF-FEEDBACK-20261122",
+  "captured_utc": "2026-11-22T22:55:14.244370+00:00",
+  "checkout": "Existing Retail _FluxUI on main",
+  "main": "920d0d8c4fb203673190bf532b38d744084f2534",
+  "reported": "Fitted buttons looked like bare icons with the border, cooldown and proc glow absent. Column layout controls were hard to find.",
+  "checkpoint": {
+    "path": "C:/Users/mario/.codex/visualizations/2026/11/22/01a20455-9121-7241-8cc9-f80e38d0b7d5/straight-shelf-feedback-before-20261122T224446Z/checkpoint.json",
+    "source_files": 3495,
+    "source_sha256": "cf138906b3708a0ac54dc69ebbd5214455703be02878b1d5c9b7608f7f8594ab",
+    "history_sha256": "a7ac8f6271f094e4a48778425680ff2f519e8ab8d3faaede36b5fa96c69310b1",
+    "verified_source_archive_and_history": true,
+    "settings_metadata_counts": {
+      "_retail_": 6,
+      "_forever_": 8,
+      "_classic_era_": 13,
+      "_anniversary_": 34,
+      "_classic_": 5
+    },
+    "retail_settings_metadata_matches": 6,
+    "settings_contents_copied": false
+  },
+  "runtime_sources": {
+    "AddonOptions/FluxOptionsActionBars.lua": {
+      "before_sha256": "0cec8a382ae97f9b5719089f7b418449bcd4f5b92dd31ae8d83b02663cce83ed",
+      "candidate_sha256": "c49d0ffa98af4cb23f9abf57d32b4c530e3751b9d98a65f305894a4653f2b9d5"
+    },
+    "AddonOptions/FluxOptionsActionBars_Bar.lua": {
+      "before_sha256": "95344908b2aa6c15572cc3faac6447fd34fb6fc605290fcbbe7f162a3dcecae7",
+      "candidate_sha256": "23381c48db46408215484f2bd575351339042311ff61791e518013e9a0fec092"
+    },
+    "AddonOptions/FluxOptionsCatalog.lua": {
+      "before_sha256": "1fb51d2beb29b556eb72869b8bb88f727f05ad012fa22d7b1ff5fcb3cafdf0e1",
+      "candidate_sha256": "70d171c97662e35259e4359d8f324043f5d2d7253a03235d11e0ee0dd0d5e2d7"
+    },
+    "Bars/Blizzard.lua": {
+      "before_sha256": "33ead6858d40284571b22f905bb652630d66394c4132a7588c2100a6d616c104",
+      "candidate_sha256": "72e15d0df66f5357e853244750abea2e47bae88d03979df821753968224ff3a9"
+    },
+    "Bars/Layout.lua": {
+      "before_sha256": "184578c400949c85a2d5c37a838b0949218cb84a34dce11bd155b2b59604c5a4",
+      "candidate_sha256": "d06463742a02a8b77d61a009e1cad186c8074d0f4befeee374d5a1b7e6a2ed7f"
+    },
+    "Bars/Strip.lua": {
+      "before_sha256": "76155fa8915323c7f278b50d8d19adf25875c17b1bd6bc87b382d9524356ac73",
+      "candidate_sha256": "dd2b0e5bbe9966a8c2aaafc36ffa70808f4ea6f53893b08593b57bdebe090063"
+    },
+    "Core/ButtonFX/Charges.lua": {
+      "before_sha256": "a8ae3ec9d526c0bba116b24af5a6df9f2b320667c5fe20ea8b38565d1f11fdee",
+      "candidate_sha256": "869a4a9cf42844a3c32928ca5386c46d522e4992842cda5662258e59a306c229"
+    },
+    "Core/ButtonFX/Glow.lua": {
+      "before_sha256": "3f4c2c78eff5fc62e126febdf5dd146440299608bfaa867aa7152eecc1605f17",
+      "candidate_sha256": "7665104bc0f9b49fa224d2eace8257f8cea79288cabc806113245dd3023f4a8d"
+    }
+  },
+  "fixture_sources": {
+    "tests/options_navigation.lua": {
+      "before_sha256": "49a7c1ac35186488d4aa17daa601d58ba82ca66bd1cab27e0a25931cb910fa99",
+      "candidate_sha256": "acfb946eb045b6a800645e93c1820d3eaccdcfbcc63fdb82e1f4252934466007"
+    },
+    "tests/options_rework.lua": {
+      "before_sha256": "15b45b1eb355043dc4f14fc210cc01dae6842d864669845d771eb43eaad261a2",
+      "candidate_sha256": "263bf1223c64142af0c6761e1f21214a456a146547696d71e976f8afb1418f71"
+    },
+    "tests/straight_shelf_chrome.lua": {
+      "before_sha256": "234330e18365cbac6dbc423cf5355a17d8d9d2f81b2c415fbc2731e816df7ec2",
+      "candidate_sha256": "123989dd4489fba52eece368a6c315d2e82bdba39ee02844cbf07e4ac5a9028f"
+    },
+    "tests/straight_shelf_icon_autocast.lua": {
+      "before_sha256": "7375e777b18b6032acd430589859f6d42091e8bc43bd3ae69cbd076c859c27cd",
+      "candidate_sha256": "a6251aa87f05eb9fc68b04a6d426e802ac5d2cddce942d1bf13b60a0ca8af2cd"
+    },
+    "tests/button_shapes_straight_shelf_live_layout.lua": {
+      "before_sha256": "1f044a9222ebf814968396cd930ae21f1d282924df18175c141e0e47fba4b454",
+      "candidate_sha256": "e53ae6e7a3fa3cb0ac828bc582433fad0ca19cce6bead8c6c75b75b07ceefe0f"
+    },
+    "tests/straight_shelf_cooldowns.lua": {
+      "before_sha256": "6141b29124d8622af255c4280ea2cbb4cd6a6317ece50c89ec81a8c9dbd1cceb",
+      "candidate_sha256": "a97d8144ca118c0025cc137e5830b59361e97661495a25b33fd250af93ae3158"
+    },
+    "tests/button_shapes_straight_shelf_fx.lua": {
+      "before_sha256": "826e06403700da845a704f20b5cfeb25b94b03fc8c19252adfa6a7bad5bccf43",
+      "candidate_sha256": "b683d958714d80ed76152ecf009fb0d1256c9e3a63a950ce7d70c8e83a251197"
+    }
+  },
+  "protected_matches": 47,
+  "bindings_or_saved_variables_files_written": false,
+  "columns": {
+    "navigation": "Action Bars > Columns; Bars also links directly to Columns",
+    "selection": "19 original logical columns",
+    "individual_overrides": [
+      "Width",
+      "Mini height",
+      "Mini position"
+    ],
+    "uses_existing_action_bars_scope": true,
+    "regular_remains_default": true
+  },
+  "desktop": {
+    "lua": "5.4.6",
+    "run_each": "lua tests/<name>.lua",
+    "focused_passed": 47,
+    "suites": {
+      "layout": [
+        "button_shapes_straight_shelf_live_layout",
+        "bars_strip_layout_work",
+        "strip_drag_button_chrome",
+        "strip_grid_packing",
+        "strip_panel_settle",
+        "strip_drag_hover_edges",
+        "rapid_strip_drops",
+        "strip_border_spacing",
+        "border_strip_envelope",
+        "border_strip_poses",
+        "border_cap_junctions"
+      ],
+      "options": [
+        "options_navigation",
+        "options_rework",
+        "mouseover_native"
+      ],
+      "routes": [
+        "button_shapes_straight_shelf",
+        "bars_contract_regression",
+        "bars_modifier_matrix",
+        "bars_modifier_visuals",
+        "bars_native_click_route",
+        "bars_explicit_modifier_keys",
+        "bars_hotkey_range",
+        "bars_refresh_regression",
+        "bars_startup_retry",
+        "binding_hover_modifier_routes",
+        "default_flux_grid_bindings",
+        "possession_layout"
+      ],
+      "layers": [
+        "button_shapes_straight_shelf_badges",
+        "straight_shelf_chrome",
+        "straight_shelf_icon_autocast",
+        "button_shapes_straight_shelf_fx",
+        "assisted_highlight_work",
+        "badge_page_owners",
+        "badge_cooldown_secrets",
+        "block_theme",
+        "ebs_glow_startup",
+        "ebs_proc_refresh",
+        "forever_sao_badge_preparation",
+        "forever_sao_face_paging",
+        "forever_sao_glow",
+        "forever_sao_combat_signal",
+        "forever_sao_auracontainer",
+        "forever_badge_combat_row_swap",
+        "buttonfx_paint_recovery",
+        "utility_modifier_vfx",
+        "cast_slot_pass_lifecycle",
+        "trinket_squeeze_geometry_work",
+        "straight_shelf_cooldowns"
+      ]
+    },
+    "important_assertions": {
+      "button_shapes_straight_shelf_live_layout": 1038,
+      "options_navigation": 8566,
+      "options_rework": 1393,
+      "straight_shelf_chrome": 174,
+      "straight_shelf_cooldowns": 87,
+      "button_shapes_straight_shelf_fx": 71,
+      "straight_shelf_icon_autocast": 25
+    },
+    "lua_5_1_replayed": [
+      "straight_shelf_chrome",
+      "straight_shelf_icon_autocast",
+      "button_shapes_straight_shelf_live_layout",
+      "straight_shelf_cooldowns",
+      "button_shapes_straight_shelf_fx"
+    ],
+    "lua_syntax_files_each_version": 15,
+    "stock_scenarios_matching_checkpoint": 8,
+    "matched_held_cursor_round_trips": {
+      "cycles": 30,
+      "baseline": {
+        "SetSize": 420,
+        "SetScale": 0,
+        "ClearAllPoints": 540,
+        "SetPoint": 540,
+        "secure_mapping_writes": 5940,
+        "layout_settlements": 60
+      },
+      "candidate": {
+        "SetSize": 420,
+        "SetScale": 0,
+        "ClearAllPoints": 540,
+        "SetPoint": 540,
+        "secure_mapping_writes": 5940,
+        "layout_settlements": 60
+      },
+      "replay": "C:/Users/mario/.codex/visualizations/2026/11/22/01a20455-9121-7241-8cc9-f80e38d0b7d5/straight-shelf-feedback-before-20261122T224446Z/layout-replay/compare.lua"
+    }
+  },
+  "native": {
+    "retail_build": "12.1.5.70961",
+    "source_reference": "Gethe/wow-ui-source@ab5cb850a3f65e742959e379c4689353a2f4549f",
+    "reloaded": false,
+    "standalone_native_probes_run": false,
+    "pending": [
+      "Client pixels and proc/cooldown animation",
+      "Combat taint and actual hardware input",
+      "Controller focus and activation"
+    ]
+  }
+}

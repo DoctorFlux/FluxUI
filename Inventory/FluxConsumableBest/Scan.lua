@@ -218,6 +218,38 @@ local function PublishedUnchanged(states)
     return true
 end
 
+local function PublicSavedTable(value)
+    return type(value) == "table" and not (issecretvalue and issecretvalue(value))
+        and not (issecrettable and issecrettable(value))
+        and (not canaccesstable or canaccesstable(value)) and getmetatable(value) == nil
+end
+
+local function SavedRefs()
+    local character = rawget(_G, "_FluxUI_CharSavedVars")
+    local db = PublicSavedTable(character) and rawget(character, "ConsumableBest")
+    local refs = PublicSavedTable(db) and rawget(db, "refs")
+    if PublicSavedTable(refs) then return refs end
+end
+
+local function SnapshotSavedRefs(refs)
+    if not refs then return end
+    local states = {}
+    if VisitPublishedState(refs, 1, states, {}) then return states end
+end
+
+local function UnchangedPendingDemand(previous)
+    local query = type(ns) == "table" and rawget(ns, "GetOwnedConsumablePendingDemand")
+    if type(query) ~= "function" then return end
+    local refs = SavedRefs()
+    local snapshot = previous.savedRefs
+    if refs and snapshot and snapshot[1].owner == refs and PublishedUnchanged(snapshot) then
+        return query()
+    end
+    -- The ordinary reference checks can restore a reset reference or normalize
+    -- a saved record even when all public runtime rows match.
+    previous.savedRefs = SnapshotSavedRefs(refs)
+end
+
 local function RememberCount(itemID, count)
     if recordingCounts then recordingCounts[itemID] = count end
     return count
@@ -708,9 +740,13 @@ function Scan.Recompute(opts)
                 previous.generation = Best._generation
                 previous.revision = readClassify.GetInvalidationRevision()
                 stableScan = previous
-                if Best._notifyListeners then Best._notifyListeners() end
+                local pendingDemand = UnchangedPendingDemand(previous)
+                if pendingDemand == nil and Best._notifyListeners then Best._notifyListeners() end
                 if Best.RequestRecompute then
-                    Best.RequestRecompute({ reason = "classifyPending", delay = 0.4 })
+                    Best.RequestRecompute({
+                        reason = pendingDemand == true and "classifyPendingRead" or "classifyPending",
+                        delay = 0.4,
+                    })
                 end
                 return true
             end
@@ -1176,6 +1212,7 @@ function Scan.Recompute(opts)
             ladders = Best._ladders, scanLists = Best._scanLists,
             combo = Best._laddersComboWater,
             published = PublishedState(Best._runtime, Best._ladders, Best._laddersComboWater),
+            savedRefs = SnapshotSavedRefs(SavedRefs()),
             counts = countsThisPulse, kinds = kindsThisPulse, blocked = blockedThisPulse,
             refs = refsThisPulse,
         }

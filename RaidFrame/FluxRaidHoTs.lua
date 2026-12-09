@@ -82,7 +82,14 @@ function H.Learn()
     if not Enabled() or Locked() then return false end
     for spellID in pairs(Families) do
         local description = Read(C_Spell.GetSpellDescription, spellID)
-        learned[spellID] = ParseDescription(description)
+        local previous = learned[spellID]
+        -- Read fresh native descriptions after combat. Only a matching public
+        -- description can reuse a successful parse.
+        if not previous or not Plain(description, "string") or previous.description ~= description then
+            local metadata = ParseDescription(description)
+            if metadata then metadata.description = description end
+            learned[spellID] = metadata
+        end
     end
     return next(learned) ~= nil
 end
@@ -94,7 +101,7 @@ local function UnitIdentity(unit)
     return guid
 end
 
-local function Name(unit)
+local function Name(unit, qualified)
     local name, realm
     if UnitFullName then
         local ok, n, r = pcall(UnitFullName, unit)
@@ -103,6 +110,7 @@ local function Name(unit)
         name = Read(UnitName, unit)
     end
     if not Plain(name, "string") or name == "" then return nil end
+    if not qualified then return name end
     if not Plain(realm, "string") or realm == "" then realm = nil end
     return name, realm and (name .. "-" .. realm):gsub("%s", "") or name
 end
@@ -110,9 +118,11 @@ end
 local function TargetIdentity(target)
     if not Plain(target, "string") or target == "" then return nil end
     local wanted, found = target:gsub("%s", ""), nil
+    -- Full names always contain a realm separator after whitespace is removed.
+    local qualified = wanted:find("-", 1, true) ~= nil
     for frame in pairs(frames) do
         local unit = frame.displayedUnit or frame.unit
-        local short, full = Name(unit)
+        local short, full = Name(unit, qualified)
         if short and (wanted == short or wanted == full) then
             local guid = UnitIdentity(unit)
             if guid then
@@ -144,7 +154,9 @@ end
 local function Purge(now)
     for cast, record in pairs(pending) do if record.expires <= now then pending[cast] = nil end end
     for guid, effects in pairs(active) do
-        Remaining(effects, now)
+        for family, effect in pairs(effects) do
+            if effect.expires - now <= 0 then effects[family] = nil end
+        end
         if not next(effects) then active[guid] = nil end
     end
 end

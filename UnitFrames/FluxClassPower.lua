@@ -714,7 +714,13 @@ function ns.ClassPower.Initialize(parentFrame)
         eventFrame:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
         eventFrame:RegisterEvent("PLAYER_TALENT_UPDATE")
         eventFrame:RegisterEvent("UNIT_DISPLAYPOWER")
-        eventFrame:RegisterEvent("UNIT_POWER_UPDATE")
+        local ok, registered
+        if eventFrame.RegisterUnitEvent then
+            ok, registered = pcall(eventFrame.RegisterUnitEvent, eventFrame, "UNIT_POWER_UPDATE", "player")
+        end
+        if not ok or registered ~= true then
+            eventFrame:RegisterEvent("UNIT_POWER_UPDATE")
+        end
         eventFrame:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
         eventFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
         eventFrame:RegisterEvent("PLAYER_TOTEM_UPDATE")
@@ -723,6 +729,7 @@ function ns.ClassPower.Initialize(parentFrame)
         pcall(eventFrame.RegisterEvent, eventFrame, "UNIT_EXITED_VEHICLE")
 
         eventFrame:SetScript("OnEvent", function(self, event, ...)
+            if event == "UNIT_POWER_UPDATE" and (...) ~= "player" then return end
             if event == "PLAYER_SPECIALIZATION_CHANGED" then
                 local events = ns.Flux and ns.Flux.Events
                 if events and events.IsPlayerUnitEvent and not events.IsPlayerUnitEvent(...) then return end
@@ -731,13 +738,6 @@ function ns.ClassPower.Initialize(parentFrame)
             if not liveParent then
                 return
             end
-            if event == "UNIT_POWER_UPDATE" then
-                local unit = ...
-                if unit ~= "player" then
-                    return
-                end
-            end
-
             if event == "PLAYER_ENTERING_WORLD" or event == "PLAYER_SPECIALIZATION_CHANGED"
                 or event == "PLAYER_TALENT_UPDATE" or event == "UNIT_DISPLAYPOWER"
                 or event == "UPDATE_SHAPESHIFT_FORM" or event == "UNIT_EXITED_VEHICLE"

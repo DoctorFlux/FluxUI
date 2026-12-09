@@ -203,7 +203,7 @@ for _, gamepad in ipairs({false, true}) do
     check(counts.addonPick == 0 and s.typeCalls == 0 and s.sessionCalls == 0, "startup never applies native types or segment defaults")
     local function availableTypes()
         local available = {}
-        for _, group in ipairs(lib.GetPickerGroups("bottom", 1)) do
+        for _, group in ipairs(meter:GetNativeTypeChoices("bottom", 1)) do
             for _, item in ipairs(group.items or {}) do
                 if item.nativeType ~= nil then available[item.nativeType] = true end
             end
@@ -215,7 +215,7 @@ for _, gamepad in ipairs({false, true}) do
     local layoutText = read(layoutSource)
     local first = assert(layoutText:find("    function f:RefreshPicker()", 1, true))
     local last = assert(layoutText:find("\n    function f:", first + 1, true))
-    local refresh = assert(load("local f={}\n" .. layoutText:sub(first, last - 1) .. "\nreturn f.RefreshPicker", "@actual cached native picker", "t", e))()
+    local refresh = assert(load("local f={}\n" .. layoutText:sub(first, last - 1) .. "\nreturn f.RefreshPicker", "@actual layout type picker", "t", e))()
     local child = e.CreateFrame("Frame")
     refresh({pickerChild = child, selectedRow = "bottom", selectedIndex = 1, Refresh = function() end})
     local direct
@@ -225,8 +225,19 @@ for _, gamepad in ipairs({false, true}) do
     local status = meter:GetLayoutStatus()
     check(s.windows[2].meterType == 2 and lib.GetWorkingLayout().bottomSlots[1].damageMeterType == 6,
         "editor records requested Dispels and preserves the native Healing window")
-    check(status.configurationRequired and status.setupPanes == 1 and status.missingTypes[1] == 6
+    check(status.configurationRequired and status.setupPanes == 0 and status.missingTypes[1] == 6
         and status.sessionChoices[2].damageMeterType == 2, "mismatched pane reports its requested and actual types")
+    local labelsBegin = assert(layoutText:find("local function BlizzardTypeName(", 1, true))
+    local labelsEnd = assert(layoutText:find("local function BlizzardTypeIcon(", labelsBegin, true))
+    local previewBegin = assert(layoutText:find("local function NativePaneDisplay(", 1, true))
+    local previewEnd = assert(layoutText:find("function FluxMeterLayout.GetPickerGroups(", previewBegin, true))
+    local previewLabel = assert(load(layoutText:sub(labelsBegin, labelsEnd - 1)
+        .. layoutText:sub(previewBegin, previewEnd - 1) .. "return PreviewSlotLabel", "@meter preview labels", "t", e))()
+    local active = lib.GetWorkingLayout()
+    check(previewLabel(active, "bottom", 1, active.bottomSlots[1]) == "Dispels\nLive: Healing",
+        "preview identifies the native view still displayed on an unmatched pane")
+    check(meter:GetPaneDisplay(active.id, "bottom", 1, 5) == nil,
+        "an uncommitted type edit does not inherit stale live preview status")
     lib.SaveWorkingOverActive()
     check(e._FluxUI_CharSavedVars.fluxWindowBlizzardMeterLayouts[1].bottomSlots[1].damageMeterType == 6, "existing Save persists requested meter type")
     for _, kind in ipairs({"type", "session", "settings"}) do
@@ -244,6 +255,18 @@ for _, gamepad in ipairs({false, true}) do
     local cache = caches[target.DamageMeterTypeDropdown]
     caches[target.DamageMeterTypeDropdown] = nil
     check(not availableTypes()[5], "missing native cache is not regenerated")
+    refresh({pickerChild = child, selectedRow = "bottom", selectedIndex = 1, Refresh = function() end})
+    local fallbackChoice
+    for _, row in ipairs(child._rows) do
+        if row:IsShown() and row.label.text == "Interrupts" then fallbackChoice = row end
+    end
+    check(fallbackChoice and fallbackChoice.scripts.OnClick and not caches[target.DamageMeterTypeDropdown],
+        "the real editor can request a type even when Blizzard's menu cache is absent")
+    fallbackChoice.scripts.OnClick(fallbackChoice, "LeftButton"); s.drain()
+    check(lib.GetWorkingLayout().bottomSlots[1].damageMeterType == 5 and target.meterType == 2
+        and s.typeCalls == 0 and not caches[target.DamageMeterTypeDropdown],
+        "cache-independent type selection changes the Flux layout while preserving the native view")
+    lib.SelectNativeType("bottom", 1, 6); s.drain()
     caches[target.DamageMeterTypeDropdown] = cache
     local security = e.issecurevariable
     e.issecurevariable = nil
@@ -268,24 +291,65 @@ for _, gamepad in ipairs({false, true}) do
 
     lib.ApplyBuiltin(3)
     ok, reason = lib.CommitUserLayout(); s.drain()
-    check(not ok and type(reason) == "string" and #s.windows == 2 and meter:GetLayoutStatus().configurationRequired,
-        "three-pane preset keeps the third pane request without creating a Blizzard window")
-    local setup
-    for _, frame in ipairs(s.frames) do
-        if frame.text and frame.text.text and frame:IsShown() and frame.text.text:find("settings", 1, true) then setup = frame end
+    status = meter:GetLayoutStatus()
+    check(ok and not reason and #s.windows == 2 and status.configurationRequired
+        and status.missingNativeWindows == 1 and status.setupPanes == 0,
+        "three-pane preset saves the layout and reports one missing Blizzard window")
+    local menuOK, menuReason = meter:OpenNativeMenu("top", 1, "settings")
+    check(not menuOK and menuReason:find("New Window", 1, true),
+        "requesting an absent window's settings points to Blizzard's own New Window control")
+    check(#s.windows == 2 and s.typeCalls == 2 and s.sessionCalls == 2, "compaction leaves all native settings untouched")
+    local threatFrame = e.CreateFrame("Frame", nil, s.host)
+    e.FluxThreatMeter = {IsAvailable = function() return true end, GetFrame = function() return threatFrame end,
+        Embed = function() return threatFrame end, RefreshLayout = function() end,
+        Show = function() threatFrame:Show() end, Hide = function() threatFrame:Hide() end, Cleanup = function() threatFrame:Hide() end}
+    lib.ApplyBuiltin(8); lib.CommitUserLayout(); s.drain()
+    check(threatFrame:IsShown() and meter:GetLayoutStatus().setupPanes == 0
+        and s.windows[2].points[1][4] == -1.25 and s.windows[2].points[2][4] == 1.25,
+        "the four-pane Threat preset docks Threat, Damage and full-width Healing with no Dispels placeholder")
+    local partial = lib.GetWorkingLayout()
+    check(previewLabel(partial, "bottom", 1, partial.bottomSlots[1]) == "Dispels\nAdd Blizzard window"
+        and previewLabel(partial, "top", 1, partial.topSlots[1]) == "Threat",
+        "preview distinguishes the missing Blizzard pane from independent live Threat")
+    local creationHint
+    for _, group in ipairs(lib.GetPickerGroups("bottom", 1)) do
+        if group.label == "Blizzard setup" then creationHint = group.emptyHint end
     end
-    check(setup, "missing pane explains the native Settings menu")
-    if setup.scripts.OnClick then setup.scripts.OnClick(setup, "LeftButton"); s.drain() end
-    check(#s.windows == 2 and s.typeCalls == 2 and s.sessionCalls == 2, "setup cover leaves all native settings untouched")
+    check(creationHint and creationHint:find("New Window", 1, true),
+        "the missing pane's picker explains where to add the native window")
+    lib.ApplyBuiltin(3); lib.CommitUserLayout(); s.drain()
     chooseInBlizzardMenu(choices[s.windows[1]].newWindow)
     check(#s.windows == 3 and meter:GetLayoutStatus().configurationRequired,
         "Blizzard's New Window supplies a pane while the requested type remains pending")
     chooseInBlizzardMenu(choices[s.windows[3]].types[5])
     check(not meter:GetLayoutStatus().configurationRequired, "player-created Interrupts resolves the preset")
-    local threatFrame = e.CreateFrame("Frame", nil, s.host)
-    e.FluxThreatMeter = {IsAvailable = function() return true end, GetFrame = function() return threatFrame end,
-        Embed = function() return threatFrame end, RefreshLayout = function() end,
-        Show = function() threatFrame:Show() end, Hide = function() threatFrame:Hide() end, Cleanup = function() threatFrame:Hide() end}
+    lib.ApplyBuiltin(8); lib.CommitUserLayout(); s.drain()
+    chooseInBlizzardMenu(choices[s.windows[3]].types[9])
+    status = meter:GetLayoutStatus()
+    check(status.setupPanes == 0 and status.missingTypes[1] == 6
+        and lib.GetWorkingLayout().bottomSlots[1].damageMeterType == 6,
+        "an intermediate native type keeps the preset's Dispels request")
+    chooseInBlizzardMenu(choices[s.windows[3]].types[6])
+    check(not meter:GetLayoutStatus().configurationRequired and threatFrame:IsShown(),
+        "the requested Dispels choice completes the four-pane preset")
+
+    -- Start with two unresolved slots. A type chosen in one setup pane can
+    -- satisfy the other slot, while both layout requests retain their positions.
+    local pendingLayout = lib.GetWorkingLayout()
+    pendingLayout.topSlots[2] = {kind = "blizzard", damageMeterType = 7}
+    pendingLayout.bottomSlots[1] = {kind = "blizzard", damageMeterType = 5}
+    meter:Embed(s.host, pendingLayout); s.drain()
+    chooseInBlizzardMenu(choices[s.windows[1]].types[5])
+    status = meter:GetLayoutStatus()
+    check(status.setupPanes == 0 and status.missingTypes[1] == 7
+        and status.sessionChoices[1].requestedDamageMeterType == 7
+        and status.sessionChoices[2].damageMeterType == 5,
+        "choosing Interrupts first fills the Interrupts slot and keeps Damage Taken pending")
+    chooseInBlizzardMenu(choices[s.windows[3]].types[7])
+    check(not meter:GetLayoutStatus().configurationRequired, "both requests resolve after out-of-order setup")
+    chooseInBlizzardMenu(choices[s.windows[1]].types[0])
+    chooseInBlizzardMenu(choices[s.windows[3]].types[5])
+
     for id = 1, lib.GetBuiltinCount() do
         local sessions, types = s.sessionCalls, s.typeCalls
         lib.ApplyBuiltin(id)
@@ -398,7 +462,7 @@ local ResolveMeterSystem=function()return FluxMeterLayout.GetMeterBackend()=="Bl
         if type(data) == "table" then unchanged = unchanged and data.type == snapshot.sessionType and data.sessionID == snapshot.sessionID end
     end
     check(unchanged, "all original native descriptions, responder identities and session metadata remain unchanged")
-    check(counts.playerPick == 8, "all eight native selections came from the simulated player")
+    check(counts.playerPick == 14, "all native selections came from the simulated player")
     check(counts.addonPick == 0 and counts.generate == 0 and counts.open == 0 and counts.register == 0
         and counts.dropdownPick == 0 and counts.writers == 0 and counts.cacheWrites == 0,
         "all addon routes avoid native responder calls, cache operations and private setters")

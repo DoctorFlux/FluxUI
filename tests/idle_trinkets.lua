@@ -3,7 +3,9 @@
 local function read(path)
     local f = assert(io.open(path, "rb")); local s = f:read("*a"):gsub("\r\n", "\n"); f:close(); return s
 end
-local source = read("ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua")
+local source = read((arg and arg[1]) or "ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua")
+local beforeIdleChange = arg and arg[2] == "--before"
+local beforeRouteGate = beforeIdleChange or (arg and arg[2] == "--before-route-gate")
 local first = assert(source:find('local keyPushWatch = CreateFrame', 1, true))
 source = source:sub(first, assert(source:find('-- /use 13 parses', first, true)) - 1)
 local before = read("tests/fixtures/trinket_push_before.txt")
@@ -11,14 +13,14 @@ local checks = 0
 local function check(ok, message) assert(ok, message); checks = checks + 1 end
 local function fixture(body, branch)
     local env = setmetatable({}, { __index = _G }); env._G = env
-    local s = { now = 0, queries = 0, down = {}, mouse = {}, bindings = { { "Q" }, { "E", "CTRL-BUTTON4" } }, timers = {}, widgets = {} }
-    env.GetTime = function() return s.now end
+    local s = { now = 0, queries = 0, timeReads = 0, inputReads = 0, down = {}, mouse = {}, bindings = { { "Q" }, { "E", "CTRL-BUTTON4" } }, timers = {}, widgets = {} }
+    env.GetTime = function() s.timeReads = s.timeReads + 1; return s.now end
     env.GetBindingKey = function(name)
         s.queries = s.queries + 1
         return table.unpack(s.bindings[name == "FLUXTRINKET1" and 1 or 2] or {})
     end
-    env.IsKeyDown = function(key) if s.keyError then error("input unavailable") end; return s.down[key] end
-    env.IsMouseButtonDown = function(key) return s.mouse[key] end
+    env.IsKeyDown = function(key) s.inputReads = s.inputReads + 1; if s.keyError then error("input unavailable") end; return s.down[key] end
+    env.IsMouseButtonDown = function(key) s.inputReads = s.inputReads + 1; return s.mouse[key] end
     env.IsShiftKeyDown = function() return s.shift end
     env.IsControlKeyDown = function() return s.ctrl end
     env.IsAltKeyDown = function() return s.alt end
@@ -125,20 +127,86 @@ local function replay(body, branch)
     both(function(s) s.tm.VisibilityState = "bag_only"; s.down.Q = true; s:step(0.01) end)
     both(function(s) s.tm.VisibilityState = "none"; s:step(0.21) end)
 end
-for _, branch in ipairs({ "live", "forever", "classic_era", "classic_anniversary", "classic" }) do replay(source, branch) end
+local function replayRoutes(body, branch, expectUnroutedPoll)
+    local s = fixture(body, branch)
+    local firstWidget, secondWidget = s.widgets[1], s.widgets[2]
+    local function visibility(state, slot)
+        s.tm.VisibilityState, s.slot = state, slot
+        s.tm.SyncKeybindPushWatch()
+    end
+    for _, state in ipairs({ "none", "bag_only" }) do
+        visibility(state)
+        local inputReads = s.inputReads
+        for _ = 1, 4800 do s:step(1 / 240) end
+        check(s.watch.shown == expectUnroutedPoll and s.inputReads - inputReads == (expectUnroutedPoll and 14400 or 0),
+            branch .. ": visible " .. state .. " has no routable keyboard feedback")
+    end
+
+    s.down.Q = true
+    s:step(0.01)
+    check(firstWidget.state == "NORMAL" and secondWidget.state == "NORMAL", branch .. ": held key has no bag-only target")
+    local beforeMouse = s.inputReads
+    s.mouse.LeftButton = true
+    s:input(1, "OnMouseDown", "LeftButton")
+    s:step(0.01)
+    check(s.watch.shown and firstWidget.state == "PUSHED", branch .. ": bag-only mouse press still wakes feedback")
+    s.mouse.LeftButton = false
+    s:event("GLOBAL_MOUSE_UP")
+    s:step(0.01)
+    s:step(0.21)
+    check(firstWidget.state == "NORMAL" and s.watch.shown == expectUnroutedPoll,
+        branch .. ": bag-only mouse release clears and settles")
+    if not expectUnroutedPoll then
+        check(s.inputReads - beforeMouse == 2, branch .. ": mouse lifecycle only samples the actual mouse hold")
+    end
+    s:input(1, "OnClick", "KeyBind", true) -- same tap path as a wheel click
+    check(firstWidget.state == "PUSHED" and s.watch.shown, branch .. ": discrete tap can arm without a physical poll")
+    s:step(0.21)
+    check(firstWidget.state == "NORMAL" and s.watch.shown == expectUnroutedPoll,
+        branch .. ": discrete tap clears and settles")
+
+    visibility("one_equipped", 14)
+    s:step(0.01)
+    check(s.watch.shown and firstWidget.state == "NORMAL" and secondWidget.state == "PUSHED",
+        branch .. ": equipping one trinket immediately wakes the already held key on slot 14")
+    visibility("both_equipped")
+    s.down.E = true
+    s:step(0.01)
+    check(firstWidget.state == "PUSHED" and secondWidget.state == "PUSHED", branch .. ": equipping both restores both routes")
+    s.hidden = true
+    s.tm.SyncKeybindPushWatch()
+    check(not s.watch.shown and firstWidget.state == "NORMAL" and secondWidget.state == "NORMAL",
+        branch .. ": hiding flushes both active presses")
+    s.hidden = false
+    s.tm.SyncKeybindPushWatch()
+    s:step(0.01)
+    check(firstWidget.state == "PUSHED" and secondWidget.state == "PUSHED", branch .. ": showing recovers the held keys")
+    visibility("none")
+    s:step(0.21)
+    check(firstWidget.state == "NORMAL" and secondWidget.state == "NORMAL" and s.watch.shown == expectUnroutedPoll,
+        branch .. ": unequipping clears both routed holds")
+end
+
+for _, branch in ipairs({ "live", "forever", "classic_era", "classic_anniversary", "classic" }) do
+    replay(source, branch)
+    replayRoutes(source, branch, not not beforeRouteGate)
+end
 local function idle(body)
     local s = fixture(body, "live")
     collectgarbage("collect"); collectgarbage("stop")
     local start, queries = collectgarbage("count"), s.queries
+    local timeReads, inputReads = s.timeReads, s.inputReads
     for _ = 1, 4800 do s.now = s.now + 1 / 240; s.watch.scripts.OnUpdate(s.watch) end
     local allocated = collectgarbage("count") - start
     collectgarbage("restart")
-    return s.queries - queries, allocated
+    return s.queries - queries, allocated, s.timeReads - timeReads, s.inputReads - inputReads
 end
-local oldQueries, oldKB = idle(before)
-local queries, kb = idle(source)
+local oldQueries, oldKB, oldTime, oldInput = idle(before)
+local queries, kb, time, input = idle(source)
 check(oldQueries == 9600 and queries == 0, "4800 idle frames avoid all 9600 repeated binding lookups")
 check(kb < oldKB / 10, "idle table allocation is eliminated without lowering polling cadence")
+check(oldTime == 4800 and time == (beforeIdleChange and 4800 or 0) and input == oldInput and input == 14400,
+    "the idle watcher keeps physical reads per frame and counts clock reads for an empty press set")
 local mutations = {
     { 'if event == "UPDATE_BINDINGS" then', 'if event == "UNUSED" then' },
     { 'return shift and not ctrl', 'return shift' },
@@ -150,5 +218,12 @@ for i, pair in ipairs(mutations) do
     local mutant = source:sub(1, a - 1) .. pair[2] .. source:sub(b + 1)
     check(not pcall(replay, mutant, "live"), "behavioral negative control " .. i .. " is rejected")
 end
-print(("idle trinkets: %d checks; five client models; %d mutations rejected; 4800 frames binding queries %d -> %d; Lua heap %.2fKB -> %.2fKB (GC paused in fixture only)")
-    :format(checks, #mutations, oldQueries, queries, oldKB, kb))
+local rejected = #mutations
+if not beforeRouteGate then
+    local guardStart, guardEnd = assert(source:find('if state == "none" or state == "bag_only" then return false end', 1, true))
+    local mutant = source:sub(1, guardStart - 1) .. source:sub(guardEnd + 1)
+    check(not pcall(replayRoutes, mutant, "live", false), "removing the missing-route gate reinstates the idle scan")
+    rejected = rejected + 1
+end
+print(("idle trinkets: %d checks; five client models; %d mutations rejected; 4800 frames binding queries %d -> %d; clock reads %d; physical reads with route %d, without route %d; Lua heap %.2fKB -> %.2fKB (GC paused in fixture only)")
+    :format(checks, rejected, oldQueries, queries, time, input, beforeRouteGate and 14400 or 0, oldKB, kb))

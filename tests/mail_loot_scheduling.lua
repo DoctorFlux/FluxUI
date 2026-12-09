@@ -68,7 +68,7 @@ local function fixture(client, provider, cancellable)
         for slot=1,12 do h.items[slot] = 100 + slot end
         inbox[i] = h
     end
-    e.GetInboxNumItems = function() return #inbox end
+    e.GetInboxNumItems = function() return math.min(s.visible or #inbox, #inbox), #inbox end
     e.GetInboxHeaderInfo = function(index)
         s.headers = s.headers + 1
         local h = inbox[index]
@@ -78,26 +78,39 @@ local function fixture(client, provider, cancellable)
         local h = inbox[index]
         if h and h.items[slot] then return "Item",h.items[slot],nil,1 end
     end
-    e.TakeInboxItem = function(index,slot)
+    local function issue(index, action, slot)
         check(not s.nativePending, label .. " one unconfirmed native action")
-        local action = {at=s.now,index=index,slot=slot}
-        s.actions[#s.actions+1] = action; s.nativePending = action
+        local request = {at=s.now,index=index,action=action,slot=slot}
+        s.actions[#s.actions+1] = request; s.nativePending = request
     end
-    local function ack()
+    e.TakeInboxItem = function(index, slot) issue(index, "item", slot) end
+    e.TakeInboxMoney = function(index) issue(index, "money") end
+    e.AutoLootMailItem = function(index) issue(index, "mail") end
+    local function updateInbox(partial)
         local p = s.nativePending
         if not p then return end
         local h = inbox[p.index]
         if h then
-            table.remove(h.items,p.slot)
+            if p.action == "money" then
+                h.money = 0
+            elseif p.action == "mail" and not partial then
+                h.items, h.money = {}, 0
+            else
+                table.remove(h.items, p.slot or #h.items)
+            end
             if #h.items == 0 and h.money == 0 then table.remove(inbox,p.index) end
         end
+    end
+    local function ack(partial)
+        updateInbox(partial)
         s.nativePending = nil
     end
     local speed = .5
-    local ns = {Flux={Client={branch=client},Container={GetTotalFreeBagSlots=function()return 30 end},
+    local freeSlots, reserve = 30, 1
+    local ns = {Flux={Client={branch=client},Container={GetTotalFreeBagSlots=function()return freeSlots end},
         Mail={GetSetting=function(group,key)
             if group=="OpenSpeed" then return speed end
-            if key=="KeepFreeSpace" then return 1 end
+            if key=="KeepFreeSpace" then return reserve end
             if key=="SpamChat" then return false end
         end,Print=function(msg)s.notices[#s.notices+1]=msg end}}}
     if provider:find("syndicator",1,true) then e.Syndicator={} end
@@ -105,10 +118,12 @@ local function fixture(client, provider, cancellable)
     assert(loadfile(source,"t",e))("_FluxUI",ns)
     local mail = ns.Flux.Mail
     local function event(name) eventFrame.OnEvent(eventFrame,name) end
-    local function start()
+    local function start(onlyIndex)
         local list={}
         for index,h in ipairs(inbox) do
-            list[#list+1]={index=index,header={sender=h.sender,subject=h.subject,cod=h.cod,money=h.money,items=#h.items}}
+            if not onlyIndex or index == onlyIndex then
+                list[#list+1]={index=index,header={sender=h.sender,subject=h.subject,cod=h.cod,money=h.money,items=#h.items}}
+            end
         end
         mail.ProcessSelected("take",list,"OpenAll")
     end
@@ -175,6 +190,83 @@ local function fixture(client, provider, cancellable)
     check(#s.actions==changed,label.." changed speed still waits for its requested deadline")
     advance(.01)
     check(#s.actions==changed+1,label.." earlier OpenSpeed preference supersedes later wake")
+    event("MAIL_CLOSED")
+
+    local gateCleared = false
+    e.C_Mail = {IsCommandPending = function() return s.nativePending ~= nil and not gateCleared end}
+    local function envelope(subject, money, ...)
+        return {sender="Alt",subject=subject,money=money,cod=0,items={...}}
+    end
+    local function openInbox(messages, available, interval, visible)
+        s.nativePending = nil
+        s.visible = visible
+        gateCleared = false
+        inbox, freeSlots, speed, reserve = messages, available, interval, 2
+        event("MAIL_SHOW")
+        return #s.actions
+    end
+    local function issued(after, action, index)
+        local request = s.actions[after+1]
+        return #s.actions == after+1 and request.action == action and (not index or request.index == index)
+    end
+
+    local after = openInbox({envelope("Earlier", 200, 101, 102), envelope("Later", 100, 103, 104)}, 30, 0)
+    start()
+    check(issued(after, "mail", 2), label.." zero-speed Open All sends one whole-envelope request")
+    gateCleared = true
+    event("MAIL_SUCCESS"); advance(0)
+    check(#s.actions == after+1, label.." success and a clear native gate still require inbox proof")
+    gateCleared = false
+    updateInbox(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(#s.actions == after+1, label.." inbox proof alone does not bypass the native command gate")
+    s.nativePending = nil
+    event("MAIL_SUCCESS"); advance(0)
+    check(issued(after+1, "mail", 1), label.." zero-speed Open All advances on the next ready wake")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(not mail.GetJobGroup(), label.." whole-envelope collection finishes after the final receipt")
+    event("MAIL_CLOSED")
+
+    for _, visible in ipairs({2, 3}) do
+        after = openInbox({envelope("Duplicate", 0, 101, 102), envelope("Duplicate", 0, 103),
+            envelope("Different", 0, 104)}, 30, 0, visible)
+        start(1)
+        local wholeEnvelopeIssued = issued(after, "mail", 1)
+        ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+        check(wholeEnvelopeIssued and #s.actions == after+1 and #inbox == 2 and inbox[1].items[1] == 103
+            and not mail.GetJobGroup(), label.." shifted unselected duplicate remains untouched with shown limit "..visible)
+        event("MAIL_CLOSED")
+    end
+
+    after = openInbox({envelope("Partial", 100, 101, 102)}, 30, 0)
+    start(); ack(true); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(s.actions[after+1] and s.actions[after+1].action == "mail" and issued(after+1, "money"),
+        label.." partial whole-envelope result falls back to the individual money request")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(issued(after+2, "item"), label.." partial whole-envelope result also drains the remaining item")
+    event("MAIL_CLOSED")
+
+    after = openInbox({envelope("Failed", 0, 101, 102)}, 30, 0)
+    start(); event("MAIL_FAILED"); advance(0)
+    check(issued(after, "mail"), label.." failed whole-envelope request still waits for the native gate")
+    s.nativePending = nil
+    event("MAIL_INBOX_UPDATE"); advance(.1)
+    check(issued(after+1, "item"), label.." failed whole-envelope request falls back to an individual take")
+    event("MAIL_CLOSED")
+
+    after = openInbox({envelope("Reserve", 0, 101, 102)}, 3, 0)
+    start()
+    check(issued(after, "item"), label.." insufficient headroom for a whole envelope uses individual checks")
+    event("MAIL_CLOSED")
+
+    after = openInbox({envelope("Custom speed", 0, 101, 102)}, 30, .25)
+    start()
+    check(issued(after, "item"), label.." custom positive speed uses individual takes")
+    event("MAIL_CLOSED")
+
+    after = openInbox({envelope("Restock", 100, 101, 102)}, 30, 0)
+    local wanted = {[101]=1}
+    mail.ProcessRestockItems(wanted, {GetItems=function() return wanted end, OnTake=function() end})
+    check(issued(after, "item") and s.actions[after+1].slot == 1, label.." targeted Restock takes only the wanted item")
     event("MAIL_CLOSED")
 end
 

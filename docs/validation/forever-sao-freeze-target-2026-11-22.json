@@ -1,0 +1,70 @@
+{
+  "change": "FOREVER-SAO-FREEZE-TARGET-20261122",
+  "main": "920d0d8c4fb203673190bf532b38d744084f2534",
+  "checkpoint": {
+    "path": "C:/Users/mario/.codex/visualizations/2026/11/22/01a20449-eb6c-7c23-8659-3a6ad147c180/forever-sao-freeze-before-20261122T174935Z/checkpoint.json",
+    "bundleSha256": "8480750a88b66db83d931c139766eb201911d0727c61e8503d68549666223fd8",
+    "copiedSources": 14,
+    "settingsMetadataEntries": 7
+  },
+  "source": {
+    "path": "Core/ButtonFX/Glow.lua",
+    "baselineSha256": "2b60f61edb599ee9d87d4495fae608e8a0e6918aac3f82812c953f6e894213bf",
+    "candidateSha256": "9de117b779f76dfe2e548b5c1ad2e0d1521a68765e5407f99e211535e720b4e5",
+    "clientCopiesMatched": [
+      "_retail_",
+      "_forever_",
+      "_classic_",
+      "_classic_era_",
+      "_anniversary_"
+    ]
+  },
+  "client": {
+    "version": "1.60.1.71037",
+    "interface": 16001,
+    "blizzardSource": "734f065329cff4992835b01a84f210a297db91b6",
+    "saoVersion": "3.0.0",
+    "saoSource": "ea2748a760a71251b07c8a445559fa5da92ef6ad",
+    "saoSourcesVerified": 9,
+    "savedFreezeAlertEnabled": true
+  },
+  "focused": {
+    "lua": [
+      "5.1.5",
+      "5.4.6"
+    ],
+    "scriptsPerLua": 8,
+    "checksPerLua": 983,
+    "evidence": "C:/Users/mario/.codex/visualizations/2026/11/22/01a20449-eb6c-7c23-8659-3a6ad147c180/forever-sao-freeze-before-20261122T174935Z/focused-validation.json",
+    "syntax": "Lua 5.1 and Lua 5.4 passed. WoW upvalue check passed on 131 prototypes, maximum 17.",
+    "pairedReplay": {
+      "evidence": "C:/Users/mario/.codex/visualizations/2026/11/22/01a20449-eb6c-7c23-8659-3a6ad147c180/forever-sao-freeze-before-20261122T174935Z/target-retarget-replay.json",
+      "pairs": 5,
+      "baselineVisible": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "candidateVisible": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "baselineRetargetRebuilds": 0,
+      "candidateRetargetRebuilds": 3,
+      "transitions": "Frozen target, unfrozen target, another frozen target, no target. No UNIT_AURA events."
+    }
+  },
+  "native": {
+    "status": "Pending",
+    "scenarios": [
+      "Switch current target from frozen to unfrozen without an aura event",
+      "Select an already frozen target",
+      "Clear the current target",
+      "Repeat while Fingers of Frost is active",
+      "Toggle SAO Freeze and its master alert options"
+    ]
+  }
+}

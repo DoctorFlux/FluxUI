@@ -44,7 +44,8 @@ local UNIT_PRECLICK = [[
 	if IsShiftKeyDown() then prefix = "shift-" .. prefix end
 	if IsControlKeyDown() then prefix = "ctrl-" .. prefix end
 	if IsAltKeyDown() then prefix = "alt-" .. prefix end
-	local t = self:GetAttribute(prefix .. "type*") or self:GetAttribute("type")
+	local liveKeySelection = button == "KeyBind" and self:GetAttribute("flux-live-key-selection")
+	local t = (not liveKeySelection and self:GetAttribute(prefix .. "type*")) or self:GetAttribute("type")
 	if t == "click" or t == "macro" or t == "macrotext" then
 		self:SetAttribute("unit", nil)
 		return
@@ -59,7 +60,7 @@ local UNIT_PRECLICK = [[
 	end
 	local kind, id
 	if t == "action" then
-		local slot = self:GetAttribute(prefix .. "action*") or self:GetAttribute("action")
+		local slot = (not liveKeySelection and self:GetAttribute(prefix .. "action*")) or self:GetAttribute("action")
 		if slot and GetActionInfo then
 			local subtype
 			kind, id, subtype = GetActionInfo(slot)
@@ -103,6 +104,53 @@ local UNIT_POSTCLICK = [[
 		return
 	end
 	self:SetAttribute("unit", nil)
+]]
+
+-- Keep the game's live mouseover handling. For Arcane Missiles, supply the
+-- selected enemy when there is no living hostile mouseover.
+local SELECTED_TARGET_PRECLICK = [[
+	if self:GetAttribute("flux-mo-selected-target") then
+		self:SetAttribute("unit", nil)
+		self:SetAttribute("flux-mo-selected-target", nil)
+	end
+	if button ~= "LeftButton" or not control:GetAttribute("flux-mo-selected-enabled") then return end
+	if IsModifiedClick("SELFCAST") or IsModifiedClick("FOCUSCAST") then return end
+	local prefix = ""
+	if IsShiftKeyDown() then prefix = "shift-" .. prefix end
+	if IsControlKeyDown() then prefix = "ctrl-" .. prefix end
+	if IsAltKeyDown() then prefix = "alt-" .. prefix end
+	local slot
+	for option in string.gmatch("type unit action parent", "%a+") do
+		local frame, name = self, option
+		if option == "parent" then
+			frame, name = self:GetAttribute("useparent-unit") and self:GetParent(), "unit"
+		end
+		if frame then
+			local value = frame:GetAttribute(prefix .. name .. "1") or frame:GetAttribute("*" .. name .. "1")
+				or frame:GetAttribute(prefix .. name .. "*") or frame:GetAttribute("*" .. name .. "*")
+				or frame:GetAttribute(prefix .. name) or frame:GetAttribute(name .. "1")
+				or frame:GetAttribute(name .. "*") or frame:GetAttribute(name)
+			if name == "type" and value ~= "action" then return end
+			if name == "unit" and value then return end
+			if name == "action" then slot = value end
+		end
+	end
+	if type(slot) ~= "number" then return end
+	local kind, spell, subType = GetActionInfo(slot)
+	if kind ~= "spell" or type(spell) ~= "number" or subType == "assistedcombat"
+		or not control:GetAttribute("flux-mo-selected-" .. spell) then return end
+	if SecureCmdOptionParse("[@mouseover,harm,nodead] 1") then return end
+	if SecureCmdOptionParse("[@target,harm,nodead] 1") then
+		self:SetAttribute("unit", "target")
+		self:SetAttribute("flux-mo-selected-target", true)
+	end
+]]
+
+local SELECTED_TARGET_POSTCLICK = [[
+	if self:GetAttribute("flux-mo-selected-target") then
+		self:SetAttribute("unit", nil)
+		self:SetAttribute("flux-mo-selected-target", nil)
+	end
 ]]
 
 -- Utility hosts prepare exact modifier actions. Pick their target only on a
@@ -243,6 +291,13 @@ local function CanWrapUnitPick()
 	local Restricted = Flux.Restricted
 	if Restricted and Restricted.PagingWorks then return Restricted.PagingWorks() end
 	return not (Flux.Cap and Flux.Cap.hasRestrictedClosures == false)
+end
+
+local function UsesSelectedTargetFallback()
+	local client = Flux.Client
+	if not (client and (client.isForever or client.isCamelot) and UnitClass) then return false end
+	local _, class = UnitClass("player")
+	return class == "MAGE" and MouseoverCast.UsesNativeCVar() and CanWrapUnitPick()
 end
 
 local function UsesNativeButtonAdapter(widget)
@@ -574,13 +629,36 @@ local function ClearSmartAttrs()
 	end
 end
 
+local selectedRanksPrepared
+local function PublishSelectedTargetRanks()
+	if not UsesSelectedTargetFallback() then return end
+	local arcaneMissiles = 5143
+	hub:SetAttribute("flux-mo-selected-" .. arcaneMissiles, true)
+	local ranks, spell = ns.FluxBindingSpellLibrary, Flux.Spell
+	local name = spell and spell.GetName and spell.GetName(arcaneMissiles)
+	if not RangePublic(name) or type(name) ~= "string" or not (ranks and ranks.GetSpellbookSpells) then return end
+	local entries = ranks.GetSpellbookSpells()
+	for _, entry in ipairs(entries) do
+		local id = entry.spellID
+		if RangePublic(id) and type(id) == "number" and id ~= arcaneMissiles then
+			local otherName = spell.GetName(id)
+			if RangePublic(otherName) and otherName == name then hub:SetAttribute("flux-mo-selected-" .. id, true) end
+		end
+	end
+	selectedRanksPrepared = #entries > 0
+end
+
 local function Classify()
 	classifyQueued = false
 	if InLockdown() or not EnsureHub() then
 		return
 	end
 	ClearSmartAttrs()
-	if MouseoverCast.UsesNativeCVar() or not MouseoverCast.IsEnabled() then
+	if MouseoverCast.UsesNativeCVar() then
+		PublishSelectedTargetRanks()
+		return
+	end
+	if not MouseoverCast.IsEnabled() then
 		return
 	end
 
@@ -683,10 +761,25 @@ local function ParkLegacyDrivers()
 	pcall(UnregisterStateDriver, hub, "target-all")
 end
 
+function MouseoverCast.AttachSelectedTargetFallback(widget)
+	if widget._fluxSelectedTargetReady then return true end
+	if InLockdown() or not UsesSelectedTargetFallback() or not EnsureHub()
+		or not (hub.WrapScript and hub.UnwrapScript) then return false end
+	local pre = pcall(hub.WrapScript, hub, widget, "PreClick", SELECTED_TARGET_PRECLICK)
+	local post = pre and pcall(hub.WrapScript, hub, widget, "PostClick", SELECTED_TARGET_POSTCLICK)
+	if not post then
+		if pre then pcall(hub.UnwrapScript, hub, widget, "PreClick") end
+		return false
+	end
+	widget._fluxSelectedTargetReady = true
+	return true
+end
+
 local function WrapUnitPick(widget)
 	if not widget or not hub or InLockdown() then
 		return
 	end
+	if widget:GetAttribute("flux-row") and MouseoverCast.AttachSelectedTargetFallback(widget) then return end
 	local Restricted = Flux.Restricted
 	if widget:GetAttribute("flux-utility-native") or widget:GetAttribute("flux-utility-owner-parent") then
 		-- Reuse the existing repaired-VM probe on Forever while retaining its
@@ -972,6 +1065,10 @@ function MouseoverCast.Apply()
 		ParkLegacyDrivers()
 		driversLive = false
 		ClearSmartAttrs()
+		if UsesSelectedTargetFallback() then
+			hub:SetAttribute("flux-mo-selected-enabled", lastNativeEnabled and true or nil)
+			if not selectedRanksPrepared then PublishSelectedTargetRanks() end
+		end
 		ClearAll()
 		for _, list in ipairs({ hosts, buttons }) do
 			for i = 1, #list do
@@ -1176,7 +1273,7 @@ local function CreateSpellBookCheckbox()
 	end
 	local checkbox = CreateFrame("CheckButton", "FluxMouseoverCastCheckbox", UIParent, "UICheckButtonTemplate")
 	checkbox:SetSize(20, 20)
-	local label = checkbox:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	local label = (_G.FluxThemeText or checkbox.CreateFontString)(checkbox, nil, "OVERLAY", "GameFontHighlightSmall")
 	label:SetPoint("LEFT", checkbox, "RIGHT", 5, 0)
 	label:SetText("Mouseover Cast")
 	label:SetTextColor(1.0, 0.82, 0.0, 1)

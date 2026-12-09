@@ -191,6 +191,66 @@ function Conditions.SubHasMacroCondition(sub, binding)
     return type(tokens) == "table" and #tokens > 0
 end
 
+local TOKEN_LABEL = {
+    combat = "in combat",
+    nocombat = "out of combat",
+    stealth = "stealthed",
+    nostealth = "not stealthed",
+    mounted = "mounted",
+    nomounted = "not mounted",
+    pet = "pet out",
+    nopet = "no pet",
+    outdoors = "outdoors",
+    indoors = "indoors",
+    swimming = "swimming",
+    noswimming = "not swimming",
+    flying = "flying",
+    noflying = "not flying",
+    channeling = "channeling",
+    nochanneling = "not channeling",
+    ["mod:alt"] = "Alt held",
+    ["mod:shift"] = "Shift held",
+    ["mod:ctrl"] = "Ctrl held",
+}
+local UNIT_LABEL = {
+    PLAYER = "self",
+    TARGET = "target",
+    MOUSEOVER = "mouseover",
+    FOCUS = "focus",
+    PET = "pet",
+    TARGETTARGET = "target-of-target",
+    CURSOR = "cursor",
+}
+local HOSTILITY_LABEL = {
+    FRIENDLY = "friendly",
+    HOSTILE = "hostile",
+}
+local VITALS_LABEL = {
+    ALIVE = "alive",
+    DEAD = "dead",
+}
+local FLAG_LABEL = {
+    interrupt = "interrupt",
+    startAutoAttack = "start auto-attack",
+    startPetAttack = "start pet attack",
+    cancelQueuedSpell = "cancel queued spell",
+    cancelForm = "cancel form",
+    castAtCursor = "cast at cursor",
+    preventToggle = "prevent toggle",
+}
+local LOAD_GATE_LABEL = {
+    equipped = "equipped",
+    zoneName = "zone",
+    instanceType = "instance",
+    specialization = "spec",
+}
+
+local LOAD_GATE_KEYS = { "equipped", "zoneName", "instanceType", "specialization" }
+local FLAG_KEYS = {
+    "interrupt", "startAutoAttack", "startPetAttack", "cancelQueuedSpell",
+    "cancelForm", "castAtCursor", "preventToggle",
+}
+
 --- Compact human tags for tooltips / KeyVisualizer (conditions, targets, flags, badges).
 --- Disabled toggles (e.g. key press off) are omitted — only active settings are listed.
 --- opts.omitBadge = true skips Bar & Badges phrases (Actionbars LAB tooltips).
@@ -200,60 +260,6 @@ function Conditions.SummarizeSub(sub, opts)
     opts = type(opts) == "table" and opts or nil
     local omitBadge = opts and opts.omitBadge
     local bits = {}
-
-    local TOKEN_LABEL = {
-        combat = "in combat",
-        nocombat = "out of combat",
-        stealth = "stealthed",
-        nostealth = "not stealthed",
-        mounted = "mounted",
-        nomounted = "not mounted",
-        pet = "pet out",
-        nopet = "no pet",
-        outdoors = "outdoors",
-        indoors = "indoors",
-        swimming = "swimming",
-        noswimming = "not swimming",
-        flying = "flying",
-        noflying = "not flying",
-        channeling = "channeling",
-        nochanneling = "not channeling",
-        ["mod:alt"] = "Alt held",
-        ["mod:shift"] = "Shift held",
-        ["mod:ctrl"] = "Ctrl held",
-    }
-    local UNIT_LABEL = {
-        PLAYER = "self",
-        TARGET = "target",
-        MOUSEOVER = "mouseover",
-        FOCUS = "focus",
-        PET = "pet",
-        TARGETTARGET = "target-of-target",
-        CURSOR = "cursor",
-    }
-    local HOSTILITY_LABEL = {
-        FRIENDLY = "friendly",
-        HOSTILE = "hostile",
-    }
-    local VITALS_LABEL = {
-        ALIVE = "alive",
-        DEAD = "dead",
-    }
-    local FLAG_LABEL = {
-        interrupt = "interrupt",
-        startAutoAttack = "start auto-attack",
-        startPetAttack = "start pet attack",
-        cancelQueuedSpell = "cancel queued spell",
-        cancelForm = "cancel form",
-        castAtCursor = "cast at cursor",
-        preventToggle = "prevent toggle",
-    }
-    local LOAD_GATE_LABEL = {
-        equipped = "equipped",
-        zoneName = "zone",
-        instanceType = "instance",
-        specialization = "spec",
-    }
 
     local function push(label)
         if label and label ~= "" then
@@ -289,7 +295,7 @@ function Conditions.SummarizeSub(sub, opts)
                 push(TOKEN_LABEL[tok] or tok)
             end
         end
-        for _, k in ipairs({ "equipped", "zoneName", "instanceType", "specialization" }) do
+        for _, k in ipairs(LOAD_GATE_KEYS) do
             local opt = load[k]
             if type(opt) == "table" and opt.selected then
                 local gate = LOAD_GATE_LABEL[k] or k
@@ -351,10 +357,7 @@ function Conditions.SummarizeSub(sub, opts)
 
     local a = sub.action
     if type(a) == "table" then
-        for _, flag in ipairs({
-            "interrupt", "startAutoAttack", "startPetAttack", "cancelQueuedSpell",
-            "cancelForm", "castAtCursor", "preventToggle",
-        }) do
+        for _, flag in ipairs(FLAG_KEYS) do
             if a[flag] then
                 push(FLAG_LABEL[flag] or flag)
             end

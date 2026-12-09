@@ -11,7 +11,7 @@
 --         uid      = <n>,
 --         action   = { type = "spell"|"item"|"macro", id = <n>|nil, name = <s> },
 --         key      = "SHIFT-1" | nil,        -- one chord per binding instance
---         placeId  = "ab:45" | "stance:2" | "extra:…" | nil,  -- list-row placement
+--         placeId  = "ab:45" | "stance:2" | "extra:â€¦" | nil,  -- list-row placement
 --         fallback = "ACTION_BAR"|"BINDING", -- key-split "cast last"
 --         forms    = { [formToken] = <sub profile> },  -- see NewFormSubProfile
 --       },
@@ -23,7 +23,7 @@
 --   }
 --
 --         stickyRespec=true survives Respec Load/Apply (merged back after snapshot).
---         placeId   = "ab:45"|… optional Clicked-style placement link
+--         placeId   = "ab:45"|â€¦ optional Clicked-style placement link
 -- DB.SetDocumentOverride(doc) temporarily redirects Ensure()/All() for Respec preview.
 --
 -- Sub-profile field vocabulary intentionally matches the old editor panels
@@ -111,7 +111,7 @@ function DB.NewFormSubProfile()
             hiddenMinirow = false,
             -- Cooldown countdown digits on this binding's corner badge(s).
             cdNumber = true,          -- show numbers (default on)
-            cdNumberScale = 1.0,      -- 0..1 → 0%..100% of max digit size (default 100%)
+            cdNumberScale = 1.0,      -- 0..1 â†’ 0%..100% of max digit size (default 100%)
             cdNumberMainrow = true,   -- show on main action-bar row
             cdNumberMinirow = true,   -- show on SHIFT/CTRL mini rows
         },
@@ -136,7 +136,7 @@ function DB.NewBinding(actionDesc, opts)
         key = nil,
         fallback = "ACTION_BAR",
         stickyRespec = false, -- survive Respec Load/Apply
-        placeId = opts.placeId, -- optional: ab:45 / stance:2 / extra:…
+        placeId = opts.placeId, -- optional: ab:45 / stance:2 / extra:â€¦
         forms = forms,
     }
 end
@@ -370,7 +370,7 @@ function DB.GetMacroExtras(sub)
     return DB.NormalizeMacroExtras(sub.macro.extras)
 end
 
---- Clamp main cast index into 1 .. (#extras + 1). Missing/invalid → 1.
+--- Clamp main cast index into 1 .. (#extras + 1). Missing/invalid â†’ 1.
 function DB.ClampMainCastIndex(index, extrasCount)
     local n = tonumber(extrasCount) or 0
     if n < 0 then n = 0 end
@@ -523,7 +523,7 @@ function DB.GetMacroExtraLabel(e)
         n = n or ("Item " .. tostring(e.id))
         if Action and Action.GetCount then
             local c = Action.GetCount(Action.Item(e.id))
-            if c ~= nil then return n .. " ×" .. c end
+            if c ~= nil then return n .. " Ã—" .. c end
         end
         return n
     elseif e.type == "slot" then
@@ -874,7 +874,7 @@ end
 function DB.SetFormPageEnabled(formToken, enabled)
     local s = DB.Ensure()
     local key = formToken or "noform"
-    -- nil = default on (absent). Do NOT use `enabled and nil or false` — in Lua
+    -- nil = default on (absent). Do NOT use `enabled and nil or false` â€” in Lua
     -- that always evaluates to false.
     if enabled then
         s.formPageEnabled[key] = nil
@@ -904,11 +904,37 @@ function DB.UidsForActionKey(actionKey)
     return out
 end
 
+local function FindExactPlaceUid(actionKey, placeId)
+    local Action = ns.FluxBindingAction
+    if not Action then return nil, true end
+    local bindings = DB.All()
+    if getmetatable(bindings) ~= nil then return nil, false end
+    -- Keep the sorted lookup for legacy keys and documents with dynamic fields.
+    for uid, binding in pairs(bindings) do
+        if type(uid) ~= "number" or type(binding) ~= "table" or getmetatable(binding) ~= nil
+            or getmetatable(binding.action) ~= nil then return nil, false end
+    end
+    local earliest
+    for uid, binding in pairs(bindings) do
+        if binding.placeId == placeId and (earliest == nil or uid < earliest) then
+            local action = binding.action
+            if Action.KeysMatch and Action.KeysMatch(action, actionKey) or Action.Key(action) == actionKey then
+                earliest = uid
+            end
+        end
+    end
+    return earliest, true
+end
+
 --- Find a binding UID for an action placement (Clicked-style per-place instance).
 --- Prefer exact placeId. Chord match only when placeId is nil/empty (not as a
 --- fallback that would steal another bar slot's row for the same spell).
 function DB.FindUidForPlace(actionKey, placeId, preferChord)
     if not actionKey then return nil end
+    if type(placeId) == "string" and placeId ~= "" then
+        local uid, resolved = FindExactPlaceUid(actionKey, placeId)
+        if resolved then return uid end
+    end
     local uids = DB.UidsForActionKey(actionKey)
     if #uids == 0 then return nil end
 
@@ -945,7 +971,7 @@ function DB.FindUidForPlace(actionKey, placeId, preferChord)
     return nil
 end
 
---- First same-action binding with no placeId (legacy shared row) — claimable for a place.
+--- First same-action binding with no placeId (legacy shared row) â€” claimable for a place.
 function DB.FindUnplacedUidForActionKey(actionKey)
     if not actionKey then return nil end
     local uids = DB.UidsForActionKey(actionKey)
@@ -958,7 +984,7 @@ function DB.FindUnplacedUidForActionKey(actionKey)
     return nil
 end
 
---- Rank-sync map: lowercased spell name → true.
+--- Rank-sync map: lowercased spell name â†’ true.
 function DB.GetRankSyncNames()
     return DB.Ensure().rankSyncNames
 end

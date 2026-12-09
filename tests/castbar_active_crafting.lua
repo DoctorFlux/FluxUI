@@ -151,4 +151,99 @@ for _,client in ipairs{'live','forever','classic','classic_era','classic_anniver
   check(maskCreates==1 and maskBinds==2,'all craft lifecycle transitions retain one mask and two one-time attachments')
  end
 end
-print('active crafting cast bar: '..checks..' checks PASS; actual producers/known-private states/icon fallback/sampling; native fit pending')
+for _, client in ipairs({'live', 'forever', 'classic', 'classic_era', 'classic_anniversary'}) do
+    local state, env, ns = fixture(client)
+    state.SetDB({castBarThemes = {enabled = false}})
+    local modern = client == 'live' or client == 'forever'
+    local firstRecipe, secondRecipe, itemlessRecipe, schematicRecipe = 7836, 18560, 990001, 990003
+    local firstIcon, secondIcon, castIcon = 70001, 70002, 12345
+    local selected, outputLookups, linkLookups = 1, 0, 0
+    if modern then
+        local outputs = {
+            [firstRecipe] = {itemID = 10001, icon = firstIcon},
+            [secondRecipe] = {itemID = 10002, icon = 134400},
+            [itemlessRecipe] = {icon = 70003},
+        }
+        env.C_TradeSkillUI = {
+            GetRecipeOutputItemData = function(id)
+                assert(type(id) == 'number', 'recipe API receives only a readable ID')
+                outputLookups = outputLookups + 1
+                return outputs[id]
+            end,
+            GetRecipeSchematic = function(id)
+                if id == schematicRecipe then return {outputItemID = 10002} end
+            end,
+        }
+        ns.Flux.Item = {
+            GetIcon = function(id)
+                assert(id == 10002, 'lookup uses the exact product item ID')
+                return secondIcon
+            end,
+        }
+    else
+        local recipeLinks = {
+            '|Henchant:7836|h[First]|h',
+            '|Hspell:18560|h[Second]|h',
+            '|Henchant:990001|h[Itemless]|h',
+        }
+        env.GetTradeSkillSelectionIndex = function() return selected end
+        env.GetNumTradeSkills = function() return #recipeLinks end
+        env.GetTradeSkillRecipeLink = function(index)
+            linkLookups = linkLookups + 1
+            return recipeLinks[index]
+        end
+        env.GetTradeSkillItemLink = function(index)
+            if index < 3 then return '|Hitem:1000' .. index .. '|h[Product]|h' end
+        end
+        env.GetTradeSkillIcon = function(index)
+            outputLookups = outputLookups + 1
+            return index == 1 and firstIcon or secondIcon
+        end
+    end
+    local bar = state.NewBar('player')
+    local function cast(id, tradeskill, eventID)
+        state.casts.player = {id = id, trade = tradeskill}
+        state.Event(bar, 'UNIT_SPELLCAST_START', 'player', 'cast-1', eventID)
+    end
+    cast(firstRecipe, true, firstRecipe)
+    check(bar.Icon.path == firstIcon and outputLookups == 1, client .. ' uses the output icon before a usable cast icon')
+    if not modern then check(linkLookups == 1, client .. ' matches the selected recipe without a list scan') end
+    cast(secondRecipe, true, secondRecipe)
+    check(bar.Icon.path == secondIcon and outputLookups == 2, client .. ' resolves the actual next product')
+    cast(itemlessRecipe, true, itemlessRecipe)
+    check(bar.Icon.path == castIcon, client .. ' uses the native icon for a craft with no product')
+    local before = outputLookups + linkLookups
+    cast(firstRecipe, false, firstRecipe)
+    check(bar.Icon.path == castIcon and outputLookups + linkLookups == before, client .. ' skips recipe lookup for ordinary spells')
+    cast(state.secret, true, secondRecipe)
+    check(bar.Icon.path == secondIcon, client .. ' uses a readable cast event ID when the unit field is restricted')
+
+    if modern then
+        check(bar.events.TRADE_SKILL_CRAFT_BEGIN and bar.events.UPDATE_TRADESKILL_CAST_STOPPED,
+            client .. ' registers the native profession lifecycle')
+        cast(state.secret, true, state.secret)
+        check(bar.Icon.path == castIcon, client .. ' falls back until the recipe event arrives')
+        state.Event(bar, 'TRADE_SKILL_CRAFT_BEGIN', firstRecipe)
+        check(bar.Icon.path == firstIcon, client .. ' a late recipe event updates the active cast icon')
+        state.Event(bar, 'UNIT_SPELLCAST_STOP', 'player', 'cast-1', firstRecipe)
+        cast(state.secret, true, state.secret)
+        check(bar.Icon.path == firstIcon, client .. ' a repeat cast uses the announced batch recipe')
+        state.Event(bar, 'UPDATE_TRADESKILL_CAST_STOPPED', false)
+        cast(state.secret, true, state.secret)
+        check(bar.Icon.path == castIcon, client .. ' a stopped batch cannot supply a stale item icon')
+        state.Event(bar, 'UNIT_SPELLCAST_STOP', 'player', 'cast-1', firstRecipe)
+        state.Event(bar, 'TRADE_SKILL_CRAFT_BEGIN', secondRecipe)
+        cast(state.secret, true, state.secret)
+        check(bar.Icon.path == secondIcon, client .. ' a recipe event before the cast start also resolves the product')
+        state.Event(bar, 'TRADE_SKILL_CLOSE')
+        cast(schematicRecipe, true, schematicRecipe)
+        check(bar.Icon.path == secondIcon, client .. ' the recipe schematic recovers a missing output record')
+        cast(state.secret, true, state.secret)
+        check(bar.Icon.path == castIcon, client .. ' closing the profession clears the batch recipe')
+    else
+        check(not bar.events.TRADE_SKILL_CRAFT_BEGIN, client .. ' skips the unsupported modern crafting event')
+        cast(990002, true, 990002)
+        check(bar.Icon.path == castIcon, client .. ' ignores an unrelated selected recipe when the cast ID has no match')
+    end
+end
+print('active crafting cast bar: '..checks..' checks PASS; output icons, native fallback, and sampling; native display pending')

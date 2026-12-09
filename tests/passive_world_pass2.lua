@@ -12,11 +12,19 @@ local function read(path)
 end
 local source = read(sourcePath)
 local function boot()
-    local s = { frames = {}, timers = {}, errors = 0, patterns = 0, names = 0, enumerations = 0, callbacks = 0 }
+    local s = { frames = {}, timers = {}, errors = 0, patterns = 0, literalSearches = 0, byteReads = 0, names = 0, enumerations = 0 }
     local env = setmetatable({}, { __index = _G }); env._G = env
-    env.string = setmetatable({ match = function(...)
-        s.patterns = s.patterns + 1; return string.match(...)
-    end }, { __index = string })
+    env.string = setmetatable({
+        byte = function(...)
+            s.byteReads = s.byteReads + 1; return string.byte(...)
+        end,
+        match = function(...)
+            s.patterns = s.patterns + 1; return string.match(...)
+        end,
+        find = function(...)
+            s.literalSearches = s.literalSearches + 1; return string.find(...)
+        end,
+    }, { __index = string })
     env.geterrorhandler = function() return function() s.errors = s.errors + 1 end end
     env.C_Timer = { After = function(delay, fn) s.timers[#s.timers + 1] = { delay = delay, fn = fn } end }
     local methods = {}
@@ -141,7 +149,9 @@ do
         "X_Minimap_Y", "ThingMinimap", "TomCats-Z" }) do
         check(s.system.NameLooksLikeMinimapButton(name), "original pattern accepted " .. name)
     end
-    for _, name in ipairs({ "native", "", false, 17 }) do check(not s.system.NameLooksLikeMinimapButton(name), "invalid/nonmatching name rejected") end
+    for _, name in ipairs({ "native", "XLibDBIcon10_X", "XTomCats-X", "TomCatsX", "OnlyMinimapDecoration", "", false, 17 }) do
+        check(not s.system.NameLooksLikeMinimapButton(name), "invalid/nonmatching name rejected")
+    end
     local forbidden = s.frame("ForbiddenMinimapButton", e.Minimap); forbidden.forbidden = true
     s.system:Scan(); check(not s.system.buttonMap[forbidden], "forbidden frames are untouched")
     local children = {}
@@ -200,17 +210,19 @@ do
         s.frame(i % 2 == 0 and "MinimapZoomIn" or "NativeDecoration" .. i, e.Minimap)
         s.frame(i % 2 == 0 and "MinimapZoomIn" or "NativeDecoration" .. i, e.MinimapCluster)
     end
-    s.names, s.patterns, s.enumerations = 0, 0, 0
+    s.names, s.patterns, s.literalSearches, s.byteReads, s.enumerations = 0, 0, 0, 0, 0
     collectgarbage("collect"); collectgarbage("stop"); local before = collectgarbage("count")
     for _ = 1, 360 do s.system:Scan() end
     local heap = collectgarbage("count") - before; collectgarbage("restart")
     check(s.names == 72000 and s.enumerations == 720, "settled scans retain every root and child read")
     check(s.errors == 0 and #s.system.collectedButtons == 0, "settled scans keep discovery results")
     if not expectBaseline then
-        check(s.patterns == 252000, "settled scan pattern budget")
+        check(s.patterns == 0 and s.literalSearches == 36000 and s.byteReads == 36000,
+            "settled scan uses one leading-byte read and one literal search for each unrecognized name")
         check(heap < 1250, "settled scans avoid root tables and callback captures while retaining linear child snapshots")
     end
-    print(("SAMPLE scans=360 names=%d enumerations=%d patternMatches=%d uncollectedHeapKB=%.3f"):format(s.names, s.enumerations, s.patterns, heap))
+    print(("SAMPLE scans=360 names=%d enumerations=%d patternMatches=%d literalSearches=%d byteReads=%d uncollectedHeapKB=%.3f")
+        :format(s.names, s.enumerations, s.patterns, s.literalSearches, s.byteReads, heap))
     local protected = {}
     e.pcall = function(fn, ...) protected[fn] = true; return pcall(fn, ...) end
     for _ = 1, 360 do s.system:Scan() end

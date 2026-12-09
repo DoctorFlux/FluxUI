@@ -181,4 +181,30 @@ do
     check(not frame._fluxHoTs.bar.shown,"readable death invalidates tracked effects")
 end
 
+do
+    local e,hots,cell,cast,frames,tickers,db,units,descriptions,metrics=Fixture()
+    local frame=cell("party1")
+    hots.Setup(frame)
+    local learned
+    for i=1,20 do
+        local name,value=debug.getupvalue(hots.Learn,i)
+        if name=="learned" then learned=value;break end
+    end
+    local old=assert(learned[139])
+    local before=metrics()
+    hots.OnEvent("PLAYER_REGEN_ENABLED")
+    check(metrics()==before*2 and learned[139]==old,"combat exit rereads metadata and keeps an identical successful parse")
+    descriptions[139]="Heals the target for 600 over 15 sec."
+    hots.OnEvent("PLAYER_REGEN_ENABLED")
+    cast(139,"changed")
+    check(learned[139]~=old and frame._fluxHoTs.bar.value==600,"changed description alters the next estimate")
+    descriptions[139]={secret=true}
+    hots.OnEvent("PLAYER_REGEN_ENABLED")
+    check(learned[139]==nil and frame._fluxHoTs.bar.value==600,"unavailable metadata clears the parse without altering an active cast")
+    descriptions[139]="Heals the target for 300 over 15 sec."
+    hots.OnEvent("PLAYER_REGEN_ENABLED")
+    cast(139,"restored")
+    check(frame._fluxHoTs.bar.value==300,"readable descriptions recover through the same combat exit")
+end
+
 print("Raid healer HoT estimates: "..checks.." checks; optional Forever own casts, strict descriptions, secret guards, expiry and inactive cleanup")

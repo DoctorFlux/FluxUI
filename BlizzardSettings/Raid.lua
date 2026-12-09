@@ -9,6 +9,7 @@ local Write = BS.Write
 
 local Raid = {}
 BS.Raid = Raid
+local pendingProfileScope
 
 --- { cvar, cvarValue, settingValue }
 Raid.CVARS = {
@@ -20,6 +21,7 @@ Raid.CVARS = {
 	{ "raidFramesDisplayDebuffs", "1", true },
 	{ "raidFramesDisplayBuffs", "1", true },
 	{ "raidFramesDisplayOnlyDispellableDebuffs", "1", true },
+	{ "raidFramesDispelIndicatorOverlay", "1", true },
 	{ "raidFramesFadeOutOfRange", "1", true },
 	{ "raidFramesDisplayInOtherPhase", "1", true },
 	{ "raidOptionDisplayMainTankAndAssist", "1", true },
@@ -34,6 +36,11 @@ Raid.CVARS = {
 	{ "pvpFramesDisplayOnlyHealerPowerBars", "0", false },
 	{ "pvpOptionDisplayPets", "0", false },
 }
+
+local dispelByMe = Enum and Enum.RaidDispelDisplayType and Enum.RaidDispelDisplayType.DispellableByMe
+if dispelByMe ~= nil then
+	Raid.CVARS[#Raid.CVARS + 1] = { "raidFramesDispelIndicatorType", tostring(dispelByMe), dispelByMe }
+end
 
 local function IsFluxRaidEnabled()
 	return _G.FluxRaid_IsFluxRaidEnabled and _G.FluxRaid_IsFluxRaidEnabled() and true or false
@@ -95,24 +102,31 @@ function Raid.ApplyProfile()
 	return ok
 end
 
-function Raid.ApplyNow(force)
-	local wrote = Raid.ApplyTutorials()
+function Raid.ApplyNow(force, includeCVar)
+	local wrote = false
+	if not includeCVar or includeCVar("showTutorials") then
+		wrote = Raid.ApplyTutorials()
+	end
 
 	local notify = {}
 	for _, entry in ipairs(Raid.CVARS) do
-		if Write.CVar(entry[1], entry[2], force) then
-			wrote = true
+		if not includeCVar or includeCVar(entry[1]) then
+			if Write.CVar(entry[1], entry[2], force) then
+				wrote = true
+			end
+			notify[#notify + 1] = entry[1]
 		end
-		notify[#notify + 1] = entry[1]
 	end
 
 	if Write.MayUseSettingsAPI() then
 		for _, entry in ipairs(Raid.CVARS) do
-			Write.SetSetting(entry[1], entry[3])
+			if not includeCVar or includeCVar(entry[1]) then
+				Write.SetSetting(entry[1], entry[3])
+			end
 		end
 		Write.Notify(notify)
 
-		if not IsFluxRaidEnabled() and CompactRaidFrameManager_SetSetting then
+		if not includeCVar and not IsFluxRaidEnabled() and CompactRaidFrameManager_SetSetting then
 			pcall(function()
 				CompactRaidFrameManager_SetSetting("KeepGroupsTogether", "1")
 				CompactRaidFrameManager_SetSetting("HorizontalGroups", "0")
@@ -123,16 +137,22 @@ function Raid.ApplyNow(force)
 		end
 	end
 
+	local wasPending = Raid.profilePending
 	if Raid.ApplyProfile() then
 		wrote = true
+	end
+	if not Raid.profilePending then
+		pendingProfileScope = nil
+	elseif not wasPending or not includeCVar then
+		pendingProfileScope = includeCVar
 	end
 	return wrote
 end
 
 --- Apply now, or queue until combat ends / Settings closes.
-function Raid.Apply(force)
-	return Write.Run("raid", function()
-		return Raid.ApplyNow(force)
+function Raid.Apply(force, includeCVar)
+	return Write.Run(includeCVar and "characterRaid" or "raid", function()
+		return Raid.ApplyNow(force, includeCVar)
 	end)
 end
 
@@ -141,6 +161,6 @@ function Raid.OnProfilesLoaded()
 	if Raid.profilePending then
 		-- Profile loading can replace the earlier CVar writes. Finish the full
 		-- native pack once the profile is usable, using the existing write queue.
-		Raid.Apply(true)
+		Raid.Apply(true, pendingProfileScope)
 	end
 end

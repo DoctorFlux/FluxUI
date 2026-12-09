@@ -133,6 +133,20 @@ local function GetItemEquipLoc(itemID, itemLink)
     return nil
 end
 
+local SLOT_EQUIP_LOC = {
+    [1] = "INVTYPE_HEAD",
+    [2] = "INVTYPE_NECK",
+    [3] = "INVTYPE_SHOULDER",
+    [4] = "INVTYPE_BODY",
+    [6] = "INVTYPE_WAIST",
+    [7] = "INVTYPE_LEGS",
+    [8] = "INVTYPE_FEET",
+    [9] = "INVTYPE_WRIST",
+    [10] = "INVTYPE_HAND",
+    [15] = "INVTYPE_CLOAK",
+    [19] = "INVTYPE_TABARD",
+}
+
 local function EquipLocFitsInventorySlot(equipLoc, invSlot)
     if not equipLoc or equipLoc == "" or not invSlot then
         return false
@@ -165,20 +179,7 @@ local function EquipLocFitsInventorySlot(equipLoc, invSlot)
             or equipLoc == "INVTYPE_RANGEDRIGHT"
             or equipLoc == "INVTYPE_THROWN"
     end
-    local map = {
-        [1] = "INVTYPE_HEAD",
-        [2] = "INVTYPE_NECK",
-        [3] = "INVTYPE_SHOULDER",
-        [4] = "INVTYPE_BODY",
-        [6] = "INVTYPE_WAIST",
-        [7] = "INVTYPE_LEGS",
-        [8] = "INVTYPE_FEET",
-        [9] = "INVTYPE_WRIST",
-        [10] = "INVTYPE_HAND",
-        [15] = "INVTYPE_CLOAK",
-        [19] = "INVTYPE_TABARD",
-    }
-    return map[invSlot] == equipLoc
+    return SLOT_EQUIP_LOC[invSlot] == equipLoc
 end
 
 local function GetItemMinLevel(itemID, itemLink)

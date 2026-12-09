@@ -60,6 +60,20 @@ local function boot(provider,family)
  end
  return h
 end
+do
+ local h=boot('builtin','forever')
+ h.inv.IsBankOpen=function()return h.bankopen end
+ h.sizes[5]=0
+ h.facts[5]={[1]={itemID=1250,count=7,link='item:1250'}}
+ h.stats={}
+ local slots=h.c.ScanBag(5)
+ check(slots[1] and slots[1].itemID==1250 and slots[1].count==7
+  and h.stats.native_slot_reads==36,'zero-capacity legacy bag fallback reads the open bank')
+ h.bankopen=false
+ h.stats={}
+ slots=h.c.ScanBag(5)
+ check(next(slots)==nil and not h.stats.native_slot_reads,'zero capacity does not start a walk after closing the bank')
+end
 local metrics={};local traces={}
 for _,family in ipairs({'forever','retail','era','anniversary','mists'})do for _,provider in ipairs({'builtin','syndicator'})do
  local h=boot(provider,family);h.stats={}

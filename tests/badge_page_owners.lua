@@ -2,6 +2,11 @@
 -- Every column that can display an action slot needs its own prepared stack.
 local checks = 0
 local function check(ok, label) checks = checks + 1; assert(ok, label) end
+local unpack = table.unpack or unpack
+local function LoadInEnvironment(path, env)
+    if setfenv then return setfenv(assert(loadfile(path)), env) end
+    return assert(loadfile(path, "t", env))
+end
 local function fixture()
     local e = setmetatable({}, { __index = _G }); e._G = e
     local f = { created = 0, actionWrites = 0, layouts = 0, prepared = 0, lookups = {}, effects = {}, deferred = {} }
@@ -10,7 +15,7 @@ local function fixture()
     local flux = { Bars = bars, Combat = { InLockdown = function() return f.combat end },
         Timer = { Defer = function(fn) f.deferred[#f.deferred + 1] = fn end } }
     local ns = { Flux = flux }
-    assert(loadfile("Bars/SlotMath.lua", "t", e))("_FluxUI", ns)
+    LoadInEnvironment("Bars/SlotMath.lua", e)("_FluxUI", ns)
     local math = bars.SlotMath
     bars.State = { GetSecondarySlot = math.SecondarySlot, GetTertiarySlot = math.TertiarySlot, GetMainSlot = math.MainSlot }
     bars.GetHost = function(col) f.lookups[#f.lookups + 1] = col; return bars.hosts[col] end
@@ -63,15 +68,15 @@ local function fixture()
         UpdateCount = function() end, UpdateCooldown = function() end } }
     flux.ButtonFX = { Glow = {
         CanPrepareSecureAura = function() return true end,
-        IsSecureAuraSpell = function() return false end,
-        MayShowSecureAuraText = function() return false end,
+        CollectSecureAuraSpell = function() end,
+        CollectSecureAuraText = function() end,
         EnsureSecureAura = function(widget)
             check(not f.combat, "secure aura setup stays outside combat")
             if not widget.prepared then widget.prepared = true; f.prepared = f.prepared + 1 end
         end,
     } }
     local source = arg and arg[1] ~= "" and arg[1] or "Bars/BadgeHost.lua"
-    assert(loadfile(source, "t", e))("_FluxUI", ns)
+    LoadInEnvironment(source, e)("_FluxUI", ns)
     f.badges, f.bars, f.env, f.flux = bars.BadgeHost, bars, e, flux
     function f.shown(host)
         local list = f.badges.GetVisibleBadgesForButton(host.widget)
@@ -99,7 +104,7 @@ for _, case in ipairs(cases) do
     local owners = case.dynamic and case.static and 2 or 1
     local initial = f.created
     local initialOwnerCount = #f.lookups
-    f.badges.PrepareSecureAuraForSlot(case.slot)
+    f.badges.PrepareSecureAuraForSlot(case.slot, { [400670] = true })
     check(f.prepared == initial and f.created == initial, "aura preparation reaches every existing row without another stack")
     local lookups = #f.lookups
     local writes, layouts = f.actionWrites, f.layouts
@@ -130,7 +135,7 @@ for _, case in ipairs(cases) do
     check(f.created == initial and f.actionWrites == writes and f.layouts == layouts,
         "combat page entry needs no frame, protected action or layout writes")
     check(#f.deferred == 0, "prewarmed page entry never queues a missing stack for regen")
-    f.badges.PrepareSecureAuraForSlot(case.slot)
+    f.badges.PrepareSecureAuraForSlot(case.slot, { [400670] = true })
     check(f.prepared == initial, "combat aura request preserves the prepared set")
     f.badges.SyncShownFaces()
     check(#f.effects == owners and f.effects[1] == firstOwner
@@ -161,11 +166,18 @@ local function StripBadgeFixture(checkpoint, client)
     e.issecretvalue = function(value) return rawequal(value, secret) end
     local ops, faces = {}, {}
     local function count(key) ops[key] = (ops[key] or 0) + 1 end
+    local function round(value)
+        if string.pack then return (string.unpack("f", string.pack("f", value))) end
+        -- Model the same single-precision rounding for the fixture's geometry on Lua 5.1.
+        local mantissa, exponent = math.frexp(value)
+        local significand = mantissa * 2 ^ 24
+        local rounded = math.floor(significand)
+        local fraction = significand - rounded
+        if fraction > .5 or (fraction == .5 and rounded % 2 ~= 0) then rounded = rounded + 1 end
+        return math.ldexp(rounded, exponent - 24)
+    end
     local function Widget(w, parent)
         w.width, w.height, w.scale, w.level, w.shown, w.parent, w.points = 44, 44, 1, 1, true, parent, {}
-        local function round(value)
-            return (string.unpack("f", string.pack("f", value)))
-        end
         function w:SetSize(x, y)
             check(not f.combat, "badge sizing stays outside combat")
             count("size"); self.width, self.height = round(x), round(y)
@@ -183,7 +195,7 @@ local function StripBadgeFixture(checkpoint, client)
         function w:GetFrameLevel() return self.level end
         function w:GetParent() return self.parent end
         function w:GetNumPoints() return #self.points end
-        function w:GetPoint(i) return table.unpack(self.points[i]) end
+        function w:GetPoint(i) return unpack(self.points[i]) end
         function w:IsShown() return self.shown end
         function w:DoesClipChildren() return self.clip end
         return w
@@ -196,10 +208,10 @@ local function StripBadgeFixture(checkpoint, client)
         return path
     end
     if checkpoint then
-        assert(loadfile(source("Bars/BadgeHost.lua"), "t", e))("_FluxUI", { Flux = flux })
+        LoadInEnvironment(source("Bars/BadgeHost.lua"), e)("_FluxUI", { Flux = flux })
         f.badges = f.bars.BadgeHost
     end
-    assert(loadfile(source("ExtraButtonSystem/Engine/Badge.lua"), "t", e))("_FluxUI", { Flux = flux })
+    LoadInEnvironment(source("ExtraButtonSystem/Engine/Badge.lua"), e)("_FluxUI", { Flux = flux })
     local Badge = flux.EBS.Badge
     Badge.New = function(host)
         local badge = stub.New()
@@ -214,7 +226,14 @@ local function StripBadgeFixture(checkpoint, client)
     local start = assert(settings:find("function FluxUILayoutSqueeze.NotifyLayoutDependents", 1, true))
     local last = assert(settings:find("local squeezeRefreshScheduled", start, true))
     e.FluxUILayoutSqueeze = {}
-    assert(load(settings:sub(start, last - 1), "@badge-strip-notification", "t", e))()
+    local snippet = settings:sub(start, last - 1)
+    local chunk
+    if setfenv then
+        chunk = setfenv(assert(loadstring(snippet, "@badge-strip-notification")), e)
+    else
+        chunk = assert(load(snippet, "@badge-strip-notification", "t", e))
+    end
+    chunk()
     for slot = 13, 20 do
         f.badges.SetSlotBadges(slot, { {key = "peer", spellId = 1000 + slot} })
     end
@@ -279,7 +298,12 @@ if not arg or not arg[1] or arg[1] == "" then
         firstA._fluxBadgeHost.scale, firstB._fluxBadgeHost.scale = .5, .5
         a.refresh(baseline ~= nil)
         check(total(b.refresh(true)) == 0 and a.signature() == b.signature(), "font follows host scale without replacing anchors")
-        firstA.Widget._fluxSecureMissileGlow, firstB.Widget._fluxSecureMissileGlow = true, true
+        firstA.Widget._fluxSaoScreenGlow = true
+        firstB.Widget._fluxSaoScreenGlow = true
+        if baseline then
+            firstA.Widget._fluxSecureAuraGlows = { [400670] = true }
+            firstA.Widget._fluxSecureMissileGlow = true
+        end
         a.refresh(baseline ~= nil)
         check(total(b.refresh(true)) > 0 and a.signature() == b.signature(), "a glow requiring unclipped art repairs clipping")
 

@@ -1,5 +1,25 @@
 # Shared border canvases
 
+## Block artwork
+
+Type 3 uses the original `Voxel.tga` and `VoxelTint.tga` sheets. They use the
+existing 256 × 256 canvas and the same coordinates for all eight pieces.
+The accent sheet shares the same alpha and guarded edges. The panel uses a
+light bevel and a neutral gray fill in Default atlas mode. The 64 × 64 button
+art uses recessed translucent wells and a pale stepped pressed and checked
+rim. `Preview3` uses the same palette and shows the pressed state.
+[Generator](../../tools/build_voxel_art.py).
+
+The installed Minecraft Java 1.20.2 inventory and hotbar sprites and Mojang's
+Bedrock samples were inspected as visual references. FluxUI generates its
+artwork from its own geometry and palette.
+[Bedrock hotbar](https://github.com/Mojang/bedrock-samples/blob/main/resource_pack/textures/ui/hotbar_0.png),
+[selection](https://github.com/Mojang/bedrock-samples/blob/main/resource_pack/textures/ui/selected_hotbar_slot.png),
+[panel](https://github.com/Mojang/bedrock-samples/blob/main/resource_pack/textures/ui/background_panel.png),
+[source identities and validation](../../docs/validation/block-theme-art-2026-11-22.json).
+
+## Battlefield and Forever artwork
+
 Type 1 uses `Battlefield100.tga`: the eight original BattlefieldMinimap RGBA cells
 are unchanged; only gutter samples are extruded for filtering. All clients use the
 same controlled coordinates for the original pieces and cropped join fragments.

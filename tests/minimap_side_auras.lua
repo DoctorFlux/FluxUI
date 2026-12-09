@@ -28,6 +28,29 @@ local function model(extra, aura, client, uiScale, buffScale, debuffScale)
     local boot = assert(load(fixtureSource .. '\nreturn boot', '@strict shared strip fixture', 't', env))()
     local t = boot()
     local e = t.env
+    local forever = client == 'forever'
+    local restrictedWrites, directWrites, handlerCount = 0, 0, 0
+    local handles = {}
+    e.Flux.Client = e.Flux.Client or {}
+    e.Flux.Client.isForever = forever
+    e.Flux.Restricted = {
+        PagingWorks = function() return forever end,
+        ExecutePaging = function(handler, code)
+            check(not t.combat and not t.editing, 'restricted aura placement runs after lockdown and Edit Mode')
+            assert(load(code, '@restricted aura placement', 't', { self = handler }))()
+            return true
+        end,
+    }
+    local createFrame = e.CreateFrame
+    e.CreateFrame = function(kind, name, parent, template)
+        local f = createFrame(kind, name, parent, template)
+        if template == 'SecureHandlerBaseTemplate' then
+            handlerCount = handlerCount + 1
+            function f:SetFrameRef(_, target) self.handle = handles[target] end
+            function f:GetFrameRef() return self.handle end
+        end
+        return f
+    end
     t.editing, t.callbacks, t.auraHooks = false, {}, {}
     e.UIParent:SetScale(uiScale)
     e.FluxEditModeBusy = function() return t.editing end
@@ -45,12 +68,27 @@ local function model(extra, aura, client, uiScale, buffScale, debuffScale)
         local clear, point = f.ClearAllPoints, f.SetPoint
         local function nativeClear(self)
             assert(not t.editing, 'native aura changed during Edit Mode')
+            directWrites = directWrites + 1
             self.writes = self.writes + 1; clear(self)
         end
         local function nativePoint(self, ...)
             assert(not t.editing, 'native aura changed during Edit Mode')
+            directWrites = directWrites + 1
             self.writes = self.writes + 1; point(self, ...)
         end
+        handles[f] = {
+            ClearAllPoints = function()
+                restrictedWrites = restrictedWrites + 1
+                f.writes = f.writes + 1
+                clear(f)
+            end,
+            SetPoint = function(_, p, relative, rp, x, y)
+                check(relative == '$parent' and f:GetParent() == e.UIParent, 'restricted placement uses the native UIParent')
+                restrictedWrites = restrictedWrites + 1
+                f.writes = f.writes + 1
+                point(f, p, f:GetParent(), rp, x, y)
+            end,
+        }
         if legacy then f.ClearAllPoints, f.SetPoint = nativeClear, nativePoint
         else
             f.ClearAllPointsBase, f.SetPointBase = nativeClear, nativePoint
@@ -68,6 +106,17 @@ local function model(extra, aura, client, uiScale, buffScale, debuffScale)
     assert(load(aura, '@actual native aura placement', 't', e))('_FluxUI', { Flux = e.Flux })
     check(#t.frames == framesBefore + 1, 'one existing aura watcher, no replacement aura frame')
     t:event('PLAYER_LOGIN'); t:flush()
+    if forever then
+        check(handlerCount == 1 and restrictedWrites == 4 and directWrites == 0,
+            'Forever anchors both native frames through one restricted handler')
+        e.Flux.Restricted.PagingWorks = function() return false end
+        e.BuffFrame.points[2] = { 'TOPLEFT', e.UIParent, 'TOPLEFT', 0, 0 }
+        t:event('PLAYER_REGEN_ENABLED'); t:flush()
+        check(directWrites == 0 and e.BuffFrame:GetNumPoints() == 2,
+            'missing restricted support preserves the native frame geometry')
+        e.Flux.Restricted.PagingWorks = function() return true end
+        t:event('PLAYER_REGEN_ENABLED'); t:flush()
+    end
     local function position(offset, label)
         local normal = -(e.FluxMinimap:GetNormalWidth() + 10)
         for i, f in ipairs({ e.BuffFrame, e.DebuffFrame }) do
@@ -128,6 +177,23 @@ local function model(extra, aura, client, uiScale, buffScale, debuffScale)
     check(e.BuffFrame.nativePaints == 60 and e.DebuffFrame.nativePaints == 60, 'native aura painting continues independently during combat')
     t.combat = false; t:event('PLAYER_REGEN_ENABLED'); t:flush()
     position(t.api:GetMinimapOffset(), client .. ': existing regen path applies latest reservation')
+    writes = e.BuffFrame.writes + e.DebuffFrame.writes
+    for _ = 1, 10 do
+        t.combat = true; t:event('PLAYER_REGEN_DISABLED'); t:flush()
+        t.combat = false; t:event('PLAYER_REGEN_ENABLED'); t:flush()
+    end
+    check(e.BuffFrame.writes + e.DebuffFrame.writes == writes, 'clean combat exits keep both correct anchors in place')
+    local buffWrites, debuffWrites = e.BuffFrame.writes, e.DebuffFrame.writes
+    e.BuffFrame.points[2] = {'TOPLEFT', e.UIParent, 'TOPLEFT', 0, 0}
+    t:event('PLAYER_REGEN_ENABLED'); t:flush()
+    check(e.BuffFrame.writes == buffWrites + 2 and e.DebuffFrame.writes == debuffWrites
+        and e.BuffFrame:GetNumPoints() == 1, 'an unexpected native anchor repairs only its own host')
+    local getPoint = e.DebuffFrame.GetPoint
+    e.DebuffFrame.GetPoint = function() error('native lookup unavailable') end
+    t:event('PLAYER_REGEN_ENABLED'); t:flush()
+    e.DebuffFrame.GetPoint = getPoint
+    check(e.DebuffFrame.writes == debuffWrites + 2, 'unavailable anchor lookup keeps the original setter path')
+    position(t.api:GetMinimapOffset(), client .. ': combat reconciliation keeps screen offsets')
     t.editing = true; t.callbacks['EditMode.Enter']()
     writes = e.BuffFrame.writes + e.DebuffFrame.writes
     t.api:SetSetting('count', 1)
@@ -140,6 +206,10 @@ local function model(extra, aura, client, uiScale, buffScale, debuffScale)
     check(#t.timers == 1 and e.BuffFrame.writes + e.DebuffFrame.writes == writes, 'native layout hooks coalesce and defer until pass ends')
     t:flush()
     position(t.api:GetMinimapOffset(), client .. ': deferred native layout reconciliation')
+    if forever then
+        check(directWrites == 0 and restrictedWrites == e.BuffFrame.writes + e.DebuffFrame.writes,
+            'Forever layout changes and repairs never call addon-context aura setters')
+    end
 end
 for _, client in ipairs({ 'retail', 'forever', 'classic', 'era', 'anniversary' }) do
     for _, scales in ipairs({ {.7, .75, 1.5}, {1, 1, 1}, {1.4, 1.6, .5} }) do

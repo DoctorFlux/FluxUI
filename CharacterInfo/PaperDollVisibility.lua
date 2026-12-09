@@ -71,7 +71,7 @@ local function CreateVisibilityCheckbox(parent, label, tooltip, getShowing, appl
     checkbox:EnableMouse(true)
     checkbox:RegisterForClicks("LeftButtonUp")
 
-    local labelText = checkbox:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local labelText = (_G.FluxThemeText or checkbox.CreateFontString)(checkbox, nil, "OVERLAY", "GameFontHighlightSmall")
     labelText:SetPoint("LEFT", checkbox, "RIGHT", 1, 0)
     labelText:SetText(label or "")
     labelText:SetTextColor(1, 1, 1, 0.9)

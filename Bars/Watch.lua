@@ -971,15 +971,22 @@ function Watch.Start()
 		OnAssistantRegen()
 	end)
 
-	Ev.Register("PLAYER_REGEN_ENABLED", function()
+	local registeredRegen = Ev.Register("PLAYER_REGEN_ENABLED", function()
 		RequestCond("combat")
 		if Bars.Strip.ApplyGamepadHud then
+			local combat = Flux.Combat
+			if combat and combat.Defer and combat.InLockdown and combat.InLockdown() then
+				combat.Defer("bars.strip.gamepad", Bars.Strip.ApplyGamepadHud)
+			end
 			Bars.Strip.ApplyGamepadHud()
 		else
 			Bars.Strip.SyncVisibility()
 		end
 		OnAssistantRegen()
 	end)
+	-- The existing regen subscriber can settle strip visibility and stance
+	-- once. A partial startup without this subscriber still uses Combat.Defer.
+	if registeredRegen and Bars.Strip then Bars.Strip.combatExitOwnsVisibility = true end
 
 	local registry = _G.EventRegistry
 	if registry and registry.RegisterCallback then

@@ -54,11 +54,15 @@ end
 
 local _issecrettable = issecrettable
 
+local function CostTableLength(t)
+    return #t
+end
+
 local function SafeCostTableLength(t)
     if not t then return 0 end
     if _issecrettable and _issecrettable(t) then return 0 end
     if API.CanAccessValue and not API.CanAccessValue(t) then return 0 end
-    local ok, n = pcall(function() return #t end)
+    local ok, n = pcall(CostTableLength, t)
     return ok and n or 0
 end
 
@@ -99,6 +103,31 @@ local function HasSpellCostAPI()
     return C_Spell and C_Spell.GetSpellPowerCost
 end
 
+local function AddZero(value)
+    return value + 0
+end
+
+local function ReadCostRow(entry, checkAura, matchType, unit)
+    if checkAura and not entry.hasRequiredAura then return nil end
+    local want = matchType
+    if want == nil then
+        want = select(1, UnitPowerType(unit))
+    end
+    if entry.type ~= want then return nil end
+    local cost = entry.cost
+    if cost == nil then return nil end
+    if IsSecretValue(cost) then return cost end
+    local n = tonumber(cost)
+    if type(n) ~= "number" then
+        local ok, added = pcall(AddZero, cost)
+        if ok and type(added) == "number" then
+            n = added
+        end
+    end
+    if type(n) == "number" and n > 0 then return n end
+    return nil
+end
+
 local function CostFromTable(spellID, matchType, unit)
     if not HasSpellCostAPI() or not spellID or not unit then return 0 end
     if IsSecretValue(spellID) then return 0 end
@@ -112,26 +141,7 @@ local function CostFromTable(spellID, matchType, unit)
 
     local checkAura = tableLen > 1
     for _, entry in next, costTable do
-        local okRow, costAmt = pcall(function()
-            if checkAura and not entry.hasRequiredAura then return nil end
-            local want = matchType
-            if want == nil then
-                want = select(1, UnitPowerType(unit))
-            end
-            if entry.type ~= want then return nil end
-            local c = entry.cost
-            if c == nil then return nil end
-            if IsSecretValue(c) then return c end
-            local n = tonumber(c)
-            if type(n) ~= "number" then
-                local addedOk, added = pcall(function() return c + 0 end)
-                if addedOk and type(added) == "number" then
-                    n = added
-                end
-            end
-            if type(n) == "number" and n > 0 then return n end
-            return nil
-        end)
+        local okRow, costAmt = pcall(ReadCostRow, entry, checkAura, matchType, unit)
         if okRow and costAmt ~= nil and (IsSecretValue(costAmt) or (type(costAmt) == "number" and costAmt > 0)) then
             return costAmt
         end
@@ -917,6 +927,21 @@ function PCO.DisableForFrame(frame)
     hideBar(frame.AdditionalPower)
 end
 
+local function ReadPendingCastSpell(unit)
+    local name, _, _, startTime, endTime, _, _, _, sid = UnitCastingInfo(unit)
+    if name and sid and startTime ~= endTime and not IsSecretValue(sid) then
+        return sid
+    end
+    -- Active channels have already paid their startup cost. They are
+    -- not pending casts and must not shorten the remaining mana fill.
+    -- Empowered charging casts use UnitChannelInfo but pay on release.
+    local cname, _, _, cs, ce, _, _, cid, _, stages = UnitChannelInfo(unit)
+    if not IsSecretValue(stages) and type(stages) == "number" and stages > 0
+        and cname and cid and cs ~= ce and not IsSecretValue(cid) then
+        return cid
+    end
+end
+
 function PCO.Initialize(frame)
     if not frame or not frame.Power or not frame.unit then return end
     local enabled = not FluxUnitFrames_IsFeatureEnabled or FluxUnitFrames_IsFeatureEnabled("powerCostOverlay")
@@ -966,22 +991,8 @@ function PCO.Initialize(frame)
     local function CurrentCastSpell(which)
         which = which or unit
         if not which or not UnitExists(which) then return nil end
-        local spellID
-        pcall(function()
-            local name, _, _, startTime, endTime, _, _, _, sid = UnitCastingInfo(which)
-            if name and sid and startTime ~= endTime and not IsSecretValue(sid) then
-                spellID = sid
-                return
-            end
-            -- Active channels have already paid their startup cost. They are
-            -- not pending casts and must not shorten the remaining mana fill.
-            -- Empowered charging casts use UnitChannelInfo but pay on release.
-            local cname, _, _, cs, ce, _, _, cid, _, stages = UnitChannelInfo(which)
-            if not IsSecretValue(stages) and type(stages) == "number" and stages > 0
-                and cname and cid and cs ~= ce and not IsSecretValue(cid) then
-                spellID = cid
-            end
-        end)
+        local ok, spellID = pcall(ReadPendingCastSpell, which)
+        if not ok then return nil end
         return spellID
     end
 

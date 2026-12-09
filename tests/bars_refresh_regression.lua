@@ -194,6 +194,30 @@ local function fixture(mutation, insecure, context, namespaced, roster)
     return f
 end
 
+
+local function reentrantHostResolution()
+    local f = fixture()
+    f.load("Bars/SlotMath.lua")
+    f.load("Bars/State.lua")
+    local State = f.B.State
+    local nested, outer = f.B.hosts[2].main, f.B.hosts[1].main
+    local nestedResult
+    function nested.widget:GetAttribute(key) return key == "flux-has-tert" and 1 or 0 end
+    function outer.widget:GetAttribute(key)
+        if key == "flux-promoted" then
+            nestedResult = State.ResolveCurrentSlot(nested, 1, 1)
+        end
+        return key == "flux-has-sec" and 1 or 0
+    end
+    local function noWrite() error("display slot reentry must not stamp protected action attributes") end
+    outer.widget.SetAttribute, nested.widget.SetAttribute = noWrite, noWrite
+    f.combat = true
+    local outerResult = State.ResolveCurrentSlot(outer, 1, 1)
+    check(outerResult == 61 and nestedResult == 26, "nested attribute read preserves each host's distinct occupancy flags")
+    check(State.ResolveCurrentSlot(nested, 1, 1) == 26, "outer lookup does not retain options for the next host")
+end
+reentrantHostResolution()
+
 local function pageRefresh(mutation, insecure, preindexed)
     local f = fixture(mutation, insecure, true)
     local B = f.B

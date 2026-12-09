@@ -787,7 +787,7 @@ RefreshPanel = function(widget)
 
     -- Only show class-spell grid when there is more than one destination (nothing to reorder with a single row).
     if #spellEntries > 1 then
-        local labSpells = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        local labSpells = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontHighlightSmall")
         labSpells:SetPoint("TOPLEFT", content, "TOPLEFT", 0, y)
         labSpells:SetText("Class spells. Click hide/show, drag to reorder.")
         nextRow(20)
@@ -844,13 +844,13 @@ RefreshPanel = function(widget)
         nextRow(h1 + (empty1 and 20 or 8))
 
         if empty1 then
-            local fs = content:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+            local fs = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontDisableSmall")
             fs:SetPoint("TOPLEFT", content, "TOPLEFT", 0, y)
             fs:SetText("No class teleports on this character.")
             nextRow(18)
         end
     elseif #spellEntries == 0 then
-        local fs = content:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        local fs = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontDisableSmall")
         fs:SetPoint("TOPLEFT", content, "TOPLEFT", 0, y)
         fs:SetText("No class teleports on this character.")
         nextRow(18)
@@ -863,7 +863,7 @@ RefreshPanel = function(widget)
 
     local tpEntries = getTeleportItemEntries()
     if #tpEntries > 1 then
-        local labTp = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        local labTp = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontHighlightSmall")
         labTp:SetPoint("TOPLEFT", content, "TOPLEFT", 0, y)
         labTp:SetText("Teleport items")
         nextRow(18)
@@ -898,13 +898,13 @@ RefreshPanel = function(widget)
         nextRow(h3 + (empty3 and 20 or 8))
 
         if empty3 then
-            local fs = content:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+            local fs = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontDisableSmall")
             fs:SetPoint("TOPLEFT", content, "TOPLEFT", 0, y)
             fs:SetText("No teleport items.")
             nextRow(18)
         end
     elseif #tpEntries == 0 then
-        local fs = content:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        local fs = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontDisableSmall")
         fs:SetPoint("TOPLEFT", content, "TOPLEFT", 0, y)
         fs:SetText("No teleport items.")
         nextRow(18)
@@ -917,7 +917,7 @@ RefreshPanel = function(widget)
 
     local mpEntries = getMountItemEntries()
     if #mpEntries > 1 then
-        local labM = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        local labM = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontHighlightSmall")
         labM:SetPoint("TOPLEFT", content, "TOPLEFT", 0, y)
         labM:SetText("Mount items")
         nextRow(18)
@@ -952,12 +952,12 @@ RefreshPanel = function(widget)
         nextRow(h4 + (empty4 and 20 or 8))
 
         if empty4 then
-            local fs = content:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+            local fs = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontDisableSmall")
             fs:SetPoint("TOPLEFT", content, "TOPLEFT", 0, y)
             fs:SetText("No mount items.")
         end
     elseif #mpEntries == 0 then
-        local fs = content:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        local fs = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontDisableSmall")
         fs:SetPoint("TOPLEFT", content, "TOPLEFT", 0, y)
         fs:SetText("No mount items.")
         nextRow(18)

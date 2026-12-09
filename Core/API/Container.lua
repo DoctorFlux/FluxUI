@@ -314,8 +314,12 @@ function Container.WatchFreeBagSlots(key, callback)
 		-- Observe native readiness even when inventory scanning is deferred, and
 		-- always reconcile BAG_UPDATE_DELAYED rather than waiting for a reload.
 		for _, event in ipairs({ "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "BAG_UPDATE", "BAG_UPDATE_DELAYED",
-			"PLAYER_EQUIPMENT_CHANGED", "UNIT_INVENTORY_CHANGED" }) do
+			"PLAYER_EQUIPMENT_CHANGED" }) do
 			freeSlotFrame:RegisterEvent(event)
+		end
+		local ok, registered = pcall(freeSlotFrame.RegisterUnitEvent, freeSlotFrame, "UNIT_INVENTORY_CHANGED", "player")
+		if not ok or (issecretvalue and issecretvalue(registered)) or registered ~= true then
+			freeSlotFrame:RegisterEvent("UNIT_INVENTORY_CHANGED")
 		end
 		freeSlotFrame:SetScript("OnEvent", function(_, event, unit)
 			if event ~= "UNIT_INVENTORY_CHANGED" or unit == "player" then

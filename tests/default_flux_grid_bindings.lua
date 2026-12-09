@@ -19,6 +19,32 @@ local function check(ok, why)
     assert(ok, why)
     checks = checks + 1
 end
+
+do
+    local xmlFile = assert(io.open(root .. "Bindings.xml", "r"))
+    local xml = xmlFile:read("*a")
+    xmlFile:close()
+    local nativeDefaults = {}
+    for attributes in xml:gmatch("<Binding%s+([^>]+)>") do
+        local name = assert(attributes:match('%f[%w]name="([^"]+)"'))
+        local key = attributes:match('%f[%w]default="([^"]+)"')
+        assert(nativeDefaults[name] == nil, name .. " has duplicate Bindings.xml entries")
+        nativeDefaults[name] = key or false
+    end
+    local count = 0
+    for key, command in pairs(template) do
+        if command:match("^FLUX") then
+            check(nativeDefaults[command] == key, command .. " declares its template key in Bindings.xml")
+            nativeDefaults[command] = nil
+            count = count + 1
+        end
+    end
+    check(nativeDefaults.FLUX_ASSISTED_COMBAT == false, "the assisted-combat binding starts unassigned")
+    nativeDefaults.FLUX_ASSISTED_COMBAT = nil
+    check(count == 24 and next(nativeDefaults) == nil,
+        "Bindings.xml declares exactly the addon-owned keys in the Flux template")
+end
+
 local function copy(t)
     local out = {}
     for k, v in pairs(t) do out[k] = v end
@@ -28,34 +54,43 @@ local original = {
     W = "MOVEFORWARD", F5 = "USER_ACTION", Y = "TOGGLEACHIEVEMENT",
     ["7"] = "ACTIONBUTTON7", ["8"] = "ACTIONBUTTON8",
     ["6"] = "ACTIONBUTTON6", ["CTRL-9"] = "CUSTOM_ACTION",
+    ["ALT-CTRL-9"] = "CUSTOM_ACTION", ["ALT-CTRL-SHIFT-9"] = "CUSTOM_ACTION",
+}
+local originalModifiedClicks = {
+    SELFCAST = "ALT", FOCUSCAST = "CTRL", AUTOLOOTTOGGLE = "ALT", PICKUPACTION = "CTRL",
 }
 local clients = { "retail", "forever", "era", "anniversary", "mop" }
 local function fixture(client, marker, activeSet, accountKeys)
     local state = {
         client = client, set = activeSet or 2, writes = {}, saves = {},
+        persistedSet = activeSet or 2,
         loads = {}, timers = {}, flushes = 0, scans = 0, combat = false,
         savedSets = { [1] = copy(accountKeys or original), [2] = copy(original) },
         unsupported = (client == "era" or client == "anniversary"
             or client == "mop") and { TOGGLEPINGLISTENER = true } or {},
     }
     state.keys = copy(state.savedSets[state.set])
+    state.modifiedClicks = copy(originalModifiedClicks)
+    state.savedModifiedClicks = { [1] = copy(originalModifiedClicks), [2] = copy(originalModifiedClicks) }
     local db = { defaultFluxBindingsChecked = {} }
     if marker ~= nil then db.defaultFluxBindingsChecked.account = marker end
     local defaults = { _resetDetection = {} }
-    local modern = client == "retail" or client == "forever"
+    local hasBindingContexts = client == "retail" or client == "forever"
+        or client == "era" or client == "anniversary" or client == "mop"
     local env = {
         FluxUI_DB = db, FluxDefaultSettings = defaults,
         DefaultKeyTemplate = template, KEYBIND_REPAIR_PASSES = 3,
+        BlizzardSettings = { Write = { Run = function(_, fn) fn() end } },
         print = function() end,
         FluxArmPendingCombatFlush = function() state.armed = true end,
         FluxDisarmPendingCombatFlushIfIdle = function() end,
         InCombatLockdown = function() return state.combat end,
         GetCurrentBindingSet = function() return state.set end,
-        C_KeyBindings = modern and {
+        C_KeyBindings = hasBindingContexts and {
             GetBindingContextForAction = function() return 1 end,
         } or nil,
         GetBindingAction = function(key, _, context)
-            if modern and context ~= 1 then return "" end
+            if hasBindingContexts and context ~= 1 then return "" end
             return state.keys[key] or ""
         end,
         GetBindingKey = function(command)
@@ -72,7 +107,7 @@ local function fixture(client, marker, activeSet, accountKeys)
             end
             for _, action in pairs(state.keys) do commands[action] = true end
             for action in pairs(commands) do
-                local row = { action }
+                local row = { action, "BINDING_HEADER_TEST" }
                 for key, bound in pairs(state.keys) do
                     if bound == action then row[#row + 1] = key end
                 end
@@ -81,12 +116,11 @@ local function fixture(client, marker, activeSet, accountKeys)
             return #state.snapshot
         end,
         GetBinding = function(i)
-            local row = state.snapshot[i]
-            return row[1], row[2], row[3]
+            return table.unpack(state.snapshot[i])
         end,
         SetBinding = function(key, action, context)
             state.writes[#state.writes + 1] = { key, action, context }
-            if modern and context ~= 1 then return false end
+            if hasBindingContexts and context ~= 1 then return false end
             if state.transientKey == key and action then
                 state.transientKey = nil
                 return false
@@ -102,6 +136,8 @@ local function fixture(client, marker, activeSet, accountKeys)
             state.saves[#state.saves + 1] = set
             if state.failSave then return false end
             state.savedSets[set] = copy(state.keys)
+            state.savedModifiedClicks[set] = copy(state.modifiedClicks)
+            state.persistedSet = set
             return true
         end,
         LoadBindings = function(set)
@@ -109,19 +145,22 @@ local function fixture(client, marker, activeSet, accountKeys)
             if state.failLoad then return false end
             state.set = set
             state.keys = copy(state.savedSets[set] or {})
+            state.modifiedClicks = copy(state.savedModifiedClicks[set] or {})
             if state.loseRoundtrip and #state.saves > 0 then
                 state.loseRoundtrip = false
                 state.keys = copy(original)
             end
             return true
         end,
-        SetModifiedClick = function() state.modifiedClicks = (state.modifiedClicks or 0) + 1 end,
+        GetModifiedClick = function(modifier) return state.modifiedClicks[modifier] end,
+        SetModifiedClick = function(modifier, value) state.modifiedClicks[modifier] = value end,
         C_Timer = { After = function(_, fn) state.timers[#state.timers + 1] = fn end },
     }
     env._G = env
     setmetatable(env, { __index = _G })
     local function loadCode()
-        assert(load(code, "native binding pipeline", "t", env))()
+        state.flushPendingKeybinds = assert(load(code .. "\nreturn FluxFlushPendingKeybindReapply",
+            "native binding pipeline", "t", env))()
         defaults.FlushBindingRefreshAfterBulk = function()
             state.flushes = state.flushes + 1
         end
@@ -142,20 +181,19 @@ local function fixture(client, marker, activeSet, accountKeys)
     local function reload()
         defaults._resetDetection = {}
         loadCode()
-        assert(env.LoadBindings(state.set))
+        assert(env.LoadBindings(state.persistedSet))
     end
     return state, defaults, db, drain, reload
 end
 
 for _, client in ipairs(clients) do
-    local state, defaults, db, drain, reload = fixture(client, nil, 2)
+    local state, defaults, db, drain, reload = fixture(client, nil, 1)
     check(defaults.PrepareAccountBindingBootstrap(true)
         and db.defaultFluxBindingsChecked.account == "ready6",
         client .. ": fresh account schedules one keyboard setup")
     check(not defaults.EnsureDefaultFluxBindings("First-Realm"),
         client .. ": first world-entry pass starts on the same login")
-    check(state.set == 1 and state.loads[1] == 1,
-        client .. ": native account binding set is selected")
+    check(state.set == 1, client .. ": native account binding set stays selected")
     check(db.defaultFluxBindingsChecked.account == "saved6"
         and #state.writes > 8 and #state.saves == 1,
         client .. ": complete keyboard is cleared, assigned and saved in one pass")
@@ -168,8 +206,10 @@ for _, client in ipairs(clients) do
         client .. ": native saved set is reloaded and consumers refreshed")
     check(state.scans == 1, client .. ": one native registry scan")
     check(state.savedSets[1]["CTRL-9"] == nil
+        and state.savedSets[1]["ALT-CTRL-9"] == nil
+        and state.savedSets[1]["ALT-CTRL-SHIFT-9"] == nil
         and state.savedSets[1].F5 == "FLUXRELOADUI",
-        client .. ": custom keys are cleared and template saved")
+        client .. ": every custom key in a native registry row is cleared")
     for key, command in pairs(template) do
         if not state.unsupported[command] then
             check(state.savedSets[1][key] == command,
@@ -189,6 +229,21 @@ for _, client in ipairs(clients) do
         and #state.writes == writes and #state.saves == saves
         and state.scans == scans,
         client .. ": another login/character performs no second reset")
+end
+
+do
+    local keys = copy(original)
+    for key, command in pairs(template) do
+        if command:match("^FLUX") then keys[key] = command end
+    end
+    local state, defaults, db = fixture("retail", nil, 2, keys)
+    check(defaults.PrepareAccountBindingBootstrap(true), "native addon defaults still queue the first account preset")
+    defaults.EnsureDefaultFluxBindings("First-Realm")
+    check(db.defaultFluxBindingsChecked.account == "saved6" and state.savedSets[1].Q == "ACTIONBUTTON7",
+        "native addon defaults alone cannot complete the first account preset")
+    check(state.set == 2 and state.saves[2] == 2 and state.keys.F5 == original.F5
+        and state.savedSets[2].F5 == original.F5,
+        "account preset preserves the active character binding selection and keys")
 end
 
 do
@@ -226,9 +281,11 @@ end
 
 do
     local state, defaults, db, drain, reload = fixture("old failed6", "failed6", 1)
+    db.defaultFluxBindingsChecked.atomicContextRetryUsed = true
     check(defaults.PrepareAccountBindingBootstrap(false)
-        and db.defaultFluxBindingsChecked.atomicContextRetryRequired,
-        "old failed6 account gets one corrected-context automatic attempt")
+        and db.defaultFluxBindingsChecked.atomicContextRetryRequired
+        and db.defaultFluxBindingsChecked.bindingTupleRetryUsed,
+        "old failed6 account gets one attempt with the corrected native tuple")
     check(not defaults.EnsureDefaultFluxBindings("First-Realm"),
         "old failed6 attempt starts immediately even if bridge keys were present")
     drain()
@@ -420,15 +477,62 @@ do
         "overlap cannot queue a second keyboard pass")
 end
 
+for _, combatAtRelease in ipairs({ false, true }) do
+    local state, defaults, _, drain = fixture("retail", 6, 1)
+    local detection = defaults._resetDetection
+    check(defaults.ApplyKeybinds(nil, true) and #state.saves == 1 and detection._keybindBatchActive,
+        "the first reset completes its native save while retaining the refresh guard")
+    state.keys = copy(original) -- Blizzard restored defaults after the next confirmation.
+    detection._pendingKeybindReapply = true
+    state.combat = combatAtRelease
+    drain()
+    if combatAtRelease then
+        check(#state.saves == 1 and detection._pendingKeybindReapply and state.armed,
+            "guard release arms combat-end handling without applying the confirmed reset")
+        state.combat = false
+        state.flushPendingKeybinds(true)
+        drain()
+    end
+    check(#state.saves == 2 and state.keys.F5 == "FLUXRELOADUI" and not detection._pendingKeybindReapply,
+        "the pending explicit confirmation replays exactly once when binding writes are available")
+end
+
+do
+    local state, defaults, _, drain = fixture("retail", 6, 1)
+    defaults._worldEntered = true
+    check(defaults.ApplyKeybinds(nil, true) and #state.saves == 1,
+        "binding reset saves its keyboard before the refresh guard is released")
+    defaults._pendingModifiedClickSave = { SELFCAST = "NONE", FOCUSCAST = "NONE" }
+    check(not defaults.SavePendingModifiedClicks() and #state.saves == 1,
+        "modified clicks applied during a binding reset wait for the refresh guard")
+    drain()
+    check(#state.saves == 2 and not defaults._pendingModifiedClickSave,
+        "releasing the binding refresh guard saves the pending modified clicks")
+end
+
+do
+    local state, defaults = fixture("anniversary", 6, 1)
+    defaults._pendingModifiedClickSave = { AUTOLOOTTOGGLE = "SHIFT", PICKUPACTION = "SHIFT" }
+    check(defaults.ApplyKeybinds(nil, true) and #state.saves == 1,
+        "pending modified clicks are included in the binding save and reload")
+    check(state.modifiedClicks.AUTOLOOTTOGGLE == "SHIFT" and state.modifiedClicks.PICKUPACTION == "SHIFT"
+        and state.savedModifiedClicks[1].AUTOLOOTTOGGLE == "SHIFT"
+        and state.savedModifiedClicks[1].PICKUPACTION == "SHIFT"
+        and state.modifiedClicks.SELFCAST == originalModifiedClicks.SELFCAST
+        and state.modifiedClicks.FOCUSCAST == originalModifiedClicks.FOCUSCAST
+        and not defaults._pendingModifiedClickSave,
+        "scoped modified-click defaults persist without changing self-cast or focus-cast")
+end
+
 local combat = part("function FluxDefaultSettings.ApplyCombatDefaultsPack(force)",
     "--- Action Bars: bars 2")
 check(not combat:find("SaveBindings(", 1, true),
     "combat CVar defaults cannot save an unloaded keyboard during PLAYER_LOGIN")
 do
     local helper = part("function FluxDefaultSettings.SavePendingModifiedClicks()",
-        "-- Use the account binding set")
+        "local function FluxLoadBindingSet(bindingSet)")
     local saves, bound, shown = 0, false, false
-    local defaults = { _pendingModifiedClickSave = true, _resetDetection = {} }
+    local defaults = { _pendingModifiedClickSave = { SELFCAST = "NONE" }, _resetDetection = {} }
     local db = { defaultFluxBindingsChecked = { account = 6 } }
     local env = {
         FluxDefaultSettings = defaults, FluxUI_DB = db,
@@ -436,7 +540,9 @@ do
         SettingsPanel = { IsShown = function() return shown end },
         GetCurrentBindingSet = function() return 1 end,
         GetNumBindings = function() return 1 end,
-        GetBinding = function() return "MOVEFORWARD", bound and "W" or nil end,
+        GetBinding = function() return "MOVEFORWARD", "BINDING_HEADER_MOVEMENT", bound and "W" or nil end,
+        GetModifiedClick = function() return "ALT" end,
+        SetModifiedClick = function() end,
         SaveBindings = function() saves = saves + 1; return true end,
         FLUX_BINDING_READY = "ready6", FLUX_BINDING_LEGACY = "legacy-check6",
         FLUX_BINDING_ATTEMPTED = "attempted6",
@@ -456,12 +562,15 @@ do
         and not defaults._pendingModifiedClickSave,
         "loaded keyboard can save modified clicks once after world entry")
 end
+local prepare = part("local function FluxPrepareInitialDefaults()", 'frame:SetScript("OnEvent"')
 local login = part('if event == "PLAYER_LOGIN" then',
     'elseif event == "PLAYER_ENTERING_WORLD" then')
 local world = part('elseif event == "PLAYER_ENTERING_WORLD" then',
     'elseif event == "COMPACT_UNIT_FRAME_PROFILES_LOADED" then')
-check(login:find('_pendingInitialAccountDefaults = charKey', 1, true)
+check(login:find('FluxPrepareInitialDefaults()', 1, true)
+    and prepare:find('_pendingInitialAccountDefaults = charKey', 1, true)
+    and prepare:find('_pendingLoginBindingSeed = charKey', 1, true)
     and world:find('FluxDefaultSettings.Apply, false, true', 1, true)
-    and login:find('_pendingLoginBindingSeed = charKey', 1, true),
+    and world:find('FluxFinishLoginBindingSeed(', 1, true),
     "first account defers defaults and keyboard work until first world entry")
 print("full Flux binding persistence: " .. checks .. " checks passed")

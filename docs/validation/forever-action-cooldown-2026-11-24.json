@@ -1,0 +1,58 @@
+{
+  "change": "FOREVER-ACTION-COOLDOWN-20261124",
+  "baseline_main": "920d0d8c4fb203673190bf532b38d744084f2534",
+  "checkpoint": {
+    "id": "forever-action-cooldown-before-20261123T232831Z",
+    "source_files": 3492,
+    "source_sha256": "3d779c218208fdf2d81f0fcd8ef5a8de0989d9603a9484530bb8c39a840b9a91",
+    "main_history_sha256": "8480750a88b66db83d931c139766eb201911d0727c61e8503d68549666223fd8",
+    "settings_metadata_only": {"Retail": 15, "Forever": 10}
+  },
+  "forever": {
+    "build": "1.60.1.71037",
+    "interface": 16001,
+    "upstream_commit": "734f065329cff4992835b01a84f210a297db91b6",
+    "action_button_blob": "ade2b56a266cc44f7b727c77818fa237fab585d5",
+    "gamepad_action_button_blob": "91927cd97f88c66e5a1e8c4bb9df55b26a3437ba",
+    "host_process_and_window_verified": true,
+    "prior_ui_reload_local": "2026-11-23T23:06:53+01:00",
+    "observed_log": "_forever_/Logs/General.log",
+    "first_error_local": "2026-11-24T00:22:46.964+01:00",
+    "last_error_local": "2026-11-24T00:25:57.330+01:00",
+    "first_report_matches": "2026-11-24T00:23:07.374+01:00",
+    "direct_gamepad_spell_cooldown_errors": 858,
+    "shared_action_cooldown_errors": 47,
+    "shared_slot_change_errors": 8,
+    "shared_slot_change_errors_including_gamepad_button": 1,
+    "first_taint_writer": "Unknown. The retained taint log predates the error and no matching saved diagnostic was available.",
+    "installed_diagnostic_matches_checkout": true,
+    "updated_diagnostic_loaded_in_game": "Unverified"
+  },
+  "source_sha256": {
+    "Other/FluxInputDebug.lua": {
+      "before": "4b1d39dd6895fa8d61b4e5195fde6feacd7459146852ab3a770615a0d1abed86",
+      "after": "436282031fb0411d1bbb838d93cce89292647dd509b1170ff41ab6dbfaf44c2c"
+    },
+    "tests/input_diagnostics.lua": {
+      "before": "0884cc75eec1ed8da61db44c3961c781ecc4d97f986cfb5a36aade70ed78258b",
+      "after": "8d0a405292b85fe4297f943bc4527966f6a9d42637a918f92d6685270d613e59"
+    }
+  },
+  "desktop": {
+    "lua_5_4": [
+      "tests/input_diagnostics.lua",
+      "tests/tooltip_taint_diagnostics.lua",
+      "tests/bars_edit_mode.lua",
+      "tests/bars_refresh_regression.lua",
+      "tests/badge_cooldown_secrets.lua"
+    ],
+    "lua_5_1_with_fixture_loader_adapter": [
+      "tests/input_diagnostics.lua",
+      "tests/tooltip_taint_diagnostics.lua"
+    ],
+    "syntax_files_passed": 2,
+    "checkpoint_baseline_rejected_by_expanded_fixture": true,
+    "scope": "On-demand event registration and field provenance, restricted rows, old snapshot history and no native dispatch."
+  },
+  "native_followup": "After a normal reload, run /fluxinput cooldown before reproducing and again immediately after. Reload outside combat to save the pair. Retain the failing frame name from BugTabs when available."
+}

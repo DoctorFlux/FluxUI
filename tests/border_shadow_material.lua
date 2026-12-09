@@ -192,4 +192,56 @@ for _,scale in ipairs{.75,1,1.25}do
  check(geometry()==original,'restoring support recovers the complete committed geometry')
  s,r=stats();texture:SetTexture(naturalPath);unchanged(s,r,'repeated identical trusted source')
 end
-print('Shadow material support: '..checks..' PASS; exact TGA alpha/half-texel margins; natural/tint parity; trusted handles; live support-change/recovery rebuilds; static tint/RGB; private/recolor/cropped UV recovery; offline only')
+local files={
+ [1]={['Battlefield100.tga']=true},
+ [2]={['ForeverMetal150.tga']=true,['ForeverMetal150Tint.tga']=true},
+ [3]={['Voxel.tga']=true,['VoxelTint.tga']=true},
+}
+for _,scale in ipairs{.75,1,1.25}do
+ local scene=sceneFactory(2,19,scale,true,'')
+ local b,j,e=scene.B,scene.B.Junctions,scene.e
+ if b:GetBorderTypeChoices()[3] then
+  local owner=scene.new(e.UIParent)
+  local x,y=scene.Strip.frame:GetRect()
+  y=y+scene.Strip.frame:GetHeight()
+  owner.unit='player';owner._FluxBorderStatic=true;owner.rect={x+200,y,245,90}
+  e.FluxUnitFrame_player=owner
+  local border=b:ApplyTo(owner,0,0,0,0)
+  local crossbar=border:CreateTexture()
+  crossbar.rect={x+202,y+42,238,17};b:RegisterPiece(crossbar,'Top')
+  local divider=border:CreateTexture()
+  divider.rect={x+292,y+5,16,40};b:RegisterPiece(divider,'Left')
+  b:SetUnitColor(owner,{r=.23,g=.55,b=.9})
+  scene.flush()
+  local selectType=b:CreateTypeOption(11.5).set
+  local function fields(style,phase)
+   local fragments,mesh=0,0
+   for _,t in ipairs(scene.objects)do
+    local art=t:GetTexture()
+    if t:GetObjectType()=='Texture'and t:IsVisible()and t:GetEffectiveAlpha()>0 and type(art)=='string'
+        and art:sub(1,#path)==path then
+     check(files[style][art:sub(#path+1)],phase..': a visible border field still uses '..art)
+     local cache=t._junctionSetCache
+     if cache then
+      check(cache.path==art,phase..': native material and setter cache disagree')
+      check(cache.uv and table.concat(cache.uv,',')==table.concat({t:GetTexCoord()},','),
+       phase..': native UVs and setter cache disagree')
+      if t._junctionOwnerOp then mesh=mesh+1 else fragments=fragments+1 end
+     end
+    end
+   end
+   check(fragments>0 and mesh>0,phase..': both connected fragments and mesh must draw')
+  end
+  fields(2,'initial metal')
+  for _,style in ipairs{3,2,3,1,2,3,2}do
+   selectType(nil,style)
+   fields(style,'immediate repaint')
+   scene.flush()
+   fields(style,'settled layout')
+  end
+  local solves,reads=j.stats.solves,j.stats.geometryReads
+  j:Flush()
+  check(j.stats.solves==solves and j.stats.geometryReads==reads,'settled style switch does no idle work')
+ end
+end
+print('Shadow material support: '..checks..' PASS; exact TGA support; natural/tint parity; trusted handles; live support and style switches; synchronized visible material and UV cache; offline only')

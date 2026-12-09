@@ -66,6 +66,7 @@ local FOREVER_DEFAULT_ATLAS_B = 0.278
 -- Currency strip draws that gold through the shaded UI-StatusBar texture at 0.8 alpha.
 -- A flat backdrop at the raw gold is much lighter, so the fill is pulled toward the bar.
 local FOREVER_BACKDROP_SHADE = 0.5
+local BLOCK_BACKDROP_GRAY = 0.34
 
 local function IsForeverClient()
     local client = _G.Flux and _G.Flux.Client
@@ -109,6 +110,9 @@ function Border:GetDefaultAccentRGB()
     return 1,1,1
 end
 function Border:GetDefaultBackdropRGB()
+    if self:GetBorderType() == 3 then
+        return BLOCK_BACKDROP_GRAY, BLOCK_BACKDROP_GRAY, BLOCK_BACKDROP_GRAY
+    end
     if IsForeverClient() and UsesForeverBronze() then
         return FOREVER_DEFAULT_ATLAS_R*FOREVER_BACKDROP_SHADE,
             FOREVER_DEFAULT_ATLAS_G*FOREVER_BACKDROP_SHADE,FOREVER_DEFAULT_ATLAS_B*FOREVER_BACKDROP_SHADE
@@ -170,14 +174,11 @@ function Border:GetThemedVertexRGB()
     return r, g, b
 end
 
---- Backdrop fill RGB (e.g. class*0.4 style): untinted atlas → neutral dark; Forever default atlas → shaded status-bar gold; else accent scaled.
+--- Backdrop fill RGB uses the style's neutral fill in atlas mode and a shaded accent otherwise.
 function Border:GetThemedBackdropFillRGB()
     local r, g, b, mode = self:GetAccentColor()
     if mode == "atlas" then
-        if IsForeverClient() and UsesForeverBronze() then
-            return r * FOREVER_BACKDROP_SHADE, g * FOREVER_BACKDROP_SHADE, b * FOREVER_BACKDROP_SHADE
-        end
-        return 0.15, 0.15, 0.15
+        return self:GetDefaultBackdropRGB()
     end
     return r * 0.4, g * 0.4, b * 0.4
 end
@@ -185,6 +186,8 @@ end
 --- Reapply border accent and all registered appearance dependents (options / profile change).
 function Border:RefreshAppearanceDependents()
     self:RefreshAllBorderTypes()
+    local theme = ns.Flux and ns.Flux.Theme
+    if theme then theme.RefreshTypography() end
     if FluxOptions_ApplyConfigWindowAppearance then
         FluxOptions_ApplyConfigWindowAppearance()
     end
@@ -240,6 +243,8 @@ function Border:RefreshAppearanceDependents()
     if FluxCastBar_ApplyAppearanceAccent then
         FluxCastBar_ApplyAppearanceAccent()
     end
+    local slotStyle = Flux and Flux.EBS and Flux.EBS.Style
+    if slotStyle and slotStyle.RefreshTheme then slotStyle.RefreshTheme() end
 end
 
 function FluxUI_RefreshAppearance()
@@ -318,6 +323,9 @@ STYLE_ART = {
         tracks = {Top=8,Bottom=8,Left=9,Right=9.5,CastDividerIconWidth=2}, coords = NORMALIZED_COORDS },
     [2] = { texture = "Interface\\AddOns\\_FluxUI\\Texture\\borders\\ForeverMetal150.tga", thickness = 150, tracks = {Top=9,Bottom=7,Left=9.5,Right=9},
         accentTexture = "Interface\\AddOns\\_FluxUI\\Texture\\borders\\ForeverMetal150Tint.tga", coords = NORMALIZED_COORDS },
+    [3] = { texture = "Interface\\AddOns\\_FluxUI\\Texture\\borders\\Voxel.tga", thickness = 125,
+        tracks = {Top=8,Bottom=8,Left=9,Right=9.5},
+        accentTexture = "Interface\\AddOns\\_FluxUI\\Texture\\borders\\VoxelTint.tga", coords = NORMALIZED_COORDS },
 }
 Border._pieces = setmetatable({}, { __mode = "k" })
 
@@ -342,7 +350,7 @@ function Border:GetSideTrackOffset(side, padding, profile)
     return -padding + (atlasCorners.TR.ox - 16 + tracks.Right) * scale
 end
 
-local function PieceArt(borderType, thickness, mode)
+local function PieceArt(borderType, mode)
     local art = STYLE_ART[borderType]
     if not art then return nil end
     return art, mode ~= "atlas" and art.accentTexture or art.texture
@@ -377,26 +385,34 @@ end
 -- Class/NPC transitions repaint only their registered presentation owners.
 -- This index contains public frame/texture references, never unit/GUID data.
 local paintOwners=setmetatable({}, {__mode="k"})
-local function RemovePaintOwners(texture,record)
-    for _,owner in ipairs(record.paintOwners or {}) do
-        local bucket=paintOwners[owner]
-        if bucket then bucket[texture]=nil end
+local function RemovePaintOwners(texture, record)
+    local owners = record.paintOwners
+    if owners then
+        for _, owner in ipairs(owners) do
+            local bucket = paintOwners[owner]
+            if bucket then bucket[texture] = nil end
+        end
     end
-    record.paintOwners=nil
+    record.paintOwners = nil
 end
-local function IndexPaintOwners(texture,record)
-    RemovePaintOwners(texture,record)
-    local owners,seen={},{}
-    local function Add(owner)
-        if not owner or seen[owner] then return end
-        seen[owner]=true;owners[#owners+1]=owner
-        local bucket=paintOwners[owner]
-        if not bucket then bucket=setmetatable({}, {__mode="k"});paintOwners[owner]=bucket end
-        bucket[texture]=record
+local function AddPaintOwner(texture, record, owners, seen, owner)
+    if not owner or seen[owner] then return end
+    seen[owner] = true
+    owners[#owners + 1] = owner
+    local bucket = paintOwners[owner]
+    if not bucket then
+        bucket = setmetatable({}, { __mode = "k" })
+        paintOwners[owner] = bucket
     end
-    local parent=texture.GetParent and texture:GetParent()
-    while parent and parent~=UIParent do
-        Add(parent);Add(parent._FluxBorderOwner)
+    bucket[texture] = record
+end
+local function IndexPaintOwners(texture, record)
+    RemovePaintOwners(texture, record)
+    local owners, seen = {}, {}
+    local parent = texture.GetParent and texture:GetParent()
+    while parent and parent ~= UIParent do
+        AddPaintOwner(texture, record, owners, seen, parent)
+        AddPaintOwner(texture, record, owners, seen, parent._FluxBorderOwner)
         parent=parent.GetParent and parent:GetParent()
     end
     record.paintOwners=owners
@@ -407,14 +423,21 @@ function Border:RefreshPaintOwners(object)
     -- Reparenting a container changes only the indexed descendants/aliases.
     local bucket=paintOwners[object]
     if not bucket then return end
-    local batch={}
-    for texture,r in pairs(bucket) do if self._pieces[texture]==r then batch[#batch+1]={texture,r} end end
-    for _,item in ipairs(batch) do IndexPaintOwners(item[1],item[2]) end
+    local batch, count = {}, 0
+    for texture, candidate in pairs(bucket) do
+        if self._pieces[texture] == candidate then
+            count = count + 2
+            batch[count - 1], batch[count] = texture, candidate
+        end
+    end
+    for i = 1, count, 2 do
+        IndexPaintOwners(batch[i], batch[i + 1])
+    end
 end
 local function PaintPiece(texture, record, borderType)
     record.naturalArt,record.unitColor=NaturalArtOwner(texture.GetParent and texture:GetParent())
     local mode=record.naturalArt and "atlas" or record.unitColor and "class" or Border:GetAccentMode()
-    local art, texturePath = PieceArt(borderType, Border:GetBorderThickness(), mode)
+    local art, texturePath = PieceArt(borderType, mode)
     if record.current ~= borderType or record.art ~= texturePath then
         if art then
             local uv = art.coords[record.key]
@@ -449,7 +472,9 @@ end
 
 local function RepaintOwner(frame)
     if Border.Junctions and hooksecurefunc then
-        for texture,record in pairs(paintOwners[frame] or {}) do
+        local bucket=paintOwners[frame]
+        if not bucket then return end
+        for texture,record in pairs(bucket) do
             if Border._pieces[texture]==record then PaintPiece(texture,record,Border:GetBorderType()) end
         end
         return
@@ -556,8 +581,8 @@ end
 -- English fallback catalog; native options controls retain the existing locale/input path.
 local TYPE_TEXT = {
     name = "Border type",
-    desc = "Changes shared Flux Borders, dividers and aura panels. Border type 2 uses gold artwork extracted from the WoW Forever options window and fitted to the same border canvas as type 1, on every client. Thickness is fixed by type: type 1 is 100%; type 2 is 150%. Full-frame previews follow your accent. No tint keeps the original artwork colors; the extra Forever bronze tint applies only to type 1.",
-    [1] = "Border type 1", [2] = "Border type 2",
+    desc = "Changes shared Flux Borders, dividers and aura panels. Type 2 uses the Forever options metal. Type 3 uses block-style borders, action slots and pixel lettering. Thickness is fixed by style. Previews follow your accent. No tint shows the original artwork colors. Forever applies its bronze tint to type 1.",
+    [1] = "Border type 1", [2] = "Border type 2", [3] = "Border type 3 (Block)",
 }
 
 local function BorderTypeKeys()
@@ -793,6 +818,60 @@ function Border:ApplyTo(frame, padX, padY, insetX, insetY, geometryScale)
     return borderFrame
 end
 
+--- Shape a meter outline around its existing title and the neighboring panes.
+--- All coordinates below are in the shared border's scale, independent of the meter content.
+function Border:LayoutMeterPane(bf, keepHeader, hasLeft, hasRight, gapAbove, hasBelow, perimeterInset, topInset)
+    local tracks = self:GetJoinTracks()
+    local top, bottom, left, right = bf.Top, bf.Bottom, bf.Left, bf.Right
+    local tl, tr, bl, br = bf.TL, bf.TR, bf.BL, bf.BR
+    if not (top and bottom and left and right and tl and tr and bl and br) then return end
+
+    local showTop = not keepHeader and not gapAbove and not perimeterInset
+    local squareLeft = hasLeft or hasBelow
+    local squareRight = hasRight or hasBelow
+    top:SetShown(showTop)
+    tl:SetShown(showTop and not hasLeft)
+    tr:SetShown(showTop and not hasRight)
+    left:SetShown(not hasLeft and not perimeterInset)
+    right:SetShown(hasRight or not perimeterInset)
+    bottom:SetShown(hasBelow or not perimeterInset)
+    bl:SetShown(not squareLeft and not perimeterInset)
+    br:SetShown(not squareRight and not perimeterInset)
+
+    local splitLeft = -atlasCorners.BL.ox
+    local splitRight = LEGACY_COORDS.BR.width - atlasCorners.BR.ox
+    for _, edge in ipairs({top, bottom}) do
+        local upper = edge == top
+        local capLeft, capRight = upper and tl or bl, upper and tr or br
+        local extendLeft = hasLeft or (not upper and hasBelow)
+        local extendRight = hasRight or (not upper and hasBelow)
+        local leftOffset = hasLeft and splitLeft or (tracks.Left + (perimeterInset or 0))
+        local rightOffset = hasRight and splitRight or (tracks.Right - (perimeterInset or 0))
+        edge:ClearAllPoints()
+        edge:SetPoint("TOPLEFT", capLeft, extendLeft and "TOPLEFT" or "TOPRIGHT",
+            extendLeft and leftOffset or 0, 0)
+        edge:SetPoint("BOTTOMRIGHT", capRight, "BOTTOMLEFT", extendRight and rightOffset or 0, 0)
+    end
+
+    local bottomTrack = LEGACY_COORDS.BR.height - tracks.Bottom
+    local upperJoin = gapAbove and (gapAbove + atlasCorners.BR.oy + bottomTrack)
+    local rightJoin = upperJoin
+    if hasRight and not rightJoin and (topInset or not keepHeader) then
+        rightJoin = (topInset or 0) + atlasCorners.TR.oy - tracks.Top
+    end
+    local rightShift = hasRight and -self:GetSideTrackOffset("Right", 0) or 0
+    left:ClearAllPoints()
+    left:SetPoint("TOPLEFT", tl, upperJoin and "TOPLEFT" or "BOTTOMLEFT", 0,
+        upperJoin and (upperJoin - atlasCorners.TL.oy) or 0)
+    left:SetPoint("BOTTOMRIGHT", bl, squareLeft and "BOTTOMRIGHT" or "TOPRIGHT", 0, squareLeft and bottomTrack or 0)
+    right:ClearAllPoints()
+    right:SetPoint("TOPLEFT", tr, rightJoin and "TOPLEFT" or "BOTTOMLEFT", rightShift,
+        rightJoin and (rightJoin - atlasCorners.TR.oy) or 0)
+    right:SetPoint("BOTTOMRIGHT", br, squareRight and "BOTTOMRIGHT" or "TOPRIGHT", rightShift,
+        squareRight and bottomTrack or 0)
+    if self.Junctions then self.Junctions:Invalidate(nil, bf, "meter pane edges") end
+end
+
 --- Open only a mini overlay's portrait-facing end. The parent's continuous
 --- portrait stroke stays untouched, so hiding the mini never leaves a hole.
 function Border:SetPortraitAttachment(frame, child, side, offset)
@@ -913,8 +992,7 @@ function Border:SetBorderColor(frame, r, g, b, a)
     
     a = a or 1
     
-    local pieces = { "TL", "TR", "BL", "BR", "Top", "Bottom", "Left", "Right" }
-    for _, key in ipairs(pieces) do
+    for _, key in ipairs(PIECES) do
         local piece = borderFrame[key]
         if piece and piece.SetVertexColor then
             piece:SetVertexColor(r, g, b, a)

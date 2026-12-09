@@ -152,7 +152,13 @@ for _, family in ipairs({"forever", "retail", "mists", "era", "anniversary"}) do
     -- Leaving combat selects an owned fallback or clears an exhausted identity.
     for i, face in ipairs(faces) do s:set(0,i,face.id,0); s.uses[face.id]=0 end
     s:event("BAG_UPDATE_COOLDOWN"); s:advance(0.12)
+    local invalidations, invalidate = 0, s.best.Score.InvalidateUsableCache
+    s.best.Score.InvalidateUsableCache = function(itemID)
+        if not itemID then invalidations = invalidations + 1 end
+        return invalidate(itemID)
+    end
     s.combat=false; s:event("PLAYER_REGEN_ENABLED"); s:advance(0.5)
+    check(invalidations == 1, label.." Best invalidates shared usability once after combat for all seven faces")
     for _, face in ipairs(faces) do
         check(not face.btn.ItemId and face.btn.PlaceholderTexture and not face.module._trackedItemID,
             label.." "..face.kind.." empty OOC placeholder")

@@ -72,7 +72,7 @@ function Inv.LoadPersistedBankCounts()
 			bank.generation = (bank.generation or 0) + 1
 		end
 	end
-	local war = Inv.snapshots and Inv.snapshots.warband
+	local war = Inv.HasWarband() and Inv.snapshots and Inv.snapshots.warband
 	if war and (not war.counts or not next(war.counts)) then
 		war.counts = war.counts or {}
 		CopyCountMap(sv.warCounts, war.counts)
@@ -88,7 +88,7 @@ function Inv.PersistBankCounts()
 	if bank and type(bank.counts) == "table" and next(bank.counts) then
 		sv.charCounts = SnapshotCountMap(bank.counts)
 	end
-	local war = Inv.snapshots and Inv.snapshots.warband
+	local war = Inv.HasWarband() and Inv.snapshots and Inv.snapshots.warband
 	if war and type(war.counts) == "table" and next(war.counts) then
 		sv.warCounts = SnapshotCountMap(war.counts)
 	end
@@ -214,16 +214,22 @@ function Inv.IsScanPending()
 	return pendingItemDataCount > 0
 end
 
+local function ParkIdleItemDataEvent()
+	-- Notified observers keep their callback until a real scan re-arms them.
+	for _, observer in pairs(itemDataBagObservers) do
+		if not observer.notified then return end
+	end
+	itemDataFrame:UnregisterEvent("ITEM_DATA_LOAD_RESULT")
+	itemDataListening = false
+end
+
 local function StopIdleItemData()
 	if pendingItemDataCount == 0 and itemDataFrame then
 		itemDataElapsed = 0
 		itemDataDeadline = nil
 		itemDataFrame:SetScript("OnUpdate", nil)
 	end
-	if not next(pendingItemData) and not next(itemDataBagObservers) and itemDataFrame and itemDataListening then
-		itemDataFrame:UnregisterEvent("ITEM_DATA_LOAD_RESULT")
-		itemDataListening = false
-	end
+	if itemDataListening and not next(pendingItemData) then ParkIdleItemDataEvent() end
 end
 
 ClearItemData = function()
@@ -361,9 +367,12 @@ function Inv.PruneItemDataForBag(bag, slots, ambiguous, scanned, callback)
 	elseif not itemDataBagObservers[bag] and type(callback) == "function" then
 		itemDataBagObservers[bag] = { callback = callback }
 		EnsureItemDataFrame()
-	elseif scanned and itemDataBagObservers[bag] then itemDataBagObservers[bag].notified = false end
+	elseif scanned and itemDataBagObservers[bag] then
+		itemDataBagObservers[bag].notified = false
+		if not itemDataListening then EnsureItemDataFrame() end
+	end
 	if not next(pendingItemData) then
-		if itemDataListening and not next(itemDataBagObservers) then StopIdleItemData() end
+		if itemDataListening then ParkIdleItemDataEvent() end
 		return
 	end
 	local present = {}
@@ -435,6 +444,9 @@ local function TokensToRegions(tokens)
 	end
 	if tokens.mail then
 		regions.mail = true
+	end
+	if tokens.pendingGold then
+		regions.pendingGold = true
 	end
 	if tokens.void then
 		regions.void = true
@@ -640,7 +652,7 @@ local heavyArmed = false
 local heavyFrame
 local heavyWakeAt, heavyWakeEpoch
 local heavyQueueVersion = 0
-local heavyMinimum, heavyMinimumVersion
+local heavyMinimum, heavyMinimumCount, heavyMinimumVersion
 local ArmHeavyQueue
 local HEAVY_MAX_PER_FRAME = 2
 local HEAVY_BUDGET_MS = 1.5
@@ -728,24 +740,35 @@ local function ProcessHeavyQueue(self)
 	ArmHeavyQueue()
 end
 
-ArmHeavyQueue = function(appendedAt, previousVersion)
+ArmHeavyQueue = function(updatedAt, previousVersion, oldDeadline)
 	if not heavyFrame then return end
-	local earliest
-	-- Adding one job can only retain or lower a known minimum. Any intervening
-	-- mutation, including reentrant work or an interrupted enqueue, needs a scan.
-	-- Zero may describe a leftover order entry without a job; reusing that key
-	-- replaces its unknown deadline as well as appending the new entry.
-	if appendedAt and heavyMinimum and heavyMinimum > 0 and heavyMinimumVersion == previousVersion
+	local earliest, matches = nil, 0
+	-- A single write can reuse the minimum while a job still owns that
+	-- deadline. A stale version or a leftover order entry needs a full scan.
+	if updatedAt and heavyMinimum and heavyMinimum > 0 and heavyMinimumVersion == previousVersion
 		and heavyQueueVersion == previousVersion + 1 then
-		earliest = math.min(heavyMinimum, appendedAt)
-	else
+		matches = heavyMinimumCount
+		if oldDeadline == heavyMinimum then matches = matches - 1 end
+		if updatedAt < heavyMinimum then
+			earliest, matches = updatedAt, 1
+		elseif updatedAt == heavyMinimum then
+			earliest, matches = heavyMinimum, matches + 1
+		elseif matches > 0 then
+			earliest = heavyMinimum
+		end
+	end
+	if not earliest then
 		for i = 1, #heavyOrder do
 			local job = heavyQueue[heavyOrder[i]]
 			local at = job and job.at or 0
-			if not earliest or at < earliest then earliest = at end
+			if not earliest or at < earliest then
+				earliest, matches = at, 1
+			elseif at == earliest then
+				matches = matches + 1
+			end
 		end
 	end
-	heavyMinimum, heavyMinimumVersion = earliest, heavyQueueVersion
+	heavyMinimum, heavyMinimumCount, heavyMinimumVersion = earliest, matches, heavyQueueVersion
 	if not earliest then
 		heavyArmed = false
 		heavyWakeAt, heavyWakeEpoch = nil, nil
@@ -771,12 +794,19 @@ ArmHeavyQueue = function(appendedAt, previousVersion)
 	end)
 end
 
-local function UnionSets(a, b)
-	local out = CopyKeySet(a) or {}
-	if b then
-		for key in pairs(b) do out[key] = true end
+-- Pending listeners own their sets. Reuse an unchanged set through the
+-- next merge and copy it only when incoming keys extend it.
+local function UnionQueuedSets(queued, incoming)
+	if not queued then return CopyKeySet(incoming) or {} end
+	if not incoming then return queued end
+	local union
+	for key in pairs(incoming) do
+		if not queued[key] then
+			union = union or CopyKeySet(queued)
+			union[key] = true
+		end
 	end
-	return out
+	return union or queued
 end
 
 local MERGED_CONTEXT_FIELDS = {
@@ -799,7 +829,7 @@ end
 
 local function MergeContext(a, b)
 	local out = CopyContext(b, true)
-	out.regions = UnionSets(a.regions, b.regions)
+	out.regions = UnionQueuedSets(a.regions, b.regions)
 	out.changeKind, out.addedItemIDs, out.removedItemIDs = Inv.MergeChangeKind(
 		a.changeKind, a.addedItemIDs, a.removedItemIDs, b.changeKind, b.addedItemIDs, b.removedItemIDs)
 	-- Missing metadata for a relevant region means unknown, not an empty set.
@@ -809,7 +839,7 @@ local function MergeContext(a, b)
 		if (aRelevant and a[field] == nil) or (bRelevant and b[field] == nil) then
 			out[field] = nil
 		else
-			out[field] = UnionSets(a[field], b[field])
+			out[field] = UnionQueuedSets(a[field], b[field])
 		end
 	end
 	out.force = a.force or b.force
@@ -823,7 +853,7 @@ end
 local function EnqueueHeavy(entry, ctx, promotedTier)
 	local key = entry.key
 	local job = heavyQueue[key]
-	local appended = job == nil
+	local oldDeadline = job and job.at
 	local previousVersion = heavyQueueVersion
 	heavyQueueVersion = previousVersion + 1
 	local now = Now()
@@ -838,7 +868,7 @@ local function EnqueueHeavy(entry, ctx, promotedTier)
 	job.at = math.min(now + CurrentDebounce(), job.first + HEAVY_MAX_WAIT)
 	heavyArmed = true
 	heavyFrame = heavyFrame or CreateFrame("Frame")
-	ArmHeavyQueue(appended and job.at or nil, previousVersion)
+	ArmHeavyQueue(job.at, previousVersion, oldDeadline)
 end
 
 --- @return string kind, table|nil added, table|nil removed, table|nil dirtyBags
@@ -1724,10 +1754,8 @@ function Inv.Start()
 
 	local Store = Inv.Store
 	if Store and Store.EnsureCurrentCharacter then
+		if Inv.Ledger and Store.GetSyncDB then Inv.Ledger.ImportLegacyGold(Store.GetSyncDB()) end
 		Store.EnsureCurrentCharacter()
-		if Store.ImportGoldLedgerStubs then
-			Store.ImportGoldLedgerStubs()
-		end
 	end
 
 	local syn = Flux.Optional and Flux.Optional.Get("Syndicator")

@@ -266,13 +266,9 @@ function Cap.UseLegacyBankSlotsUI()
 end
 
 function Cap.HasWarbandBank()
-	if not Client.isRetail then
-		return false
-	end
-	if Enum and Enum.BagIndex and Enum.BagIndex.AccountBankTab_1 ~= nil then
-		return true
-	end
-	return Cap.HasUnifiedBankUI()
+	-- Forever shares Retail's bank panel and some account-bank constants.
+	return Client.isRetail == true and not Client.isCamelot
+		and Enum ~= nil and Enum.BagIndex ~= nil and Enum.BagIndex.AccountBankTab_1 ~= nil
 end
 
 --- Forever Camelot: BankPanel + bags-in-bank paging, not live Midnight named tabs.

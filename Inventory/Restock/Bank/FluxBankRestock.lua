@@ -960,6 +960,9 @@ local function EntryBankCountForDisplay(entry)
     end
     if entry.tierKind then
         local T = TiersMod()
+        if entry.isTierBankEntry and T and T.GetPresetBankCountForKind then
+            return T.GetPresetBankCountForKind(entry.tierKind) or 0
+        end
         return (T and T.GetBankCountForKind and T.GetBankCountForKind(entry.tierKind)) or 0
     end
     return BankCountFor(entry)
@@ -1099,6 +1102,9 @@ local function BankAvailableForEntry(entry)
         local kind = entry.tierKind
         -- Prefer O(1) aggregate counts for idle CanRun / tooltips.
         -- Stack scans (FindBankStacksForKind) are for move execution only.
+        if T and T.GetPresetBankCountForKind then
+            return T.GetPresetBankCountForKind(kind) or 0
+        end
         if T and T.GetBankCountForKind then
             return T.GetBankCountForKind(kind) or 0
         end

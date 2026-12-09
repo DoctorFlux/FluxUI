@@ -10,7 +10,7 @@ local function section(source, first, last)
     return source:sub(start, assert(source:find(last, start + #first, true)) - 1)
 end
 
-local function fixture(placement, before)
+local function fixture(placement, before, nativeTicker)
     local s = {placement = placement, timer = {}, time = 1, counts = {}}
     local function hit(key)
         s.counts[key] = (s.counts[key] or 0) + 1
@@ -18,6 +18,20 @@ local function fixture(placement, before)
     local function frame(name, left, width, height)
         local o = {name = name, left = left, width = width, height = height, shown = true, points = {}}
         function o:IsShown() return self.shown end
+        function o:IsVisible() return self.shown and self.parentShown ~= false end
+        function o:HookScript(script, callback)
+            self.hooks = self.hooks or {}
+            self.hooks[script] = callback
+        end
+        function o:SetVisibility(field, shown)
+            local wasVisible = self:IsVisible()
+            self[field] = shown
+            local visible = self:IsVisible()
+            if wasVisible ~= visible and self.hooks then
+                local callback = self.hooks[visible and "OnShow" or "OnHide"]
+                if callback then callback(self) end
+            end
+        end
         function o:GetLeft() hit(self.name .. "Left"); return self.left end
         function o:GetRight() return self.left + self.width end
         function o:GetBottom() hit(self.name .. "Bottom"); return 0 end
@@ -31,8 +45,8 @@ local function fixture(placement, before)
         function o:SetPoint(...) self.points[#self.points + 1] = {...};hit(self.name .. "Point") end
         function o:GetNumPoints() return #self.points end
         function o:GetPoint(index) return table.unpack(self.points[index]) end
-        function o:Show() self.shown = true end
-        function o:Hide() self.shown = false end
+        function o:Show() self:SetVisibility("shown", true) end
+        function o:Hide() self:SetVisibility("shown", false) end
         return o
     end
     local env = setmetatable({}, {__index = _G})
@@ -49,9 +63,13 @@ local function fixture(placement, before)
     local trinketGap = frame("TrinketGap", 1455, 85, 55)
     env.FluxCombatManager = {Grid = {Frame = combat}}
     env.FluxNonCombatAPI = {DefaultGrid = {Frame = noncombat}}
+    env.Flux = {Cap = {IsGamepadUIEnabled = function() return s.gamepad == true end}}
     env.FluxInfoFrame = {SetAnchoredByStatusBarColumn = function() end}
     env.FluxOptions = {GetInfoFramePlacement = function() return s.placement end}
-    env.FluxPVPObjectiveMover = {UpdatePositions = function() hit("pvp") end}
+    env.FluxPVPObjectiveMover = {UpdatePositions = function(reuseAnchors)
+        hit("pvp")
+        if reuseAnchors == true then hit("pvpReuse") end
+    end}
     env.InCombatLockdown = function() return s.locked end
     env.GetPlacement = function() return s.placement end
     env.GetTime = function() return s.time end
@@ -66,6 +84,22 @@ local function fixture(placement, before)
     env.LayoutMinimapTop = function() hit("minimap") end
     env.FluxInfoFrame._LayoutScreenTopLeft = function() hit("screen") end
     env.C_Timer = {After = function(_, task) s.timer[#s.timer + 1] = task end}
+    if nativeTicker then
+        env.C_Timer.NewTicker = function(delay, callback)
+            if delay == 1 then return {Cancel = function() end} end
+            assert(delay == 2)
+            s.positionTick = callback
+            return { Cancel = function() s.positionTick = nil end }
+        end
+    end
+    env.CreateFrame = function(_, name)
+        local watcher = frame(name)
+        function watcher:SetScript(script, callback)
+            assert(script == "OnUpdate")
+            s.positionUpdate = callback
+        end
+        return watcher
+    end
     env.GetBorderAnchors = function()
         hit("anchorSelection")
         return {leftAnchor = noncombat, rightAnchor = right, rightPoint = "LEFT",
@@ -80,7 +114,10 @@ local function fixture(placement, before)
     local infoCode = "local InfoFrame, frame = ...\nlocal initialized = true\n"
         .. section(infoSource, "local ACTION_STRIP_GAP_BACKDROP_BLEED", "--- FPS/dur/ping strip")
         .. section(infoSource, "local function LayoutIntegrated()", "local minimapHooksDone")
-        .. section(infoSource, "local function RefreshPlacementChromeAndDependents()", "-- EVENT-BASED: Stats")
+        .. section(infoSource, "local function RefreshPlacementChromeAndDependents(", "-- EVENT-BASED: Stats")
+        .. section(infoSource, "local positionWatcher = ", "-- Event handling")
+        .. section(infoSource, "local infoStatsTicker = nil", "-- INITIALIZATION")
+        .. "\n_InstallInfoFrameTickerHooks()\n"
         .. section(infoSource, "InfoFrame.UpdatePosition = UpdatePosition", "--- Immediate full layout")
     assert(load(infoCode, "@actual-info-position", "t", env))(env.FluxInfoFrame, info)
     local borderSource = read("Layout/UnifiedBorder.lua", before)
@@ -122,6 +159,64 @@ local function fixture(placement, before)
     s.nonCombat = noncombat
     s.trinket, s.trinketGap = trinket, trinketGap
     return s
+end
+
+for _, nativeTicker in ipairs({true, false}) do
+    local idle = fixture("actionStrip", nil, nativeTicker)
+    local function poll()
+        if nativeTicker then
+            idle.positionTick()
+        else
+            idle.positionUpdate(nil, 1)
+            idle.positionUpdate(nil, 1)
+        end
+    end
+    idle.counts = {}
+    for _ = 1, 20 do poll() end
+    assert(not idle.counts.InfoPoint and idle.counts.stats == 20 and idle.counts.pvp == 20,
+        "settled position polls preserve stat and chrome refresh without rewriting anchors")
+    assert(idle.counts.pvpReuse == 20, "action-strip recovery can retain matching PvP widget geometry")
+    idle.info:Hide()
+    assert(not idle.positionTick and not idle.positionUpdate, "hidden Info has no position callback")
+    idle.info:Show()
+    assert(idle.positionTick or idle.positionUpdate, "show restores position recovery")
+    idle.info:SetVisibility("parentShown", false)
+    assert(idle.info:IsShown() and not idle.info:IsVisible(), "the parent can hide an otherwise shown strip")
+    idle.env.FluxInfoFrame.UpdatePosition()
+    assert(not idle.positionTick and not idle.positionUpdate, "layout leaves an inherited hidden strip parked")
+    idle.info:SetVisibility("parentShown", true)
+    assert(idle.positionTick or idle.positionUpdate, "parent show restores position recovery")
+    idle.counts = {}
+    idle.env.FluxInfoFrame.UpdatePosition()
+    assert(idle.counts.pvp == 1 and not idle.counts.pvpReuse, "explicit layout keeps forced PvP repositioning")
+    idle.info.points[2][4] = 12
+    idle.counts = {}
+    poll()
+    assert(idle.counts.InfoPoint == 3 and idle.info.points[2][4] == -4,
+        "the next position poll still repairs native drift")
+    idle.counts = {}
+    idle.locked = true
+    poll()
+    assert(next(idle.counts) == nil, "position polling respects combat lockdown")
+
+    idle.locked = false
+    idle.gamepad = true
+    idle.env.FluxTrinketMenu = {Frame = idle.trinket}
+    idle.env.FluxInfoFrame.UpdatePosition()
+    local left, top = table.unpack(idle.info.points)
+    assert(left[2] == idle.trinket and top[2] == idle.nonCombat,
+        "the gamepad strip follows the rightmost grid and an independent height reference")
+    left[4] = 8.000000953674316
+    idle.info.points = {top, left}
+    idle.counts = {}
+    poll()
+    assert(not idle.counts.InfoPoint and #idle.info.points == 2,
+        "gamepad recovery accepts native order and the same rounded offset")
+    top[2] = idle.trinket
+    idle.counts = {}
+    poll()
+    assert(idle.counts.InfoPoint == 2 and idle.info.points[2][2] == idle.nonCombat,
+        "gamepad recovery repairs a changed top owner")
 end
 
 local checkpoint = arg[1]
@@ -219,6 +314,27 @@ for _, placement in ipairs({"actionStrip", "screenTopLeft", "minimapTop", "statu
 end
 
 local infoCheckpoint = os.getenv("FLUX_INFO_MEASURE_CHECKPOINT")
+do
+    local native = fixture("actionStrip")
+    local slot = native.info
+    local getPoint = slot.GetPoint
+    local nativeOrder = { 3, 1, 2 }
+    assert(#slot.points == 3, "the native readback fixture requires three anchors")
+    function slot:GetPoint(index)
+        local point, owner, relativePoint, x, y = getPoint(self, nativeOrder[index])
+        if x == 4 then
+            x = 4.0000004768371582
+        elseif x == -4 then
+            x = -4.0000004768371582
+        end
+        return point, owner, relativePoint, x, y
+    end
+    assert(not native:cross(342).InfoPoint, "Forever's reordered, rounded readback preserves the live anchors")
+    slot.points[1][4] = 4.01
+    assert(native:cross(366).InfoPoint == 3 and slot.points[1][4] == 4,
+        "a changed anchor still repairs all three points")
+end
+
 if infoCheckpoint then
     for _, placement in ipairs({"actionStrip", "minimapTop", "screenTopLeft", "statusIntegrated"}) do
         local old, current = fixture(placement, infoCheckpoint), fixture(placement)

@@ -8,7 +8,7 @@ local J = { stats = { passes=0, solves=0, candidates=0, unchanged=0 }, limits = 
     segments=4096, candidates=24000, bucketEntries=32768, operations=2048, fragmentsPerPiece=32, fragments=8192, junctionTriangles=8192,
 } }
 Border.Junctions = J
-J.version="side-hover-dock-r193"
+J.version="block-border-locality-v6"
 local floor, min, max, abs = math.floor, math.min, math.max, math.abs
 local PATH = "Interface\\AddOns\\_FluxUI\\Texture\\borders\\"
 local EPS, CELL = 1, 64 -- physical screen coordinates; weld only overlapping border bands
@@ -447,10 +447,13 @@ function J:Solve(segments)
         if a.loser.group~=b.loser.group then return Above(a.loser,b.loser) end
         return a.loser.id<b.loser.id
     end)
+    local availabilityCuts=segments.availabilityCuts
     local function Availability(item,rect,owner)
         if not item then return end
-        item.availabilityCuts=item.availabilityCuts or {}
-        item.availabilityCuts[#item.availabilityCuts+1]={rect=rect,owner=owner}
+        local target,key=availabilityCuts or item,availabilityCuts and item or "availabilityCuts"
+        local cuts=target[key]
+        if not cuts then cuts={};target[key]=cuts end
+        cuts[#cuts+1]={rect=rect,owner=owner}
     end
     local capIndex,emptyPieces={},{}
     local function CoincidentCaps(lower,higher,corners)
@@ -1435,15 +1438,21 @@ local function SameSnapshot(a,b)
     end
     return true
 end
-local function AnchorObject(relative)
-    if issecretvalue and issecretvalue(relative) then return nil,true end
+local function AddObserverLink(links,relative)
+    if issecretvalue and issecretvalue(relative) then return true end
     if relative==nil then return end
-    if type(relative)=="string" then relative=_G[relative] end
-    if issecretvalue and issecretvalue(relative) then return nil,true end
+    if type(relative)=="string" then
+        relative=_G[relative]
+        if issecretvalue and issecretvalue(relative) then return true end
+    end
     local kind=type(relative)
-    if (kind=="table" or kind=="userdata") and relative.GetParent and relative.GetRect then return relative end
-    return nil,true
+    if (kind=="table" or kind=="userdata") and relative.GetParent and relative.GetRect then
+        links[relative]=true
+        return
+    end
+    return true
 end
+
 -- These links select observer bookkeeping only. Every real ReadLayout still
 -- reads all current native source rectangles, including unrelated private or
 -- unavailable regions; no public coordinate tuple survives between phases.
@@ -1454,15 +1463,14 @@ local observerGraph={revision=0,pending=setmetatable({}, {__mode="k"}),weakKeys=
 local function RefreshObserverLinks(object,scratch)
     local links=scratch or setmetatable({},observerGraph.weakKeys)
     local unsafe=false
-    local function Add(relative)
-        local target,unknown=AnchorObject(relative)
-        if target then links[target]=true elseif unknown then unsafe=true end
-    end
-    if object.GetParent then Add(object:GetParent()) end
+    if object.GetParent and AddObserverLink(links,object:GetParent()) then unsafe=true end
     if object.GetNumPoints and object.GetPoint then
         local count=object:GetNumPoints()
         if PublicNumber(count) and count>=0 and count<=32 then
-            for i=1,count do local _,relative=object:GetPoint(i);Add(relative) end
+            for i=1,count do
+                local _,relative=object:GetPoint(i)
+                if AddObserverLink(links,relative) then unsafe=true end
+            end
         else unsafe=true end
     else unsafe=true end
     local old=observerLinks[object]
@@ -1642,16 +1650,18 @@ function J:PaintChanged(texture)
             -- All registered styles use the same canonical UV canvas. Material
             -- changes must reach visible class-colored pieces in this Lua call,
             -- rather than waiting for a structural rebuild of unchanged geometry.
+            -- Keep the native field and its setter cache in sync when the next
+            -- layout reuses this field after a style switch.
             painting=true
             for _,fragment in ipairs(entry.pool) do
-                fragment:SetTexture(path)
-                if fragment._junctionUV then fragment:SetTexCoord(unpack(fragment._junctionUV)) end
+                FieldPaint.Texture(fragment,path)
+                if fragment._junctionUV then FieldUV(fragment,fragment._junctionUV) end
             end
             for _,list in J._ColorLists(texture) do
                 for _,sprite in ipairs(list) do
                     if sprite._junctionOwnerOp then
-                        sprite:SetTexture(path)
-                        if sprite._junctionUV then sprite:SetTexCoord(unpack(sprite._junctionUV)) end
+                        FieldPaint.Texture(sprite,path)
+                        if sprite._junctionUV then FieldUV(sprite,sprite._junctionUV) end
                     end
                 end
             end
@@ -1666,12 +1676,13 @@ end
 local function UnitPaint(texture,entry,r,g,b,a)
     if not entry then entry={pool={}};clipped[texture]=entry end
     if not (issecretvalue and issecretvalue(a)) and a==nil then a=1 end
-    local publicAlpha=PublicNumber(a) and a or 1
+    local alphaPublic=PublicNumber(a)
+    local publicAlpha=alphaPublic and a or 1
     local changed=entry.nativeRGB or not SameColor(entry.color,r,g,b,publicAlpha)
     entry.nativeRGB=nil
     -- Only identical public authored RGBA can reuse the committed paint.
     -- Opaque current or previous alpha must still reach every native sink.
-    local sameAlpha=PublicNumber(entry.alpha) and PublicNumber(a) and entry.alpha==a
+    local sameAlpha=PublicNumber(entry.alpha) and alphaPublic and entry.alpha==a
     entry.nativePaint=true;entry.rgbPublic=true
     local color=entry.color
     if not color then color={};entry.color=color end
@@ -1800,8 +1811,10 @@ function J:Adopt(texture,record)
             end
             local entry=clipped[texture]
             if record.staticUnit and entry and entry.nativePaint and entry.rgbPublic then
-                local sameAlpha=PublicNumber(entry.alpha) and PublicNumber(alpha) and entry.alpha==alpha
-                entry.alpha=alpha;entry.color[4]=PublicNumber(alpha) and alpha or 1
+                local priorPublic=PublicNumber(entry.alpha)
+                local alphaPublic=PublicNumber(alpha)
+                local sameAlpha=priorPublic and alphaPublic and entry.alpha==alpha
+                entry.alpha=alpha;entry.color[4]=alphaPublic and alpha or 1
                 if issecretvalue and issecretvalue(alpha) then J.stats.privateAlphaWrites=(J.stats.privateAlphaWrites or 0)+1 end
                 if entry.active then
                     painting=true
@@ -2046,12 +2059,13 @@ local function ReadLayout(filter,retained)
         KeepStamps(g)
     end
     for parent,g in pairs(groups) do
+        local children=g.children
         if filter and not filter[parent] then
             KeepStamps(g)
-            for _,child in pairs(g.children or {}) do KeepStamps(child) end
+            if children then for _,child in pairs(children) do KeepStamps(child) end end
         else
         g._layoutStamps=nil
-        for _,child in pairs(g.children or {}) do child._layoutStamps=nil end
+        if children then for _,child in pairs(children) do child._layoutStamps=nil end end
         if not Role(parent) then
             local pieces,keys={},{}
             for texture,record in pairs(g) do
@@ -2061,59 +2075,65 @@ local function ReadLayout(filter,retained)
                     else
                         local rect=Geometry(texture,parentLayout)
                         if rect then
-                            pieces[#pieces+1]={texture=texture,record=record,rect=rect}
-                            keys[record.key]=true
+                            local item={texture=texture,record=record,rect=rect}
+                            pieces[#pieces+1]=item
+                            keys[record.key]=item
                         end
                     end
                 end
             end
             local full=keys.TL and keys.TR and keys.BL and keys.BR and keys.Top and keys.Bottom and keys.Left and keys.Right
-            local framePieces,used={},{}
             local open=parent._fluxAttachmentSide
             local openFrame=#pieces==5 and keys.Top and keys.Bottom
                 and (open=="Left" and keys.TR and keys.BR and keys.Right
                     or open=="Right" and keys.TL and keys.BL and keys.Left)
             if openFrame then
                 AddGroup(g,pieces,true)
-                for _,item in ipairs(pieces) do used[item]=true end
-                full=true
-            elseif full then
-                local byKey={}
-                for _,item in ipairs(pieces) do
-                    local key=item.record.key
-                    byKey[key]=byKey[key] or {};table.insert(byKey[key],item)
-                end
-                -- A frame may also own HP/resource or status dividers. Identify
-                -- its eight outer pieces without treating the extra edge as a
-                -- reason to discard all four corner connections.
-                for _,key in ipairs({"TL","TR","BL","BR"}) do
-                    if #byKey[key]~=1 then full=false;break end
-                    framePieces[#framePieces+1]=byKey[key][1];used[byKey[key][1]]=true
-                end
+            elseif full and #pieces==8 then
+                -- Eight distinct validated keys across eight pieces identify
+                -- the complete outline. Keep the same corner and edge order.
+                AddGroup(g,{keys.TL,keys.TR,keys.BL,keys.BR,keys.Top,keys.Bottom,keys.Left,keys.Right},true)
+            else
+                local used
                 if full then
-                    local targets={Top={byKey.TL[1].rect[4],4},Bottom={byKey.BL[1].rect[2],2},
-                        Left={byKey.TL[1].rect[1],1},Right={byKey.TR[1].rect[3],3}}
-                    for _,key in ipairs({"Top","Bottom","Left","Right"}) do
-                        local target=targets[key];local chosen,distance
-                        for _,item in ipairs(byKey[key]) do
-                            local d=abs(item.rect[target[2]]-target[1])
-                            if not distance or d<distance then chosen,distance=item,d end
-                        end
-                        framePieces[#framePieces+1]=chosen;used[chosen]=true
+                    local framePieces,byKey={},{}
+                    used={}
+                    for _,item in ipairs(pieces) do
+                        local key=item.record.key
+                        byKey[key]=byKey[key] or {};table.insert(byKey[key],item)
                     end
-                    AddGroup(g,framePieces,true)
+                    -- Extra dividers can share an edge key. Match each outer
+                    -- edge to its cap and keep the remaining pieces separate.
+                    for _,key in ipairs({"TL","TR","BL","BR"}) do
+                        if #byKey[key]~=1 then full=false;break end
+                        framePieces[#framePieces+1]=byKey[key][1];used[byKey[key][1]]=true
+                    end
+                    if full then
+                        local targets={Top={byKey.TL[1].rect[4],4},Bottom={byKey.BL[1].rect[2],2},
+                            Left={byKey.TL[1].rect[1],1},Right={byKey.TR[1].rect[3],3}}
+                        for _,key in ipairs({"Top","Bottom","Left","Right"}) do
+                            local target=targets[key];local chosen,distance
+                            for _,item in ipairs(byKey[key]) do
+                                local d=abs(item.rect[target[2]]-target[1])
+                                if not distance or d<distance then chosen,distance=item,d end
+                            end
+                            framePieces[#framePieces+1]=chosen;used[chosen]=true
+                        end
+                        AddGroup(g,framePieces,true)
+                    else
+                        used=nil
+                    end
                 end
-            end
-            if not full then used={} end
-            do
-                -- A shared statusbar/icon parent can own several Left/Top pieces.
-                -- They are distinct structural runs, never one overwritten key.
-                g.children=g.children or setmetatable({}, {__mode="k"})
+                children=g.children
                 for _,item in ipairs(pieces) do
-                    if not used[item] then
-                    local child=g.children[item.texture]
-                    if not child then nextID=nextID+1;child={parent=parent,id=nextID,paintID=g.id};g.children[item.texture]=child end
-                    AddGroup(child,{item},false)
+                    if not used or not used[item] then
+                        if not children then
+                            children=setmetatable({}, {__mode="k"})
+                            g.children=children
+                        end
+                        local child=children[item.texture]
+                        if not child then nextID=nextID+1;child={parent=parent,id=nextID,paintID=g.id};children[item.texture]=child end
+                        AddGroup(child,{item},false)
                     end
                 end
             end
@@ -3184,6 +3204,9 @@ function J:BranchTriangles(op,best,prepared)
     end
     local function Emit(arm,segment,poly,rectField,slice)
         if #poly<3 then return true end
+        -- Ordinary support fields own one source and slice. Only an aura
+        -- crest rectangle can combine triangles from multiple Emit calls.
+        local singleField=rectField==true and {}
         local horizontal=arm<=2
         local along=horizontal and 3 or 4
         local source,bounds=prepared.sources[segment.texture or segment],segment.rect
@@ -3202,47 +3225,77 @@ function J:BranchTriangles(op,best,prepared)
         local fields,reason=ExcludeCaps(poly,op.protectedRects)
         if not fields then return nil,reason end
         for _,poly in ipairs(fields) do
-            local fields={ClipField(poly,along,low,false),ClipField(ClipField(poly,along,low,true),along,high,false),ClipField(poly,along,high,true)}
-            for part,field in ipairs(fields) do
-                local group
-                if rectField then
-                    local bySource=rectFields[rectField]
-                    if not bySource then bySource={};rectFields[rectField]=bySource end
-                    local identity=segment.texture or segment
-                    local bySlice=bySource[identity]
-                    if not bySlice then bySlice={};bySource[identity]=bySlice end
-                    local key=slice.a..":"..slice.b..":"..part
-                    group=bySlice[key]
-                    if not group then group={};bySlice[key]=group end
-                end
-                local points={}
-                local fieldLow,fieldHigh=math.huge,-math.huge
-                for _,v in ipairs(field) do fieldLow=min(fieldLow,v[along]);fieldHigh=max(fieldHigh,v[along]) end
-                for _,v in ipairs(field) do
-                    local sx,sy=v[3],v[4]
-                    if part~=2 then
-                        local endpoint=part==1 and low or high
-                        if horizontal then sx=EndpointSample(source,bounds[3]-bounds[1],sx,endpoint,fieldLow,fieldHigh)
-                        else sy=EndpointSample(source,bounds[4]-bounds[2],sy,endpoint,fieldLow,fieldHigh) end
+            local polyLow,polyHigh=math.huge,-math.huge
+            for _,vertex in ipairs(poly) do polyLow=min(polyLow,vertex[along]);polyHigh=max(polyHigh,vertex[along]) end
+            -- A polygon strictly inside one sampling interval is unchanged by
+            -- both clips at its endpoints. Keep exact clipping at a boundary.
+            local only
+            if low<high and #poly>=3 then
+                if polyHigh<low then only=1
+                elseif polyLow>high then only=3
+                elseif polyLow>low and polyHigh<high then only=2 end
+            end
+            local fields=not only and {ClipField(poly,along,low,false),
+                ClipField(ClipField(poly,along,low,true),along,high,false),ClipField(poly,along,high,true)}
+            for part=only or 1,only or 3 do
+                local field=fields and fields[part] or poly
+                if #field>=3 then
+                    local group
+                    if singleField then
+                        group=singleField[part]
+                        if not group then group={};singleField[part]=group end
+                    elseif rectField then
+                        local bySource=rectFields[rectField]
+                        if not bySource then bySource={};rectFields[rectField]=bySource end
+                        local identity=segment.texture or segment
+                        local bySlice=bySource[identity]
+                        if not bySlice then bySlice={};bySource[identity]=bySlice end
+                        local key=slice.a..":"..slice.b..":"..part
+                        group=bySlice[key]
+                        if not group then group={};bySlice[key]=group end
                     end
-                    local u,tv=UVPoint(source.uv,(sx-bounds[1])/(bounds[3]-bounds[1]),(bounds[4]-sy)/(bounds[4]-bounds[2]))
-                    points[#points+1]={v[1],v[2],u,tv}
-                end
-                local quad=(op.auraTopCrest or rectField) and RectangleField(points)
-                local first=true
-                for i=2,#points-1 do
-                    local a,b,c=points[1],points[i],points[i+1]
-                    local area=(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1])
-                    if abs(area)>1e-12 then
-                        if #result>=self.limits.junctionTriangles then return nil,"junction triangle budget" end
-                        result[#result+1]={arm=arm,a=a,b=b,c=c,texture=segment.texture,source=source,
-                            quad=first and quad or nil,quadTail=quad and not first}
-                        if group then group[#group+1]=result[#result] end
-                        first=false
+                    local points={}
+                    local fieldLow,fieldHigh=polyLow,polyHigh
+                    if not only then
+                        fieldLow,fieldHigh=math.huge,-math.huge
+                        for _,v in ipairs(field) do fieldLow=min(fieldLow,v[along]);fieldHigh=max(fieldHigh,v[along]) end
+                    end
+                    for _,v in ipairs(field) do
+                        local sx,sy=v[3],v[4]
+                        if part~=2 then
+                            local endpoint=part==1 and low or high
+                            if horizontal then sx=EndpointSample(source,bounds[3]-bounds[1],sx,endpoint,fieldLow,fieldHigh)
+                            else sy=EndpointSample(source,bounds[4]-bounds[2],sy,endpoint,fieldLow,fieldHigh) end
+                        end
+                        local u,tv=UVPoint(source.uv,(sx-bounds[1])/(bounds[3]-bounds[1]),(bounds[4]-sy)/(bounds[4]-bounds[2]))
+                        points[#points+1]={v[1],v[2],u,tv}
+                    end
+                    local quad=(op.auraTopCrest or rectField) and RectangleField(points)
+                    if singleField then
+                        -- A four-point rectangle already emits the final quad.
+                        -- Only another polygon in this part can need a merge.
+                        group.completeRectangle=#group==0 and #points==4 and quad~=nil
+                    end
+                    local first=true
+                    for i=2,#points-1 do
+                        local a,b,c=points[1],points[i],points[i+1]
+                        local area=(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1])
+                        if abs(area)>1e-12 then
+                            if #result>=self.limits.junctionTriangles then return nil,"junction triangle budget" end
+                            result[#result+1]={arm=arm,a=a,b=b,c=c,texture=segment.texture,source=source,
+                                quad=first and quad or nil,quadTail=quad and not first}
+                            if group then group[#group+1]=result[#result] end
+                            first=false
+                        end
                     end
                 end
             end
         end
+        end
+        if singleField then
+            for _,group in pairs(singleField) do
+                if not group.completeRectangle then MergeRectangleField(group) end
+            end
         end
         return true
     end
@@ -3269,7 +3322,7 @@ function J:BranchTriangles(op,best,prepared)
         local top,bottom=(r[4]-crestBand[4])/height,(r[4]-crestBand[2])/height
         paintingCrest=true
         local poly={Point({0,top}),Point({0,bottom}),Point({1,bottom}),Point({1,top})}
-        local ok,reason=Emit(1,focusRim,poly,{}, {a=r[1],b=r[3]})
+        local ok,reason=Emit(1,focusRim,poly,true, {a=r[1],b=r[3]})
         if not ok then return nil,reason end
         paintingCrest=false
     end
@@ -3319,7 +3372,7 @@ function J:BranchTriangles(op,best,prepared)
                 local fields,reason=ExcludeCaps(RectPoly(entry.rect),cuts)
                 if not fields then return nil,reason end
                 for _,field in ipairs(fields)do
-                    local ok,why=Emit(entry.arm,entry.segment,field,{},entry.slice)
+                    local ok,why=Emit(entry.arm,entry.segment,field,true,entry.slice)
                     if not ok then return nil,why end
                 end
             end
@@ -3370,8 +3423,8 @@ function J:BranchTriangles(op,best,prepared)
                         local poly=RectPoly(box)
                         local hp=HalfPlane(poly,A,B,C,false)
                         local vp=HalfPlane(poly,A,B,C,true)
-                        local success,why=Emit(h.arm,h.segment,hp,{},h.slice);if not success then return nil,why end
-                        success,why=Emit(v.arm,v.segment,vp,{},v.slice);if not success then return nil,why end
+                        local success,why=Emit(h.arm,h.segment,hp,true,h.slice);if not success then return nil,why end
+                        success,why=Emit(v.arm,v.segment,vp,true,v.slice);if not success then return nil,why end
                     end
                 end end
             end
@@ -3815,13 +3868,13 @@ end
 
 -- Lost parallel fields are partitioned once at real owner boundaries. Their
 -- pooled paint can change owner locally without reading or solving geometry.
-FallbackCells=function(plan)
+FallbackCells=function(plan,cuts)
     local base=plan.item.paintRect or plan.item.rect
     local lost={base}
     for _,r in ipairs(plan.rects) do lost=J:Subtract(lost,r) end
     local cells={}
     for _,r in ipairs(lost) do cells[#cells+1]={rect=r,blockers={}} end
-    for _,cut in ipairs(plan.item.availabilityCuts or {}) do
+    for _,cut in ipairs(cuts) do
         local nextCells
         for i,cell in ipairs(cells) do
             if Intersects(cell.rect,cut.rect) then
@@ -4460,8 +4513,8 @@ local function Affected(item,g,op)
     return false
 end
 
--- Phase clocks run only while the user has armed the existing finite spike
--- watch. Keep one last and one peak consumed pass; no default profiler/ticker.
+-- Reuse these phase boundaries for the finite spike watch and the optional
+-- resize probe. Only the spike watch collects detailed paint and plan work.
 local costWatch,lastCost,peakCost
 local function CostClock()
     if type(debugprofilestop)~="function" then return end
@@ -4474,20 +4527,28 @@ end
 local function BeginCost()
     local capture=Flux and Flux.PerfCapture
     local report=capture and capture.GetActiveWatchReport and capture.GetActiveWatchReport()
-    if (issecretvalue and issecretvalue(report)) or type(report)~="table" then return end
-    if costWatch~=report then costWatch=report;lastCost=nil;peakCost=nil end
+    if (issecretvalue and issecretvalue(report)) or type(report)~="table" then report=nil end
+    local lease=J._resizePhaseLease
+    -- An outer synchronous flush includes any nested work. A nested flush
+    -- must not replace its phase record or count those intervals again.
+    if lease and lease.phaseCost~=nil then lease=nil end
+    if not report and not lease then return end
+    if report and costWatch~=report then costWatch=report;lastCost=nil;peakCost=nil end
+    if lease then lease.phaseCost=false end
     local now=CostClock()
     if not now then return end
-    return {started=now,last=now,phases={}}
+    local cost={started=now,last=now,phases={},phaseOnly=not report}
+    if lease and J._resizePhaseLease==lease then lease.phaseCost=cost end
+    return cost
 end
 local function MarkCost(cost,name)
     if not cost then return end
     local now=CostClock()
     if not now or now<cost.last then cost.invalid=true;return end
-    cost.phases[name]=(cost.phases[name] or 0)+now-cost.last;cost.last=now
+    cost.phases[name]=(cost.phases[name] or 0)+(now-cost.last);cost.last=now
 end
 local function CommitCost(cost,name,meshPrepared)
-    if not cost then return end
+    if not cost or cost.phaseOnly then return end
     local now=CostClock()
     if not now or now<cost.commitLast then cost.invalid=true;return end
     -- Reuse the existing aggregate boundaries. An unavailable/invalid optional
@@ -4498,13 +4559,13 @@ local function CommitCost(cost,name,meshPrepared)
     cost.commitPhases[name]=now-cost.commitLast;cost.commitLast=now
 end
 local function PlanCost(cost,name)
-    if not cost then return end
+    if not cost or cost.phaseOnly then return end
     local now=CostClock()
     if not now or now<cost.planLast then cost.invalid=true;return end
     cost.planPhases[name]=now-cost.planLast;cost.planLast=now
 end
 local function EndCost(cost,kind)
-    if not cost then return end
+    if not cost or cost.phaseOnly then return end
     if cost.invalid then return end
     cost.total=cost.last-cost.started;cost.kind=kind
     cost.borderVersion=J.version
@@ -4751,8 +4812,13 @@ function J:_PreparePlan(segments,operations,cost,signature,meshOperations)
     PrepareFragmentOwners(operations,plans,blocked)
     PlanCost(cost,"owners")
     local fallbackByOwner={}
-    for _,plan in pairs(plans) do if not blocked[plan.root] and plan.item.availabilityCuts then
-        local fields,reason=FallbackCells(plan)
+    local availabilityCuts=segments.availabilityCuts
+    for _,plan in pairs(plans) do
+        local item=plan.item
+        local target,key=availabilityCuts or item,availabilityCuts and item or "availabilityCuts"
+        local cuts=target[key]
+        if not blocked[plan.root] and cuts then
+        local fields,reason=FallbackCells(plan,cuts)
         if not fields then blocked[plan.root]=reason
         else
             plan.fallbackRects={}
@@ -4802,8 +4868,9 @@ end
 -- Private renderer contexts retain unrelated output cells. Existing native
 -- renderer, source paint sinks and solver policies remain authoritative.
 local Spatial={size=128,halo=40,cells={},contexts=0}
-function Spatial.Copy(segments,reuse,indexRuns)
+function Spatial.Copy(segments,reuse,indexRuns,separateCuts)
     local out,owners={},{}
+    if separateCuts then out.availabilityCuts={} end
     local items,lastOriginal,lastGroup
     local runs=indexRuns and {}
     for index,s in ipairs(segments) do
@@ -4831,8 +4898,8 @@ function Spatial.Copy(segments,reuse,indexRuns)
                     for _,item in ipairs(original.pieces) do
                         local p={};for k,v in pairs(item) do if k~="group" then p[k]=v end end
                         -- A source rectangle is a new public sample on each
-                        -- geometry read. The solver writes cuts to its piece
-                        -- record and crops only its own operation rectangles.
+                        -- geometry read. The solver only crops operation rectangles
+                        -- and keeps its fallback cuts on owned records or a side map.
                         p.group=g;items[item]=p;g.pieces[#g.pieces+1]=p
                         if bounds then
                             local r=p.rect
@@ -4846,9 +4913,11 @@ function Spatial.Copy(segments,reuse,indexRuns)
             if runs then runs[#runs+1]=index end
             lastOriginal,lastGroup=original,g
         end
-        if g==original then out[index]=s
+        if g==original and not separateCuts then out[index]=s
         else
-            out[index]={group=g,item=items[s.item],texture=s.texture,axis=s.axis,side=s.side,
+            local item=s.item
+            if g~=original then item=items[item] end
+            out[index]={group=g,item=item,texture=s.texture,axis=s.axis,side=s.side,
                 p=s.p,a=s.a,b=s.b,scale=s.scale,paintID=s.paintID,rect=s.rect}
         end
     end
@@ -4859,6 +4928,7 @@ function Spatial.Eligible(segments,refreshItems)
     -- Include registered pieces which are currently missing/private. A foreign
     -- getter must retain fresh-read behavior when its native geometry recovers.
     local battlefield,metal,tinted=PATH.."Battlefield100.tga",PATH.."ForeverMetal150.tga",PATH.."ForeverMetal150Tint.tga"
+    local block,blockTint=PATH.."Voxel.tga",PATH.."VoxelTint.tga"
     local filter=refreshItems and {}
     for parent,g in pairs(groups) do
         local authored=not Role(parent)
@@ -4868,7 +4938,9 @@ function Spatial.Eligible(segments,refreshItems)
                 if type(r)=="table" and Border._pieces[texture]==r then
                     if authored then
                         if type(texture)=="table" and (rawget(texture,"GetRect") or rawget(texture,"GetEffectiveScale")) then return false end
-                        if r.art~=battlefield and r.art~=metal and r.art~=tinted then return false end
+                        local art=r.art
+                        if issecretvalue and issecretvalue(art) then return false end
+                        if art~=battlefield and art~=metal and art~=tinted and art~=block and art~=blockTint then return false end
                     end
                     if refreshItems and not selected and refreshItems[texture] then
                         selected=true
@@ -5084,17 +5156,30 @@ function Spatial.PrepareCell(batch,segments,plans,sources,items)
             if not source then return end
             represented[item.texture]=true
             local original=plans[item.texture]
-            local p={item=item,source=source,rects={},fallbackRects={},root=original and original.root}
+            local p={item=item,source=source,rects={},root=original and original.root}
             if original then for k,v in pairs(original) do if k~="rects" and k~="fallbackRects" then p[k]=v end end end
-            for _,r in ipairs(original and original.rects or {item.rect}) do
-                local clippedRect=Spatial.Intersection(r,rect);if clippedRect then p.rects[#p.rects+1]=clippedRect end
+            if original then
+                for _,r in ipairs(original.rects) do
+                    local clippedRect=Spatial.Intersection(r,rect)
+                    if clippedRect then p.rects[#p.rects+1]=clippedRect end
+                end
+                if original.fallbackRects then
+                    for _,f in ipairs(original.fallbackRects) do
+                        local clippedRect=Spatial.Intersection(f.rect,rect)
+                        if clippedRect then
+                            local fallbacks=p.fallbackRects or {}
+                            fallbacks[#fallbacks+1]={rect=clippedRect,blockers=f.blockers}
+                            p.fallbackRects=fallbacks
+                        end
+                    end
+                end
+            else
+                p.rects[1]=Spatial.Intersection(item.rect,rect)
             end
-            for _,f in ipairs(original and original.fallbackRects or {}) do
-                local clippedRect=Spatial.Intersection(f.rect,rect)
-                if clippedRect then p.fallbackRects[#p.fallbackRects+1]={rect=clippedRect,blockers=f.blockers} end
-            end
-            result.plans[#result.plans+1]=p;result.count=result.count+#p.rects+#p.fallbackRects
-            if #p.fallbackRects>0 then
+            result.plans[#result.plans+1]=p
+            result.count=result.count+#p.rects
+            if p.fallbackRects then
+                result.count=result.count+#p.fallbackRects
                 local indexes=result.fallbacks or {}
                 indexes[#indexes+1]=#result.plans
                 result.fallbacks=indexes
@@ -5124,7 +5209,7 @@ function Spatial.PrepareCell(batch,segments,plans,sources,items)
                 if not source then return end
                 represented[t.texture]=true
                 local item=items[t.texture];local original=plans[t.texture]
-                result.plans[#result.plans+1]={item=item,source=source,rects={},fallbackRects={},root=original and original.root or op.root}
+                result.plans[#result.plans+1]={item=item,source=source,rects={},root=original and original.root or op.root}
             end
         end end
     end
@@ -5413,7 +5498,7 @@ function Spatial.Acquire(key,prepared)
     return cell
 end
 function Spatial.Tick(cost,name,started)
-    if not cost then return end
+    if not cost or cost.phaseOnly then return end
     local now=CostClock()
     if not started or not now or now<started then cost.invalid=true;return end
     cost.commitPhases[name]=(cost.commitPhases[name] or 0)+now-started
@@ -5521,16 +5606,23 @@ function Spatial.Commit(prepared,raw,rawOwners,ops,signature,cold,cost,levels,li
     local touched={}
     local saved={clipped=clipped,sprites=sprites,colors=colorListeners,visibility=visibilityListeners,availability=availabilityCache}
     if cold then
-        J:ReleaseAll()
-        for _,entry in pairs(saved.clipped) do entry.pool={};entry._localClaims=0 end
-        saved.sprites,saved.colors,saved.visibility,saved.availability={},{},{},{}
+        if not Spatial.raw then
+            J:ReleaseAll()
+            for _,entry in pairs(saved.clipped) do entry.pool={};entry._localClaims=0 end
+            saved.sprites,saved.colors,saved.visibility,saved.availability={},{},{},{}
+        else
+            -- Every tile was freshly planned. Retain the renderer-owned pools
+            -- while dropping lookups that belong to the old global layout.
+            Spatial.stripPoses=nil;Spatial.rosterPose=nil
+            committedSegments=setmetatable({}, {__mode="k"})
+        end
     end
     renderEpoch=renderEpoch+1;renderBases={fragmentSources={},suppressedSources={}};painting=true
     -- The same public inputs will reconcile retained canvases after this
     -- synchronous paint. Never retain them for a later layout transaction.
     renderLayers={native=levels.native,members={},junctions=levels.junctions,strips=levels.strips,applied={},draw={},shareBounds=shareBounds,
         bindSharedBounds=shareBounds and preparedOperations~=nil}
-    if cost then cost.commitPhases={} end
+    if cost and not cost.phaseOnly then cost.commitPhases={} end
     -- A dirty tile can remove the last listener for a source and then add
     -- its replacement in this commit. Keep the empty index only until paint
     -- finishes, with no old listener or availability sample attached.
@@ -5540,7 +5632,7 @@ function Spatial.Commit(prepared,raw,rawOwners,ops,signature,cold,cost,levels,li
         -- Parents and draw layers stay fixed during a commit. Each tile still
         -- owns its own opacity and visibility registrations.
         local ancestry,staticOwners,ancestorVisibility={},{},{}
-        for key in pairs(prepared) do
+        for key in pairs(cold and Spatial.cells or prepared) do
             local cell=Spatial.cells[key]
             if cell and cell.enabled then
                 Spatial.Detach(cell,saved,touched,emptyIndices)
@@ -5548,6 +5640,9 @@ function Spatial.Commit(prepared,raw,rawOwners,ops,signature,cold,cost,levels,li
                 Spatial.triangleCount=(Spatial.triangleCount or 0)-(cell.triangleCount or 0)
                 Spatial.cellCount=(Spatial.cellCount or 0)-1
                 cell.enabled=false
+                if not prepared[key] then
+                    Spatial.Hide(cell,saved.clipped);cell.drawCache=nil;cell.drawUsage=nil
+                end
             end
         end
         for key,p in pairs(prepared) do if #p.plans==0 and #p.operations==0 then
@@ -5555,7 +5650,7 @@ function Spatial.Commit(prepared,raw,rawOwners,ops,signature,cold,cost,levels,li
         end end
         for key,nextCell in pairs(prepared) do if #nextCell.plans>0 or #nextCell.operations>0 then
             local cell=Spatial.Acquire(key,prepared);cell.enabled=true
-            local clock=cost and CostClock()
+            local clock=cost and not cost.phaseOnly and CostClock()
             clipped=cell.clipped;sprites=cell.sprites;colorListeners={};visibilityListeners={};availabilityCache={}
             -- Old watchers for this tile were detached above. Retained tiles
             -- keep their own links until a later commit replaces them.
@@ -5632,7 +5727,7 @@ function Spatial.Commit(prepared,raw,rawOwners,ops,signature,cold,cost,levels,li
     fallbackChains=nil;fallbackAvailability=nil
     Spatial.PruneListenerIndices(emptyIndices)
     if not ok then renderLayers=nil;renderBases=nil;painting=false;Spatial.Reset();J:ReleaseAll();error(err,0) end
-    local publishClock=cost and CostClock()
+    local publishClock=cost and not cost.phaseOnly and CostClock()
     local publishOK,publishError=pcall(function()
     Spatial.ApplyLevels(levels)
     -- Publication touches only changed cells. Unrelated listener lists,
@@ -5845,7 +5940,7 @@ do
                 -- The first draw fills shared UV arrays. A prepared replay
                 -- uses them only after its material was validated again.
                 if #p.rects>0 then p.fragmentUVs={} end
-                if #p.fallbackRects>0 then p.fallbackUVs={} end
+                if p.fallbackRects then p.fallbackUVs={} end
                 local geometry={}
                 for field,value in pairs(p) do geometry[field]=value end
                 geometry.source=materials[p.item.texture]
@@ -5938,7 +6033,10 @@ function Spatial.Try(segments,signature,global,cost,stripPose,registrations,admi
     local stripTransition=type(stripPose)=="boolean" and not cold and not registrations
     local rosterTransition=stripPose==nil and rosterChanged and not registrations
     local cacheLayout=stripTransition or rosterTransition
-    local selected=cold and Spatial.Copy(raw) or Spatial.Query(raw,changed,rawOwners,regionIndex,cacheLayout,runs)
+    -- Full passes already have immutable sampled groups. Clone the mutable
+    -- segments and keep visibility cuts private to this solve and plan.
+    local selected=cold and Spatial.Copy(raw,true,false,true)
+        or Spatial.Query(raw,changed,rawOwners,regionIndex,cacheLayout,runs)
     local poses=stripTransition and Spatial.stripPoses
     local last=poses and poses[stripPose]
     if rosterTransition then last=Spatial.rosterPose end
@@ -5961,12 +6059,13 @@ function Spatial.Try(segments,signature,global,cost,stripPose,registrations,admi
             if cacheLayout then newPose=Spatial.SaveLayoutPose(selected,ops,rosterTransition) end
         end
         MarkCost(cost,"solve")
-        if cost then cost.planLast=cost.last;cost.planPhases={} end
+        if cost and not cost.phaseOnly then cost.planLast=cost.last;cost.planPhases={} end
         meshOperations={}
         for _,op in ipairs(ops) do
             if cold or Spatial.Affects(op,regionIndex) then meshOperations[#meshOperations+1]=op end
         end
         local plans,blocked,_,aborted,inputs=J:_PreparePlan(selected,ops,cost,signature,meshOperations)
+        selected.availabilityCuts=nil
         if reused or newPose then
             for _,segment in ipairs(selected) do segment.source=nil end
         end
@@ -6000,7 +6099,7 @@ function Spatial.Try(segments,signature,global,cost,stripPose,registrations,admi
     if not reused then J.stats.solves=J.stats.solves+1 end
     J.stats.localUpdated=count
     MarkCost(cost,"plan")
-    renderWork=cost and {fieldCalls=0,fieldHits=0,fieldWrites=0,alphaReads=0,alphaWrites=0,showReads=0,showWrites=0,hideReads=0,hideWrites=0,basisReads=0} or nil
+    renderWork=cost and not cost.phaseOnly and {fieldCalls=0,fieldHits=0,fieldWrites=0,alphaReads=0,alphaWrites=0,showReads=0,showWrites=0,hideReads=0,hideWrites=0,basisReads=0} or nil
     Spatial.Commit(prepared,raw,rawOwners,combined,signature,cold,cost,levels,liveSources,
         liveSources and (logicalDrawOperations or meshOperations),rosterTransition,budget)
     local pose=newPose or stored
@@ -6050,15 +6149,17 @@ function J:Flush(stripPose)
     -- When layout stops, no further wake is scheduled.
     if GetTime and C_Timer and C_Timer.After then
         local now=GetTime()
-        if now<nextPass then
+        local deadline=max(nextPass,self._viewportQuietUntil or 0)
+        if now<deadline then
             queued=true
-            DelayFlush(nextPass-now)
+            DelayFlush(deadline-now)
             return
         end
         nextPass=now+.05
     end
     local cost=BeginCost()
     ConsumeFlushWake()
+    self._viewportQuietUntil=nil
     dirty=false;self.stats.passes=self.stats.passes+1
     local globalChange=fullDirty
     local registrations=registrationDirty
@@ -6122,7 +6223,7 @@ function J:Flush(stripPose)
             RefreshObserverDependents(observerRefresh,object)
         end
     end
-    pendingObjects=setmetatable({}, {__mode="k"})
+    pendingObjects=setmetatable({},observerGraph.weakKeys)
     local artChanged=false
     for texture in pairs(paintDirty) do
         if cost then cost.dirtyState.paintObjects=cost.dirtyState.paintObjects+1 end
@@ -6141,7 +6242,7 @@ function J:Flush(stripPose)
             end end end
         end
     end
-    paintDirty=setmetatable({}, {__mode="k"})
+    if next(paintDirty) then paintDirty=setmetatable({},observerGraph.weakKeys) end
     MarkCost(cost,"preflight")
     if not geometryChanged and not artChanged then
         self.stats.fastSkips=(self.stats.fastSkips or 0)+1
@@ -6208,6 +6309,7 @@ function J:Flush(stripPose)
         if not ok then error(values,0) end
         segments=values;signature=stamp
         signature.appearance=Border:GetBorderType()..":"..Border:GetAccentMode()
+        MarkCost(cost,"geometry")
     end
     if Spatial.raw then self:ReleaseAll() end
     self.stats.solves=self.stats.solves+1
@@ -6216,15 +6318,15 @@ function J:Flush(stripPose)
     MarkCost(cost,"solve")
     self.stats.fallback=reason
     if not operations then self:ReleaseAll();self._PublishArrowLayers();previous=signature;MarkCost(cost,"commit");EndCost(cost,"fallback");return end
-    if cost then cost.planLast=cost.last;cost.planPhases={} end
+    if cost and not cost.phaseOnly then cost.planLast=cost.last;cost.planPhases={} end
     local plans,blocked,total,planAborted=self:_PreparePlan(segments,operations,cost,signature)
     if planAborted then return end
     -- Commit the fully prepared layout in one Lua call; never expose a reset
     -- between asynchronous layout callbacks and the finished replacement.
     PlanCost(cost,"rest")
     MarkCost(cost,"plan")
-    if cost then cost.commitLast=cost.last;cost.commitPhases={} end
-    renderWork=cost and {fieldCalls=0,fieldHits=0,fieldWrites=0,alphaReads=0,alphaWrites=0,
+    if cost and not cost.phaseOnly then cost.commitLast=cost.last;cost.commitPhases={} end
+    renderWork=cost and not cost.phaseOnly and {fieldCalls=0,fieldHits=0,fieldWrites=0,alphaReads=0,alphaWrites=0,
         showReads=0,showWrites=0,hideReads=0,hideWrites=0,basisReads=0} or nil
     BeginRenderGeneration()
     local ok,err=pcall(function()
@@ -6236,7 +6338,7 @@ function J:Flush(stripPose)
         for _,plan in pairs(plans) do if not blocked[plan.root] then RenderFallbackRectangles(plan) end end
         CommitCost(cost,"fallbacks")
         for _,op in ipairs(operations) do if not blocked[op.root] and op.bits then PrepareDrawReuse(op) end end
-        local meshPrepared=cost and not cost.invalid and CostClock()
+        local meshPrepared=cost and not cost.phaseOnly and not cost.invalid and CostClock()
         for _,op in ipairs(operations) do
             if not blocked[op.root] then
                 active[#active+1]=op
@@ -6273,10 +6375,108 @@ function J:Flush(stripPose)
     MarkCost(cost,"commit");EndCost(cost,"build")
 end
 
--- Explicit layout transactions can commit after their dependent anchors have
--- settled. Repeated unchanged transactions still stop at the dirty preflight.
+-- The independent resize probe temporarily owns this one method. The ordinary
+-- renderer keeps its original entry point and does not read a profiling clock.
+do
+    local originalFlush = J.Flush
+    local resizeTiming
+
+    local function RestoreFlush(timing)
+        if J.Flush == timing.wrapper then J.Flush = originalFlush end
+        if J._resizePhaseLease == timing then J._resizePhaseLease = nil end
+    end
+
+    local function RecordPhases(timing, before, after, cost)
+        if not cost or cost.invalid or cost.started < before or cost.last > after then return end
+        local subtotal = 0
+        for _, ms in pairs(cost.phases) do subtotal = subtotal + ms end
+        local remainder = after - before - subtotal
+        if remainder < -0.000001 then return end
+        local phases = timing.phases or { groups = 0, ms = {} }
+        timing.phases = phases
+        phases.groups = phases.groups + 1
+        for name, ms in pairs(cost.phases) do phases.ms[name] = (phases.ms[name] or 0) + ms end
+        phases.ms.other = (phases.ms.other or 0) + math.max(0, remainder)
+    end
+
+    function J:StartResizeTiming(seconds, includePhases)
+        if self ~= J or (issecretvalue and issecretvalue(seconds)) or type(seconds) ~= "number"
+            or not (seconds >= 5 and seconds <= 180) or self.Flush ~= originalFlush then return end
+        local started = CostClock()
+        if not started or self.Flush ~= originalFlush then return end
+        local timing = { token = {}, started = started, deadline = started + (seconds + 2) * 1000,
+            groups = 0, passes = 0, measured = 0, totalMs = 0, maxMs = 0,
+            includePhases = not (issecretvalue and issecretvalue(includePhases)) and includePhases == true }
+
+        timing.wrapper = function(owner, stripPose)
+            if owner ~= J or resizeTiming ~= timing or timing.running then return originalFlush(owner, stripPose) end
+            timing.running = true
+            local before = CostClock()
+            if before and (before < timing.started or before >= timing.deadline) then
+                timing.running = false
+                RestoreFlush(timing)
+                return originalFlush(owner, stripPose)
+            end
+            local passes = owner.stats.passes
+            if timing.includePhases then J._resizePhaseLease = timing end
+            local ok, err = pcall(originalFlush, owner, stripPose)
+            if J._resizePhaseLease == timing then J._resizePhaseLease = nil end
+            local cost = timing.phaseCost
+            timing.phaseCost = nil
+            local consumed = owner.stats.passes - passes
+            if consumed > 0 and resizeTiming == timing and J.Flush == timing.wrapper then
+                local after = CostClock()
+                if resizeTiming == timing and J.Flush == timing.wrapper then
+                    timing.groups = timing.groups + 1
+                    timing.passes = timing.passes + consumed
+                    if before and after and after >= before then
+                        local ms = after - before
+                        timing.measured = timing.measured + 1
+                        timing.totalMs = timing.totalMs + ms
+                        timing.maxMs = math.max(timing.maxMs, ms)
+                        if cost then RecordPhases(timing, before, after, cost) end
+                    end
+                end
+            end
+            timing.running = false
+            if not ok then error(err, 0) end
+        end
+        resizeTiming = timing
+        self.Flush = timing.wrapper
+        return timing.token, timing.includePhases
+    end
+
+    function J:TakeResizeTiming(token, stop)
+        local timing = resizeTiming
+        if self ~= J or not timing or (issecretvalue and issecretvalue(token)) or token ~= timing.token then return end
+        local covered = self.Flush == timing.wrapper
+        local groups, passes, measured, totalMs, maxMs =
+            timing.groups, timing.passes, timing.measured, timing.totalMs, timing.maxMs
+        local phases = timing.phases
+        if stop then
+            RestoreFlush(timing)
+            resizeTiming = nil
+        else
+            timing.groups, timing.passes, timing.measured, timing.totalMs, timing.maxMs = 0, 0, 0, 0, 0
+            timing.phases = nil
+        end
+        return groups, passes, measured, totalMs, maxMs, covered, phases
+    end
+end
+
+-- Window changes already wait for the final native UI scale. Keep one
+-- structural wake until that deadline and its dependent layout pass finish.
+function J:HoldViewportLayout(scaleDeadline)
+    if GetTime and C_Timer and C_Timer.After and type(scaleDeadline)=="number"
+        and not (issecretvalue and issecretvalue(scaleDeadline)) and scaleDeadline>=0 and scaleDeadline<math.huge then
+        self._viewportQuietUntil=scaleDeadline+.05
+    end
+end
+-- Explicit layout transactions normally commit after their anchors settle.
 function J:CommitLayout(stripPose)
     if not ready or not dirty or Locked() then return end
+    local untilTime=self._viewportQuietUntil
+    if queued and untilTime and GetTime and C_Timer and C_Timer.After and GetTime()<untilTime then return end
     nextPass=0;self:Flush(stripPose)
 end
 function J:Invalidate(force,object,reason)
@@ -6286,10 +6486,15 @@ function J:Invalidate(force,object,reason)
         rectReadPhase.roles=nil
     end
     if force then
+        if self._viewportQuietUntil then
+            self._viewportQuietUntil=nil
+            queued=false
+            ConsumeFlushWake()
+        end
         previous=nil
         for _,g in pairs(groups) do
             g.paintPriority=nil
-            for _,child in pairs(g.children or {}) do child.paintPriority=nil end
+            if g.children then for _,child in pairs(g.children) do child.paintPriority=nil end end
         end
     end
     if object and not force then

@@ -213,7 +213,7 @@ function FVID.GetJunkSubTabLayout()
     end
     return {
         anchorX = 70,
-        anchorY = -20,
+        anchorY = -26,
         spacing = -16,
     }
 end

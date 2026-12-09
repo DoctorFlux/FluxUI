@@ -24,8 +24,6 @@ local _CreateFrame = CreateFrame
 
 -- Local references
 local frame = nil
-local durabilityText = nil
-local durabilityTooltipFrame = nil
 local fpsText = nil
 local pingText = nil
 local UPDATE_INTERVAL = 1.0 -- Update every 1 second (handled by C_Timer ticker below)
@@ -455,7 +453,7 @@ function InfoFrame._RenderCamelotLiveText(fs)
     local entry = fs and fs._fluxEntryRef
     if not displays or not entry or not fs.SetFormattedText then return end
     local text = entry.text or ""
-    local replacements = {}
+    local replacements
     for _, key in ipairs(entry.keys or { entry.key }) do
         local live = displays[key]
         if live then
@@ -465,10 +463,13 @@ function InfoFrame._RenderCamelotLiveText(fs)
                 first, last = text:find(live.compactSample, 1, true)
                 format = live.compactFormat
             end
-            if first then replacements[#replacements + 1] = { first = first, last = last, live = live, format = format } end
+            if first then
+                replacements = replacements or {}
+                replacements[#replacements + 1] = { first = first, last = last, live = live, format = format }
+            end
         end
     end
-    if #replacements == 0 then return end
+    if not replacements then return end
     table.sort(replacements, function(a, b) return a.first < b.first end)
     local parts, args, cursor = {}, {}, 1
     local function literal(value) return (value:gsub("%%", "%%%%")) end
@@ -1638,10 +1639,17 @@ local linePool = {}
 local activeLines = {}
 local activeLineCount = 0
 
-function InfoFrame._RefreshCamelotLiveText()
-    if not InfoFrame._camelotLiveCombatText then return end
-    for _, fs in ipairs(linePool) do
-        if fs:IsShown() then InfoFrame._RenderCamelotLiveText(fs) end
+do
+    local ownedRenderer = InfoFrame._RenderCamelotLiveText
+    function InfoFrame._RefreshCamelotLiveText()
+        local displays = InfoFrame._camelotLiveCombatText
+        if not displays then return end
+        -- Readable stat providers leave no native formatting arguments behind.
+        if InfoFrame._RenderCamelotLiveText == ownedRenderer and type(displays) == "table"
+            and next(displays) == nil and getmetatable(displays) == nil then return end
+        for _, fs in ipairs(linePool) do
+            if fs:IsShown() then InfoFrame._RenderCamelotLiveText(fs) end
+        end
     end
 end
 local _lastLayoutMode = nil
@@ -1766,9 +1774,6 @@ local function ApplyVerticalStripTextLayout()
         fs:SetFont("Fonts\\FRIZQT__.TTF", (spacing <= 12) and 10 or 11, "OUTLINE")
         fs:SetPoint("CENTER", frame, "CENTER", 0, topY - (i - 1) * spacing)
         _BindInfoFrameEntryTooltip(fs, { key = key, keys = { key }, text = activeLines[i].fullText or "" }, "Fonts\\FRIZQT__.TTF", (spacing <= 12) and 10 or 11)
-    end
-    if durabilityTooltipFrame then
-        durabilityTooltipFrame:Hide()
     end
 end
 
@@ -1945,9 +1950,8 @@ local function _RlEntryHasSystemStat(entry)
 end
 
 --- After merge: iLvl / G.S. short only when this chunk's keys include Dur/FPS/ping (same merged segment).
-local function _ApplyHybridIlvlGsTextsToRenderList(rl, fullByKey, compactByKey, updateMeasuredList)
-    local out = updateMeasuredList and rl or {}
-    local sameText = updateMeasuredList == true
+local function _ApplyHybridIlvlGsTextsToRenderList(rl, fullByKey, compactByKey, checkSameText)
+    local sameText = checkSameText == true
     for i, entry in ipairs(rl) do
         local srcKeys = entry.keys or { entry.key }
         local useShortIlvlGs = _RlEntryHasSystemStat(entry)
@@ -1964,22 +1968,13 @@ local function _ApplyHybridIlvlGsTextsToRenderList(rl, fullByKey, compactByKey, 
             end
         end
         local text = table.concat(parts, " | ")
-        if updateMeasuredList then
-            if sameText then
-                sameText = not (issecretvalue and (issecretvalue(text) or issecretvalue(entry.text)))
-                    and text == entry.text
-            end
-            entry.text = text
-        else
-            out[i] = {
-                fs = entry.fs,
-                key = entry.key,
-                keys = srcKeys,
-                text = text,
-            }
+        if sameText then
+            sameText = not (issecretvalue and (issecretvalue(text) or issecretvalue(entry.text)))
+                and text == entry.text
         end
+        entry.text = text
     end
-    return out, sameText
+    return rl, sameText
 end
 
 --- Rebuild current render list texts from compact sources while preserving the
@@ -2104,13 +2099,13 @@ local function _VerticalTryFitRowBudget(rl, maxRows)
     return rl
 end
 
-local function _ApplyVerticalDynamicMergeLayout()
+local function _ApplyVerticalDynamicMergeLayout(frameW, frameH)
     if activeLineCount == 0 or not frame then return end
 
-    local frameH = (frame:GetHeight() or FRAME_HEIGHT)
+    frameH = frameH or FRAME_HEIGHT
     --- Keep less hidden safety margin so near-full-size text is preferred.
     local usable = math.max(12, frameH - 8)
-    local frameW = (frame:GetWidth() or 200)
+    frameW = frameW or 200
     -- Use real drawable width for wrapped text (old math left too much unused right-side space).
     local availableW = math.max(40, frameW - (INFO_FRAME_TEXT_PAD_X * 2) - 2)
     local textPadW = math.max(24, availableW)
@@ -2146,29 +2141,10 @@ local function _ApplyVerticalDynamicMergeLayout()
     local rl = _BuildRenderList(fullTexts)
     local useFont = baseFont
 
-    local function _MeasureVerticalMaxWidthUnwrapped(list, fontSize)
-        local maxW = 0
-        for _, entry in ipairs(list) do
-            local fs = entry.fs
-            if fs.SetWordWrap then fs:SetWordWrap(false) end
-            if fs.SetWidth then fs:SetWidth(0) end
-            fs:SetFont("Fonts\\FRIZQT__.TTF", fontSize, "OUTLINE")
-            fs:SetText(entry.text)
-            local w = fs:GetStringWidth()
-            if not (issecretvalue and issecretvalue(w)) and (w or 0) > maxW then
-                maxW = w
-            end
-        end
-        return maxW
-    end
-
-    local function _WidthFitsUnwrapped(list, fontSize)
-        return _MeasureVerticalMaxWidthUnwrapped(list, fontSize) <= availableW + 0.5
-    end
-
     local n = #rl
     local fontPath = "Fonts\\FRIZQT__.TTF"
     local lineHeights = {}
+    local wrappedTexts = {}
     --- Always use the same gap as horizontal merged segments; scroll instead of shrinking row spacing.
     local chosenGap = INFO_FRAME_VERTICAL_LINE_GAP
     local nbsp = string.char(194, 160)
@@ -2194,7 +2170,7 @@ local function _ApplyVerticalDynamicMergeLayout()
             if fs.SetWordWrap then fs:SetWordWrap(true) end
             if fs.SetNonSpaceWrap then fs:SetNonSpaceWrap(false) end
             if fs.SetSpacing then fs:SetSpacing(gapForMeasure) end
-            fs:SetText(_KeepLabelValueTogether(entry.text))
+            fs:SetText(wrappedTexts[i])
             -- GetStringHeight is a secret number while this update is tainted (12.1).
             -- math.max cannot convert it. Fall back to the font size.
             local measuredH = fs:GetStringHeight()
@@ -2208,7 +2184,10 @@ local function _ApplyVerticalDynamicMergeLayout()
 
     local function fitCurrentListBeforeScroll()
         useFont = baseFont
-        rl = _ApplyHybridIlvlGsTextsToRenderList(rl, fullByKey, compactByKey)
+        _ApplyHybridIlvlGsTextsToRenderList(rl, fullByKey, compactByKey)
+        for i, entry in ipairs(rl) do
+            wrappedTexts[i] = _KeepLabelValueTogether(entry.text)
+        end
         --- Keep base font whenever wrapped layout already fits.
         local h = applyRowFontsAndWrapHeights(chosenGap)
         local overflowTolerance = chosenGap + 2
@@ -2222,7 +2201,7 @@ local function _ApplyVerticalDynamicMergeLayout()
 
     if #rl > VERTICAL_MAX_MERGED_ROWS then
         --- Merge first once row count exceeds cap; only then consider downscale/scroll.
-        local merged = _MergeIlvlAndGearScoreRenderList(_BuildRenderList(fullTexts))
+        local merged = _MergeIlvlAndGearScoreRenderList(rl)
         local rowBudgetStep = VERTICAL_MIN_LINE_GAP + baseFont + 2
         local targetMaxRows = math.min(VERTICAL_MAX_MERGED_ROWS, math.max(1, math.floor((usable - 8) / math.max(8, rowBudgetStep))))
         rl = _VerticalTryFitRowBudget(merged, targetMaxRows)
@@ -2252,7 +2231,7 @@ local function _ApplyVerticalDynamicMergeLayout()
             if fs.SetJustifyH then fs:SetJustifyH("LEFT") end
             if fs.SetWordWrap then fs:SetWordWrap(true) end
             if fs.SetSpacing then fs:SetSpacing(chosenGap) end
-            fs:SetText(_KeepLabelValueTogether(entry.text))
+            fs:SetText(wrappedTexts[i])
             local lh = lineHeights[i]
             fs:SetPoint("TOPLEFT", content, "TOPLEFT", INFO_FRAME_TEXT_PAD_X, y)
             _BindInfoFrameEntryTooltip(fs, entry, fontPath, fSize)
@@ -2292,7 +2271,7 @@ local function _ApplyVerticalDynamicMergeLayout()
             if fs.SetJustifyH then fs:SetJustifyH("LEFT") end
             if fs.SetWordWrap then fs:SetWordWrap(true) end
             if fs.SetSpacing then fs:SetSpacing(chosenGap) end
-            fs:SetText(_KeepLabelValueTogether(entry.text))
+            fs:SetText(wrappedTexts[i])
             fs:SetPoint("TOPLEFT", frame, "TOPLEFT", INFO_FRAME_TEXT_PAD_X, y)
             _BindInfoFrameEntryTooltip(fs, entry, fontPath, fSize)
             y = y - lineHeights[i] - chosenGap
@@ -2307,9 +2286,6 @@ local function _ApplyVerticalDynamicMergeLayout()
         end
     end
 
-    if durabilityTooltipFrame then
-        durabilityTooltipFrame:Hide()
-    end
 end
 
 local function ApplyHorizontalStripTextLayoutDynamic(fontSize, padLeft, gap)
@@ -2412,9 +2388,6 @@ local function ApplyHorizontalStripTextLayoutDynamic(fontSize, padLeft, gap)
         end
     end
 
-    if durabilityTooltipFrame then
-        durabilityTooltipFrame:Hide()
-    end
 end
 
 local function ApplyMinimapTopStripTextLayout()
@@ -2527,9 +2500,6 @@ local function ApplyStatusIntegratedStripVisual(enable)
             frame:SetFrameLevel(7)
             frame:EnableMouse(false)
         end
-        if durabilityTooltipFrame then
-            durabilityTooltipFrame:SetFrameLevel(frame:GetFrameLevel() + 10)
-        end
         ApplyIntegratedStripTextLayoutRouter()
     else
         if stripVisualActive then
@@ -2578,9 +2548,6 @@ local function ApplyMinimapTopStripVisual(enable)
         frame:SetFrameStrata((_G.Minimap and _G.Minimap:GetFrameStrata()) or "MEDIUM")
         frame:SetFrameLevel(GetMinimapInteriorStripFrameLevel())
         frame:EnableMouse(true)
-        if durabilityTooltipFrame then
-            durabilityTooltipFrame:SetFrameLevel(frame:GetFrameLevel() + 10)
-        end
         ApplyMinimapTopStripTextLayout()
     else
         if minimapTopVisualActive then
@@ -3011,7 +2978,7 @@ function _GetTooltipMeasureFS()
         return _tooltipMeasureFS
     end
     local host = frame or UIParent
-    _tooltipMeasureFS = host:CreateFontString(nil, "OVERLAY")
+    _tooltipMeasureFS = (_G.FluxThemeText or host.CreateFontString)(host, nil, "OVERLAY")
     _tooltipMeasureFS:Hide()
     if _tooltipMeasureFS.SetWordWrap then _tooltipMeasureFS:SetWordWrap(false) end
     if _tooltipMeasureFS.SetNonSpaceWrap then _tooltipMeasureFS:SetNonSpaceWrap(false) end
@@ -3121,8 +3088,11 @@ function _ResolveTooltipKeysForEntry(entry)
     return out
 end
 
-function _BuildSegmentSpansForEntry(entry, fontPath, fontSize, wrapWidth, fs)
-    local keys = _ResolveTooltipKeysForEntry(entry)
+do
+local ownedTooltipTextMeasure = _MeasureTooltipTextWidth
+
+function _BuildSegmentSpansForEntry(entry, fontPath, fontSize, wrapWidth, fs, resolvedKeys)
+    local keys = resolvedKeys or _ResolveTooltipKeysForEntry(entry)
     local spans = {}
     local spansByLine = {}
     if not keys or #keys == 0 then return spans end
@@ -3134,7 +3104,10 @@ function _BuildSegmentSpansForEntry(entry, fontPath, fontSize, wrapWidth, fs)
         end
     end
     local segments = _SplitMergedSegments(entry.text or "")
-    local delimW = _MeasureTooltipTextWidth(" | ", fontPath, fontSize, fontFlags)
+    local delimW
+    if #segments > 1 or _MeasureTooltipTextWidth ~= ownedTooltipTextMeasure then
+        delimW = _MeasureTooltipTextWidth(" | ", fontPath, fontSize, fontFlags)
+    end
     local maxW = nil
     if not (issecretvalue and issecretvalue(wrapWidth)) and type(wrapWidth) == "number" and wrapWidth > 0 then
         maxW = wrapWidth
@@ -3231,6 +3204,8 @@ function _BuildSegmentSpansForEntry(entry, fontPath, fontSize, wrapWidth, fs)
     return spans, spansByLine
 end
 
+end
+
 local function _IsSecret(v)
     return issecretvalue and issecretvalue(v) and true or false
 end
@@ -3279,11 +3254,7 @@ function _GetHoveredKeyFromEntryFS(fs)
     end
     local lineSpans = spans
     if type(spansByLine) == "table" and next(spansByLine) ~= nil and relY ~= nil and not _IsSecret(relY) then
-        local measuredH = fs:GetStringHeight()
         local totalH = regionH
-        if _IsSecret(totalH) then
-            totalH = _IsSecret(measuredH) and 0 or (measuredH or 0)
-        end
         local lines = fs.GetNumLines and fs:GetNumLines() or 1
         if _IsSecret(lines) or _IsSecret(totalH) then
             lines = 1
@@ -3562,7 +3533,7 @@ end
 --- Same layout as FluxCSC item/GS rows (CharacterStatsItemLevel ShowCrossTooltip); title matches paper doll ("Equipment").
 function _SetEquipmentRatingTooltip(anchor, primaryIsIlvl)
     if not anchor then return end
-    local _, _, ilvlText, gsText = _GetCompactInfoPairValues()
+    local _, _, ilvlText, gsText = InfoFrame._ReadCompactTooltipPair("equipment")
     local ilvlLbl = _G.CSC_ILVL_LABEL or "Item LvL"
     local gsLbl = _G.CSC_GS_LABEL or "GearScore"
     GameTooltip:SetOwner(anchor, "ANCHOR_RIGHT")
@@ -3578,25 +3549,43 @@ function _SetEquipmentRatingTooltip(anchor, primaryIsIlvl)
     GameTooltip:Show()
 end
 
-function _GetCompactInfoPairValues()
-    local fps = GetFramerate and GetFramerate() or nil
-    local _, _, latencyHome, latencyWorld = GetNetStats()
-    local ping = latencyWorld or latencyHome or nil
+do
+    local function ReadCompactInfoValues(pair)
+        local fps, ping, ilvl, gs
+        if pair ~= "equipment" then
+            fps = GetFramerate and GetFramerate() or nil
+            local _, _, latencyHome, latencyWorld = GetNetStats()
+            ping = latencyWorld or latencyHome or nil
+        end
 
-    local ilvl = nil
-    if type(_G.FluxCSC_GetPlayerItemLevel) == "function" then
-        ilvl = _G.FluxCSC_GetPlayerItemLevel()
-    end
-    local gs = nil
-    if type(_G.FluxCSC_GetPlayerGearScore) == "function" then
-        gs = _G.FluxCSC_GetPlayerGearScore()
+        if pair ~= "performance" then
+            if type(_G.FluxCSC_GetPlayerItemLevel) == "function" then
+                ilvl = _G.FluxCSC_GetPlayerItemLevel()
+            end
+            if type(_G.FluxCSC_GetPlayerGearScore) == "function" then
+                gs = _G.FluxCSC_GetPlayerGearScore()
+            end
+        end
+
+        local fpsText = fps and string.format("%.0f", fps) or "--"
+        local pingText = ping and string.format("%d ms", ping) or "--"
+        local ilvlText = ilvl and string.format("%.1f", ilvl) or "--"
+        local gsText = gs and string.format("%d", math.floor(gs + 0.5)) or "--"
+        return fpsText, pingText, ilvlText, gsText
     end
 
-    local fpsText = fps and string.format("%.0f", fps) or "--"
-    local pingText = ping and string.format("%d ms", ping) or "--"
-    local ilvlText = ilvl and string.format("%.1f", ilvl) or "--"
-    local gsText = gs and string.format("%d", math.floor(gs + 0.5)) or "--"
-    return fpsText, pingText, ilvlText, gsText
+    local function FullRead()
+        return ReadCompactInfoValues()
+    end
+    _GetCompactInfoPairValues = FullRead
+
+    InfoFrame._ReadCompactTooltipPair = function(pair)
+        local read = _GetCompactInfoPairValues
+        if read == FullRead then
+            return ReadCompactInfoValues(pair)
+        end
+        return read()
+    end
 end
 
 function _GetTooltipSourceStatFrames(statKey)
@@ -3760,7 +3749,7 @@ function _ShowInfoTooltipForKey(ownerFs, statKey)
         return
     end
     if statKey == "fps" or statKey == "ping" then
-        local fpsText, pingText = _GetCompactInfoPairValues()
+        local fpsText, pingText = InfoFrame._ReadCompactTooltipPair("performance")
         _SetCompactPairTooltip(anchor, "Performance", "FPS", fpsText, "Ping", pingText)
         _lastInfoTooltipKey = statKey
         return
@@ -3841,22 +3830,11 @@ _UpdateInfoFrameEntryTooltip = function(fs)
     end
 end
 
-_BindInfoFrameEntryTooltip = function(fs, entry, fontPath, fontSize)
-    if not fs then return end
-    fs._fluxEntryKeys = entry and _ResolveTooltipKeysForEntry(entry) or nil
-    fs._fluxEntryRef = entry
-    fs._fluxEntryFontPath = fontPath
-    fs._fluxEntryFontSize = fontSize
-    fs._fluxEntryWrapWidth = fs.GetWidth and fs:GetWidth() or nil
-    local wrapW = fs.GetWidth and fs:GetWidth() or nil
-    local spans, spansByLine = nil, nil
-    if entry then
-        spans, spansByLine = _BuildSegmentSpansForEntry(entry, fontPath, fontSize, wrapW, fs)
-    end
-    fs._fluxEntrySpans = spans
-    fs._fluxEntrySpansByLine = spansByLine
-    if fs.EnableMouse then fs:EnableMouse(true) end
-    fs:SetScript("OnEnter", function(self)
+do
+    local ownedTooltipKeyResolver = _ResolveTooltipKeysForEntry
+    local ownedTooltipSpanBuilder = _BuildSegmentSpansForEntry
+
+    local function OnInfoEntryEnter(self)
         local curW = self.GetWidth and self:GetWidth() or nil
         local curSize = self._fluxEntryFontSize
         local fp, fsz = self:GetFont()
@@ -3885,8 +3863,9 @@ _BindInfoFrameEntryTooltip = function(fs, entry, fontPath, fontSize)
         _hoveredInfoEntryFS = self
         _UpdateInfoFrameEntryTooltip(self)
         _StartInfoTooltipHoverPoll()
-    end)
-    fs:SetScript("OnLeave", function(self)
+    end
+
+    local function OnInfoEntryLeave(self)
         if _hoveredInfoEntryFS == self then
             _hoveredInfoEntryFS = nil
         end
@@ -3894,8 +3873,9 @@ _BindInfoFrameEntryTooltip = function(fs, entry, fontPath, fontSize)
         _lastInfoTooltipKey = nil
         _HideFluxInfoTooltipAnchor()
         GameTooltip:Hide()
-    end)
-    fs:SetScript("OnMouseUp", function(self, button)
+    end
+
+    local function OnInfoEntryMouseUp(self, button)
         if button ~= "RightButton" then
             return
         end
@@ -3905,8 +3885,36 @@ _BindInfoFrameEntryTooltip = function(fs, entry, fontPath, fontSize)
         if _G.FluxToggleAutoRepair and _G.FluxToggleAutoRepair() then
             _ShowInfoTooltipForKey(self, "durability")
         end
-    end)
-    InfoFrame._RenderCamelotLiveText(fs)
+    end
+
+    _BindInfoFrameEntryTooltip = function(fs, entry, fontPath, fontSize)
+        if not fs then return end
+        local resolveKeys = _ResolveTooltipKeysForEntry
+        local keys = entry and resolveKeys(entry) or nil
+        fs._fluxEntryKeys = keys
+        fs._fluxEntryRef = entry
+        fs._fluxEntryFontPath = fontPath
+        fs._fluxEntryFontSize = fontSize
+        fs._fluxEntryWrapWidth = fs.GetWidth and fs:GetWidth() or nil
+        local wrapW = fs.GetWidth and fs:GetWidth() or nil
+        local spans, spansByLine = nil, nil
+        if entry then
+            local buildSpans = _BuildSegmentSpansForEntry
+            if buildSpans == ownedTooltipSpanBuilder and resolveKeys == ownedTooltipKeyResolver
+                and _ResolveTooltipKeysForEntry == resolveKeys then
+                spans, spansByLine = buildSpans(entry, fontPath, fontSize, wrapW, fs, keys)
+            else
+                spans, spansByLine = buildSpans(entry, fontPath, fontSize, wrapW, fs)
+            end
+        end
+        fs._fluxEntrySpans = spans
+        fs._fluxEntrySpansByLine = spansByLine
+        if fs.EnableMouse then fs:EnableMouse(true) end
+        fs:SetScript("OnEnter", OnInfoEntryEnter)
+        fs:SetScript("OnLeave", OnInfoEntryLeave)
+        fs:SetScript("OnMouseUp", OnInfoEntryMouseUp)
+        InfoFrame._RenderCamelotLiveText(fs)
+    end
 end
 
 _ClearInfoFrameEntryTooltip = function(fs)
@@ -3945,7 +3953,7 @@ local function GetOrCreatePooledFontString()
             return linePool[i]
         end
     end
-    local fs = frame:CreateFontString(nil, "OVERLAY")
+    local fs = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY")
     fs:SetFont("Fonts\\FRIZQT__.TTF", 11, "OUTLINE")
     fs:SetTextColor(1, 1, 1)
     if fs.SetWordWrap then fs:SetWordWrap(false) end
@@ -4174,7 +4182,6 @@ RebuildInfoLines = function()
 
     ReleaseAllPooledFontStrings()
     activeLineCount = 0
-    durabilityText = nil
     fpsText = nil
     pingText = nil
 
@@ -4205,7 +4212,6 @@ RebuildInfoLines = function()
         local fs = GetOrCreatePooledFontString()
         local k  = lines[i].key
         activeLines[i] = { key = k, fs = fs }
-        if k == "durability" then durabilityText = fs end
         if k == "fps"        then fpsText        = fs end
         if k == "ping"       then pingText        = fs end
     end
@@ -4235,13 +4241,6 @@ local function CreateInfoFrame()
         FluxBorder:ApplyTo(frame, 0, -4, -1, -4)
         FluxBorder:SetClassColor(frame, 1, true)
     end
-    
-    -- Legacy durability hit-frame kept for compatibility; tooltip handling now lives on stat FontStrings.
-    durabilityTooltipFrame = WoWCreateFrame("Frame", nil, frame)
-    durabilityTooltipFrame:SetFrameLevel(frame:GetFrameLevel() + 10)
-    durabilityTooltipFrame:EnableMouse(false)
-    durabilityTooltipFrame:SetAlpha(0)
-    durabilityTooltipFrame:Hide()
     
     -- Build dynamic line pool from per-character settings
     RebuildInfoLines()
@@ -4278,8 +4277,10 @@ local function UpdateStats()
     end
 
     local mode = minimapTopVisualActive and "minimapTop" or (stripVisualActive and "integrated" or "vertical")
-    local fw = frame:GetWidth() or 0
-    local fh = frame:GetHeight() or 0
+    local frameW = frame:GetWidth()
+    local fw = frameW or 0
+    local frameH = frame:GetHeight()
+    local fh = frameH or 0
     local layoutChanged = (mode ~= _lastLayoutMode) or (fw ~= _lastLayoutW) or (fh ~= _lastLayoutH)
     if not textChanged and not layoutChanged then
         InfoFrame._RefreshCamelotLiveText()
@@ -4303,7 +4304,7 @@ local function UpdateStats()
     elseif stripVisualActive then
         ApplyIntegratedStripTextLayoutRouter()
     else
-        _ApplyVerticalDynamicMergeLayout()
+        _ApplyVerticalDynamicMergeLayout(frameW, frameH)
     end
     InfoFrame._RefreshCamelotLiveText()
 end
@@ -4445,32 +4446,72 @@ end
 local ACTION_STRIP_GAP_BACKDROP_BLEED = 4
 
 do
-    local function SlotPointMatches(frame, index, point, owner, relativePoint, x, y)
-        local p, relative, rp, ox, oy = frame:GetPoint(index)
-        if issecretvalue and (issecretvalue(p) or issecretvalue(relative) or issecretvalue(rp)
-            or issecretvalue(ox) or issecretvalue(oy)) then return false end
-        return p == point and relative == owner and rp == relativePoint and ox == x and oy == y
+    local function SlotOffsetMatches(actual, expected)
+        if type(actual) ~= "number" or not (math.abs(actual) < math.huge) then return false end
+        if actual == expected then return true end
+        -- A native point can round-trip through frame scales in single precision.
+        return expected ~= 0 and math.abs(actual - expected) <= math.abs(expected) * 2^-23
     end
 
-    local function SlotPointsMatch(frame, left, leftX, right, rightX, bleed)
+    local function SlotAnchorMatches(relative, rp, ox, oy, owner, relativePoint, x, y)
+        return relative == owner and rp == relativePoint
+            and SlotOffsetMatches(ox, x) and SlotOffsetMatches(oy, y)
+    end
+
+    local function SlotPointsMatch(frame, left, leftX, right, rightX, bleed, top)
         local count = frame:GetNumPoints()
-        if issecretvalue and issecretvalue(count) then return false end
-        return count == (right and 3 or 2)
-            and SlotPointMatches(frame, 1, "BOTTOMLEFT", left, "BOTTOMRIGHT", leftX, -bleed)
-            and (not right or SlotPointMatches(frame, 2, "BOTTOMRIGHT", right, "BOTTOMLEFT", rightX, -bleed))
-            and SlotPointMatches(frame, count, "TOP", left, "TOP", 0, bleed)
+        if (issecretvalue and issecretvalue(count)) or count ~= (right and 3 or 2) then return false end
+        local leftMatches, rightMatches, topMatches
+        for index = 1, count do
+            local p, relative, rp, ox, oy = frame:GetPoint(index)
+            if issecretvalue and (issecretvalue(p) or issecretvalue(relative) or issecretvalue(rp)
+                or issecretvalue(ox) or issecretvalue(oy)) then return false end
+            if p == "BOTTOMLEFT" then
+                leftMatches = SlotAnchorMatches(relative, rp, ox, oy, left, "BOTTOMRIGHT", leftX, -bleed)
+            elseif p == "BOTTOMRIGHT" and right then
+                rightMatches = SlotAnchorMatches(relative, rp, ox, oy, right, "BOTTOMLEFT", rightX, -bleed)
+            elseif p == "TOP" then
+                topMatches = SlotAnchorMatches(relative, rp, ox, oy, top, "TOP", 0, bleed)
+            else
+                return false
+            end
+        end
+        return leftMatches and topMatches and (not right or rightMatches)
     end
 
-    function InfoFrame._AnchorActionStripSlot(frame, left, leftX, right, rightX, bleed, stripCrossing)
+    local function PublicActionStripDimension(value)
+        if (issecretvalue and issecretvalue(value)) or (canaccessvalue and not canaccessvalue(value)) then
+            return false
+        end
+        return type(value) == "number" and math.abs(value) < math.huge
+    end
+
+    local function AuthoredActionStripDimensionMatches(frame, getter, expected)
+        if not PublicActionStripDimension(expected) then return false end
+        local current = getter(frame, true)
+        return PublicActionStripDimension(current) and current == expected
+    end
+
+    function InfoFrame._SetActionStripDimension(frame, getter, setter, expected)
+        -- The anchors can give the visible rectangle a different size.
+        if getter then
+            local ok, matches = pcall(AuthoredActionStripDimensionMatches, frame, getter, expected)
+            if ok and matches then return end
+        end
+        setter(frame, expected)
+    end
+
+    function InfoFrame._AnchorActionStripSlot(frame, left, leftX, right, rightX, bleed, stripCrossing, top)
+        top = top or left
         -- The native points already follow their owners when the grids move.
         if stripCrossing == true and frame.GetNumPoints and frame.GetPoint then
-            local ok, matches = pcall(SlotPointsMatch, frame, left, leftX, right, rightX, bleed)
+            local ok, matches = pcall(SlotPointsMatch, frame, left, leftX, right, rightX, bleed, top)
             if ok and matches then return end
         end
         frame:ClearAllPoints()
         frame:SetPoint("BOTTOMLEFT", left, "BOTTOMRIGHT", leftX, -bleed)
         if right then frame:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT", rightX, -bleed) end
-        frame:SetPoint("TOP", left, "TOP", 0, bleed)
+        frame:SetPoint("TOP", top, "TOP", 0, bleed)
     end
 end
 
@@ -4523,11 +4564,16 @@ local function PositionFrameInActionStripSlot(f, forRealInfoFrame, stripCrossing
         if type(rowH) ~= "number" or rowH <= 0 then
             rowH = GetDynamicVerticalHeight()
         end
-        f:SetHeight(rowH)
-        f:SetWidth(CalculateMinimalWidth())
-        f:ClearAllPoints()
-        f:SetPoint("BOTTOMLEFT", rightmost, "BOTTOMRIGHT", borderPadding - e, -e)
-        f:SetPoint("TOP", heightRef, "TOP", 0, e)
+        if stripCrossing == true then
+            InfoFrame._SetActionStripDimension(f, f.GetHeight, f.SetHeight, rowH)
+            local setWidth = f.SetWidth
+            local width = CalculateMinimalWidth()
+            InfoFrame._SetActionStripDimension(f, f.GetWidth, setWidth, width)
+        else
+            f:SetHeight(rowH)
+            f:SetWidth(CalculateMinimalWidth())
+        end
+        InfoFrame._AnchorActionStripSlot(f, rightmost, borderPadding - e, nil, nil, e, stripCrossing, heightRef)
         return true
     end
 
@@ -4535,7 +4581,14 @@ local function PositionFrameInActionStripSlot(f, forRealInfoFrame, stripCrossing
         local dynH = GetDynamicVerticalHeight()
         local combatHeight = (combatFrame and combatFrame:GetHeight()) or dynH
         local nonCombatHeight = nonCombatFrame:GetHeight() or dynH
-        f:SetHeight(math.max(combatHeight, nonCombatHeight))
+        local height = math.max(combatHeight, nonCombatHeight)
+        local keepHeight
+        if stripCrossing == true and f.GetHeight then
+            local ok, current = pcall(f.GetHeight, f, true)
+            -- Use the authored height even when points determine the visible rectangle.
+            keepHeight = ok and not (issecretvalue and issecretvalue(current)) and current == height
+        end
+        if not keepHeight then f:SetHeight(height) end
     end
 
     local leftX = borderPadding / 2 - e
@@ -4636,9 +4689,6 @@ local function LayoutMinimapTop()
     frame:SetParent(mini)
     frame:SetFrameStrata(mini:GetFrameStrata() or "MEDIUM")
     frame:SetFrameLevel(GetMinimapInteriorStripFrameLevel())
-    if durabilityTooltipFrame then
-        durabilityTooltipFrame:SetFrameLevel(frame:GetFrameLevel() + 10)
-    end
 
     frame:SetHeight(stripH)
 
@@ -4792,7 +4842,7 @@ local function EnsureStatusBarContainerHooks()
 end
 
 --- FluxBorder strip visuals + unified gap backdrop + PVP widget alignment. Heavy vs SetPoint on Info alone.
-local function RefreshPlacementChromeAndDependents()
+local function RefreshPlacementChromeAndDependents(reuseStripAnchors)
     SyncStripVisualWithPlacement()
 
     --- Gap backdrop is inside UnifiedBorder.UpdateBorder; PVP is batched — both run from FluxStatusBar notifier when integrated.
@@ -4805,12 +4855,16 @@ local function RefreshPlacementChromeAndDependents()
     end
 
     if _G.FluxPVPObjectiveMover and _G.FluxPVPObjectiveMover.UpdatePositions then
-        pcall(_G.FluxPVPObjectiveMover.UpdatePositions)
+        if reuseStripAnchors == true then
+            pcall(_G.FluxPVPObjectiveMover.UpdatePositions, true)
+        else
+            pcall(_G.FluxPVPObjectiveMover.UpdatePositions)
+        end
     end
 end
 
 --- Full layout + chrome (options / non-integrated / forced refresh).
-local function UpdatePositionImmediate()
+local function UpdatePositionImmediate(reuseStripAnchors)
     if InCombatLockdown() then return end
     EnsureStatusBarContainerHooks()
     EnsureMinimapHooks()
@@ -4818,8 +4872,7 @@ local function UpdatePositionImmediate()
     if not frame then return end
 
     local placement = GetPlacement()
-    -- Flux perf: toggle the 2s positionWatcher OnUpdate with placement so it
-    -- only fires for actionStrip (the only mode that actually needs polling).
+    -- Only the visible action strip needs the two-second position recovery.
     _SyncPositionWatcher(placement)
     if placement == "statusIntegrated" then
         LayoutIntegrated()
@@ -4828,10 +4881,10 @@ local function UpdatePositionImmediate()
     elseif placement == "screenTopLeft" then
         InfoFrame._LayoutScreenTopLeft()
     else
-        LayoutActionStrip()
+        LayoutActionStrip(reuseStripAnchors)
     end
 
-    RefreshPlacementChromeAndDependents()
+    RefreshPlacementChromeAndDependents(placement == "actionStrip" and reuseStripAnchors)
     if placement == "screenTopLeft" and frame:IsShown() then
         UpdateStats()
     end
@@ -4881,7 +4934,7 @@ local function CancelIntegratedCooldownTimer()
     end
 end
 
-local function UpdatePosition()
+local function UpdatePosition(reuseStripAnchors)
     if InCombatLockdown() then return end
     if GetPlacement() ~= "statusIntegrated" then
         CancelIntegratedCooldownTimer()
@@ -4892,7 +4945,7 @@ local function UpdatePosition()
         -- by LayoutActionStrip / LayoutMinimapTop).
         _lastIntegratedKey = nil
         _lastPrepareStripKey = nil
-        return UpdatePositionImmediate()
+        return UpdatePositionImmediate(reuseStripAnchors)
     end
 
     local now = GetTime()
@@ -4994,11 +5047,7 @@ local infoStatsTicker = nil
 local function _StartInfoStatsTicker()
     if infoStatsTicker then return end
     if not (C_Timer and C_Timer.NewTicker) then return end
-    infoStatsTicker = C_Timer.NewTicker(1.0, function()
-        if frame and frame:IsShown() then
-            UpdateStats()
-        end
-    end)
+    infoStatsTicker = C_Timer.NewTicker(1.0, UpdateStats)
 end
 
 local function _StopInfoStatsTicker()
@@ -5017,10 +5066,17 @@ _InstallInfoFrameTickerHooks = function()
     if _infoFrameTickerHooksInstalled then return end
     if not frame then return end
     _infoFrameTickerHooksInstalled = true
-    frame:HookScript("OnShow", _StartInfoStatsTicker)
-    frame:HookScript("OnHide", _StopInfoStatsTicker)
+    frame:HookScript("OnShow", function()
+        _StartInfoStatsTicker()
+        _SyncPositionWatcher(GetPlacement())
+    end)
+    frame:HookScript("OnHide", function()
+        _StopInfoStatsTicker()
+        _SyncPositionWatcher()
+    end)
     if frame:IsShown() then
         _StartInfoStatsTicker()
+        _SyncPositionWatcher(GetPlacement())
     end
 end
 
@@ -5162,7 +5218,7 @@ local function _PositionWatcherOnUpdate(self, elapsed)
     positionElapsed = positionElapsed + elapsed
     if positionElapsed >= 2.0 then
         positionElapsed = 0
-        UpdatePosition()
+        UpdatePosition(true)
     end
 end
 
@@ -5170,12 +5226,21 @@ local function _PositionTickerTick()
     if not initialized or not frame or not frame:IsShown() then
         return
     end
-    UpdatePosition()
+    -- Keep the position recovery pass and skip rebuilding native points that
+    -- already match the current strip owners.
+    UpdatePosition(true)
 end
 
 local _positionWatcherAttached = false
 _SyncPositionWatcher = function(placement)
-    local shouldRun = (placement == "actionStrip")
+    -- Hidden strips have no visible position to repair. The frame's show hook
+    -- restores the same recovery cadence, including after inherited hiding.
+    local shouldRun = placement == "actionStrip" and frame
+    if shouldRun then
+        local visible = frame:IsVisible()
+        -- Keep recovery when the client withholds visibility.
+        shouldRun = (issecretvalue and issecretvalue(visible)) or visible
+    end
     if shouldRun and not _positionWatcherAttached then
         positionElapsed = 0
         if C_Timer and C_Timer.NewTicker then
@@ -5538,12 +5603,18 @@ end
 
 local function _GetStatLabelRegionAndText(statFrame)
     if not statFrame then return nil, nil end
-    local candidates = {
+    local labelRegion, label, titleRegion, title, nameRegion, name, statLabelRegion, statLabel =
         statFrame.Label, statFrame.label, statFrame.Title, statFrame.title,
-        statFrame.Name, statFrame.name,
-        statFrame.StatLabel, statFrame.statLabel,
-    }
-    for i = 1, #candidates do
+        statFrame.Name, statFrame.name, statFrame.StatLabel, statFrame.statLabel
+    if labelRegion and labelRegion.GetText then
+        local text = labelRegion:GetText()
+        if type(text) == "string" and text ~= "" then
+            return labelRegion, (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+        end
+    end
+    -- Preserve the fallback array's sparse iteration and the original field reads.
+    local candidates = { labelRegion, label, titleRegion, title, nameRegion, name, statLabelRegion, statLabel }
+    for i = 2, #candidates do
         local reg = candidates[i]
         if reg and reg.GetText then
             local t = reg:GetText()
@@ -6414,15 +6485,16 @@ function InfoFrame._StartCamelotCharacterWatch()
     local watch = CreateFrame("Frame", "FluxInfoCharacterWatchDriver")
     local wasShown = false
     local pending = false
-    watch:SetScript("OnUpdate", function()
+    local function SampleCharacter()
         local frame = _G.CharacterFrame
         local shown = frame and frame.IsShown and frame:IsShown() and true or false
-        local inCombat = InCombatLockdown()
+        local inCombat = shown and InCombatLockdown()
         if shown and (not wasShown or inCombat) then
             pending = true
         elseif not shown then
             pending = false
         end
+        wasShown = shown
         if pending and not inCombat then
             pending = false
             local list = InfoFrame._afterCharacterShown
@@ -6430,8 +6502,52 @@ function InfoFrame._StartCamelotCharacterWatch()
                 pcall(list[i])
             end
         end
-        wasShown = shown
+    end
+
+    local registry, timer = EventRegistry, _C_Timer
+    if not (registry and registry.RegisterCallback and timer and timer.After and timer.NewTicker) then
+        watch:SetScript("OnUpdate", SampleCharacter)
+        return
+    end
+
+    local queued, retryAfterRegen = false, false
+    local function RunQueuedSample()
+        local retry = retryAfterRegen
+        queued, retryAfterRegen = false, false
+        SampleCharacter()
+        -- Some clients dispatch regen before lockdown clears. Give a pending
+        -- visible refresh one more frame before falling back to the sampler.
+        if retry and pending and not queued then
+            queued = true
+            timer.After(0, RunQueuedSample)
+        end
+    end
+    local function QueueSample()
+        if queued then return end
+        queued = true
+        timer.After(0, RunQueuedSample)
+    end
+    registry:RegisterCallback("CharacterFrame.Show", QueueSample, InfoFrame)
+    registry:RegisterCallback("CharacterFrame.Hide", function()
+        wasShown, pending, retryAfterRegen = false, false, false
+    end, InfoFrame)
+    watch:RegisterEvent("PLAYER_REGEN_DISABLED")
+    watch:RegisterEvent("PLAYER_REGEN_ENABLED")
+    watch:SetScript("OnEvent", function(_, event)
+        if not wasShown and not pending then return end
+        if event == "PLAYER_REGEN_DISABLED" then
+            pending = true
+            retryAfterRegen = false
+        else
+            retryAfterRegen = true
+        end
+        QueueSample()
     end)
+    -- A native show/hide callback can abort before reaching EventRegistry.
+    timer.NewTicker(1, function()
+        if not queued then SampleCharacter() end
+    end)
+    QueueSample()
 end
 InfoFrame._StartCamelotCharacterWatch()
 

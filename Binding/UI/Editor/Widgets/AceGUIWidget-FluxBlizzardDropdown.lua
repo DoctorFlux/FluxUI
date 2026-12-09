@@ -113,7 +113,7 @@ local function Constructor()
     local frame = CreateFrame("Frame", nil, UIParent)
     frame:SetHeight(42)
 
-    local label = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local label = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY", "GameFontNormal")
     label:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
     label:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
     label:SetJustifyH("LEFT")

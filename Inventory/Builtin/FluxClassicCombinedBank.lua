@@ -92,7 +92,7 @@ portrait:SetScript("OnShow", ApplyPortraitRing)
 local titleHost = CreateFrame("Frame", nil, topStrip)
 titleHost:SetAllPoints(topStrip)
 titleHost:SetFrameLevel(topStrip:GetFrameLevel() + 35)
-local title = titleHost:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+local title = (_G.FluxThemeText or titleHost.CreateFontString)(titleHost, nil, "OVERLAY", "GameFontNormal")
 title:SetPoint("CENTER", titleHost, "CENTER", 10, 0)
 title:SetText(_G.BANK or "Bank")
 local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
@@ -119,6 +119,7 @@ local active, releasing, pending = false, false, false
 local bank, bankAlpha, bankMouse
 local parked = {}
 local hosts = {}
+local idleHosts = setmetatable({}, { __mode = "k" })
 local ghosted = {}
 local slotScripts = {}
 local slotHighlightAlpha = {}
@@ -252,6 +253,8 @@ local function ReturnButtons()
 	end
 	for button, host in pairs(hosts) do
 		host:Hide()
+		host:ClearAllPoints()
+		idleHosts[button] = host
 		hosts[button] = nil
 	end
 end
@@ -300,7 +303,13 @@ end
 local function HostButton(button, id)
 	local host = hosts[button]
 	if not host then
-		host = CreateFrame("Frame", nil, grid)
+		-- Reuse the same empty host after the native button was returned.
+		host = idleHosts[button]
+		if host then
+			idleHosts[button] = nil
+		else
+			host = CreateFrame("Frame", nil, grid)
+		end
 		hosts[button] = host
 	end
 	host:SetParent(grid)

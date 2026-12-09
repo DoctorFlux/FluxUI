@@ -94,6 +94,13 @@ local function run(branch, profile, change, restrictedMetrics, registryMode)
         __pairs = function() registryReads = registryReads + 1; return pairs(nativeOwners) end,
         __newindex = function() error("diagnostic mutated native callback registry") end,
     })
+    -- Stock Lua 5.1 does not dispatch __pairs on this synthetic registry.
+    env.pairs = function(value)
+        if rawequal(value, callbackTable) then
+            return getmetatable(callbackTable).__pairs(value)
+        end
+        return pairs(value)
+    end
     if registryMode == "secret" then rawset(callbackTable, "secretTable", true) end
     if registryMode == "inaccessible" then rawset(callbackTable, "inaccessible", true) end
     if registryMode ~= "missing" then env.EventRegistry = { onUpdateCallbacksByOwner = callbackTable } end

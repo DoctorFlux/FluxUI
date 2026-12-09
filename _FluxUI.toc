@@ -15,6 +15,7 @@ libs\Unfit-1.0\Unfit-1.0.lua
 libs\LibCustomGlow-1.0\LibCustomGlow-1.0.lua
 
 Core\Flux.lua
+Core\Theme.lua
 Core\FluxBlizzardDropdown.lua
 Core\Client_Camelot.lua [AllowLoadGameType camelot]
 Core\Client.lua
@@ -80,6 +81,7 @@ Inventory\Store.lua
 Inventory\Syndicator\Sync.lua
 Inventory\Summaries.lua
 Inventory\Ledger.lua
+Inventory\PendingGold.lua
 Inventory\Tooltip.lua
 Inventory\Builtin\Bags.lua
 Inventory\Builtin\FluxClassicCombinedBag.lua
@@ -520,6 +522,7 @@ Salvage\FluxSalvage_Colors.lua
 Salvage\FluxSalvage_Classify.lua
 Salvage\FluxSalvage_Settings.lua
 Salvage\FluxSalvage_Overlay.lua
+Salvage\FluxSalvage_Logistics.lua
 Salvage\FluxSalvage_Tooltip.lua
 Salvage\FluxSalvage.lua
 
@@ -604,6 +607,7 @@ BaganatorCompat\FluxBaganator_EquipmentSetSection.lua
 BaganatorCompat\FluxBaganator_ConsumablesCategories.lua
 BaganatorCompat\FluxBaganator_CategoryVendorBlock.lua
 BaganatorCompat\FluxBaganator_BankRestock.lua
+BaganatorCompat\FluxBaganator_Gold.lua
 BaganatorCompat\Loader.lua
 
 Layout\UnifiedBorder.lua

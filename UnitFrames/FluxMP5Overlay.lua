@@ -26,6 +26,7 @@ local mp5Delay = 5
 local frame = nil
 local fsrOverlay = nil
 local tickOverlay = nil
+local overlays
 local showSpark = true
 local mp5Driver = nil
 local pendingManaSpend, lastSuccessfulCast
@@ -98,7 +99,7 @@ local function RefreshOverlays()
         return
     end
 
-    for _, overlay in ipairs({ fsrOverlay, tickOverlay }) do
+    for _, overlay in ipairs(overlays) do
         if overlay then
             -- UIParent: ClearAllPoints is blocked on children of SecureUnitButton during combat lockdown
             AttachOverlay(overlay, manaBar)
@@ -119,19 +120,13 @@ local function CreateOverlayBar(name, minVal, maxVal)
     bar:SetStatusBarColor(0, 0, 0, 0)
     bar:EnableMouse(false)
 
-    local bg = bar:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetTexture(TEXTURE_BAR)
-    bg:SetVertexColor(0, 0, 0)
-    bg:SetAlpha(0)
-    bar.bg = bg
-
     if showSpark then
         local spark = bar:CreateTexture(nil, "OVERLAY")
         spark:SetTexture("Interface\\CastingBar\\UI-CastingBar-Spark")
         spark:SetWidth(28)
         spark:SetVertexColor(1, 1, 1)
         spark:SetBlendMode("ADD")
+        -- Each update moves this texture's only CENTER anchor.
         bar.spark = spark
     end
 
@@ -224,7 +219,6 @@ OnUpdate = function(self, elapsed)
                 local barHeight = fsrOverlay:GetHeight()
                 local posLeft = (remaining / mp5Delay) * (barWidth or 100)
                 SetSparkHeight(fsrOverlay.spark, barHeight or 12)
-                fsrOverlay.spark:ClearAllPoints()
                 fsrOverlay.spark:SetPoint("CENTER", fsrOverlay, "LEFT", posLeft, 0)
             end
         else
@@ -255,7 +249,6 @@ OnUpdate = function(self, elapsed)
                 local barHeight = tickOverlay:GetHeight()
                 local posLeft = (1 - val / powerRegenTime) * (barWidth or 100)
                 SetSparkHeight(tickOverlay.spark, barHeight or 12)
-                tickOverlay.spark:ClearAllPoints()
                 tickOverlay.spark:SetPoint("CENTER", tickOverlay, "LEFT", math.min(posLeft, barWidth or 100) - 2, 0)
             end
         else
@@ -354,12 +347,16 @@ function MP5.Initialize(playerFrame)
     MP5.Shutdown()
 
     frame = playerFrame
+    -- Keep the ordered layer list for every event refresh of these owned frames.
+    overlays = overlays or {}
 
     if not fsrOverlay then
         fsrOverlay = CreateOverlayBar("FSR", 0, mp5Delay)
+        overlays[1] = fsrOverlay
     end
     if not tickOverlay then
         tickOverlay = CreateOverlayBar("Tick", 0, powerRegenTime)
+        overlays[2] = tickOverlay
     end
 
     local updater = mp5Driver or CreateFrame("Frame", nil, UIParent)

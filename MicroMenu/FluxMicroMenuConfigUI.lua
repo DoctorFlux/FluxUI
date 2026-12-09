@@ -411,7 +411,7 @@ function UI:EnsureFloatingFrame()
         f:SetBackdropBorderColor(r, g, b, 1)
     end
 
-    local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    local title = (_G.FluxThemeText or f.CreateFontString)(f, nil, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("TOP", f, "TOP", 0, -10)
     title:SetText("MicroMenu layout")
 
@@ -1048,7 +1048,7 @@ local function CycleModeForRowSlot(slot)
     UI:RefreshRows()
 end
 
-function UI:CreateSlot(parent, unifiedListIndex, rowData, slotWidth, slotHeight, iconPath)
+function UI:CreateSlot(parent, unifiedListIndex, rowData, slotWidth, slotHeight, iconPath, deferModePaint)
     local slot = CreateFrame("Frame", nil, parent, backdropTemplate)
     slot:SetSize(slotWidth, slotHeight)
     if slot.SetClipsChildren then
@@ -1165,13 +1165,13 @@ function UI:CreateSlot(parent, unifiedListIndex, rowData, slotWidth, slotHeight,
 
     slot._fluxModeBtn = modeBtn
 
-    local mfs = modeBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local mfs = (_G.FluxThemeText or modeBtn.CreateFontString)(modeBtn, nil, "OVERLAY", "GameFontNormalSmall")
     mfs:SetAllPoints()
     mfs:SetJustifyH("CENTER")
     slot._fluxModeLabel = mfs
 
     slot._fluxRefreshMode = MakeModeLabelRefresh(slot, mfs)
-    slot._fluxRefreshMode()
+    if not deferModePaint then slot._fluxRefreshMode() end
 
     modeBtn:SetScript("OnClick", function(_, btn)
         if btn == "LeftButton" or btn == "RightButton" or btn == "MiddleButton" then
@@ -1433,7 +1433,8 @@ function UI:RefreshRows()
         end
 
         local iconSource = GetIconSourceForRow(rd)
-        local slot = self:CreateSlot(content, rd.unifiedListIndex or i, rd, btnW, slotH, iconSource)
+        -- The synchronous sweep paints mode labels after every slot is positioned.
+        local slot = self:CreateSlot(content, rd.unifiedListIndex or i, rd, btnW, slotH, iconSource, true)
         if self.contentBar then
             slot:SetFrameLevel(self.contentBar:GetFrameLevel() + 2)
         else

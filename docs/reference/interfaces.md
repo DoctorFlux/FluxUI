@@ -12,7 +12,7 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [AddonOptions/FluxOptions.lua:1600](../../AddonOptions/FluxOptions.lua#L1600) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [AddonOptions/FluxOptions.lua:1646](../../AddonOptions/FluxOptions.lua#L1646) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [AddonOptions/FluxOptionsActionBars.lua:67](../../AddonOptions/FluxOptionsActionBars.lua#L67) | `RegisterEvent` | `"ADDON_LOADED"` |
-| [AddonOptions/FluxOptionsBattlezone.lua:275](../../AddonOptions/FluxOptionsBattlezone.lua#L275) | `RegisterEvent` | `"ADDON_LOADED"` |
+| [AddonOptions/FluxOptionsBattlezone.lua:282](../../AddonOptions/FluxOptionsBattlezone.lua#L282) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [AddonOptions/FluxOptionsBinding.lua:27](../../AddonOptions/FluxOptionsBinding.lua#L27) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [AddonOptions/FluxOptionsChat.lua:141](../../AddonOptions/FluxOptionsChat.lua#L141) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [AddonOptions/FluxOptionsGameMenu.lua:40](../../AddonOptions/FluxOptionsGameMenu.lua#L40) | `RegisterEvent` | `"PLAYER_LOGIN"` |
@@ -24,7 +24,7 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [AddonOptions/FluxOptionsMicroMenu.lua:312](../../AddonOptions/FluxOptionsMicroMenu.lua#L312) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [AddonOptions/FluxOptionsNameplatePreview.lua:752](../../AddonOptions/FluxOptionsNameplatePreview.lua#L752) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [AddonOptions/FluxOptionsNameplates.lua:459](../../AddonOptions/FluxOptionsNameplates.lua#L459) | `RegisterEvent` | `"ADDON_LOADED"` |
-| [AddonOptions/FluxOptionsShell.lua:955](../../AddonOptions/FluxOptionsShell.lua#L955) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [AddonOptions/FluxOptionsShell.lua:956](../../AddonOptions/FluxOptionsShell.lua#L956) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
 | [AddonOptions/FluxOptionsStatusBars.lua:536](../../AddonOptions/FluxOptionsStatusBars.lua#L536) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [AddonOptions/FluxOptionsUnitFrames.lua:2085](../../AddonOptions/FluxOptionsUnitFrames.lua#L2085) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [AddonOptions/FluxOptionsWindows.lua:274](../../AddonOptions/FluxOptionsWindows.lua#L274) | `RegisterEvent` | `"ADDON_LOADED"` |
@@ -39,49 +39,59 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [BaganatorCompat/Loader.lua:91](../../BaganatorCompat/Loader.lua#L91) | `RegisterEvent` | `"PLAYER_LOGIN"` |
 | [BaganatorCompat/Loader.lua:125](../../BaganatorCompat/Loader.lua#L125) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [BaganatorCompat/Loader.lua:126](../../BaganatorCompat/Loader.lua#L126) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [Bars/Blizzard.lua:722](../../Bars/Blizzard.lua#L722) | `RegisterEvent` | `STOCK_STANCE_LEFTOVER_EVENTS[i]` |
-| [Bars/Blizzard.lua:724](../../Bars/Blizzard.lua#L724) | `RegisterEvent` | `"ADDON_LOADED"` |
+| [Bars/Blizzard.lua:756](../../Bars/Blizzard.lua#L756) | `RegisterEvent` | `STOCK_STANCE_LEFTOVER_EVENTS[i]` |
+| [Bars/Blizzard.lua:758](../../Bars/Blizzard.lua#L758) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [Bars/ProgramFace.lua:1612](../../Bars/ProgramFace.lua#L1612) | `Subscribe` | `ProgramFace.OnContext` |
-| [Battlezonemap/FluxBattlefieldMap.lua:193](../../Battlezonemap/FluxBattlefieldMap.lua#L193) | `RegisterEvent` | `"ADDON_LOADED"` |
-| [Battlezonemap/FluxBattlefieldMap.lua:194](../../Battlezonemap/FluxBattlefieldMap.lua#L194) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [Battlezonemap/FluxBattlefieldMap.lua:195](../../Battlezonemap/FluxBattlefieldMap.lua#L195) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Battlezonemap/FluxBattlefieldMap.lua:592](../../Battlezonemap/FluxBattlefieldMap.lua#L592) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Battlezonemap/FluxBattlefieldMap.lua:593](../../Battlezonemap/FluxBattlefieldMap.lua#L593) | `RegisterEvent` | `"ZONE_CHANGED_NEW_AREA"` |
-| [Battlezonemap/FluxBattlefieldMap.lua:594](../../Battlezonemap/FluxBattlefieldMap.lua#L594) | `RegisterEvent` | `"NEW_WMO_CHUNK"` |
-| [Battlezonemap/FluxBattlefieldMap.lua:902](../../Battlezonemap/FluxBattlefieldMap.lua#L902) | `RegisterEvent` | `"ZONE_CHANGED_NEW_AREA"` |
-| [Battlezonemap/FluxBattlefieldMap.lua:903](../../Battlezonemap/FluxBattlefieldMap.lua#L903) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Battlezonemap/FluxBattlefieldMap.lua:904](../../Battlezonemap/FluxBattlefieldMap.lua#L904) | `RegisterEvent` | `"ZONE_CHANGED"` |
-| [Battlezonemap/FluxBattlefieldMap.lua:905](../../Battlezonemap/FluxBattlefieldMap.lua#L905) | `RegisterEvent` | `"ZONE_CHANGED_INDOORS"` |
-| [Battlezonemap/FluxBattlefieldMap.lua:906](../../Battlezonemap/FluxBattlefieldMap.lua#L906) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
-| [Battlezonemap/FluxBattlefieldMap.lua:907](../../Battlezonemap/FluxBattlefieldMap.lua#L907) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Battlezonemap/FluxBattlefieldMap.lua:203](../../Battlezonemap/FluxBattlefieldMap.lua#L203) | `RegisterEvent` | `"ADDON_LOADED"` |
+| [Battlezonemap/FluxBattlefieldMap.lua:204](../../Battlezonemap/FluxBattlefieldMap.lua#L204) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [Battlezonemap/FluxBattlefieldMap.lua:205](../../Battlezonemap/FluxBattlefieldMap.lua#L205) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Battlezonemap/FluxBattlefieldMap.lua:606](../../Battlezonemap/FluxBattlefieldMap.lua#L606) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Battlezonemap/FluxBattlefieldMap.lua:607](../../Battlezonemap/FluxBattlefieldMap.lua#L607) | `RegisterEvent` | `"ZONE_CHANGED_NEW_AREA"` |
+| [Battlezonemap/FluxBattlefieldMap.lua:608](../../Battlezonemap/FluxBattlefieldMap.lua#L608) | `RegisterEvent` | `"NEW_WMO_CHUNK"` |
+| [Battlezonemap/FluxBattlefieldMap.lua:951](../../Battlezonemap/FluxBattlefieldMap.lua#L951) | `RegisterEvent` | `AREA_POI_EVENT` |
+| [Battlezonemap/FluxBattlefieldMap.lua:1016](../../Battlezonemap/FluxBattlefieldMap.lua#L1016) | `RegisterEvent` | `AREA_POI_EVENT` |
+| [Battlezonemap/FluxBattlefieldMap.lua:1038](../../Battlezonemap/FluxBattlefieldMap.lua#L1038) | `RegisterEvent` | `"ZONE_CHANGED_NEW_AREA"` |
+| [Battlezonemap/FluxBattlefieldMap.lua:1039](../../Battlezonemap/FluxBattlefieldMap.lua#L1039) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Battlezonemap/FluxBattlefieldMap.lua:1040](../../Battlezonemap/FluxBattlefieldMap.lua#L1040) | `RegisterEvent` | `"ZONE_CHANGED"` |
+| [Battlezonemap/FluxBattlefieldMap.lua:1041](../../Battlezonemap/FluxBattlefieldMap.lua#L1041) | `RegisterEvent` | `"ZONE_CHANGED_INDOORS"` |
+| [Battlezonemap/FluxBattlefieldMap.lua:1042](../../Battlezonemap/FluxBattlefieldMap.lua#L1042) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
+| [Battlezonemap/FluxBattlefieldMap.lua:1043](../../Battlezonemap/FluxBattlefieldMap.lua#L1043) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Battlezonemap/FluxBattlefieldMap.lua:1045](../../Battlezonemap/FluxBattlefieldMap.lua#L1045) | `RegisterEvent` | `"ADDON_RESTRICTION_STATE_CHANGED"` |
 | [Battlezonemap/FluxBattlefieldMapPinRouter.lua:849](../../Battlezonemap/FluxBattlefieldMapPinRouter.lua#L849) | `RegisterEvent` | `"ZONE_CHANGED_NEW_AREA"` |
 | [Battlezonemap/FluxBattlefieldMapPinRouter.lua:850](../../Battlezonemap/FluxBattlefieldMapPinRouter.lua#L850) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [Battlezonemap/FluxBattlefieldMapPinRouter.lua:851](../../Battlezonemap/FluxBattlefieldMapPinRouter.lua#L851) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [Battlezonemap/FluxBattlefieldMapPinRouter.lua:852](../../Battlezonemap/FluxBattlefieldMapPinRouter.lua#L852) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Battlezonemap/FluxBattlefieldMapWorldFeatures.lua:885](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L885) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Battlezonemap/FluxBattlefieldMapWorldFeatures.lua:886](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L886) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
-| [Battlezonemap/FluxBattlefieldMapWorldFeatures.lua:1224](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L1224) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Battlezonemap/FluxBattlefieldMapWorldFeatures.lua:1225](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L1225) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Battlezonemap/FluxBattlefieldMapWorldFeatures.lua:1226](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L1226) | `RegisterEvent` | `"ADDON_LOADED"` |
+| [Battlezonemap/FluxBattlefieldMapWorldFeatures.lua:923](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L923) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Battlezonemap/FluxBattlefieldMapWorldFeatures.lua:924](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L924) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
+| [Battlezonemap/FluxBattlefieldMapWorldFeatures.lua:1262](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L1262) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Battlezonemap/FluxBattlefieldMapWorldFeatures.lua:1263](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L1263) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Battlezonemap/FluxBattlefieldMapWorldFeatures.lua:1264](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L1264) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [Battlezonemap/FluxBattlefieldWorldMap.lua:72](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L72) | `RegisterEvent` | `event` |
 | [Battlezonemap/FluxBattlefieldWorldMap.lua:88](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L88) | `RegisterEvent` | `event` |
-| [Battlezonemap/FluxBattlefieldWorldMap.lua:783](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L783) | `RegisterEvent` | `event` |
-| [Battlezonemap/FluxBattlefieldWorldMap.lua:786](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L786) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
-| [Battlezonemap/FluxBattlefieldWorldMap.lua:787](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L787) | `RegisterEvent` | `"ADDON_RESTRICTION_STATE_CHANGED"` |
-| [Battlezonemap/FluxBlizzardMeter.lua:1647](../../Battlezonemap/FluxBlizzardMeter.lua#L1647) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
-| [Battlezonemap/FluxBlizzardMeter.lua:1648](../../Battlezonemap/FluxBlizzardMeter.lua#L1648) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Battlezonemap/FluxBlizzardMeter.lua:1649](../../Battlezonemap/FluxBlizzardMeter.lua#L1649) | `RegisterEvent` | `"EDIT_MODE_LAYOUTS_UPDATED"` |
-| [Battlezonemap/FluxBlizzardMeter.lua:1725](../../Battlezonemap/FluxBlizzardMeter.lua#L1725) | `RegisterEvent` | `"ADDON_LOADED"` |
-| [Battlezonemap/FluxBlizzardMeter.lua:1726](../../Battlezonemap/FluxBlizzardMeter.lua#L1726) | `RegisterEvent` | `"VARIABLES_LOADED"` |
-| [Battlezonemap/FluxBlizzardMeter.lua:1727](../../Battlezonemap/FluxBlizzardMeter.lua#L1727) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Battlezonemap/FluxBattlefieldWorldMap.lua:806](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L806) | `RegisterEvent` | `event` |
+| [Battlezonemap/FluxBattlefieldWorldMap.lua:809](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L809) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
+| [Battlezonemap/FluxBattlefieldWorldMap.lua:810](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L810) | `RegisterEvent` | `"ADDON_RESTRICTION_STATE_CHANGED"` |
+| [Battlezonemap/FluxBlizzardMeter.lua:1576](../../Battlezonemap/FluxBlizzardMeter.lua#L1576) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
+| [Battlezonemap/FluxBlizzardMeter.lua:1577](../../Battlezonemap/FluxBlizzardMeter.lua#L1577) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Battlezonemap/FluxBlizzardMeter.lua:1579](../../Battlezonemap/FluxBlizzardMeter.lua#L1579) | `RegisterEvent` | `"EDIT_MODE_LAYOUTS_UPDATED"` |
+| [Battlezonemap/FluxBlizzardMeter.lua:1581](../../Battlezonemap/FluxBlizzardMeter.lua#L1581) | `RegisterEvent` | `"ADDON_RESTRICTION_STATE_CHANGED"` |
+| [Battlezonemap/FluxBlizzardMeter.lua:1664](../../Battlezonemap/FluxBlizzardMeter.lua#L1664) | `RegisterEvent` | `"ADDON_LOADED"` |
+| [Battlezonemap/FluxBlizzardMeter.lua:1665](../../Battlezonemap/FluxBlizzardMeter.lua#L1665) | `RegisterEvent` | `"VARIABLES_LOADED"` |
+| [Battlezonemap/FluxBlizzardMeter.lua:1666](../../Battlezonemap/FluxBlizzardMeter.lua#L1666) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [Battlezonemap/FluxDetails.lua:242](../../Battlezonemap/FluxDetails.lua#L242) | `RegisterEvent` | `"DETAILS_INSTANCE_OPEN", lightRefreshIfEmbedded` |
 | [Battlezonemap/FluxDetails.lua:243](../../Battlezonemap/FluxDetails.lua#L243) | `RegisterEvent` | `"DETAILS_PROFILE_APPLYED", function() -- Profiles reset instances_amount (default 5); Flux needs up to 6 panes. EnsureDetailsMaxWindows() lightRefreshIfEmbedded() end` |
-| [Battlezonemap/FluxDetails.lua:1833](../../Battlezonemap/FluxDetails.lua#L1833) | `RegisterEvent` | `"ADDON_LOADED"` |
-| [Battlezonemap/FluxDetails.lua:1834](../../Battlezonemap/FluxDetails.lua#L1834) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Battlezonemap/FluxDetails.lua:1873](../../Battlezonemap/FluxDetails.lua#L1873) | `RegisterEvent` | `"ADDON_LOADED"` |
+| [Battlezonemap/FluxDetails.lua:1874](../../Battlezonemap/FluxDetails.lua#L1874) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [Battlezonemap/FluxDetailsForever.lua:195](../../Battlezonemap/FluxDetailsForever.lua#L195) | `RegisterEvent` | `"PLAYER_LOGIN"` |
 | [Battlezonemap/FluxDetailsForever.lua:196](../../Battlezonemap/FluxDetailsForever.lua#L196) | `RegisterEvent` | `"ADDON_LOADED"` |
-| [Battlezonemap/FluxDetailsWoWSkinTint.lua:138](../../Battlezonemap/FluxDetailsWoWSkinTint.lua#L138) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Battlezonemap/FluxMeterLayout.lua:2610](../../Battlezonemap/FluxMeterLayout.lua#L2610) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [Battlezonemap/FluxDetailsWoWSkinTint.lua:152](../../Battlezonemap/FluxDetailsWoWSkinTint.lua#L152) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Battlezonemap/FluxMeterLayout.lua:2669](../../Battlezonemap/FluxMeterLayout.lua#L2669) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [Battlezonemap/FluxMeterReadout.lua:181](../../Battlezonemap/FluxMeterReadout.lua#L181) | `RegisterEvent` | `"DAMAGE_METER_COMBAT_SESSION_UPDATED"` |
+| [Battlezonemap/FluxMeterReadout.lua:182](../../Battlezonemap/FluxMeterReadout.lua#L182) | `RegisterEvent` | `"DAMAGE_METER_CURRENT_SESSION_UPDATED"` |
+| [Battlezonemap/FluxMeterReadout.lua:183](../../Battlezonemap/FluxMeterReadout.lua#L183) | `RegisterEvent` | `"DAMAGE_METER_RESET"` |
+| [Battlezonemap/FluxMeterReadout.lua:184](../../Battlezonemap/FluxMeterReadout.lua#L184) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
+| [Battlezonemap/FluxMeterReadout.lua:185](../../Battlezonemap/FluxMeterReadout.lua#L185) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Battlezonemap/FluxMeterReadout.lua:186](../../Battlezonemap/FluxMeterReadout.lua#L186) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [Battlezonemap/FluxThreat.lua:41](../../Battlezonemap/FluxThreat.lua#L41) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [Battlezonemap/FluxThreat.lua:209](../../Battlezonemap/FluxThreat.lua#L209) | `RegisterEvent` | `"PLAYER_TARGET_CHANGED"` |
 | [Battlezonemap/FluxThreat.lua:210](../../Battlezonemap/FluxThreat.lua#L210) | `RegisterUnitEvent` | `"UNIT_TARGET", "target"` |
@@ -102,10 +112,12 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [Battlezonemap/FluxThreat.lua:1011](../../Battlezonemap/FluxThreat.lua#L1011) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
 | [Battlezonemap/FluxThreatMeter.lua:333](../../Battlezonemap/FluxThreatMeter.lua#L333) | `RegisterEvent` | `event` |
 | [Battlezonemap/FluxThreatMeter.lua:334](../../Battlezonemap/FluxThreatMeter.lua#L334) | `RegisterUnitEvent` | `"UNIT_TARGET", "target"` |
-| [Battlezonemap/FluxWindowFrame.lua:1670](../../Battlezonemap/FluxWindowFrame.lua#L1670) | `RegisterEvent` | `"ADDON_LOADED"` |
-| [Battlezonemap/FluxWindowFrame.lua:1671](../../Battlezonemap/FluxWindowFrame.lua#L1671) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [Battlezonemap/FluxWindowFrame.lua:1672](../../Battlezonemap/FluxWindowFrame.lua#L1672) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Battlezonemap/FluxWindowFrame.lua:1673](../../Battlezonemap/FluxWindowFrame.lua#L1673) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Battlezonemap/FluxWindowFrame.lua:1694](../../Battlezonemap/FluxWindowFrame.lua#L1694) | `RegisterEvent` | `"ADDON_LOADED"` |
+| [Battlezonemap/FluxWindowFrame.lua:1695](../../Battlezonemap/FluxWindowFrame.lua#L1695) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [Battlezonemap/FluxWindowFrame.lua:1696](../../Battlezonemap/FluxWindowFrame.lua#L1696) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Battlezonemap/FluxWindowFrame.lua:1697](../../Battlezonemap/FluxWindowFrame.lua#L1697) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Battlezonemap/FluxWindowFrame.lua:1698](../../Battlezonemap/FluxWindowFrame.lua#L1698) | `RegisterEvent` | `"UI_SCALE_CHANGED"` |
+| [Battlezonemap/FluxWindowFrame.lua:1699](../../Battlezonemap/FluxWindowFrame.lua#L1699) | `RegisterEvent` | `"DISPLAY_SIZE_CHANGED"` |
 | [Binding/Boot.lua:40](../../Binding/Boot.lua#L40) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [Binding/Boot.lua:41](../../Binding/Boot.lua#L41) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
 | [Binding/Boot.lua:51](../../Binding/Boot.lua#L51) | `RegisterEvent` | `"PLAYER_LOGIN"` |
@@ -127,13 +139,13 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [Binding/Core/Placement.lua:2460](../../Binding/Core/Placement.lua#L2460) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [Binding/Core/PushPress.lua:436](../../Binding/Core/PushPress.lua#L436) | `RegisterEvent` | `"MODIFIER_STATE_CHANGED"` |
 | [Binding/Core/PushPress.lua:775](../../Binding/Core/PushPress.lua#L775) | `RegisterEvent` | `"MODIFIER_STATE_CHANGED"` |
-| [Binding/Core/PushPress.lua:872](../../Binding/Core/PushPress.lua#L872) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Binding/Core/PushPress.lua:873](../../Binding/Core/PushPress.lua#L873) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Binding/Input/FluxMouseoverKeybind.lua:2250](../../Binding/Input/FluxMouseoverKeybind.lua#L2250) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [Binding/Input/FluxMouseoverKeybind.lua:2251](../../Binding/Input/FluxMouseoverKeybind.lua#L2251) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Binding/Input/FluxMouseoverKeybind.lua:2252](../../Binding/Input/FluxMouseoverKeybind.lua#L2252) | `RegisterEvent` | `"UPDATE_BINDINGS"` |
-| [Binding/Input/FluxMouseoverKeybind.lua:2253](../../Binding/Input/FluxMouseoverKeybind.lua#L2253) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Binding/Input/FluxMouseoverKeybind.lua:2254](../../Binding/Input/FluxMouseoverKeybind.lua#L2254) | `RegisterEvent` | `"GROUP_ROSTER_UPDATE"` |
+| [Binding/Core/PushPress.lua:866](../../Binding/Core/PushPress.lua#L866) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Binding/Core/PushPress.lua:867](../../Binding/Core/PushPress.lua#L867) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Binding/Input/FluxMouseoverKeybind.lua:2276](../../Binding/Input/FluxMouseoverKeybind.lua#L2276) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [Binding/Input/FluxMouseoverKeybind.lua:2277](../../Binding/Input/FluxMouseoverKeybind.lua#L2277) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Binding/Input/FluxMouseoverKeybind.lua:2278](../../Binding/Input/FluxMouseoverKeybind.lua#L2278) | `RegisterEvent` | `"UPDATE_BINDINGS"` |
+| [Binding/Input/FluxMouseoverKeybind.lua:2279](../../Binding/Input/FluxMouseoverKeybind.lua#L2279) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Binding/Input/FluxMouseoverKeybind.lua:2280](../../Binding/Input/FluxMouseoverKeybind.lua#L2280) | `RegisterEvent` | `"GROUP_ROSTER_UPDATE"` |
 | [Binding/Respec.lua:364](../../Binding/Respec.lua#L364) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
 | [Binding/UI/Browser/Core.lua:1894](../../Binding/UI/Browser/Core.lua#L1894) | `RegisterEvent` | `"ACTIONBAR_SLOT_CHANGED"` |
 | [Binding/UI/Browser/Core.lua:1895](../../Binding/UI/Browser/Core.lua#L1895) | `RegisterEvent` | `"UPDATE_MACROS"` |
@@ -157,7 +169,7 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [Blizzard/Hide.lua:247](../../Blizzard/Hide.lua#L247) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
 | [BlizzardSettings/Nameplates.lua:261](../../BlizzardSettings/Nameplates.lua#L261) | `RegisterEvent` | `"PLAYER_LOGIN"` |
 | [BlizzardSettings/Nameplates.lua:262](../../BlizzardSettings/Nameplates.lua#L262) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [BlizzardSettings/Write.lua:251](../../BlizzardSettings/Write.lua#L251) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [BlizzardSettings/Write.lua:258](../../BlizzardSettings/Write.lua#L258) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
 | [CharacterInfo/ItemLevel.lua:305](../../CharacterInfo/ItemLevel.lua#L305) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [CharacterInfo/ItemLevel.lua:306](../../CharacterInfo/ItemLevel.lua#L306) | `RegisterEvent` | `"PLAYER_LOGIN"` |
 | [CharacterInfo/ItemLevel.lua:307](../../CharacterInfo/ItemLevel.lua#L307) | `RegisterEvent` | `"PLAYER_EQUIPMENT_CHANGED"` |
@@ -170,9 +182,10 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [CharacterInfo/PaperDollVisibility.lua:202](../../CharacterInfo/PaperDollVisibility.lua#L202) | `RegisterEvent` | `"VARIABLES_LOADED"` |
 | [CharacterInfo/PaperDollVisibility.lua:203](../../CharacterInfo/PaperDollVisibility.lua#L203) | `RegisterEvent` | `"UNIT_MODEL_CHANGED"` |
 | [CharacterInfo/RetailPane.lua:650](../../CharacterInfo/RetailPane.lua#L650) | `RegisterEvent` | `"PLAYER_AVG_ITEM_LEVEL_UPDATE"` |
-| [CharacterInfo/StatsCritCalculator.lua:398](../../CharacterInfo/StatsCritCalculator.lua#L398) | `RegisterEvent` | `"UNIT_AURA"` |
-| [CharacterInfo/StatsCritCalculator.lua:401](../../CharacterInfo/StatsCritCalculator.lua#L401) | `RegisterEvent` | `"COMBAT_LOG_EVENT_UNFILTERED"` |
-| [CharacterInfo/StatsCritCalculator.lua:407](../../CharacterInfo/StatsCritCalculator.lua#L407) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [CharacterInfo/StatsCritCalculator.lua:398](../../CharacterInfo/StatsCritCalculator.lua#L398) | `RegisterUnitEvent` | `"UNIT_AURA", "player"` |
+| [CharacterInfo/StatsCritCalculator.lua:402](../../CharacterInfo/StatsCritCalculator.lua#L402) | `RegisterEvent` | `"UNIT_AURA"` |
+| [CharacterInfo/StatsCritCalculator.lua:406](../../CharacterInfo/StatsCritCalculator.lua#L406) | `RegisterEvent` | `"COMBAT_LOG_EVENT_UNFILTERED"` |
+| [CharacterInfo/StatsCritCalculator.lua:412](../../CharacterInfo/StatsCritCalculator.lua#L412) | `RegisterEvent` | `"PLAYER_LOGIN"` |
 | [CharacterInfo/StatsCustomExtensions.lua:400](../../CharacterInfo/StatsCustomExtensions.lua#L400) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [CharacterInfo/StatsCustomExtensions.lua:401](../../CharacterInfo/StatsCustomExtensions.lua#L401) | `RegisterEvent` | `"PLAYER_LOGIN"` |
 | [CharacterInfo/StatsCustomExtensions.lua:421](../../CharacterInfo/StatsCustomExtensions.lua#L421) | `RegisterEvent` | `"ADDON_LOADED"` |
@@ -181,64 +194,66 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [CharacterInfo/StatsEra.lua:448](../../CharacterInfo/StatsEra.lua#L448) | `RegisterEvent` | `"PLAYER_LOGOUT"` |
 | [CharacterInfo/StatsEra.lua:449](../../CharacterInfo/StatsEra.lua#L449) | `RegisterEvent` | `"PLAYER_LOGIN"` |
 | [CharacterInfo/StatsEra.lua:488](../../CharacterInfo/StatsEra.lua#L488) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [CharacterInfo/StatsEra.lua:489](../../CharacterInfo/StatsEra.lua#L489) | `RegisterEvent` | `"UNIT_AURA"` |
-| [CharacterInfo/StatsEra.lua:490](../../CharacterInfo/StatsEra.lua#L490) | `RegisterEvent` | `"PLAYER_DAMAGE_DONE_MODS"` |
-| [CharacterInfo/StatsEra.lua:491](../../CharacterInfo/StatsEra.lua#L491) | `RegisterEvent` | `"SKILL_LINES_CHANGED"` |
-| [CharacterInfo/StatsEra.lua:492](../../CharacterInfo/StatsEra.lua#L492) | `RegisterEvent` | `"UPDATE_SHAPESHIFT_FORM"` |
-| [CharacterInfo/StatsEra.lua:493](../../CharacterInfo/StatsEra.lua#L493) | `RegisterEvent` | `"UNIT_DAMAGE"` |
-| [CharacterInfo/StatsEra.lua:494](../../CharacterInfo/StatsEra.lua#L494) | `RegisterEvent` | `"UNIT_ATTACK_SPEED"` |
-| [CharacterInfo/StatsEra.lua:495](../../CharacterInfo/StatsEra.lua#L495) | `RegisterEvent` | `"UNIT_RANGEDDAMAGE"` |
-| [CharacterInfo/StatsEra.lua:496](../../CharacterInfo/StatsEra.lua#L496) | `RegisterEvent` | `"UNIT_ATTACK"` |
-| [CharacterInfo/StatsEra.lua:497](../../CharacterInfo/StatsEra.lua#L497) | `RegisterEvent` | `"UNIT_RESISTANCES"` |
-| [CharacterInfo/StatsEra.lua:498](../../CharacterInfo/StatsEra.lua#L498) | `RegisterEvent` | `"UNIT_STATS"` |
-| [CharacterInfo/StatsEra.lua:499](../../CharacterInfo/StatsEra.lua#L499) | `RegisterEvent` | `"UNIT_MAXHEALTH"` |
-| [CharacterInfo/StatsEra.lua:500](../../CharacterInfo/StatsEra.lua#L500) | `RegisterEvent` | `"UNIT_ATTACK_POWER"` |
-| [CharacterInfo/StatsEra.lua:501](../../CharacterInfo/StatsEra.lua#L501) | `RegisterEvent` | `"UNIT_RANGED_ATTACK_POWER"` |
-| [CharacterInfo/StatsEra.lua:502](../../CharacterInfo/StatsEra.lua#L502) | `RegisterEvent` | `"COMBAT_RATING_UPDATE"` |
-| [CharacterInfo/StatsEra.lua:503](../../CharacterInfo/StatsEra.lua#L503) | `RegisterEvent` | `"VARIABLES_LOADED"` |
+| [CharacterInfo/StatsEra.lua:491](../../CharacterInfo/StatsEra.lua#L491) | `RegisterUnitEvent` | `"UNIT_AURA", "player"` |
+| [CharacterInfo/StatsEra.lua:494](../../CharacterInfo/StatsEra.lua#L494) | `RegisterEvent` | `"UNIT_AURA"` |
+| [CharacterInfo/StatsEra.lua:497](../../CharacterInfo/StatsEra.lua#L497) | `RegisterEvent` | `"PLAYER_DAMAGE_DONE_MODS"` |
+| [CharacterInfo/StatsEra.lua:498](../../CharacterInfo/StatsEra.lua#L498) | `RegisterEvent` | `"SKILL_LINES_CHANGED"` |
+| [CharacterInfo/StatsEra.lua:499](../../CharacterInfo/StatsEra.lua#L499) | `RegisterEvent` | `"UPDATE_SHAPESHIFT_FORM"` |
+| [CharacterInfo/StatsEra.lua:500](../../CharacterInfo/StatsEra.lua#L500) | `RegisterEvent` | `"UNIT_DAMAGE"` |
+| [CharacterInfo/StatsEra.lua:501](../../CharacterInfo/StatsEra.lua#L501) | `RegisterEvent` | `"UNIT_ATTACK_SPEED"` |
+| [CharacterInfo/StatsEra.lua:502](../../CharacterInfo/StatsEra.lua#L502) | `RegisterEvent` | `"UNIT_RANGEDDAMAGE"` |
+| [CharacterInfo/StatsEra.lua:503](../../CharacterInfo/StatsEra.lua#L503) | `RegisterEvent` | `"UNIT_ATTACK"` |
+| [CharacterInfo/StatsEra.lua:504](../../CharacterInfo/StatsEra.lua#L504) | `RegisterEvent` | `"UNIT_RESISTANCES"` |
+| [CharacterInfo/StatsEra.lua:505](../../CharacterInfo/StatsEra.lua#L505) | `RegisterEvent` | `"UNIT_STATS"` |
+| [CharacterInfo/StatsEra.lua:506](../../CharacterInfo/StatsEra.lua#L506) | `RegisterEvent` | `"UNIT_MAXHEALTH"` |
+| [CharacterInfo/StatsEra.lua:507](../../CharacterInfo/StatsEra.lua#L507) | `RegisterEvent` | `"UNIT_ATTACK_POWER"` |
+| [CharacterInfo/StatsEra.lua:508](../../CharacterInfo/StatsEra.lua#L508) | `RegisterEvent` | `"UNIT_RANGED_ATTACK_POWER"` |
+| [CharacterInfo/StatsEra.lua:509](../../CharacterInfo/StatsEra.lua#L509) | `RegisterEvent` | `"COMBAT_RATING_UPDATE"` |
+| [CharacterInfo/StatsEra.lua:510](../../CharacterInfo/StatsEra.lua#L510) | `RegisterEvent` | `"VARIABLES_LOADED"` |
 | [CharacterInfo/StatsProgression.lua:870](../../CharacterInfo/StatsProgression.lua#L870) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [CharacterInfo/StatsProgression.lua:871](../../CharacterInfo/StatsProgression.lua#L871) | `RegisterEvent` | `"PLAYER_LOGOUT"` |
 | [CharacterInfo/StatsProgression.lua:872](../../CharacterInfo/StatsProgression.lua#L872) | `RegisterEvent` | `"PLAYER_LOGIN"` |
 | [CharacterInfo/StatsProgression.lua:923](../../CharacterInfo/StatsProgression.lua#L923) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [CharacterInfo/StatsProgression.lua:924](../../CharacterInfo/StatsProgression.lua#L924) | `RegisterEvent` | `"UNIT_AURA"` |
-| [CharacterInfo/StatsProgression.lua:925](../../CharacterInfo/StatsProgression.lua#L925) | `RegisterEvent` | `"PLAYER_DAMAGE_DONE_MODS"` |
-| [CharacterInfo/StatsProgression.lua:926](../../CharacterInfo/StatsProgression.lua#L926) | `RegisterEvent` | `"SKILL_LINES_CHANGED"` |
-| [CharacterInfo/StatsProgression.lua:927](../../CharacterInfo/StatsProgression.lua#L927) | `RegisterEvent` | `"UPDATE_SHAPESHIFT_FORM"` |
-| [CharacterInfo/StatsProgression.lua:928](../../CharacterInfo/StatsProgression.lua#L928) | `RegisterEvent` | `"UNIT_DAMAGE"` |
-| [CharacterInfo/StatsProgression.lua:929](../../CharacterInfo/StatsProgression.lua#L929) | `RegisterEvent` | `"UNIT_ATTACK_SPEED"` |
-| [CharacterInfo/StatsProgression.lua:930](../../CharacterInfo/StatsProgression.lua#L930) | `RegisterEvent` | `"UNIT_RANGEDDAMAGE"` |
-| [CharacterInfo/StatsProgression.lua:931](../../CharacterInfo/StatsProgression.lua#L931) | `RegisterEvent` | `"UNIT_ATTACK"` |
-| [CharacterInfo/StatsProgression.lua:932](../../CharacterInfo/StatsProgression.lua#L932) | `RegisterEvent` | `"UNIT_RESISTANCES"` |
-| [CharacterInfo/StatsProgression.lua:933](../../CharacterInfo/StatsProgression.lua#L933) | `RegisterEvent` | `"UNIT_STATS"` |
-| [CharacterInfo/StatsProgression.lua:934](../../CharacterInfo/StatsProgression.lua#L934) | `RegisterEvent` | `"UNIT_MAXHEALTH"` |
-| [CharacterInfo/StatsProgression.lua:935](../../CharacterInfo/StatsProgression.lua#L935) | `RegisterEvent` | `"UNIT_ATTACK_POWER"` |
-| [CharacterInfo/StatsProgression.lua:936](../../CharacterInfo/StatsProgression.lua#L936) | `RegisterEvent` | `"UNIT_RANGED_ATTACK_POWER"` |
-| [CharacterInfo/StatsProgression.lua:937](../../CharacterInfo/StatsProgression.lua#L937) | `RegisterEvent` | `"COMBAT_RATING_UPDATE"` |
-| [CharacterInfo/StatsProgression.lua:938](../../CharacterInfo/StatsProgression.lua#L938) | `RegisterEvent` | `"GROUP_ROSTER_UPDATE"` |
-| [CharacterInfo/StatsProgression.lua:939](../../CharacterInfo/StatsProgression.lua#L939) | `RegisterEvent` | `"VARIABLES_LOADED"` |
+| [CharacterInfo/StatsProgression.lua:926](../../CharacterInfo/StatsProgression.lua#L926) | `RegisterUnitEvent` | `"UNIT_AURA", "player"` |
+| [CharacterInfo/StatsProgression.lua:929](../../CharacterInfo/StatsProgression.lua#L929) | `RegisterEvent` | `"UNIT_AURA"` |
+| [CharacterInfo/StatsProgression.lua:932](../../CharacterInfo/StatsProgression.lua#L932) | `RegisterEvent` | `"PLAYER_DAMAGE_DONE_MODS"` |
+| [CharacterInfo/StatsProgression.lua:933](../../CharacterInfo/StatsProgression.lua#L933) | `RegisterEvent` | `"SKILL_LINES_CHANGED"` |
+| [CharacterInfo/StatsProgression.lua:934](../../CharacterInfo/StatsProgression.lua#L934) | `RegisterEvent` | `"UPDATE_SHAPESHIFT_FORM"` |
+| [CharacterInfo/StatsProgression.lua:935](../../CharacterInfo/StatsProgression.lua#L935) | `RegisterEvent` | `"UNIT_DAMAGE"` |
+| [CharacterInfo/StatsProgression.lua:936](../../CharacterInfo/StatsProgression.lua#L936) | `RegisterEvent` | `"UNIT_ATTACK_SPEED"` |
+| [CharacterInfo/StatsProgression.lua:937](../../CharacterInfo/StatsProgression.lua#L937) | `RegisterEvent` | `"UNIT_RANGEDDAMAGE"` |
+| [CharacterInfo/StatsProgression.lua:938](../../CharacterInfo/StatsProgression.lua#L938) | `RegisterEvent` | `"UNIT_ATTACK"` |
+| [CharacterInfo/StatsProgression.lua:939](../../CharacterInfo/StatsProgression.lua#L939) | `RegisterEvent` | `"UNIT_RESISTANCES"` |
+| [CharacterInfo/StatsProgression.lua:940](../../CharacterInfo/StatsProgression.lua#L940) | `RegisterEvent` | `"UNIT_STATS"` |
+| [CharacterInfo/StatsProgression.lua:941](../../CharacterInfo/StatsProgression.lua#L941) | `RegisterEvent` | `"UNIT_MAXHEALTH"` |
+| [CharacterInfo/StatsProgression.lua:942](../../CharacterInfo/StatsProgression.lua#L942) | `RegisterEvent` | `"UNIT_ATTACK_POWER"` |
+| [CharacterInfo/StatsProgression.lua:943](../../CharacterInfo/StatsProgression.lua#L943) | `RegisterEvent` | `"UNIT_RANGED_ATTACK_POWER"` |
+| [CharacterInfo/StatsProgression.lua:944](../../CharacterInfo/StatsProgression.lua#L944) | `RegisterEvent` | `"COMBAT_RATING_UPDATE"` |
+| [CharacterInfo/StatsProgression.lua:945](../../CharacterInfo/StatsProgression.lua#L945) | `RegisterEvent` | `"GROUP_ROSTER_UPDATE"` |
+| [CharacterInfo/StatsProgression.lua:946](../../CharacterInfo/StatsProgression.lua#L946) | `RegisterEvent` | `"VARIABLES_LOADED"` |
 | [CharacterInfo/TacoTip.lua:64](../../CharacterInfo/TacoTip.lua#L64) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [CharacterInfo/TacoTip.lua:65](../../CharacterInfo/TacoTip.lua#L65) | `RegisterEvent` | `"PLAYER_LOGIN"` |
 | [ConsoleportCompat/Loader.lua:48](../../ConsoleportCompat/Loader.lua#L48) | `RegisterEvent` | `"PLAYER_LOGIN"` |
 | [ConsoleportCompat/Loader.lua:49](../../ConsoleportCompat/Loader.lua#L49) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [ConsoleportCompat/Loader.lua:50](../../ConsoleportCompat/Loader.lua#L50) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
 | [Core/API/Container.lua:318](../../Core/API/Container.lua#L318) | `RegisterEvent` | `event` |
-| [Core/BorderJunctions.lua:6325](../../Core/BorderJunctions.lua#L6325) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Core/BorderJunctions.lua:6326](../../Core/BorderJunctions.lua#L6326) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Core/BorderJunctions.lua:6327](../../Core/BorderJunctions.lua#L6327) | `RegisterEvent` | `"UI_SCALE_CHANGED"` |
-| [Core/BorderJunctions.lua:6328](../../Core/BorderJunctions.lua#L6328) | `RegisterEvent` | `"DISPLAY_SIZE_CHANGED"` |
+| [Core/BorderJunctions.lua:6334](../../Core/BorderJunctions.lua#L6334) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Core/BorderJunctions.lua:6335](../../Core/BorderJunctions.lua#L6335) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Core/BorderJunctions.lua:6336](../../Core/BorderJunctions.lua#L6336) | `RegisterEvent` | `"UI_SCALE_CHANGED"` |
+| [Core/BorderJunctions.lua:6337](../../Core/BorderJunctions.lua#L6337) | `RegisterEvent` | `"DISPLAY_SIZE_CHANGED"` |
 | [Core/ButtonFX/Overlay.lua:1891](../../Core/ButtonFX/Overlay.lua#L1891) | `RegisterEvent` | `"GLOBAL_MOUSE_UP"` |
-| [Core/ButtonFX/Overlay.lua:2133](../../Core/ButtonFX/Overlay.lua#L2133) | `RegisterEvent` | `"GLOBAL_MOUSE_UP"` |
+| [Core/ButtonFX/Overlay.lua:2137](../../Core/ButtonFX/Overlay.lua#L2137) | `RegisterEvent` | `"GLOBAL_MOUSE_UP"` |
 | [Core/Capabilities.lua:158](../../Core/Capabilities.lua#L158) | `RegisterEvent` | `"COMBAT_LOG_EVENT_UNFILTERED"` |
 | [Core/Capabilities.lua:195](../../Core/Capabilities.lua#L195) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_RETICLE_TARGET", "player"` |
 | [Core/Capabilities.lua:198](../../Core/Capabilities.lua#L198) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_RETICLE_CLEAR", "player"` |
 | [Core/Capabilities.lua:526](../../Core/Capabilities.lua#L526) | `RegisterUnitEvent` | `"UNIT_HEALTH", "focus"` |
 | [Core/Client_Camelot.lua:171](../../Core/Client_Camelot.lua#L171) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [Core/Engine/Combat.lua:213](../../Core/Engine/Combat.lua#L213) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Core/Engine/Context.lua:281](../../Core/Engine/Context.lua#L281) | `Subscribe` | `fn` |
-| [Core/Engine/Context.lua:537](../../Core/Engine/Context.lua#L537) | `RegisterEvent` | `"UPDATE_MOUSEOVER_UNIT"` |
-| [Core/Engine/Context.lua:538](../../Core/Engine/Context.lua#L538) | `RegisterEvent` | `"PLAYER_TARGET_CHANGED"` |
-| [Core/Engine/Context.lua:539](../../Core/Engine/Context.lua#L539) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Core/Engine/Context.lua:540](../../Core/Engine/Context.lua#L540) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
+| [Core/Engine/Combat.lua:231](../../Core/Engine/Combat.lua#L231) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Core/Engine/Context.lua:283](../../Core/Engine/Context.lua#L283) | `Subscribe` | `fn` |
+| [Core/Engine/Context.lua:566](../../Core/Engine/Context.lua#L566) | `RegisterEvent` | `"UPDATE_MOUSEOVER_UNIT"` |
+| [Core/Engine/Context.lua:567](../../Core/Engine/Context.lua#L567) | `RegisterEvent` | `"PLAYER_TARGET_CHANGED"` |
+| [Core/Engine/Context.lua:568](../../Core/Engine/Context.lua#L568) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Core/Engine/Context.lua:569](../../Core/Engine/Context.lua#L569) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
 | [Core/Engine/Modifier.lua:94](../../Core/Engine/Modifier.lua#L94) | `RegisterEvent` | `"MODIFIER_STATE_CHANGED"` |
 | [Core/Engine/Restricted.lua:359](../../Core/Engine/Restricted.lua#L359) | `RegisterEvent` | `"PLAYER_TARGET_CHANGED"` |
 | [Core/Engine/Restricted.lua:360](../../Core/Engine/Restricted.lua#L360) | `RegisterEvent` | `"PLAYER_FOCUS_CHANGED"` |
@@ -288,44 +303,44 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [ExtraButtonSystem/CombatGrid/GridManager.lua:342](../../ExtraButtonSystem/CombatGrid/GridManager.lua#L342) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [ExtraButtonSystem/CombatGrid/GridManager.lua:343](../../ExtraButtonSystem/CombatGrid/GridManager.lua#L343) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
 | [ExtraButtonSystem/CombatGrid/GridManager.lua:344](../../ExtraButtonSystem/CombatGrid/GridManager.lua#L344) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
-| [ExtraButtonSystem/Engine/ConsumableBind.lua:2017](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2017) | `RegisterEvent` | `"TRADE_SKILL_SHOW"` |
-| [ExtraButtonSystem/Engine/ConsumableBind.lua:2790](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2790) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
-| [ExtraButtonSystem/Engine/ConsumableBind.lua:2791](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2791) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [ExtraButtonSystem/Engine/ConsumableBind.lua:2792](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2792) | `RegisterEvent` | `"BAG_UPDATE_DELAYED"` |
-| [ExtraButtonSystem/Engine/ConsumableBind.lua:2793](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2793) | `RegisterEvent` | `"BAG_UPDATE_COOLDOWN"` |
-| [ExtraButtonSystem/Engine/ConsumableBind.lua:3728](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L3728) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [ExtraButtonSystem/Engine/ConsumableBind.lua:3729](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L3729) | `RegisterEvent` | `"UPDATE_BINDINGS"` |
-| [ExtraButtonSystem/Engine/ConsumableBind.lua:3730](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L3730) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [ExtraButtonSystem/Engine/ConsumableBind.lua:2022](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2022) | `RegisterEvent` | `"TRADE_SKILL_SHOW"` |
+| [ExtraButtonSystem/Engine/ConsumableBind.lua:2834](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2834) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
+| [ExtraButtonSystem/Engine/ConsumableBind.lua:2835](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2835) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [ExtraButtonSystem/Engine/ConsumableBind.lua:2836](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2836) | `RegisterEvent` | `"BAG_UPDATE_DELAYED"` |
+| [ExtraButtonSystem/Engine/ConsumableBind.lua:2837](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2837) | `RegisterEvent` | `"BAG_UPDATE_COOLDOWN"` |
+| [ExtraButtonSystem/Engine/ConsumableBind.lua:3795](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L3795) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [ExtraButtonSystem/Engine/ConsumableBind.lua:3796](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L3796) | `RegisterEvent` | `"UPDATE_BINDINGS"` |
+| [ExtraButtonSystem/Engine/ConsumableBind.lua:3797](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L3797) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [ExtraButtonSystem/ExtraButtons/Buttons.lua:122](../../ExtraButtonSystem/ExtraButtons/Buttons.lua#L122) | `RegisterEvent` | `"CURSOR_CHANGED"` |
 | [ExtraButtonSystem/ExtraButtons/UI.lua:579](../../ExtraButtonSystem/ExtraButtons/UI.lua#L579) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
 | [ExtraButtonSystem/ExtraButtons/UI.lua:758](../../ExtraButtonSystem/ExtraButtons/UI.lua#L758) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [ExtraButtonSystem/ExtraButtons/UI.lua:759](../../ExtraButtonSystem/ExtraButtons/UI.lua#L759) | `RegisterEvent` | `"PLAYER_LOGIN"` |
 | [ExtraButtonSystem/ExtraButtons/UI.lua:760](../../ExtraButtonSystem/ExtraButtons/UI.lua#L760) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:1480](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1480) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:1481](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1481) | `RegisterEvent` | `"ADDON_LOADED"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6398](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6398) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6399](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6399) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6401](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6401) | `RegisterUnitEvent` | `"UNIT_AURA", "player"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6404](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6404) | `RegisterEvent` | `"UNIT_AURA"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6408](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6408) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_SUCCEEDED", "player"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6411](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6411) | `RegisterEvent` | `"UNIT_SPELLCAST_SUCCEEDED"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6414](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6414) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6415](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6415) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6417](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6417) | `RegisterEvent` | `"PLAYER_DEAD"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6418](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6418) | `RegisterEvent` | `"PLAYER_ALIVE"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6419](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6419) | `RegisterEvent` | `"PLAYER_UNGHOST"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6420](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6420) | `RegisterEvent` | `"SPELL_UPDATE_COOLDOWN"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6421](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6421) | `RegisterEvent` | `"PLAYER_EQUIPMENT_CHANGED"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6422](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6422) | `RegisterEvent` | `"WEAPON_ENCHANT_CHANGED"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6424](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6424) | `RegisterUnitEvent` | `"UNIT_INVENTORY_CHANGED", "player"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6427](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6427) | `RegisterEvent` | `"UNIT_INVENTORY_CHANGED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:1486](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1486) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:1487](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1487) | `RegisterEvent` | `"ADDON_LOADED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6391](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6391) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6392](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6392) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6394](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6394) | `RegisterUnitEvent` | `"UNIT_AURA", "player"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6397](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6397) | `RegisterEvent` | `"UNIT_AURA"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6401](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6401) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_SUCCEEDED", "player"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6404](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6404) | `RegisterEvent` | `"UNIT_SPELLCAST_SUCCEEDED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6407](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6407) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6408](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6408) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6410](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6410) | `RegisterEvent` | `"PLAYER_DEAD"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6411](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6411) | `RegisterEvent` | `"PLAYER_ALIVE"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6412](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6412) | `RegisterEvent` | `"PLAYER_UNGHOST"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6413](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6413) | `RegisterEvent` | `"SPELL_UPDATE_COOLDOWN"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6414](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6414) | `RegisterEvent` | `"PLAYER_EQUIPMENT_CHANGED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6415](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6415) | `RegisterEvent` | `"WEAPON_ENCHANT_CHANGED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6417](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6417) | `RegisterUnitEvent` | `"UNIT_INVENTORY_CHANGED", "player"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua:6420](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6420) | `RegisterEvent` | `"UNIT_INVENTORY_CHANGED"` |
 | [ExtraButtonSystem/NonCombatGrid/Buttons/ConsumablesConfig.lua:1164](../../ExtraButtonSystem/NonCombatGrid/Buttons/ConsumablesConfig.lua#L1164) | `RegisterEvent` | `"SPELL_UPDATE_COOLDOWN"` |
 | [ExtraButtonSystem/NonCombatGrid/Buttons/ConsumablesConfig.lua:1165](../../ExtraButtonSystem/NonCombatGrid/Buttons/ConsumablesConfig.lua#L1165) | `RegisterEvent` | `"ACTIONBAR_SLOT_CHANGED"` |
 | [ExtraButtonSystem/NonCombatGrid/Buttons/ConsumablesConfig.lua:1199](../../ExtraButtonSystem/NonCombatGrid/Buttons/ConsumablesConfig.lua#L1199) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
 | [ExtraButtonSystem/NonCombatGrid/Buttons/ConsumablesConfig.lua:1200](../../ExtraButtonSystem/NonCombatGrid/Buttons/ConsumablesConfig.lua#L1200) | `RegisterUnitEvent` | `"UNIT_AURA", "player"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua:536](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L536) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua:537](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L537) | `RegisterEvent` | `"UPDATE_BINDINGS"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua:547](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L547) | `RegisterEvent` | `"SPELLS_CHANGED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua:550](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L550) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua:551](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L551) | `RegisterEvent` | `"UPDATE_BINDINGS"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua:561](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L561) | `RegisterEvent` | `"SPELLS_CHANGED"` |
 | [ExtraButtonSystem/NonCombatGrid/Buttons/Hearthstone.lua:2130](../../ExtraButtonSystem/NonCombatGrid/Buttons/Hearthstone.lua#L2130) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
 | [ExtraButtonSystem/NonCombatGrid/Buttons/Hearthstone.lua:2131](../../ExtraButtonSystem/NonCombatGrid/Buttons/Hearthstone.lua#L2131) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
 | [ExtraButtonSystem/NonCombatGrid/Buttons/Hearthstone.lua:2132](../../ExtraButtonSystem/NonCombatGrid/Buttons/Hearthstone.lua#L2132) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
@@ -337,27 +352,30 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [ExtraButtonSystem/NonCombatGrid/Buttons/Hearthstone.lua:2138](../../ExtraButtonSystem/NonCombatGrid/Buttons/Hearthstone.lua#L2138) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_FAILED", "player"` |
 | [ExtraButtonSystem/NonCombatGrid/Buttons/Hearthstone.lua:2140](../../ExtraButtonSystem/NonCombatGrid/Buttons/Hearthstone.lua#L2140) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_SENT", "player"` |
 | [ExtraButtonSystem/NonCombatGrid/Buttons/Hearthstone.lua:2143](../../ExtraButtonSystem/NonCombatGrid/Buttons/Hearthstone.lua#L2143) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_CHANNEL_START", "player"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3304](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3304) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3305](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3305) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3306](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3306) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3307](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3307) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3309](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3309) | `RegisterEvent` | `"PLAYER_LEAVING_WORLD"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3310](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3310) | `RegisterEvent` | `"PLAYER_CONTROL_LOST"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3311](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3311) | `RegisterEvent` | `"PLAYER_CONTROL_GAINED"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3320](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3320) | `RegisterEvent` | `"SPELLS_CHANGED"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3324](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3324) | `RegisterEvent` | `"SKILL_LINES_CHANGED"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3327](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3327) | `RegisterEvent` | `"SKILL_LINES_CHANGED"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3332](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3332) | `RegisterEvent` | `"MOUNT_JOURNAL_USABILITY_CHANGED"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3333](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3333) | `RegisterEvent` | `"NEW_MOUNT_ADDED"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3336](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3336) | `RegisterEvent` | `"COLLECTIONS_UPDATED"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3338](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3338) | `RegisterEvent` | `"COLLECTIONS_UPDATED"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3341](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3341) | `RegisterEvent` | `"COMPANION_LEARNED"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3345](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3345) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_START", "player"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3346](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3346) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_STOP", "player"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3347](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3347) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_SUCCEEDED", "player"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3348](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3348) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_INTERRUPTED", "player"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3349](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3349) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_FAILED", "player"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3350](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3350) | `RegisterEvent` | `"PLAYER_MOUNT_DISPLAY_CHANGED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3317](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3317) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3318](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3318) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3319](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3319) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3320](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3320) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3322](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3322) | `RegisterEvent` | `"PLAYER_LEAVING_WORLD"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3323](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3323) | `RegisterEvent` | `"PLAYER_CONTROL_LOST"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3324](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3324) | `RegisterEvent` | `"PLAYER_CONTROL_GAINED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3325](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3325) | `RegisterEvent` | `"PLAYER_DEAD"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3326](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3326) | `RegisterEvent` | `"PLAYER_ALIVE"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3327](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3327) | `RegisterEvent` | `"PLAYER_UNGHOST"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3336](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3336) | `RegisterEvent` | `"SPELLS_CHANGED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3340](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3340) | `RegisterEvent` | `"SKILL_LINES_CHANGED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3343](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3343) | `RegisterEvent` | `"SKILL_LINES_CHANGED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3348](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3348) | `RegisterEvent` | `"MOUNT_JOURNAL_USABILITY_CHANGED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3349](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3349) | `RegisterEvent` | `"NEW_MOUNT_ADDED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3352](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3352) | `RegisterEvent` | `"COLLECTIONS_UPDATED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3354](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3354) | `RegisterEvent` | `"COLLECTIONS_UPDATED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3357](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3357) | `RegisterEvent` | `"COMPANION_LEARNED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3361](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3361) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_START", "player"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3362](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3362) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_STOP", "player"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3363](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3363) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_SUCCEEDED", "player"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3364](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3364) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_INTERRUPTED", "player"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3365](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3365) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_FAILED", "player"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua:3366](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3366) | `RegisterEvent` | `"PLAYER_MOUNT_DISPLAY_CHANGED"` |
 | [ExtraButtonSystem/NonCombatGrid/Buttons/MountItems.lua:816](../../ExtraButtonSystem/NonCombatGrid/Buttons/MountItems.lua#L816) | `RegisterEvent` | `"ITEM_DATA_LOAD_RESULT"` |
 | [ExtraButtonSystem/NonCombatGrid/Buttons/MountItems.lua:817](../../ExtraButtonSystem/NonCombatGrid/Buttons/MountItems.lua#L817) | `RegisterEvent` | `"GET_ITEM_INFO_RECEIVED"` |
 | [ExtraButtonSystem/NonCombatGrid/Buttons/TeleportPortal.lua:2890](../../ExtraButtonSystem/NonCombatGrid/Buttons/TeleportPortal.lua#L2890) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
@@ -368,9 +386,9 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [ExtraButtonSystem/NonCombatGrid/Buttons/TeleportPortal.lua:2904](../../ExtraButtonSystem/NonCombatGrid/Buttons/TeleportPortal.lua#L2904) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_STOP", "player"` |
 | [ExtraButtonSystem/NonCombatGrid/Buttons/TeleportPortal.lua:2905](../../ExtraButtonSystem/NonCombatGrid/Buttons/TeleportPortal.lua#L2905) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_INTERRUPTED", "player"` |
 | [ExtraButtonSystem/NonCombatGrid/Buttons/TeleportPortal.lua:2906](../../ExtraButtonSystem/NonCombatGrid/Buttons/TeleportPortal.lua#L2906) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_FAILED", "player"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua:174](../../ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua#L174) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua:175](../../ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua#L175) | `RegisterEvent` | `"UPDATE_BINDINGS"` |
-| [ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua:208](../../ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua#L208) | `RegisterEvent` | `"SPELLS_CHANGED"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua:179](../../ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua#L179) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua:180](../../ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua#L180) | `RegisterEvent` | `"UPDATE_BINDINGS"` |
+| [ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua:213](../../ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua#L213) | `RegisterEvent` | `"SPELLS_CHANGED"` |
 | [ExtraButtonSystem/NonCombatGrid/FluxSmartHearthConfig.lua:390](../../ExtraButtonSystem/NonCombatGrid/FluxSmartHearthConfig.lua#L390) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [ExtraButtonSystem/NonCombatGrid/FluxSmartHearthConfig.lua:797](../../ExtraButtonSystem/NonCombatGrid/FluxSmartHearthConfig.lua#L797) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [ExtraButtonSystem/NonCombatGrid/FluxSmartHearthConfig.lua:798](../../ExtraButtonSystem/NonCombatGrid/FluxSmartHearthConfig.lua#L798) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
@@ -400,8 +418,8 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [ExtraButtonSystem/Shared/HotkeyUtil.lua:442](../../ExtraButtonSystem/Shared/HotkeyUtil.lua#L442) | `RegisterEvent` | `"UPDATE_BINDINGS"` |
 | [ExtraButtonSystem/Shared/HotkeyUtil.lua:443](../../ExtraButtonSystem/Shared/HotkeyUtil.lua#L443) | `RegisterEvent` | `"MODIFIER_STATE_CHANGED"` |
 | [ExtraButtonSystem/Shared/HotkeyUtil.lua:444](../../ExtraButtonSystem/Shared/HotkeyUtil.lua#L444) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua:867](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L867) | `RegisterEvent` | `"GLOBAL_MOUSE_UP"` |
-| [ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua:868](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L868) | `RegisterEvent` | `"UPDATE_BINDINGS"` |
+| [ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua:872](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L872) | `RegisterEvent` | `"GLOBAL_MOUSE_UP"` |
+| [ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua:873](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L873) | `RegisterEvent` | `"UPDATE_BINDINGS"` |
 | [ExtraButtonSystem/TrinketMenu/FluxTrinketMenuManager.lua:153](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenuManager.lua#L153) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [ExtraButtonSystem/TrinketMenu/FluxTrinketMenuManager.lua:154](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenuManager.lua#L154) | `RegisterEvent` | `"PLAYER_LOGIN"` |
 | [ExtraButtonSystem/TrinketMenu/FluxTrinketMenuManager.lua:155](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenuManager.lua#L155) | `RegisterEvent` | `"PLAYER_EQUIPMENT_CHANGED"` |
@@ -424,11 +442,11 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [FluxDefaultSettings.lua:59](../../FluxDefaultSettings.lua#L59) | `RegisterEvent` | `"UPDATE_BINDINGS"` |
 | [FluxDefaultSettings.lua:79](../../FluxDefaultSettings.lua#L79) | `RegisterEvent` | `"SPELLS_CHANGED"` |
 | [FluxDefaultSettings.lua:1306](../../FluxDefaultSettings.lua#L1306) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [FluxDefaultSettings.lua:3028](../../FluxDefaultSettings.lua#L3028) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [FluxDefaultSettings.lua:3029](../../FluxDefaultSettings.lua#L3029) | `RegisterEvent` | `"DISPLAY_SIZE_CHANGED"` |
-| [FluxDefaultSettings.lua:3030](../../FluxDefaultSettings.lua#L3030) | `RegisterEvent` | `"UI_SCALE_CHANGED"` |
-| [FluxDefaultSettings.lua:3032](../../FluxDefaultSettings.lua#L3032) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [FluxDefaultSettings.lua:3035](../../FluxDefaultSettings.lua#L3035) | `RegisterEvent` | `"COMPACT_UNIT_FRAME_PROFILES_LOADED"` |
+| [FluxDefaultSettings.lua:3024](../../FluxDefaultSettings.lua#L3024) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [FluxDefaultSettings.lua:3025](../../FluxDefaultSettings.lua#L3025) | `RegisterEvent` | `"DISPLAY_SIZE_CHANGED"` |
+| [FluxDefaultSettings.lua:3026](../../FluxDefaultSettings.lua#L3026) | `RegisterEvent` | `"UI_SCALE_CHANGED"` |
+| [FluxDefaultSettings.lua:3028](../../FluxDefaultSettings.lua#L3028) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [FluxDefaultSettings.lua:3031](../../FluxDefaultSettings.lua#L3031) | `RegisterEvent` | `"COMPACT_UNIT_FRAME_PROFILES_LOADED"` |
 | [Inventory/Builtin/FluxClassicCombinedBag.lua:1165](../../Inventory/Builtin/FluxClassicCombinedBag.lua#L1165) | `RegisterEvent` | `"BAG_UPDATE_DELAYED"` |
 | [Inventory/Builtin/FluxClassicCombinedBag.lua:2425](../../Inventory/Builtin/FluxClassicCombinedBag.lua#L2425) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [Inventory/Builtin/FluxClassicCombinedBag.lua:2426](../../Inventory/Builtin/FluxClassicCombinedBag.lua#L2426) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
@@ -443,24 +461,23 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [Inventory/Builtin/FluxClassicCombinedBank.lua:505](../../Inventory/Builtin/FluxClassicCombinedBank.lua#L505) | `RegisterEvent` | `"PLAYERBANKSLOTS_CHANGED"` |
 | [Inventory/Builtin/FluxClassicCombinedBank.lua:506](../../Inventory/Builtin/FluxClassicCombinedBank.lua#L506) | `RegisterEvent` | `"PLAYERBANKBAGSLOTS_CHANGED"` |
 | [Inventory/Builtin/FluxClassicCombinedBank.lua:507](../../Inventory/Builtin/FluxClassicCombinedBank.lua#L507) | `RegisterEvent` | `"PLAYER_MONEY"` |
-| [Inventory/Builtin/Mail.lua:431](../../Inventory/Builtin/Mail.lua#L431) | `RegisterEvent` | `"MAIL_SEND_SUCCESS"` |
-| [Inventory/Builtin/Mail.lua:432](../../Inventory/Builtin/Mail.lua#L432) | `RegisterEvent` | `"MAIL_FAILED"` |
-| [Inventory/Builtin/Mail.lua:458](../../Inventory/Builtin/Mail.lua#L458) | `RegisterEvent` | `"MAIL_SUCCESS"` |
-| [Inventory/Builtin/Mail.lua:459](../../Inventory/Builtin/Mail.lua#L459) | `RegisterEvent` | `"MAIL_FAILED"` |
+| [Inventory/Builtin/Mail.lua:462](../../Inventory/Builtin/Mail.lua#L462) | `RegisterEvent` | `"MAIL_SEND_SUCCESS"` |
+| [Inventory/Builtin/Mail.lua:463](../../Inventory/Builtin/Mail.lua#L463) | `RegisterEvent` | `"MAIL_FAILED"` |
+| [Inventory/Builtin/Mail.lua:489](../../Inventory/Builtin/Mail.lua#L489) | `RegisterEvent` | `"MAIL_SUCCESS"` |
+| [Inventory/Builtin/Mail.lua:490](../../Inventory/Builtin/Mail.lua#L490) | `RegisterEvent` | `"MAIL_FAILED"` |
 | [Inventory/CreateSpells.lua:441](../../Inventory/CreateSpells.lua#L441) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [Inventory/CreateSpells.lua:457](../../Inventory/CreateSpells.lua#L457) | `RegisterEvent` | `"SPELLS_CHANGED"` |
-| [Inventory/FluxConsumableBest/FluxConsumableBest.lua:589](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L589) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Inventory/FluxConsumableBest/FluxConsumableBest.lua:590](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L590) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Inventory/FluxConsumableBest/FluxConsumableBest.lua:591](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L591) | `RegisterEvent` | `"PLAYER_LEVEL_UP"` |
-| [Inventory/FluxConsumableBest/FluxConsumableBest.lua:592](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L592) | `RegisterEvent` | `"PLAYER_SPECIALIZATION_CHANGED"` |
-| [Inventory/FluxConsumableBest/FluxConsumableBest.lua:593](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L593) | `RegisterEvent` | `"SKILL_LINES_CHANGED"` |
-| [Inventory/FluxConsumableBest/FluxConsumableBest.lua:594](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L594) | `RegisterEvent` | `"UNIT_MAXHEALTH"` |
-| [Inventory/FluxConsumableBest/FluxConsumableBest.lua:595](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L595) | `RegisterEvent` | `"UNIT_MAXPOWER"` |
-| [Inventory/FluxConsumableBest/FluxConsumableBest.lua:688](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L688) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_SUCCEEDED", "player"` |
+| [Inventory/FluxConsumableBest/FluxConsumableBest.lua:651](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L651) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Inventory/FluxConsumableBest/FluxConsumableBest.lua:652](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L652) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Inventory/FluxConsumableBest/FluxConsumableBest.lua:653](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L653) | `RegisterEvent` | `"PLAYER_LEVEL_UP"` |
+| [Inventory/FluxConsumableBest/FluxConsumableBest.lua:654](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L654) | `RegisterEvent` | `"PLAYER_SPECIALIZATION_CHANGED"` |
+| [Inventory/FluxConsumableBest/FluxConsumableBest.lua:655](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L655) | `RegisterEvent` | `"SKILL_LINES_CHANGED"` |
+| [Inventory/FluxConsumableBest/FluxConsumableBest.lua:658](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L658) | `RegisterEvent` | `event` |
+| [Inventory/FluxConsumableBest/FluxConsumableBest.lua:753](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L753) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_SUCCEEDED", "player"` |
 | [Inventory/FluxItemClass.lua:743](../../Inventory/FluxItemClass.lua#L743) | `RegisterEvent` | `"ITEM_DATA_LOAD_RESULT"` |
 | [Inventory/FluxItemClass.lua:744](../../Inventory/FluxItemClass.lua#L744) | `RegisterEvent` | `"GET_ITEM_INFO_RECEIVED"` |
-| [Inventory/Init.lua:316](../../Inventory/Init.lua#L316) | `RegisterEvent` | `"ITEM_DATA_LOAD_RESULT"` |
-| [Inventory/Restock/Auction/FluxAuctionRestockUI.lua:594](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L594) | `Subscribe` | `"auction-restock-view", function(_, reason) if reason ~= "inventory" and f:IsShown() then A.SettingsChanged() end end` |
+| [Inventory/Init.lua:322](../../Inventory/Init.lua#L322) | `RegisterEvent` | `"ITEM_DATA_LOAD_RESULT"` |
+| [Inventory/Restock/Auction/FluxAuctionRestockUI.lua:616](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L616) | `Subscribe` | `"auction-restock-view", function(_, reason) if reason ~= "inventory" and f:IsShown() then A.SettingsChanged() end end` |
 | [Inventory/Restock/Bank/FluxBankRestock.lua:517](../../Inventory/Restock/Bank/FluxBankRestock.lua#L517) | `RegisterEvent` | `"BAG_UPDATE"` |
 | [Inventory/Restock/Bank/FluxBankRestock.lua:518](../../Inventory/Restock/Bank/FluxBankRestock.lua#L518) | `RegisterEvent` | `"BAG_UPDATE_DELAYED"` |
 | [Inventory/Restock/Bank/FluxBankRestock.lua:519](../../Inventory/Restock/Bank/FluxBankRestock.lua#L519) | `RegisterEvent` | `"ITEM_UNLOCKED"` |
@@ -482,7 +499,7 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [Inventory/Restock/Junk/FluxJunkOverlay.lua:1968](../../Inventory/Restock/Junk/FluxJunkOverlay.lua#L1968) | `RegisterEvent` | `"MERCHANT_CLOSED"` |
 | [Inventory/Restock/Junk/FluxVendorJunkPanel.lua:714](../../Inventory/Restock/Junk/FluxVendorJunkPanel.lua#L714) | `RegisterEvent` | `"ITEM_DATA_LOAD_RESULT"` |
 | [Inventory/Restock/Junk/FluxVendorJunkPanel.lua:760](../../Inventory/Restock/Junk/FluxVendorJunkPanel.lua#L760) | `RegisterEvent` | `"ADDON_LOADED"` |
-| [Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua:154](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L154) | `RegisterEvent` | `"ADDON_LOADED"` |
+| [Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua:156](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L156) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [Inventory/Restock/Vendor/FluxAlreadyKnown.lua:496](../../Inventory/Restock/Vendor/FluxAlreadyKnown.lua#L496) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [Inventory/Restock/Vendor/FluxAlreadyKnown.lua:497](../../Inventory/Restock/Vendor/FluxAlreadyKnown.lua#L497) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [Inventory/Restock/Vendor/FluxAlreadyKnownClassic.lua:574](../../Inventory/Restock/Vendor/FluxAlreadyKnownClassic.lua#L574) | `RegisterEvent` | `"ADDON_LOADED"` |
@@ -491,18 +508,18 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [Inventory/Restock/Vendor/FluxVendorAutoMerchantUI.lua:3486](../../Inventory/Restock/Vendor/FluxVendorAutoMerchantUI.lua#L3486) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [Inventory/Restock/Vendor/FluxVendorAutoMerchantUI.lua:3487](../../Inventory/Restock/Vendor/FluxVendorAutoMerchantUI.lua#L3487) | `RegisterEvent` | `"MERCHANT_SHOW"` |
 | [Inventory/Restock/Vendor/FluxVendorAutoMerchantUI.lua:3488](../../Inventory/Restock/Vendor/FluxVendorAutoMerchantUI.lua#L3488) | `RegisterEvent` | `"MERCHANT_CLOSED"` |
-| [Inventory/Restock/Vendor/FluxVendorBuy.lua:1840](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1840) | `RegisterEvent` | `"MERCHANT_SHOW"` |
-| [Inventory/Restock/Vendor/FluxVendorBuy.lua:1841](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1841) | `RegisterEvent` | `"MERCHANT_UPDATE"` |
-| [Inventory/Restock/Vendor/FluxVendorBuy.lua:1842](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1842) | `RegisterEvent` | `"MERCHANT_CLOSED"` |
-| [Inventory/Restock/Vendor/FluxVendorBuy.lua:1843](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1843) | `RegisterEvent` | `"UI_ERROR_MESSAGE"` |
-| [Inventory/Restock/Vendor/FluxVendorBuy.lua:1851](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1851) | `RegisterEvent` | `"BAG_UPDATE_DELAYED"` |
+| [Inventory/Restock/Vendor/FluxVendorBuy.lua:1907](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1907) | `RegisterEvent` | `"MERCHANT_SHOW"` |
+| [Inventory/Restock/Vendor/FluxVendorBuy.lua:1908](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1908) | `RegisterEvent` | `"MERCHANT_UPDATE"` |
+| [Inventory/Restock/Vendor/FluxVendorBuy.lua:1909](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1909) | `RegisterEvent` | `"MERCHANT_CLOSED"` |
+| [Inventory/Restock/Vendor/FluxVendorBuy.lua:1910](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1910) | `RegisterEvent` | `"UI_ERROR_MESSAGE"` |
+| [Inventory/Restock/Vendor/FluxVendorBuy.lua:1918](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1918) | `RegisterEvent` | `"BAG_UPDATE_DELAYED"` |
 | [Inventory/Restock/Vendor/FluxVendorRestockPanel.lua:1089](../../Inventory/Restock/Vendor/FluxVendorRestockPanel.lua#L1089) | `RegisterEvent` | `"BAG_UPDATE_DELAYED"` |
 | [Inventory/Restock/Vendor/FluxVendorRestockPanel.lua:1210](../../Inventory/Restock/Vendor/FluxVendorRestockPanel.lua#L1210) | `Subscribe` | `"vendor-restock-view", function(_, reason) if reason ~= "inventory" then Panel.InvalidateListCache() end if panelFrame:IsShown() then ScheduleRefreshList() end end` |
 | [Inventory/Restock/Vendor/FluxVendorRestockPanel.lua:1286](../../Inventory/Restock/Vendor/FluxVendorRestockPanel.lua#L1286) | `RegisterEvent` | `"ADDON_LOADED"` |
-| [Layout/UnifiedBorder.lua:912](../../Layout/UnifiedBorder.lua#L912) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [Layout/UnifiedBorder.lua:913](../../Layout/UnifiedBorder.lua#L913) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Layout/UnifiedBorder.lua:914](../../Layout/UnifiedBorder.lua#L914) | `RegisterEvent` | `"ACTIONBAR_SLOT_CHANGED"` |
-| [Layout/UnifiedBorder.lua:915](../../Layout/UnifiedBorder.lua#L915) | `RegisterEvent` | `"CURSOR_CHANGED"` |
+| [Layout/UnifiedBorder.lua:909](../../Layout/UnifiedBorder.lua#L909) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [Layout/UnifiedBorder.lua:910](../../Layout/UnifiedBorder.lua#L910) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Layout/UnifiedBorder.lua:911](../../Layout/UnifiedBorder.lua#L911) | `RegisterEvent` | `"ACTIONBAR_SLOT_CHANGED"` |
+| [Layout/UnifiedBorder.lua:912](../../Layout/UnifiedBorder.lua#L912) | `RegisterEvent` | `"CURSOR_CHANGED"` |
 | [Mail/CategoryAttach.lua:170](../../Mail/CategoryAttach.lua#L170) | `RegisterEvent` | `"MAIL_SHOW"` |
 | [Mail/CategoryAttach.lua:171](../../Mail/CategoryAttach.lua#L171) | `RegisterEvent` | `"PLAYER_INTERACTION_MANAGER_FRAME_SHOW"` |
 | [Mail/Contacts.lua:278](../../Mail/Contacts.lua#L278) | `RegisterEvent` | `"PLAYER_LOGIN"` |
@@ -592,7 +609,7 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [MicroMenu/FluxTradeSkillMicro.lua:1079](../../MicroMenu/FluxTradeSkillMicro.lua#L1079) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
 | [MicroMenu/FluxTradeSkillMicro.lua:1083](../../MicroMenu/FluxTradeSkillMicro.lua#L1083) | `RegisterEvent` | `"LEARNED_SPELL_IN_SKILL_LINE"` |
 | [MicroMenu/FluxTradeSkillMicro.lua:1084](../../MicroMenu/FluxTradeSkillMicro.lua#L1084) | `RegisterEvent` | `"SPELLS_CHANGED"` |
-| [Minimap/FluxBuffDebuffFrames.lua:96](../../Minimap/FluxBuffDebuffFrames.lua#L96) | `RegisterEvent` | `event` |
+| [Minimap/FluxBuffDebuffFrames.lua:111](../../Minimap/FluxBuffDebuffFrames.lua#L111) | `RegisterEvent` | `event` |
 | [Minimap/FluxMinimap.lua:74](../../Minimap/FluxMinimap.lua#L74) | `RegisterEvent` | `"PLAYER_LOGIN"` |
 | [Minimap/FluxMinimap.lua:75](../../Minimap/FluxMinimap.lua#L75) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [Minimap/FluxMinimap.lua:76](../../Minimap/FluxMinimap.lua#L76) | `RegisterEvent` | `"ADDON_LOADED"` |
@@ -618,23 +635,23 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [Minimap/FluxMinimap.lua:1286](../../Minimap/FluxMinimap.lua#L1286) | `RegisterEvent` | `"EDIT_MODE_LAYOUTS_UPDATED"` |
 | [Minimap/FluxMinimap.lua:1287](../../Minimap/FluxMinimap.lua#L1287) | `RegisterEvent` | `"PVPQUEUE_ANYWHERE_SHOW"` |
 | [Minimap/FluxMinimap.lua:1288](../../Minimap/FluxMinimap.lua#L1288) | `RegisterEvent` | `"PVPQUEUE_ANYWHERE_UPDATE_AVAILABLE"` |
-| [Minimap/FluxMinimap.lua:1992](../../Minimap/FluxMinimap.lua#L1992) | `RegisterEvent` | `"ZONE_CHANGED"` |
-| [Minimap/FluxMinimap.lua:1993](../../Minimap/FluxMinimap.lua#L1993) | `RegisterEvent` | `"ZONE_CHANGED_NEW_AREA"` |
-| [Minimap/FluxMinimap.lua:1994](../../Minimap/FluxMinimap.lua#L1994) | `RegisterEvent` | `"ZONE_CHANGED_INDOORS"` |
-| [Minimap/FluxMinimap.lua:1995](../../Minimap/FluxMinimap.lua#L1995) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Minimap/FluxMinimap.lua:2405](../../Minimap/FluxMinimap.lua#L2405) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Minimap/FluxMinimap.lua:2644](../../Minimap/FluxMinimap.lua#L2644) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Minimap/FluxMinimapButtons.lua:779](../../Minimap/FluxMinimapButtons.lua#L779) | `RegisterEvent` | `"CURSOR_CHANGED"` |
-| [Minimap/FluxMinimapButtons.lua:820](../../Minimap/FluxMinimapButtons.lua#L820) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [Minimap/FluxMinimapButtons.lua:821](../../Minimap/FluxMinimapButtons.lua#L821) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
-| [Minimap/FluxMinimapButtons.lua:822](../../Minimap/FluxMinimapButtons.lua#L822) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Minimap/FluxMinimapButtons.lua:823](../../Minimap/FluxMinimapButtons.lua#L823) | `RegisterEvent` | `"DISPLAY_SIZE_CHANGED"` |
-| [Minimap/FluxMinimapButtons.lua:824](../../Minimap/FluxMinimapButtons.lua#L824) | `RegisterEvent` | `"UI_SCALE_CHANGED"` |
+| [Minimap/FluxMinimap.lua:1989](../../Minimap/FluxMinimap.lua#L1989) | `RegisterEvent` | `"ZONE_CHANGED"` |
+| [Minimap/FluxMinimap.lua:1990](../../Minimap/FluxMinimap.lua#L1990) | `RegisterEvent` | `"ZONE_CHANGED_NEW_AREA"` |
+| [Minimap/FluxMinimap.lua:1991](../../Minimap/FluxMinimap.lua#L1991) | `RegisterEvent` | `"ZONE_CHANGED_INDOORS"` |
+| [Minimap/FluxMinimap.lua:1992](../../Minimap/FluxMinimap.lua#L1992) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Minimap/FluxMinimap.lua:2402](../../Minimap/FluxMinimap.lua#L2402) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Minimap/FluxMinimap.lua:2641](../../Minimap/FluxMinimap.lua#L2641) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Minimap/FluxMinimapButtons.lua:785](../../Minimap/FluxMinimapButtons.lua#L785) | `RegisterEvent` | `"CURSOR_CHANGED"` |
+| [Minimap/FluxMinimapButtons.lua:826](../../Minimap/FluxMinimapButtons.lua#L826) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [Minimap/FluxMinimapButtons.lua:827](../../Minimap/FluxMinimapButtons.lua#L827) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
+| [Minimap/FluxMinimapButtons.lua:828](../../Minimap/FluxMinimapButtons.lua#L828) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Minimap/FluxMinimapButtons.lua:829](../../Minimap/FluxMinimapButtons.lua#L829) | `RegisterEvent` | `"DISPLAY_SIZE_CHANGED"` |
+| [Minimap/FluxMinimapButtons.lua:830](../../Minimap/FluxMinimapButtons.lua#L830) | `RegisterEvent` | `"UI_SCALE_CHANGED"` |
 | [Minimap/FluxObjectiveTrackerScroll.lua:248](../../Minimap/FluxObjectiveTrackerScroll.lua#L248) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
 | [Minimap/FluxObjectiveTrackerScroll.lua:630](../../Minimap/FluxObjectiveTrackerScroll.lua#L630) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [Minimap/FluxObjectiveTrackerScroll.lua:1089](../../Minimap/FluxObjectiveTrackerScroll.lua#L1089) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Minimap/FluxObjectiveTrackerScroll.lua:1307](../../Minimap/FluxObjectiveTrackerScroll.lua#L1307) | `RegisterEvent` | `"QUEST_LOG_UPDATE"` |
-| [Minimap/FluxObjectiveTrackerScroll.lua:1541](../../Minimap/FluxObjectiveTrackerScroll.lua#L1541) | `RegisterEvent` | `"ADDON_LOADED"` |
+| [Minimap/FluxObjectiveTrackerScroll.lua:1299](../../Minimap/FluxObjectiveTrackerScroll.lua#L1299) | `RegisterEvent` | `"QUEST_LOG_UPDATE"` |
+| [Minimap/FluxObjectiveTrackerScroll.lua:1533](../../Minimap/FluxObjectiveTrackerScroll.lua#L1533) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [Minimap/FluxQuestie.lua:9](../../Minimap/FluxQuestie.lua#L9) | `RegisterEvent` | `"PLAYER_LOGIN"` |
 | [Minimap/FluxQuestie.lua:10](../../Minimap/FluxQuestie.lua#L10) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [Minimap/FluxQuestie.lua:11](../../Minimap/FluxQuestie.lua#L11) | `RegisterEvent` | `"ADDON_LOADED"` |
@@ -656,32 +673,33 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [Other/FluxBossFramePosition.lua:132](../../Other/FluxBossFramePosition.lua#L132) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [Other/FluxBossFramePosition.lua:133](../../Other/FluxBossFramePosition.lua#L133) | `RegisterEvent` | `"INSTANCE_ENCOUNTER_ENGAGE_UNIT"` |
 | [Other/FluxBossFramePosition.lua:134](../../Other/FluxBossFramePosition.lua#L134) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Other/FluxChatColumnMicros.lua:608](../../Other/FluxChatColumnMicros.lua#L608) | `RegisterEvent` | `"ADDON_LOADED"` |
-| [Other/FluxChatColumnMicros.lua:609](../../Other/FluxChatColumnMicros.lua#L609) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [Other/FluxChatColumnMicros.lua:610](../../Other/FluxChatColumnMicros.lua#L610) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Other/FluxChatColumnMicros.lua:856](../../Other/FluxChatColumnMicros.lua#L856) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Other/FluxChatColumnMicros.lua:857](../../Other/FluxChatColumnMicros.lua#L857) | `RegisterEvent` | `"BAG_UPDATE"` |
-| [Other/FluxChatColumnMicros.lua:858](../../Other/FluxChatColumnMicros.lua#L858) | `RegisterEvent` | `"BAG_UPDATE_DELAYED"` |
-| [Other/FluxChatColumnMicros.lua:1014](../../Other/FluxChatColumnMicros.lua#L1014) | `RegisterEvent` | `"ADDON_LOADED"` |
-| [Other/FluxChatColumnMicros.lua:1061](../../Other/FluxChatColumnMicros.lua#L1061) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Other/FluxChatColumnMicros.lua:1062](../../Other/FluxChatColumnMicros.lua#L1062) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Other/FluxChatColumnMicros.lua:1187](../../Other/FluxChatColumnMicros.lua#L1187) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Other/FluxChatColumnMicros.lua:1188](../../Other/FluxChatColumnMicros.lua#L1188) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Other/FluxChatColumnMicros.lua:1271](../../Other/FluxChatColumnMicros.lua#L1271) | `RegisterEvent` | `"UPDATE_INVENTORY_DURABILITY"` |
-| [Other/FluxChatColumnMicros.lua:1272](../../Other/FluxChatColumnMicros.lua#L1272) | `RegisterEvent` | `"UPDATE_INVENTORY_ALERTS"` |
-| [Other/FluxChatColumnMicros.lua:1273](../../Other/FluxChatColumnMicros.lua#L1273) | `RegisterEvent` | `"PLAYER_EQUIPMENT_CHANGED"` |
-| [Other/FluxChatColumnMicros.lua:1274](../../Other/FluxChatColumnMicros.lua#L1274) | `RegisterEvent` | `"UNIT_INVENTORY_CHANGED"` |
-| [Other/FluxChatColumnMicros.lua:1275](../../Other/FluxChatColumnMicros.lua#L1275) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Other/FluxChatColumnMicros.lua:1276](../../Other/FluxChatColumnMicros.lua#L1276) | `RegisterEvent` | `"UNIT_PORTRAIT_UPDATE"` |
-| [Other/FluxChatColumnMicros.lua:1277](../../Other/FluxChatColumnMicros.lua#L1277) | `RegisterEvent` | `"PORTRAITS_UPDATED"` |
+| [Other/FluxChatColumnMicros.lua:609](../../Other/FluxChatColumnMicros.lua#L609) | `RegisterEvent` | `"ADDON_LOADED"` |
+| [Other/FluxChatColumnMicros.lua:610](../../Other/FluxChatColumnMicros.lua#L610) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [Other/FluxChatColumnMicros.lua:611](../../Other/FluxChatColumnMicros.lua#L611) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Other/FluxChatColumnMicros.lua:857](../../Other/FluxChatColumnMicros.lua#L857) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Other/FluxChatColumnMicros.lua:858](../../Other/FluxChatColumnMicros.lua#L858) | `RegisterEvent` | `"BAG_UPDATE"` |
+| [Other/FluxChatColumnMicros.lua:859](../../Other/FluxChatColumnMicros.lua#L859) | `RegisterEvent` | `"BAG_UPDATE_DELAYED"` |
+| [Other/FluxChatColumnMicros.lua:1038](../../Other/FluxChatColumnMicros.lua#L1038) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Other/FluxChatColumnMicros.lua:1088](../../Other/FluxChatColumnMicros.lua#L1088) | `RegisterEvent` | `"ADDON_LOADED"` |
+| [Other/FluxChatColumnMicros.lua:1135](../../Other/FluxChatColumnMicros.lua#L1135) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Other/FluxChatColumnMicros.lua:1136](../../Other/FluxChatColumnMicros.lua#L1136) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Other/FluxChatColumnMicros.lua:1261](../../Other/FluxChatColumnMicros.lua#L1261) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Other/FluxChatColumnMicros.lua:1262](../../Other/FluxChatColumnMicros.lua#L1262) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Other/FluxChatColumnMicros.lua:1345](../../Other/FluxChatColumnMicros.lua#L1345) | `RegisterEvent` | `"UPDATE_INVENTORY_DURABILITY"` |
+| [Other/FluxChatColumnMicros.lua:1346](../../Other/FluxChatColumnMicros.lua#L1346) | `RegisterEvent` | `"UPDATE_INVENTORY_ALERTS"` |
+| [Other/FluxChatColumnMicros.lua:1347](../../Other/FluxChatColumnMicros.lua#L1347) | `RegisterEvent` | `"PLAYER_EQUIPMENT_CHANGED"` |
+| [Other/FluxChatColumnMicros.lua:1348](../../Other/FluxChatColumnMicros.lua#L1348) | `RegisterEvent` | `"UNIT_INVENTORY_CHANGED"` |
+| [Other/FluxChatColumnMicros.lua:1349](../../Other/FluxChatColumnMicros.lua#L1349) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Other/FluxChatColumnMicros.lua:1350](../../Other/FluxChatColumnMicros.lua#L1350) | `RegisterEvent` | `"UNIT_PORTRAIT_UPDATE"` |
+| [Other/FluxChatColumnMicros.lua:1351](../../Other/FluxChatColumnMicros.lua#L1351) | `RegisterEvent` | `"PORTRAITS_UPDATED"` |
 | [Other/FluxChatCopyPaste.lua:611](../../Other/FluxChatCopyPaste.lua#L611) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Other/FluxChatCopyPaste.lua:972](../../Other/FluxChatCopyPaste.lua#L972) | `RegisterEvent` | `"GUILD_ROSTER_UPDATE"` |
-| [Other/FluxChatCopyPaste.lua:973](../../Other/FluxChatCopyPaste.lua#L973) | `RegisterEvent` | `"PLAYER_GUILD_UPDATE"` |
-| [Other/FluxChatCopyPaste.lua:974](../../Other/FluxChatCopyPaste.lua#L974) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Other/FluxChatCopyPaste.lua:1116](../../Other/FluxChatCopyPaste.lua#L1116) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [Other/FluxChatCopyPaste.lua:1117](../../Other/FluxChatCopyPaste.lua#L1117) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [Other/FluxChatCopyPaste.lua:1118](../../Other/FluxChatCopyPaste.lua#L1118) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [Other/FluxChatCopyPaste.lua:1286](../../Other/FluxChatCopyPaste.lua#L1286) | `RegisterEvent` | `"ADDON_LOADED"` |
+| [Other/FluxChatCopyPaste.lua:990](../../Other/FluxChatCopyPaste.lua#L990) | `RegisterEvent` | `"GUILD_ROSTER_UPDATE"` |
+| [Other/FluxChatCopyPaste.lua:991](../../Other/FluxChatCopyPaste.lua#L991) | `RegisterEvent` | `"PLAYER_GUILD_UPDATE"` |
+| [Other/FluxChatCopyPaste.lua:992](../../Other/FluxChatCopyPaste.lua#L992) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Other/FluxChatCopyPaste.lua:1134](../../Other/FluxChatCopyPaste.lua#L1134) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [Other/FluxChatCopyPaste.lua:1135](../../Other/FluxChatCopyPaste.lua#L1135) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [Other/FluxChatCopyPaste.lua:1136](../../Other/FluxChatCopyPaste.lua#L1136) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [Other/FluxChatCopyPaste.lua:1304](../../Other/FluxChatCopyPaste.lua#L1304) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [Other/FluxChatFrame.lua:1457](../../Other/FluxChatFrame.lua#L1457) | `RegisterEvent` | `"PLAYER_LOGIN"` |
 | [Other/FluxChatFrame.lua:1458](../../Other/FluxChatFrame.lua#L1458) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [Other/FluxChatFrame.lua:1459](../../Other/FluxChatFrame.lua#L1459) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
@@ -718,10 +736,10 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [Other/FluxVehicleExitButton.lua:160](../../Other/FluxVehicleExitButton.lua#L160) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [Other/FluxVehicleExitButton.lua:161](../../Other/FluxVehicleExitButton.lua#L161) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
 | [RaidFrame/FluxRaidFrame_BigDebuffs.lua:152](../../RaidFrame/FluxRaidFrame_BigDebuffs.lua#L152) | `RegisterEvent` | `"ADDON_LOADED"` |
-| [RaidFrame/FluxRaidHoTs.lua:194](../../RaidFrame/FluxRaidHoTs.lua#L194) | `RegisterEvent` | `"UNIT_AURA"` |
-| [RaidFrame/FluxRaidHoTs.lua:314](../../RaidFrame/FluxRaidHoTs.lua#L314) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_SENT", "player"` |
-| [RaidFrame/FluxRaidHoTs.lua:315](../../RaidFrame/FluxRaidHoTs.lua#L315) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_SUCCEEDED", "player"` |
-| [RaidFrame/FluxRaidHoTs.lua:319](../../RaidFrame/FluxRaidHoTs.lua#L319) | `RegisterEvent` | `event` |
+| [RaidFrame/FluxRaidHoTs.lua:201](../../RaidFrame/FluxRaidHoTs.lua#L201) | `RegisterEvent` | `"UNIT_AURA"` |
+| [RaidFrame/FluxRaidHoTs.lua:321](../../RaidFrame/FluxRaidHoTs.lua#L321) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_SENT", "player"` |
+| [RaidFrame/FluxRaidHoTs.lua:322](../../RaidFrame/FluxRaidHoTs.lua#L322) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_SUCCEEDED", "player"` |
+| [RaidFrame/FluxRaidHoTs.lua:326](../../RaidFrame/FluxRaidHoTs.lua#L326) | `RegisterEvent` | `event` |
 | [RaidFrame/FluxRaidPreview.lua:1026](../../RaidFrame/FluxRaidPreview.lua#L1026) | `RegisterEvent` | `"CVAR_UPDATE"` |
 | [RaidFrame/FluxRaidPreview.lua:1047](../../RaidFrame/FluxRaidPreview.lua#L1047) | `RegisterEvent` | `"PLAYER_LOGIN"` |
 | [RaidFrame/FluxRaidPreview.lua:1048](../../RaidFrame/FluxRaidPreview.lua#L1048) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
@@ -811,47 +829,49 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [StatusBars/FluxGoldLedger.lua:1344](../../StatusBars/FluxGoldLedger.lua#L1344) | `RegisterEvent` | `"PLAYER_LOGOUT"` |
 | [StatusBars/FluxGoldLedger.lua:1345](../../StatusBars/FluxGoldLedger.lua#L1345) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [StatusBars/FluxGoldLedger.lua:1415](../../StatusBars/FluxGoldLedger.lua#L1415) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [StatusBars/FluxInfoFrame.lua:4931](../../StatusBars/FluxInfoFrame.lua#L4931) | `RegisterEvent` | `"ZONE_CHANGED"` |
-| [StatusBars/FluxInfoFrame.lua:4932](../../StatusBars/FluxInfoFrame.lua#L4932) | `RegisterEvent` | `"ZONE_CHANGED_NEW_AREA"` |
-| [StatusBars/FluxInfoFrame.lua:4933](../../StatusBars/FluxInfoFrame.lua#L4933) | `RegisterEvent` | `"PLAYER_UPDATE_RESTING"` |
-| [StatusBars/FluxInfoFrame.lua:4934](../../StatusBars/FluxInfoFrame.lua#L4934) | `RegisterEvent` | `"PLAYER_EQUIPMENT_CHANGED"` |
-| [StatusBars/FluxInfoFrame.lua:4935](../../StatusBars/FluxInfoFrame.lua#L4935) | `RegisterEvent` | `"UPDATE_INVENTORY_ALERTS"` |
-| [StatusBars/FluxInfoFrame.lua:4936](../../StatusBars/FluxInfoFrame.lua#L4936) | `RegisterUnitEvent` | `"UNIT_AURA", "player"` |
-| [StatusBars/FluxInfoFrame.lua:4937](../../StatusBars/FluxInfoFrame.lua#L4937) | `RegisterEvent` | `"COMBAT_RATING_UPDATE"` |
-| [StatusBars/FluxInfoFrame.lua:4938](../../StatusBars/FluxInfoFrame.lua#L4938) | `RegisterEvent` | `"MASTERY_UPDATE"` |
-| [StatusBars/FluxInfoFrame.lua:4939](../../StatusBars/FluxInfoFrame.lua#L4939) | `RegisterEvent` | `"SPELL_POWER_CHANGED"` |
-| [StatusBars/FluxInfoFrame.lua:4940](../../StatusBars/FluxInfoFrame.lua#L4940) | `RegisterUnitEvent` | `"UNIT_STATS", "player"` |
-| [StatusBars/FluxInfoFrame.lua:4941](../../StatusBars/FluxInfoFrame.lua#L4941) | `RegisterEvent` | `"PLAYER_DAMAGE_DONE_MODS"` |
-| [StatusBars/FluxInfoFrame.lua:4943](../../StatusBars/FluxInfoFrame.lua#L4943) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
-| [StatusBars/FluxInfoFrame.lua:4944](../../StatusBars/FluxInfoFrame.lua#L4944) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [StatusBars/FluxInfoFrame.lua:4945](../../StatusBars/FluxInfoFrame.lua#L4945) | `RegisterUnitEvent` | `"UNIT_SPELL_HASTE", "player"` |
-| [StatusBars/FluxInfoFrame.lua:5202](../../StatusBars/FluxInfoFrame.lua#L5202) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [StatusBars/FluxInfoFrame.lua:5203](../../StatusBars/FluxInfoFrame.lua#L5203) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [StatusBars/FluxInfoFrame.lua:4992](../../StatusBars/FluxInfoFrame.lua#L4992) | `RegisterEvent` | `"ZONE_CHANGED"` |
+| [StatusBars/FluxInfoFrame.lua:4993](../../StatusBars/FluxInfoFrame.lua#L4993) | `RegisterEvent` | `"ZONE_CHANGED_NEW_AREA"` |
+| [StatusBars/FluxInfoFrame.lua:4994](../../StatusBars/FluxInfoFrame.lua#L4994) | `RegisterEvent` | `"PLAYER_UPDATE_RESTING"` |
+| [StatusBars/FluxInfoFrame.lua:4995](../../StatusBars/FluxInfoFrame.lua#L4995) | `RegisterEvent` | `"PLAYER_EQUIPMENT_CHANGED"` |
+| [StatusBars/FluxInfoFrame.lua:4996](../../StatusBars/FluxInfoFrame.lua#L4996) | `RegisterEvent` | `"UPDATE_INVENTORY_ALERTS"` |
+| [StatusBars/FluxInfoFrame.lua:4997](../../StatusBars/FluxInfoFrame.lua#L4997) | `RegisterUnitEvent` | `"UNIT_AURA", "player"` |
+| [StatusBars/FluxInfoFrame.lua:4998](../../StatusBars/FluxInfoFrame.lua#L4998) | `RegisterEvent` | `"COMBAT_RATING_UPDATE"` |
+| [StatusBars/FluxInfoFrame.lua:4999](../../StatusBars/FluxInfoFrame.lua#L4999) | `RegisterEvent` | `"MASTERY_UPDATE"` |
+| [StatusBars/FluxInfoFrame.lua:5000](../../StatusBars/FluxInfoFrame.lua#L5000) | `RegisterEvent` | `"SPELL_POWER_CHANGED"` |
+| [StatusBars/FluxInfoFrame.lua:5001](../../StatusBars/FluxInfoFrame.lua#L5001) | `RegisterUnitEvent` | `"UNIT_STATS", "player"` |
+| [StatusBars/FluxInfoFrame.lua:5002](../../StatusBars/FluxInfoFrame.lua#L5002) | `RegisterEvent` | `"PLAYER_DAMAGE_DONE_MODS"` |
+| [StatusBars/FluxInfoFrame.lua:5004](../../StatusBars/FluxInfoFrame.lua#L5004) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
+| [StatusBars/FluxInfoFrame.lua:5005](../../StatusBars/FluxInfoFrame.lua#L5005) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [StatusBars/FluxInfoFrame.lua:5006](../../StatusBars/FluxInfoFrame.lua#L5006) | `RegisterUnitEvent` | `"UNIT_SPELL_HASTE", "player"` |
+| [StatusBars/FluxInfoFrame.lua:5261](../../StatusBars/FluxInfoFrame.lua#L5261) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [StatusBars/FluxInfoFrame.lua:5262](../../StatusBars/FluxInfoFrame.lua#L5262) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [StatusBars/FluxInfoFrame.lua:6522](../../StatusBars/FluxInfoFrame.lua#L6522) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
+| [StatusBars/FluxInfoFrame.lua:6523](../../StatusBars/FluxInfoFrame.lua#L6523) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
 | [StatusBars/FluxItemCurrencyTracking.lua:906](../../StatusBars/FluxItemCurrencyTracking.lua#L906) | `RegisterEvent` | `"GET_ITEM_INFO_RECEIVED"` |
 | [StatusBars/FluxItemCurrencyTracking.lua:909](../../StatusBars/FluxItemCurrencyTracking.lua#L909) | `RegisterEvent` | `"ITEM_DATA_LOAD_RESULT"` |
 | [StatusBars/FluxItemCurrencyTracking.lua:912](../../StatusBars/FluxItemCurrencyTracking.lua#L912) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [StatusBars/FluxItemCurrencyTracking.lua:956](../../StatusBars/FluxItemCurrencyTracking.lua#L956) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [StatusBars/FluxPVPObjectiveMover.lua:329](../../StatusBars/FluxPVPObjectiveMover.lua#L329) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [StatusBars/FluxPVPObjectiveMover.lua:330](../../StatusBars/FluxPVPObjectiveMover.lua#L330) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [StatusBars/FluxPVPObjectiveMover.lua:331](../../StatusBars/FluxPVPObjectiveMover.lua#L331) | `RegisterEvent` | `"UPDATE_UI_WIDGET"` |
-| [StatusBars/FluxPVPObjectiveMover.lua:336](../../StatusBars/FluxPVPObjectiveMover.lua#L336) | `RegisterEvent` | `"UPDATE_UI_WIDGET"` |
+| [StatusBars/FluxPVPObjectiveMover.lua:388](../../StatusBars/FluxPVPObjectiveMover.lua#L388) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [StatusBars/FluxPVPObjectiveMover.lua:389](../../StatusBars/FluxPVPObjectiveMover.lua#L389) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [StatusBars/FluxPVPObjectiveMover.lua:390](../../StatusBars/FluxPVPObjectiveMover.lua#L390) | `RegisterEvent` | `"UPDATE_UI_WIDGET"` |
+| [StatusBars/FluxPVPObjectiveMover.lua:395](../../StatusBars/FluxPVPObjectiveMover.lua#L395) | `RegisterEvent` | `"UPDATE_UI_WIDGET"` |
 | [StatusBars/FluxPVPTracking.lua:370](../../StatusBars/FluxPVPTracking.lua#L370) | `RegisterEvent` | `"PLAYER_LOGIN"` |
 | [StatusBars/FluxPVPTracking.lua:371](../../StatusBars/FluxPVPTracking.lua#L371) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [StatusBars/FluxPVPTracking.lua:372](../../StatusBars/FluxPVPTracking.lua#L372) | `RegisterEvent` | `"ADDON_LOADED"` |
-| [StatusBars/FluxStatusBar.lua:2571](../../StatusBars/FluxStatusBar.lua#L2571) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [StatusBars/FluxStatusBar.lua:2935](../../StatusBars/FluxStatusBar.lua#L2935) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [StatusBars/FluxStatusBar.lua:2936](../../StatusBars/FluxStatusBar.lua#L2936) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [StatusBars/FluxStatusBar.lua:2937](../../StatusBars/FluxStatusBar.lua#L2937) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [StatusBars/FluxStatusBar.lua:2938](../../StatusBars/FluxStatusBar.lua#L2938) | `RegisterEvent` | `"ADDON_LOADED"` |
-| [StatusBars/FluxStatusBar.lua:2939](../../StatusBars/FluxStatusBar.lua#L2939) | `RegisterEvent` | `"PLAYER_XP_UPDATE"` |
-| [StatusBars/FluxStatusBar.lua:2940](../../StatusBars/FluxStatusBar.lua#L2940) | `RegisterEvent` | `"PLAYER_LEVEL_UP"` |
-| [StatusBars/FluxStatusBar.lua:2941](../../StatusBars/FluxStatusBar.lua#L2941) | `RegisterEvent` | `"UPDATE_EXHAUSTION"` |
-| [StatusBars/FluxStatusBar.lua:2942](../../StatusBars/FluxStatusBar.lua#L2942) | `RegisterEvent` | `"PLAYER_UPDATE_RESTING"` |
-| [StatusBars/FluxStatusBar.lua:2943](../../StatusBars/FluxStatusBar.lua#L2943) | `RegisterEvent` | `"UPDATE_FACTION"` |
-| [StatusBars/FluxStatusBar.lua:2944](../../StatusBars/FluxStatusBar.lua#L2944) | `RegisterEvent` | `"QUEST_LOG_UPDATE"` |
-| [StatusBars/FluxStatusBar.lua:2945](../../StatusBars/FluxStatusBar.lua#L2945) | `RegisterEvent` | `"PLAYER_MONEY"` |
-| [StatusBars/FluxStatusBar.lua:2946](../../StatusBars/FluxStatusBar.lua#L2946) | `RegisterEvent` | `"CURRENCY_DISPLAY_UPDATE"` |
-| [StatusBars/FluxStatusBar.lua:2947](../../StatusBars/FluxStatusBar.lua#L2947) | `RegisterEvent` | `"UPDATE_INVENTORY_ALERTS"` |
+| [StatusBars/FluxStatusBar.lua:2565](../../StatusBars/FluxStatusBar.lua#L2565) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [StatusBars/FluxStatusBar.lua:2926](../../StatusBars/FluxStatusBar.lua#L2926) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [StatusBars/FluxStatusBar.lua:2927](../../StatusBars/FluxStatusBar.lua#L2927) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [StatusBars/FluxStatusBar.lua:2928](../../StatusBars/FluxStatusBar.lua#L2928) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [StatusBars/FluxStatusBar.lua:2929](../../StatusBars/FluxStatusBar.lua#L2929) | `RegisterEvent` | `"ADDON_LOADED"` |
+| [StatusBars/FluxStatusBar.lua:2930](../../StatusBars/FluxStatusBar.lua#L2930) | `RegisterEvent` | `"PLAYER_XP_UPDATE"` |
+| [StatusBars/FluxStatusBar.lua:2931](../../StatusBars/FluxStatusBar.lua#L2931) | `RegisterEvent` | `"PLAYER_LEVEL_UP"` |
+| [StatusBars/FluxStatusBar.lua:2932](../../StatusBars/FluxStatusBar.lua#L2932) | `RegisterEvent` | `"UPDATE_EXHAUSTION"` |
+| [StatusBars/FluxStatusBar.lua:2933](../../StatusBars/FluxStatusBar.lua#L2933) | `RegisterEvent` | `"PLAYER_UPDATE_RESTING"` |
+| [StatusBars/FluxStatusBar.lua:2934](../../StatusBars/FluxStatusBar.lua#L2934) | `RegisterEvent` | `"UPDATE_FACTION"` |
+| [StatusBars/FluxStatusBar.lua:2935](../../StatusBars/FluxStatusBar.lua#L2935) | `RegisterEvent` | `"QUEST_LOG_UPDATE"` |
+| [StatusBars/FluxStatusBar.lua:2936](../../StatusBars/FluxStatusBar.lua#L2936) | `RegisterEvent` | `"PLAYER_MONEY"` |
+| [StatusBars/FluxStatusBar.lua:2937](../../StatusBars/FluxStatusBar.lua#L2937) | `RegisterEvent` | `"CURRENCY_DISPLAY_UPDATE"` |
+| [StatusBars/FluxStatusBar.lua:2938](../../StatusBars/FluxStatusBar.lua#L2938) | `RegisterEvent` | `"UPDATE_INVENTORY_ALERTS"` |
 | [UnitFrames/FluxCastBar.lua:3054](../../UnitFrames/FluxCastBar.lua#L3054) | `RegisterUnitEvent` | `event, unit` |
 | [UnitFrames/FluxCastBar.lua:3087](../../UnitFrames/FluxCastBar.lua#L3087) | `RegisterEvent` | `"UNIT_SPELLCAST_SENT"` |
 | [UnitFrames/FluxCastBar.lua:3831](../../UnitFrames/FluxCastBar.lua#L3831) | `RegisterEvent` | `"PLAYER_LOGIN"` |
@@ -862,11 +882,11 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [UnitFrames/FluxClassPower.lua:714](../../UnitFrames/FluxClassPower.lua#L714) | `RegisterEvent` | `"PLAYER_SPECIALIZATION_CHANGED"` |
 | [UnitFrames/FluxClassPower.lua:715](../../UnitFrames/FluxClassPower.lua#L715) | `RegisterEvent` | `"PLAYER_TALENT_UPDATE"` |
 | [UnitFrames/FluxClassPower.lua:716](../../UnitFrames/FluxClassPower.lua#L716) | `RegisterEvent` | `"UNIT_DISPLAYPOWER"` |
-| [UnitFrames/FluxClassPower.lua:717](../../UnitFrames/FluxClassPower.lua#L717) | `RegisterEvent` | `"UNIT_POWER_UPDATE"` |
-| [UnitFrames/FluxClassPower.lua:718](../../UnitFrames/FluxClassPower.lua#L718) | `RegisterEvent` | `"UPDATE_SHAPESHIFT_FORM"` |
-| [UnitFrames/FluxClassPower.lua:719](../../UnitFrames/FluxClassPower.lua#L719) | `RegisterEvent` | `"PLAYER_TARGET_CHANGED"` |
-| [UnitFrames/FluxClassPower.lua:720](../../UnitFrames/FluxClassPower.lua#L720) | `RegisterEvent` | `"PLAYER_TOTEM_UPDATE"` |
-| [UnitFrames/FluxClassPower.lua:721](../../UnitFrames/FluxClassPower.lua#L721) | `RegisterEvent` | `"RUNE_POWER_UPDATE"` |
+| [UnitFrames/FluxClassPower.lua:722](../../UnitFrames/FluxClassPower.lua#L722) | `RegisterEvent` | `"UNIT_POWER_UPDATE"` |
+| [UnitFrames/FluxClassPower.lua:724](../../UnitFrames/FluxClassPower.lua#L724) | `RegisterEvent` | `"UPDATE_SHAPESHIFT_FORM"` |
+| [UnitFrames/FluxClassPower.lua:725](../../UnitFrames/FluxClassPower.lua#L725) | `RegisterEvent` | `"PLAYER_TARGET_CHANGED"` |
+| [UnitFrames/FluxClassPower.lua:726](../../UnitFrames/FluxClassPower.lua#L726) | `RegisterEvent` | `"PLAYER_TOTEM_UPDATE"` |
+| [UnitFrames/FluxClassPower.lua:727](../../UnitFrames/FluxClassPower.lua#L727) | `RegisterEvent` | `"RUNE_POWER_UPDATE"` |
 | [UnitFrames/FluxFlightPath.lua:531](../../UnitFrames/FluxFlightPath.lua#L531) | `RegisterEvent` | `"ADDON_LOADED"` |
 | [UnitFrames/FluxFlightPath.lua:532](../../UnitFrames/FluxFlightPath.lua#L532) | `RegisterEvent` | `"TAXIMAP_OPENED"` |
 | [UnitFrames/FluxFlightPath.lua:533](../../UnitFrames/FluxFlightPath.lua#L533) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
@@ -890,47 +910,47 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [UnitFrames/FluxLegacyComboPoints.lua:178](../../UnitFrames/FluxLegacyComboPoints.lua#L178) | `RegisterEvent` | `"UNIT_POWER_FREQUENT"` |
 | [UnitFrames/FluxLegacyComboPoints.lua:179](../../UnitFrames/FluxLegacyComboPoints.lua#L179) | `RegisterEvent` | `"UNIT_POWER_UPDATE"` |
 | [UnitFrames/FluxLegacyComboPoints.lua:180](../../UnitFrames/FluxLegacyComboPoints.lua#L180) | `RegisterEvent` | `"UNIT_MAXPOWER"` |
-| [UnitFrames/FluxMP5Overlay.lua:369](../../UnitFrames/FluxMP5Overlay.lua#L369) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_SUCCEEDED", "player"` |
-| [UnitFrames/FluxMP5Overlay.lua:370](../../UnitFrames/FluxMP5Overlay.lua#L370) | `RegisterUnitEvent` | `"UNIT_POWER_UPDATE", "player"` |
-| [UnitFrames/FluxMP5Overlay.lua:371](../../UnitFrames/FluxMP5Overlay.lua#L371) | `RegisterUnitEvent` | `"UNIT_POWER_FREQUENT", "player"` |
-| [UnitFrames/FluxMP5Overlay.lua:372](../../UnitFrames/FluxMP5Overlay.lua#L372) | `RegisterUnitEvent` | `"UNIT_DISPLAYPOWER", "player"` |
-| [UnitFrames/FluxMP5Overlay.lua:373](../../UnitFrames/FluxMP5Overlay.lua#L373) | `RegisterUnitEvent` | `"UNIT_MAXPOWER", "player"` |
-| [UnitFrames/FluxMP5Overlay.lua:374](../../UnitFrames/FluxMP5Overlay.lua#L374) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [UnitFrames/FluxMP5Overlay.lua:375](../../UnitFrames/FluxMP5Overlay.lua#L375) | `RegisterEvent` | `"PLAYER_ALIVE"` |
-| [UnitFrames/FluxMP5Overlay.lua:376](../../UnitFrames/FluxMP5Overlay.lua#L376) | `RegisterEvent` | `"PLAYER_UNGHOST"` |
+| [UnitFrames/FluxMP5Overlay.lua:362](../../UnitFrames/FluxMP5Overlay.lua#L362) | `RegisterUnitEvent` | `"UNIT_SPELLCAST_SUCCEEDED", "player"` |
+| [UnitFrames/FluxMP5Overlay.lua:363](../../UnitFrames/FluxMP5Overlay.lua#L363) | `RegisterUnitEvent` | `"UNIT_POWER_UPDATE", "player"` |
+| [UnitFrames/FluxMP5Overlay.lua:364](../../UnitFrames/FluxMP5Overlay.lua#L364) | `RegisterUnitEvent` | `"UNIT_POWER_FREQUENT", "player"` |
+| [UnitFrames/FluxMP5Overlay.lua:365](../../UnitFrames/FluxMP5Overlay.lua#L365) | `RegisterUnitEvent` | `"UNIT_DISPLAYPOWER", "player"` |
+| [UnitFrames/FluxMP5Overlay.lua:366](../../UnitFrames/FluxMP5Overlay.lua#L366) | `RegisterUnitEvent` | `"UNIT_MAXPOWER", "player"` |
+| [UnitFrames/FluxMP5Overlay.lua:367](../../UnitFrames/FluxMP5Overlay.lua#L367) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [UnitFrames/FluxMP5Overlay.lua:368](../../UnitFrames/FluxMP5Overlay.lua#L368) | `RegisterEvent` | `"PLAYER_ALIVE"` |
+| [UnitFrames/FluxMP5Overlay.lua:369](../../UnitFrames/FluxMP5Overlay.lua#L369) | `RegisterEvent` | `"PLAYER_UNGHOST"` |
 | [UnitFrames/FluxPowerCostOverlay.lua:893](../../UnitFrames/FluxPowerCostOverlay.lua#L893) | `RegisterUnitEvent` | `event, unit` |
-| [UnitFrames/FluxPowerCostOverlay.lua:1057](../../UnitFrames/FluxPowerCostOverlay.lua#L1057) | `RegisterEvent` | `"PLAYER_TARGET_CHANGED"` |
-| [UnitFrames/FluxPowerCostOverlay.lua:1060](../../UnitFrames/FluxPowerCostOverlay.lua#L1060) | `RegisterEvent` | `"PLAYER_FOCUS_CHANGED"` |
-| [UnitFrames/FluxSwingTimer.lua:1952](../../UnitFrames/FluxSwingTimer.lua#L1952) | `RegisterEvent` | `"COMBAT_LOG_EVENT_UNFILTERED"` |
-| [UnitFrames/FluxSwingTimer.lua:2268](../../UnitFrames/FluxSwingTimer.lua#L2268) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [UnitFrames/FluxSwingTimer.lua:2269](../../UnitFrames/FluxSwingTimer.lua#L2269) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
-| [UnitFrames/FluxSwingTimer.lua:2271](../../UnitFrames/FluxSwingTimer.lua#L2271) | `RegisterEvent` | `"PLAYER_ENTER_COMBAT"` |
-| [UnitFrames/FluxSwingTimer.lua:2274](../../UnitFrames/FluxSwingTimer.lua#L2274) | `RegisterEvent` | `"PLAYER_LEAVE_COMBAT"` |
-| [UnitFrames/FluxSwingTimer.lua:2276](../../UnitFrames/FluxSwingTimer.lua#L2276) | `RegisterEvent` | `"UNIT_INVENTORY_CHANGED"` |
-| [UnitFrames/FluxSwingTimer.lua:2277](../../UnitFrames/FluxSwingTimer.lua#L2277) | `RegisterEvent` | `"GET_ITEM_INFO_RECEIVED"` |
-| [UnitFrames/FluxSwingTimer.lua:2278](../../UnitFrames/FluxSwingTimer.lua#L2278) | `RegisterEvent` | `"START_AUTOREPEAT_SPELL"` |
-| [UnitFrames/FluxSwingTimer.lua:2279](../../UnitFrames/FluxSwingTimer.lua#L2279) | `RegisterEvent` | `"STOP_AUTOREPEAT_SPELL"` |
-| [UnitFrames/FluxSwingTimer.lua:2280](../../UnitFrames/FluxSwingTimer.lua#L2280) | `RegisterEvent` | `"UNIT_SPELLCAST_SUCCEEDED"` |
-| [UnitFrames/FluxSwingTimer.lua:2281](../../UnitFrames/FluxSwingTimer.lua#L2281) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [UnitFrames/FluxSwingTimer.lua:2283](../../UnitFrames/FluxSwingTimer.lua#L2283) | `RegisterUnitEvent` | `"UNIT_ATTACK_SPEED", "player"` |
-| [UnitFrames/FluxSwingTimer.lua:2286](../../UnitFrames/FluxSwingTimer.lua#L2286) | `RegisterUnitEvent` | `"UNIT_COMBAT", "target"` |
-| [UnitFrames/FluxSwingTimer.lua:2290](../../UnitFrames/FluxSwingTimer.lua#L2290) | `RegisterEvent` | `"PLAYER_SWING"` |
-| [UnitFrames/FluxSwingTimer.lua:2293](../../UnitFrames/FluxSwingTimer.lua#L2293) | `RegisterEvent` | `"PLAYER_SWING_RANGE_UPDATE"` |
-| [UnitFrames/FluxSwingTimer.lua:2296](../../UnitFrames/FluxSwingTimer.lua#L2296) | `RegisterEvent` | `"PLAYER_TARGET_CHANGED"` |
-| [UnitFrames/FluxSwingTimer.lua:2299](../../UnitFrames/FluxSwingTimer.lua#L2299) | `RegisterEvent` | `"WEAPON_SLOT_CHANGED"` |
-| [UnitFrames/FluxSwingTimer.lua:2302](../../UnitFrames/FluxSwingTimer.lua#L2302) | `RegisterEvent` | `"ADDON_LOADED"` |
-| [UnitFrames/FluxSwingTimer.lua:2318](../../UnitFrames/FluxSwingTimer.lua#L2318) | `RegisterEvent` | `"ADDON_RESTRICTION_STATE_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_Auras.lua:2509](../../UnitFrames/FluxUnitFrames_Auras.lua#L2509) | `RegisterUnitEvent` | `"UNIT_AURA", frame.unit` |
-| [UnitFrames/FluxUnitFrames_Auras.lua:2510](../../UnitFrames/FluxUnitFrames_Auras.lua#L2510) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [UnitFrames/FluxUnitFrames_Auras.lua:2511](../../UnitFrames/FluxUnitFrames_Auras.lua#L2511) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [UnitFrames/FluxUnitFrames_Auras.lua:2512](../../UnitFrames/FluxUnitFrames_Auras.lua#L2512) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
-| [UnitFrames/FluxUnitFrames_Auras.lua:2514](../../UnitFrames/FluxUnitFrames_Auras.lua#L2514) | `RegisterEvent` | `"PLAYER_TARGET_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_Auras.lua:2516](../../UnitFrames/FluxUnitFrames_Auras.lua#L2516) | `RegisterEvent` | `"PLAYER_FOCUS_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_Auras.lua:2561](../../UnitFrames/FluxUnitFrames_Auras.lua#L2561) | `RegisterEvent` | `"PLAYER_LOGOUT"` |
-| [UnitFrames/FluxUnitFrames_Auras.lua:2618](../../UnitFrames/FluxUnitFrames_Auras.lua#L2618) | `RegisterEvent` | `"PLAYER_LOGIN"` |
-| [UnitFrames/FluxUnitFrames_Auras.lua:2619](../../UnitFrames/FluxUnitFrames_Auras.lua#L2619) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [UnitFrames/FluxUnitFrames_Auras.lua:2620](../../UnitFrames/FluxUnitFrames_Auras.lua#L2620) | `RegisterEvent` | `"UI_SCALE_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_Auras.lua:2621](../../UnitFrames/FluxUnitFrames_Auras.lua#L2621) | `RegisterEvent` | `"DISPLAY_SIZE_CHANGED"` |
+| [UnitFrames/FluxPowerCostOverlay.lua:1058](../../UnitFrames/FluxPowerCostOverlay.lua#L1058) | `RegisterEvent` | `"PLAYER_TARGET_CHANGED"` |
+| [UnitFrames/FluxPowerCostOverlay.lua:1061](../../UnitFrames/FluxPowerCostOverlay.lua#L1061) | `RegisterEvent` | `"PLAYER_FOCUS_CHANGED"` |
+| [UnitFrames/FluxSwingTimer.lua:1959](../../UnitFrames/FluxSwingTimer.lua#L1959) | `RegisterEvent` | `"COMBAT_LOG_EVENT_UNFILTERED"` |
+| [UnitFrames/FluxSwingTimer.lua:2275](../../UnitFrames/FluxSwingTimer.lua#L2275) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [UnitFrames/FluxSwingTimer.lua:2276](../../UnitFrames/FluxSwingTimer.lua#L2276) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
+| [UnitFrames/FluxSwingTimer.lua:2278](../../UnitFrames/FluxSwingTimer.lua#L2278) | `RegisterEvent` | `"PLAYER_ENTER_COMBAT"` |
+| [UnitFrames/FluxSwingTimer.lua:2281](../../UnitFrames/FluxSwingTimer.lua#L2281) | `RegisterEvent` | `"PLAYER_LEAVE_COMBAT"` |
+| [UnitFrames/FluxSwingTimer.lua:2283](../../UnitFrames/FluxSwingTimer.lua#L2283) | `RegisterEvent` | `"UNIT_INVENTORY_CHANGED"` |
+| [UnitFrames/FluxSwingTimer.lua:2284](../../UnitFrames/FluxSwingTimer.lua#L2284) | `RegisterEvent` | `"GET_ITEM_INFO_RECEIVED"` |
+| [UnitFrames/FluxSwingTimer.lua:2285](../../UnitFrames/FluxSwingTimer.lua#L2285) | `RegisterEvent` | `"START_AUTOREPEAT_SPELL"` |
+| [UnitFrames/FluxSwingTimer.lua:2286](../../UnitFrames/FluxSwingTimer.lua#L2286) | `RegisterEvent` | `"STOP_AUTOREPEAT_SPELL"` |
+| [UnitFrames/FluxSwingTimer.lua:2287](../../UnitFrames/FluxSwingTimer.lua#L2287) | `RegisterEvent` | `"UNIT_SPELLCAST_SUCCEEDED"` |
+| [UnitFrames/FluxSwingTimer.lua:2288](../../UnitFrames/FluxSwingTimer.lua#L2288) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [UnitFrames/FluxSwingTimer.lua:2290](../../UnitFrames/FluxSwingTimer.lua#L2290) | `RegisterUnitEvent` | `"UNIT_ATTACK_SPEED", "player"` |
+| [UnitFrames/FluxSwingTimer.lua:2293](../../UnitFrames/FluxSwingTimer.lua#L2293) | `RegisterUnitEvent` | `"UNIT_COMBAT", "target"` |
+| [UnitFrames/FluxSwingTimer.lua:2297](../../UnitFrames/FluxSwingTimer.lua#L2297) | `RegisterEvent` | `"PLAYER_SWING"` |
+| [UnitFrames/FluxSwingTimer.lua:2300](../../UnitFrames/FluxSwingTimer.lua#L2300) | `RegisterEvent` | `"PLAYER_SWING_RANGE_UPDATE"` |
+| [UnitFrames/FluxSwingTimer.lua:2303](../../UnitFrames/FluxSwingTimer.lua#L2303) | `RegisterEvent` | `"PLAYER_TARGET_CHANGED"` |
+| [UnitFrames/FluxSwingTimer.lua:2306](../../UnitFrames/FluxSwingTimer.lua#L2306) | `RegisterEvent` | `"WEAPON_SLOT_CHANGED"` |
+| [UnitFrames/FluxSwingTimer.lua:2309](../../UnitFrames/FluxSwingTimer.lua#L2309) | `RegisterEvent` | `"ADDON_LOADED"` |
+| [UnitFrames/FluxSwingTimer.lua:2325](../../UnitFrames/FluxSwingTimer.lua#L2325) | `RegisterEvent` | `"ADDON_RESTRICTION_STATE_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_Auras.lua:2550](../../UnitFrames/FluxUnitFrames_Auras.lua#L2550) | `RegisterUnitEvent` | `"UNIT_AURA", frame.unit` |
+| [UnitFrames/FluxUnitFrames_Auras.lua:2551](../../UnitFrames/FluxUnitFrames_Auras.lua#L2551) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [UnitFrames/FluxUnitFrames_Auras.lua:2552](../../UnitFrames/FluxUnitFrames_Auras.lua#L2552) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [UnitFrames/FluxUnitFrames_Auras.lua:2553](../../UnitFrames/FluxUnitFrames_Auras.lua#L2553) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
+| [UnitFrames/FluxUnitFrames_Auras.lua:2555](../../UnitFrames/FluxUnitFrames_Auras.lua#L2555) | `RegisterEvent` | `"PLAYER_TARGET_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_Auras.lua:2557](../../UnitFrames/FluxUnitFrames_Auras.lua#L2557) | `RegisterEvent` | `"PLAYER_FOCUS_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_Auras.lua:2602](../../UnitFrames/FluxUnitFrames_Auras.lua#L2602) | `RegisterEvent` | `"PLAYER_LOGOUT"` |
+| [UnitFrames/FluxUnitFrames_Auras.lua:2659](../../UnitFrames/FluxUnitFrames_Auras.lua#L2659) | `RegisterEvent` | `"PLAYER_LOGIN"` |
+| [UnitFrames/FluxUnitFrames_Auras.lua:2660](../../UnitFrames/FluxUnitFrames_Auras.lua#L2660) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [UnitFrames/FluxUnitFrames_Auras.lua:2661](../../UnitFrames/FluxUnitFrames_Auras.lua#L2661) | `RegisterEvent` | `"UI_SCALE_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_Auras.lua:2662](../../UnitFrames/FluxUnitFrames_Auras.lua#L2662) | `RegisterEvent` | `"DISPLAY_SIZE_CHANGED"` |
 | [UnitFrames/FluxUnitFrames_DebuffTint.lua:346](../../UnitFrames/FluxUnitFrames_DebuffTint.lua#L346) | `RegisterEvent` | `event` |
 | [UnitFrames/FluxUnitFrames_FluxVsBlizzardRuntime.lua:321](../../UnitFrames/FluxUnitFrames_FluxVsBlizzardRuntime.lua#L321) | `RegisterUnitEvent` | `event, unpack(registration, 2)` |
 | [UnitFrames/FluxUnitFrames_FluxVsBlizzardRuntime.lua:323](../../UnitFrames/FluxUnitFrames_FluxVsBlizzardRuntime.lua#L323) | `RegisterEvent` | `event` |
@@ -944,15 +964,14 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [UnitFrames/FluxUnitFrames_FluxVsBlizzardRuntime.lua:678](../../UnitFrames/FluxUnitFrames_FluxVsBlizzardRuntime.lua#L678) | `RegisterEvent` | `"UNIT_PET"` |
 | [UnitFrames/FluxUnitFrames_Focus.lua:237](../../UnitFrames/FluxUnitFrames_Focus.lua#L237) | `RegisterEvent` | `"PLAYER_FOCUS_CHANGED"` |
 | [UnitFrames/FluxUnitFrames_Focus.lua:238](../../UnitFrames/FluxUnitFrames_Focus.lua#L238) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [UnitFrames/FluxUnitFrames_FocusTarget.lua:174](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L174) | `RegisterUnitEvent` | `"UNIT_CONNECTION", "focustarget"` |
-| [UnitFrames/FluxUnitFrames_FocusTarget.lua:175](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L175) | `RegisterUnitEvent` | `"UNIT_FLAGS", "focustarget"` |
-| [UnitFrames/FluxUnitFrames_FocusTarget.lua:176](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L176) | `RegisterEvent` | `"PLAYER_FOCUS_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_FocusTarget.lua:177](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L177) | `RegisterEvent` | `"UNIT_TARGET"` |
-| [UnitFrames/FluxUnitFrames_FocusTarget.lua:178](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L178) | `RegisterEvent` | `"UNIT_NAME_UPDATE"` |
-| [UnitFrames/FluxUnitFrames_FocusTarget.lua:190](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L190) | `RegisterUnitEvent` | `"UNIT_HEALTH", "focustarget"` |
-| [UnitFrames/FluxUnitFrames_FocusTarget.lua:191](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L191) | `RegisterUnitEvent` | `"UNIT_MAXHEALTH", "focustarget"` |
-| [UnitFrames/FluxUnitFrames_FocusTarget.lua:223](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L223) | `RegisterEvent` | `"PLAYER_FOCUS_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_FocusTarget.lua:224](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L224) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [UnitFrames/FluxUnitFrames_FocusTarget.lua:82](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L82) | `RegisterEvent` | `event` |
+| [UnitFrames/FluxUnitFrames_FocusTarget.lua:181](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L181) | `RegisterUnitEvent` | `"UNIT_CONNECTION", "focustarget"` |
+| [UnitFrames/FluxUnitFrames_FocusTarget.lua:182](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L182) | `RegisterUnitEvent` | `"UNIT_FLAGS", "focustarget"` |
+| [UnitFrames/FluxUnitFrames_FocusTarget.lua:183](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L183) | `RegisterEvent` | `"PLAYER_FOCUS_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_FocusTarget.lua:197](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L197) | `RegisterUnitEvent` | `"UNIT_HEALTH", "focustarget"` |
+| [UnitFrames/FluxUnitFrames_FocusTarget.lua:198](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L198) | `RegisterUnitEvent` | `"UNIT_MAXHEALTH", "focustarget"` |
+| [UnitFrames/FluxUnitFrames_FocusTarget.lua:230](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L230) | `RegisterEvent` | `"PLAYER_FOCUS_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_FocusTarget.lua:231](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L231) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [UnitFrames/FluxUnitFrames_Party.lua:579](../../UnitFrames/FluxUnitFrames_Party.lua#L579) | `RegisterUnitEvent` | `event, unit` |
 | [UnitFrames/FluxUnitFrames_Party.lua:582](../../UnitFrames/FluxUnitFrames_Party.lua#L582) | `RegisterUnitEvent` | `"UNIT_TARGET", owner.unit` |
 | [UnitFrames/FluxUnitFrames_Party.lua:727](../../UnitFrames/FluxUnitFrames_Party.lua#L727) | `RegisterUnitEvent` | `"UNIT_NAME_UPDATE", unit` |
@@ -993,73 +1012,73 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [UnitFrames/FluxUnitFrames_PlayerSpecClick.lua:1184](../../UnitFrames/FluxUnitFrames_PlayerSpecClick.lua#L1184) | `RegisterEvent` | `"ACTIVE_TALENT_GROUP_CHANGED"` |
 | [UnitFrames/FluxUnitFrames_PlayerSpecClick.lua:1185](../../UnitFrames/FluxUnitFrames_PlayerSpecClick.lua#L1185) | `RegisterEvent` | `"PLAYER_SPECIALIZATION_CHANGED"` |
 | [UnitFrames/FluxUnitFrames_PlayerSpecClick.lua:1186](../../UnitFrames/FluxUnitFrames_PlayerSpecClick.lua#L1186) | `RegisterEvent` | `"PLAYER_TALENT_UPDATE"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:217](../../UnitFrames/FluxUnitFrames_Shared.lua#L217) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:218](../../UnitFrames/FluxUnitFrames_Shared.lua#L218) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:219](../../UnitFrames/FluxUnitFrames_Shared.lua#L219) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:1366](../../UnitFrames/FluxUnitFrames_Shared.lua#L1366) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:5251](../../UnitFrames/FluxUnitFrames_Shared.lua#L5251) | `RegisterUnitEvent` | `"UNIT_TARGET", "player"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:5253](../../UnitFrames/FluxUnitFrames_Shared.lua#L5253) | `RegisterEvent` | `"UNIT_TARGET"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:6091](../../UnitFrames/FluxUnitFrames_Shared.lua#L6091) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:6092](../../UnitFrames/FluxUnitFrames_Shared.lua#L6092) | `RegisterEvent` | `"PLAYER_FLAGS_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:6138](../../UnitFrames/FluxUnitFrames_Shared.lua#L6138) | `RegisterEvent` | `"RAID_TARGET_UPDATE"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:7496](../../UnitFrames/FluxUnitFrames_Shared.lua#L7496) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:9378](../../UnitFrames/FluxUnitFrames_Shared.lua#L9378) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10058](../../UnitFrames/FluxUnitFrames_Shared.lua#L10058) | `RegisterEvent` | `"UI_SCALE_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10059](../../UnitFrames/FluxUnitFrames_Shared.lua#L10059) | `RegisterEvent` | `"DISPLAY_SIZE_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10060](../../UnitFrames/FluxUnitFrames_Shared.lua#L10060) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10061](../../UnitFrames/FluxUnitFrames_Shared.lua#L10061) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10103](../../UnitFrames/FluxUnitFrames_Shared.lua#L10103) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10104](../../UnitFrames/FluxUnitFrames_Shared.lua#L10104) | `RegisterEvent` | `"UI_SCALE_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10105](../../UnitFrames/FluxUnitFrames_Shared.lua#L10105) | `RegisterEvent` | `"DISPLAY_SIZE_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10106](../../UnitFrames/FluxUnitFrames_Shared.lua#L10106) | `RegisterEvent` | `"UPDATE_SHAPESHIFT_FORM"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10107](../../UnitFrames/FluxUnitFrames_Shared.lua#L10107) | `RegisterUnitEvent` | `"UNIT_HEALTH", unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10108](../../UnitFrames/FluxUnitFrames_Shared.lua#L10108) | `RegisterUnitEvent` | `"UNIT_MAXHEALTH", unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10109](../../UnitFrames/FluxUnitFrames_Shared.lua#L10109) | `RegisterUnitEvent` | `"UNIT_POWER_UPDATE", unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10110](../../UnitFrames/FluxUnitFrames_Shared.lua#L10110) | `RegisterUnitEvent` | `"UNIT_MAXPOWER", unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10111](../../UnitFrames/FluxUnitFrames_Shared.lua#L10111) | `RegisterUnitEvent` | `"UNIT_DISPLAYPOWER", unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10119](../../UnitFrames/FluxUnitFrames_Shared.lua#L10119) | `RegisterEvent` | `"PLAYER_TARGET_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10120](../../UnitFrames/FluxUnitFrames_Shared.lua#L10120) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10124](../../UnitFrames/FluxUnitFrames_Shared.lua#L10124) | `RegisterUnitEvent` | `"UNIT_NAME_UPDATE", unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10126](../../UnitFrames/FluxUnitFrames_Shared.lua#L10126) | `RegisterUnitEvent` | `"UNIT_CLASSIFICATION_CHANGED", unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10127](../../UnitFrames/FluxUnitFrames_Shared.lua#L10127) | `RegisterUnitEvent` | `"UNIT_LEVEL", unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10128](../../UnitFrames/FluxUnitFrames_Shared.lua#L10128) | `RegisterEvent` | `"PLAYER_LEVEL_UP"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10129](../../UnitFrames/FluxUnitFrames_Shared.lua#L10129) | `RegisterEvent` | `"UNIT_THREAT_LIST_UPDATE"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10131](../../UnitFrames/FluxUnitFrames_Shared.lua#L10131) | `RegisterUnitEvent` | `"UNIT_NAME_UPDATE", unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10132](../../UnitFrames/FluxUnitFrames_Shared.lua#L10132) | `RegisterEvent` | `"PLAYER_TARGET_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10133](../../UnitFrames/FluxUnitFrames_Shared.lua#L10133) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10136](../../UnitFrames/FluxUnitFrames_Shared.lua#L10136) | `RegisterUnitEvent` | `"UNIT_TARGET", "target"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10141](../../UnitFrames/FluxUnitFrames_Shared.lua#L10141) | `RegisterUnitEvent` | `"UNIT_CLASSIFICATION_CHANGED", unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10142](../../UnitFrames/FluxUnitFrames_Shared.lua#L10142) | `RegisterUnitEvent` | `"UNIT_LEVEL", unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10147](../../UnitFrames/FluxUnitFrames_Shared.lua#L10147) | `RegisterEvent` | `"PLAYER_FOCUS_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10149](../../UnitFrames/FluxUnitFrames_Shared.lua#L10149) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10151](../../UnitFrames/FluxUnitFrames_Shared.lua#L10151) | `RegisterUnitEvent` | `"UNIT_NAME_UPDATE", unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10152](../../UnitFrames/FluxUnitFrames_Shared.lua#L10152) | `RegisterUnitEvent` | `"UNIT_CLASSIFICATION_CHANGED", unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10153](../../UnitFrames/FluxUnitFrames_Shared.lua#L10153) | `RegisterUnitEvent` | `"UNIT_LEVEL", unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10154](../../UnitFrames/FluxUnitFrames_Shared.lua#L10154) | `RegisterEvent` | `"PLAYER_LEVEL_UP"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10155](../../UnitFrames/FluxUnitFrames_Shared.lua#L10155) | `RegisterEvent` | `"UNIT_THREAT_LIST_UPDATE"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10157](../../UnitFrames/FluxUnitFrames_Shared.lua#L10157) | `RegisterUnitEvent` | `"UNIT_NAME_UPDATE", unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10161](../../UnitFrames/FluxUnitFrames_Shared.lua#L10161) | `RegisterEvent` | `"PLAYER_FOCUS_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10163](../../UnitFrames/FluxUnitFrames_Shared.lua#L10163) | `RegisterUnitEvent` | `"UNIT_TARGET", "focus"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10164](../../UnitFrames/FluxUnitFrames_Shared.lua#L10164) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10166](../../UnitFrames/FluxUnitFrames_Shared.lua#L10166) | `RegisterUnitEvent` | `"UNIT_CLASSIFICATION_CHANGED", unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10167](../../UnitFrames/FluxUnitFrames_Shared.lua#L10167) | `RegisterUnitEvent` | `"UNIT_LEVEL", unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10170](../../UnitFrames/FluxUnitFrames_Shared.lua#L10170) | `RegisterEvent` | `"UNIT_PET"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10175](../../UnitFrames/FluxUnitFrames_Shared.lua#L10175) | `RegisterUnitEvent` | `"UNIT_NAME_UPDATE", "player", "pet"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10179](../../UnitFrames/FluxUnitFrames_Shared.lua#L10179) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10180](../../UnitFrames/FluxUnitFrames_Shared.lua#L10180) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10181](../../UnitFrames/FluxUnitFrames_Shared.lua#L10181) | `RegisterEvent` | `"PLAYER_UPDATE_RESTING"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10182](../../UnitFrames/FluxUnitFrames_Shared.lua#L10182) | `RegisterEvent` | `"PLAYER_FLAGS_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10186](../../UnitFrames/FluxUnitFrames_Shared.lua#L10186) | `RegisterEvent` | `"GROUP_ROSTER_UPDATE"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10187](../../UnitFrames/FluxUnitFrames_Shared.lua#L10187) | `RegisterEvent` | `"RAID_ROSTER_UPDATE"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10188](../../UnitFrames/FluxUnitFrames_Shared.lua#L10188) | `RegisterEvent` | `"PARTY_LEADER_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10192](../../UnitFrames/FluxUnitFrames_Shared.lua#L10192) | `RegisterEvent` | `"PARTY_LOOT_METHOD_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10196](../../UnitFrames/FluxUnitFrames_Shared.lua#L10196) | `RegisterUnitEvent` | `"UNIT_FACTION", frame.unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10197](../../UnitFrames/FluxUnitFrames_Shared.lua#L10197) | `RegisterUnitEvent` | `"PLAYER_FLAGS_CHANGED", frame.unit` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10201](../../UnitFrames/FluxUnitFrames_Shared.lua#L10201) | `RegisterEvent` | `"ZONE_CHANGED"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10202](../../UnitFrames/FluxUnitFrames_Shared.lua#L10202) | `RegisterEvent` | `"ZONE_CHANGED_NEW_AREA"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10203](../../UnitFrames/FluxUnitFrames_Shared.lua#L10203) | `RegisterEvent` | `"ZONE_CHANGED_INDOORS"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10204](../../UnitFrames/FluxUnitFrames_Shared.lua#L10204) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
-| [UnitFrames/FluxUnitFrames_Shared.lua:10406](../../UnitFrames/FluxUnitFrames_Shared.lua#L10406) | `RegisterEvent` | `"CVAR_UPDATE"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:276](../../UnitFrames/FluxUnitFrames_Shared.lua#L276) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:277](../../UnitFrames/FluxUnitFrames_Shared.lua#L277) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:278](../../UnitFrames/FluxUnitFrames_Shared.lua#L278) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:1445](../../UnitFrames/FluxUnitFrames_Shared.lua#L1445) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:5330](../../UnitFrames/FluxUnitFrames_Shared.lua#L5330) | `RegisterUnitEvent` | `"UNIT_TARGET", "player"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:5332](../../UnitFrames/FluxUnitFrames_Shared.lua#L5332) | `RegisterEvent` | `"UNIT_TARGET"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:6173](../../UnitFrames/FluxUnitFrames_Shared.lua#L6173) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:6174](../../UnitFrames/FluxUnitFrames_Shared.lua#L6174) | `RegisterEvent` | `"PLAYER_FLAGS_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:6220](../../UnitFrames/FluxUnitFrames_Shared.lua#L6220) | `RegisterEvent` | `"RAID_TARGET_UPDATE"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:7580](../../UnitFrames/FluxUnitFrames_Shared.lua#L7580) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:9462](../../UnitFrames/FluxUnitFrames_Shared.lua#L9462) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10142](../../UnitFrames/FluxUnitFrames_Shared.lua#L10142) | `RegisterEvent` | `"UI_SCALE_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10143](../../UnitFrames/FluxUnitFrames_Shared.lua#L10143) | `RegisterEvent` | `"DISPLAY_SIZE_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10144](../../UnitFrames/FluxUnitFrames_Shared.lua#L10144) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10145](../../UnitFrames/FluxUnitFrames_Shared.lua#L10145) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10187](../../UnitFrames/FluxUnitFrames_Shared.lua#L10187) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10188](../../UnitFrames/FluxUnitFrames_Shared.lua#L10188) | `RegisterEvent` | `"UI_SCALE_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10189](../../UnitFrames/FluxUnitFrames_Shared.lua#L10189) | `RegisterEvent` | `"DISPLAY_SIZE_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10190](../../UnitFrames/FluxUnitFrames_Shared.lua#L10190) | `RegisterEvent` | `"UPDATE_SHAPESHIFT_FORM"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10191](../../UnitFrames/FluxUnitFrames_Shared.lua#L10191) | `RegisterUnitEvent` | `"UNIT_HEALTH", unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10192](../../UnitFrames/FluxUnitFrames_Shared.lua#L10192) | `RegisterUnitEvent` | `"UNIT_MAXHEALTH", unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10193](../../UnitFrames/FluxUnitFrames_Shared.lua#L10193) | `RegisterUnitEvent` | `"UNIT_POWER_UPDATE", unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10194](../../UnitFrames/FluxUnitFrames_Shared.lua#L10194) | `RegisterUnitEvent` | `"UNIT_MAXPOWER", unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10195](../../UnitFrames/FluxUnitFrames_Shared.lua#L10195) | `RegisterUnitEvent` | `"UNIT_DISPLAYPOWER", unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10203](../../UnitFrames/FluxUnitFrames_Shared.lua#L10203) | `RegisterEvent` | `"PLAYER_TARGET_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10204](../../UnitFrames/FluxUnitFrames_Shared.lua#L10204) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10208](../../UnitFrames/FluxUnitFrames_Shared.lua#L10208) | `RegisterUnitEvent` | `"UNIT_NAME_UPDATE", unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10210](../../UnitFrames/FluxUnitFrames_Shared.lua#L10210) | `RegisterUnitEvent` | `"UNIT_CLASSIFICATION_CHANGED", unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10211](../../UnitFrames/FluxUnitFrames_Shared.lua#L10211) | `RegisterUnitEvent` | `"UNIT_LEVEL", unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10212](../../UnitFrames/FluxUnitFrames_Shared.lua#L10212) | `RegisterEvent` | `"PLAYER_LEVEL_UP"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10213](../../UnitFrames/FluxUnitFrames_Shared.lua#L10213) | `RegisterEvent` | `"UNIT_THREAT_LIST_UPDATE"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10215](../../UnitFrames/FluxUnitFrames_Shared.lua#L10215) | `RegisterUnitEvent` | `"UNIT_NAME_UPDATE", unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10216](../../UnitFrames/FluxUnitFrames_Shared.lua#L10216) | `RegisterEvent` | `"PLAYER_TARGET_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10217](../../UnitFrames/FluxUnitFrames_Shared.lua#L10217) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10220](../../UnitFrames/FluxUnitFrames_Shared.lua#L10220) | `RegisterUnitEvent` | `"UNIT_TARGET", "target"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10225](../../UnitFrames/FluxUnitFrames_Shared.lua#L10225) | `RegisterUnitEvent` | `"UNIT_CLASSIFICATION_CHANGED", unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10226](../../UnitFrames/FluxUnitFrames_Shared.lua#L10226) | `RegisterUnitEvent` | `"UNIT_LEVEL", unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10231](../../UnitFrames/FluxUnitFrames_Shared.lua#L10231) | `RegisterEvent` | `"PLAYER_FOCUS_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10233](../../UnitFrames/FluxUnitFrames_Shared.lua#L10233) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10235](../../UnitFrames/FluxUnitFrames_Shared.lua#L10235) | `RegisterUnitEvent` | `"UNIT_NAME_UPDATE", unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10236](../../UnitFrames/FluxUnitFrames_Shared.lua#L10236) | `RegisterUnitEvent` | `"UNIT_CLASSIFICATION_CHANGED", unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10237](../../UnitFrames/FluxUnitFrames_Shared.lua#L10237) | `RegisterUnitEvent` | `"UNIT_LEVEL", unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10238](../../UnitFrames/FluxUnitFrames_Shared.lua#L10238) | `RegisterEvent` | `"PLAYER_LEVEL_UP"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10239](../../UnitFrames/FluxUnitFrames_Shared.lua#L10239) | `RegisterEvent` | `"UNIT_THREAT_LIST_UPDATE"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10241](../../UnitFrames/FluxUnitFrames_Shared.lua#L10241) | `RegisterUnitEvent` | `"UNIT_NAME_UPDATE", unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10245](../../UnitFrames/FluxUnitFrames_Shared.lua#L10245) | `RegisterEvent` | `"PLAYER_FOCUS_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10247](../../UnitFrames/FluxUnitFrames_Shared.lua#L10247) | `RegisterUnitEvent` | `"UNIT_TARGET", "focus"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10248](../../UnitFrames/FluxUnitFrames_Shared.lua#L10248) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10250](../../UnitFrames/FluxUnitFrames_Shared.lua#L10250) | `RegisterUnitEvent` | `"UNIT_CLASSIFICATION_CHANGED", unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10251](../../UnitFrames/FluxUnitFrames_Shared.lua#L10251) | `RegisterUnitEvent` | `"UNIT_LEVEL", unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10254](../../UnitFrames/FluxUnitFrames_Shared.lua#L10254) | `RegisterEvent` | `"UNIT_PET"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10259](../../UnitFrames/FluxUnitFrames_Shared.lua#L10259) | `RegisterUnitEvent` | `"UNIT_NAME_UPDATE", "player", "pet"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10263](../../UnitFrames/FluxUnitFrames_Shared.lua#L10263) | `RegisterEvent` | `"PLAYER_REGEN_DISABLED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10264](../../UnitFrames/FluxUnitFrames_Shared.lua#L10264) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10265](../../UnitFrames/FluxUnitFrames_Shared.lua#L10265) | `RegisterEvent` | `"PLAYER_UPDATE_RESTING"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10266](../../UnitFrames/FluxUnitFrames_Shared.lua#L10266) | `RegisterEvent` | `"PLAYER_FLAGS_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10270](../../UnitFrames/FluxUnitFrames_Shared.lua#L10270) | `RegisterEvent` | `"GROUP_ROSTER_UPDATE"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10271](../../UnitFrames/FluxUnitFrames_Shared.lua#L10271) | `RegisterEvent` | `"RAID_ROSTER_UPDATE"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10272](../../UnitFrames/FluxUnitFrames_Shared.lua#L10272) | `RegisterEvent` | `"PARTY_LEADER_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10276](../../UnitFrames/FluxUnitFrames_Shared.lua#L10276) | `RegisterEvent` | `"PARTY_LOOT_METHOD_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10280](../../UnitFrames/FluxUnitFrames_Shared.lua#L10280) | `RegisterUnitEvent` | `"UNIT_FACTION", frame.unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10281](../../UnitFrames/FluxUnitFrames_Shared.lua#L10281) | `RegisterUnitEvent` | `"PLAYER_FLAGS_CHANGED", frame.unit` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10285](../../UnitFrames/FluxUnitFrames_Shared.lua#L10285) | `RegisterEvent` | `"ZONE_CHANGED"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10286](../../UnitFrames/FluxUnitFrames_Shared.lua#L10286) | `RegisterEvent` | `"ZONE_CHANGED_NEW_AREA"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10287](../../UnitFrames/FluxUnitFrames_Shared.lua#L10287) | `RegisterEvent` | `"ZONE_CHANGED_INDOORS"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10288](../../UnitFrames/FluxUnitFrames_Shared.lua#L10288) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [UnitFrames/FluxUnitFrames_Shared.lua:10490](../../UnitFrames/FluxUnitFrames_Shared.lua#L10490) | `RegisterEvent` | `"CVAR_UPDATE"` |
 | [UnitFrames/FluxUnitFrames_Target.lua:19](../../UnitFrames/FluxUnitFrames_Target.lua#L19) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [UnitFrames/FluxUnitFrames_Target.lua:20](../../UnitFrames/FluxUnitFrames_Target.lua#L20) | `RegisterEvent` | `"UNIT_HEALTH"` |
 | [UnitFrames/FluxUnitFrames_Target.lua:22](../../UnitFrames/FluxUnitFrames_Target.lua#L22) | `RegisterEvent` | `"UNIT_LEVEL"` |
@@ -1078,8 +1097,8 @@ Literal and dynamic event expressions are preserved. Shared-bus subscription met
 | [UnitFrames/FluxUnitFrames_Target.lua:319](../../UnitFrames/FluxUnitFrames_Target.lua#L319) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 | [UnitFrames/FluxUnitFrames_Target.lua:320](../../UnitFrames/FluxUnitFrames_Target.lua#L320) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
 | [UnitFrames/FluxUnitFrames_TargetOfTarget.lua:130](../../UnitFrames/FluxUnitFrames_TargetOfTarget.lua#L130) | `RegisterEvent` | `"PLAYER_REGEN_ENABLED"` |
-| [WindowMover/Engine.lua:970](../../WindowMover/Engine.lua#L970) | `RegisterEvent` | `"ADDON_LOADED"` |
-| [WindowMover/Engine.lua:971](../../WindowMover/Engine.lua#L971) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
+| [WindowMover/Engine.lua:991](../../WindowMover/Engine.lua#L991) | `RegisterEvent` | `"ADDON_LOADED"` |
+| [WindowMover/Engine.lua:992](../../WindowMover/Engine.lua#L992) | `RegisterEvent` | `"PLAYER_ENTERING_WORLD"` |
 
 ## Declared interface candidates
 
@@ -1168,11 +1187,11 @@ Owner: [26-options-map.md](../26-options-map.md).
 
 | Declaration | Source |
 |---|---|
-| `UI:DrawPreview` | [L1118](../../AddonOptions/FluxLayoutPreviewUI.lua#L1118) |
-| `UI:OnPreviewFrameResize` | [L1451](../../AddonOptions/FluxLayoutPreviewUI.lua#L1451) |
-| `UI:AttachToAceWidget` | [L1458](../../AddonOptions/FluxLayoutPreviewUI.lua#L1458) |
-| `UI:DetachFromAceWidget` | [L1528](../../AddonOptions/FluxLayoutPreviewUI.lua#L1528) |
-| `_G.FluxLayoutPreviewUI_OnOptionsClosed` | [L1561](../../AddonOptions/FluxLayoutPreviewUI.lua#L1561) |
+| `UI:DrawPreview` | [L1107](../../AddonOptions/FluxLayoutPreviewUI.lua#L1107) |
+| `UI:OnPreviewFrameResize` | [L1442](../../AddonOptions/FluxLayoutPreviewUI.lua#L1442) |
+| `UI:AttachToAceWidget` | [L1449](../../AddonOptions/FluxLayoutPreviewUI.lua#L1449) |
+| `UI:DetachFromAceWidget` | [L1519](../../AddonOptions/FluxLayoutPreviewUI.lua#L1519) |
+| `_G.FluxLayoutPreviewUI_OnOptionsClosed` | [L1552](../../AddonOptions/FluxLayoutPreviewUI.lua#L1552) |
 
 ### AddonOptions/FluxOptions.lua
 
@@ -1435,14 +1454,14 @@ Owner: [26-options-map.md](../26-options-map.md).
 | `Shell:ShowPage` | [L527](../../AddonOptions/FluxOptionsShell.lua#L527) |
 | `page.onLayout` | [L640](../../AddonOptions/FluxOptionsShell.lua#L640) |
 | `thenpage.onPartSelected` | [L646](../../AddonOptions/FluxOptionsShell.lua#L646) |
-| `Shell:Select` | [L669](../../AddonOptions/FluxOptionsShell.lua#L669) |
-| `Shell:RefreshOpenPageNow` | [L686](../../AddonOptions/FluxOptionsShell.lua#L686) |
-| `Shell:RefreshOpenPage` | [L713](../../AddonOptions/FluxOptionsShell.lua#L713) |
-| `Shell:Relayout` | [L729](../../AddonOptions/FluxOptionsShell.lua#L729) |
-| `Shell:BuildSidebar` | [L744](../../AddonOptions/FluxOptionsShell.lua#L744) |
-| `Shell:EnsureFrame` | [L989](../../AddonOptions/FluxOptionsShell.lua#L989) |
-| `Shell:Show` | [L1279](../../AddonOptions/FluxOptionsShell.lua#L1279) |
-| `Shell:Open` | [L1301](../../AddonOptions/FluxOptionsShell.lua#L1301) |
+| `Shell:Select` | [L670](../../AddonOptions/FluxOptionsShell.lua#L670) |
+| `Shell:RefreshOpenPageNow` | [L687](../../AddonOptions/FluxOptionsShell.lua#L687) |
+| `Shell:RefreshOpenPage` | [L714](../../AddonOptions/FluxOptionsShell.lua#L714) |
+| `Shell:Relayout` | [L730](../../AddonOptions/FluxOptionsShell.lua#L730) |
+| `Shell:BuildSidebar` | [L745](../../AddonOptions/FluxOptionsShell.lua#L745) |
+| `Shell:EnsureFrame` | [L990](../../AddonOptions/FluxOptionsShell.lua#L990) |
+| `Shell:Show` | [L1285](../../AddonOptions/FluxOptionsShell.lua#L1285) |
+| `Shell:Open` | [L1307](../../AddonOptions/FluxOptionsShell.lua#L1307) |
 
 ### AddonOptions/FluxOptionsSkin.lua
 
@@ -1539,20 +1558,20 @@ Owner: [26-options-map.md](../26-options-map.md).
 | `endrow.SetDisabled` | [L910](../../AddonOptions/FluxOptionsWidgets.lua#L910) |
 | `endrow.SetOnClick` | [L915](../../AddonOptions/FluxOptionsWidgets.lua#L915) |
 | `W.CreateInput` | [L921](../../AddonOptions/FluxOptionsWidgets.lua#L921) |
-| `row.SetLabel` | [L961](../../AddonOptions/FluxOptionsWidgets.lua#L961) |
-| `endrow.SetDescription` | [L965](../../AddonOptions/FluxOptionsWidgets.lua#L965) |
-| `endrow.SetValue` | [L968](../../AddonOptions/FluxOptionsWidgets.lua#L968) |
-| `endrow.SetDisabled` | [L971](../../AddonOptions/FluxOptionsWidgets.lua#L971) |
-| `endrow.SetOnCommit` | [L977](../../AddonOptions/FluxOptionsWidgets.lua#L977) |
-| `W.CreateMoreButton` | [L983](../../AddonOptions/FluxOptionsWidgets.lua#L983) |
-| `endrow.SetOpen` | [L993](../../AddonOptions/FluxOptionsWidgets.lua#L993) |
-| `row.SetOnClick` | [L1003](../../AddonOptions/FluxOptionsWidgets.lua#L1003) |
-| `W.CreateScroll` | [L1011](../../AddonOptions/FluxOptionsWidgets.lua#L1011) |
-| `api:SetContentHeight` | [L1065](../../AddonOptions/FluxOptionsWidgets.lua#L1065) |
-| `api:GetContentWidth` | [L1077](../../AddonOptions/FluxOptionsWidgets.lua#L1077) |
-| `api:GetViewHeight` | [L1084](../../AddonOptions/FluxOptionsWidgets.lua#L1084) |
-| `api:ResetScroll` | [L1087](../../AddonOptions/FluxOptionsWidgets.lua#L1087) |
-| `api:ScrollTo` | [L1090](../../AddonOptions/FluxOptionsWidgets.lua#L1090) |
+| `row.SetLabel` | [L962](../../AddonOptions/FluxOptionsWidgets.lua#L962) |
+| `endrow.SetDescription` | [L966](../../AddonOptions/FluxOptionsWidgets.lua#L966) |
+| `endrow.SetValue` | [L969](../../AddonOptions/FluxOptionsWidgets.lua#L969) |
+| `endrow.SetDisabled` | [L972](../../AddonOptions/FluxOptionsWidgets.lua#L972) |
+| `endrow.SetOnCommit` | [L978](../../AddonOptions/FluxOptionsWidgets.lua#L978) |
+| `W.CreateMoreButton` | [L984](../../AddonOptions/FluxOptionsWidgets.lua#L984) |
+| `endrow.SetOpen` | [L994](../../AddonOptions/FluxOptionsWidgets.lua#L994) |
+| `row.SetOnClick` | [L1004](../../AddonOptions/FluxOptionsWidgets.lua#L1004) |
+| `W.CreateScroll` | [L1012](../../AddonOptions/FluxOptionsWidgets.lua#L1012) |
+| `api:SetContentHeight` | [L1066](../../AddonOptions/FluxOptionsWidgets.lua#L1066) |
+| `api:GetContentWidth` | [L1078](../../AddonOptions/FluxOptionsWidgets.lua#L1078) |
+| `api:GetViewHeight` | [L1085](../../AddonOptions/FluxOptionsWidgets.lua#L1085) |
+| `api:ResetScroll` | [L1088](../../AddonOptions/FluxOptionsWidgets.lua#L1088) |
+| `api:ScrollTo` | [L1091](../../AddonOptions/FluxOptionsWidgets.lua#L1091) |
 
 ### BaganatorCompat/FluxBaganator_BankRestock.lua
 
@@ -1705,24 +1724,24 @@ Owner: [11-action-bars.md](../11-action-bars.md).
 
 | Declaration | Source |
 |---|---|
-| `BadgeHost.PrepareSecureAuraForSlot` | [L653](../../Bars/BadgeHost.lua#L653) |
-| `BadgeHost.SetSlotBadges` | [L840](../../Bars/BadgeHost.lua#L840) |
-| `BadgeHost.ApplyMap` | [L859](../../Bars/BadgeHost.lua#L859) |
-| `BadgeHost.ClearSlot` | [L873](../../Bars/BadgeHost.lua#L873) |
-| `BadgeHost.GetSlotBadges` | [L877](../../Bars/BadgeHost.lua#L877) |
-| `BadgeHost.HasAny` | [L881](../../Bars/BadgeHost.lua#L881) |
-| `BadgeHost.EachIndexedBody` | [L885](../../Bars/BadgeHost.lua#L885) |
-| `BadgeHost.NotifyDisplay` | [L906](../../Bars/BadgeHost.lua#L906) |
-| `BadgeHost.RefreshFormVisibility` | [L949](../../Bars/BadgeHost.lua#L949) |
-| `BadgeHost.OnIdentityChange` | [L1005](../../Bars/BadgeHost.lua#L1005) |
-| `BadgeHost.SyncShownFaces` | [L1038](../../Bars/BadgeHost.lua#L1038) |
-| `BadgeHost.RefreshOccupancyVisibility` | [L1068](../../Bars/BadgeHost.lua#L1068) |
-| `BadgeHost.NotifyModifierPaging` | [L1085](../../Bars/BadgeHost.lua#L1085) |
-| `BadgeHost.RefreshDisplays` | [L1157](../../Bars/BadgeHost.lua#L1157) |
-| `BadgeHost.RefreshMouseoverDisplays` | [L1171](../../Bars/BadgeHost.lua#L1171) |
-| `BadgeHost.GetVisibleBadgesForButton` | [L1200](../../Bars/BadgeHost.lua#L1200) |
-| `BadgeHost.RefreshLayout` | [L1252](../../Bars/BadgeHost.lua#L1252) |
-| `BadgeHost.FlushCombatQueue` | [L1281](../../Bars/BadgeHost.lua#L1281) |
+| `BadgeHost.PrepareSecureAuraForSlot` | [L648](../../Bars/BadgeHost.lua#L648) |
+| `BadgeHost.SetSlotBadges` | [L839](../../Bars/BadgeHost.lua#L839) |
+| `BadgeHost.ApplyMap` | [L858](../../Bars/BadgeHost.lua#L858) |
+| `BadgeHost.ClearSlot` | [L872](../../Bars/BadgeHost.lua#L872) |
+| `BadgeHost.GetSlotBadges` | [L876](../../Bars/BadgeHost.lua#L876) |
+| `BadgeHost.HasAny` | [L880](../../Bars/BadgeHost.lua#L880) |
+| `BadgeHost.EachIndexedBody` | [L884](../../Bars/BadgeHost.lua#L884) |
+| `BadgeHost.NotifyDisplay` | [L905](../../Bars/BadgeHost.lua#L905) |
+| `BadgeHost.RefreshFormVisibility` | [L948](../../Bars/BadgeHost.lua#L948) |
+| `BadgeHost.OnIdentityChange` | [L1004](../../Bars/BadgeHost.lua#L1004) |
+| `BadgeHost.SyncShownFaces` | [L1037](../../Bars/BadgeHost.lua#L1037) |
+| `BadgeHost.RefreshOccupancyVisibility` | [L1067](../../Bars/BadgeHost.lua#L1067) |
+| `BadgeHost.NotifyModifierPaging` | [L1084](../../Bars/BadgeHost.lua#L1084) |
+| `BadgeHost.RefreshDisplays` | [L1156](../../Bars/BadgeHost.lua#L1156) |
+| `BadgeHost.RefreshMouseoverDisplays` | [L1170](../../Bars/BadgeHost.lua#L1170) |
+| `BadgeHost.GetVisibleBadgesForButton` | [L1199](../../Bars/BadgeHost.lua#L1199) |
+| `BadgeHost.RefreshLayout` | [L1251](../../Bars/BadgeHost.lua#L1251) |
+| `BadgeHost.FlushCombatQueue` | [L1280](../../Bars/BadgeHost.lua#L1280) |
 
 ### Bars/BindingMode.lua
 
@@ -1759,15 +1778,15 @@ Owner: [11-action-bars.md](../11-action-bars.md).
 |---|---|
 | `Blizzard.GetHider` | [L129](../../Bars/Blizzard.lua#L129) |
 | `Blizzard.GetActionButton` | [L140](../../Bars/Blizzard.lua#L140) |
-| `Blizzard.QueueLeftoverMouse` | [L684](../../Bars/Blizzard.lua#L684) |
-| `Blizzard.HideStockButtons` | [L825](../../Bars/Blizzard.lua#L825) |
-| `Blizzard.KillLeftoverMouse` | [L839](../../Bars/Blizzard.lua#L839) |
-| `Blizzard.HideUnusedBars` | [L881](../../Bars/Blizzard.lua#L881) |
-| `widget.UpdateButtonArtwidget.UpdateButtonArt` | [L1070](../../Bars/Blizzard.lua#L1070) |
-| `Blizzard.SkinButton` | [L1082](../../Bars/Blizzard.lua#L1082) |
-| `Blizzard.Prepare` | [L1097](../../Bars/Blizzard.lua#L1097) |
-| `Blizzard.Reassert` | [L1103](../../Bars/Blizzard.lua#L1103) |
-| `Blizzard.QuietGrid` | [L1109](../../Bars/Blizzard.lua#L1109) |
+| `Blizzard.QueueLeftoverMouse` | [L718](../../Bars/Blizzard.lua#L718) |
+| `Blizzard.HideStockButtons` | [L863](../../Bars/Blizzard.lua#L863) |
+| `Blizzard.KillLeftoverMouse` | [L888](../../Bars/Blizzard.lua#L888) |
+| `Blizzard.HideUnusedBars` | [L931](../../Bars/Blizzard.lua#L931) |
+| `widget.UpdateButtonArtwidget.UpdateButtonArt` | [L1120](../../Bars/Blizzard.lua#L1120) |
+| `Blizzard.SkinButton` | [L1132](../../Bars/Blizzard.lua#L1132) |
+| `Blizzard.Prepare` | [L1147](../../Bars/Blizzard.lua#L1147) |
+| `Blizzard.Reassert` | [L1153](../../Bars/Blizzard.lua#L1153) |
+| `Blizzard.QuietGrid` | [L1159](../../Bars/Blizzard.lua#L1159) |
 
 ### Bars/BlizzardOptions.lua
 
@@ -1805,10 +1824,10 @@ Owner: [11-action-bars.md](../11-action-bars.md).
 | `Effects.GlowDiagnostics` | [L17](../../Bars/Effects.lua#L17) |
 | `Effects.SetGlow` | [L257](../../Bars/Effects.lua#L257) |
 | `Effects.InvalidateSecureAuraCandidates` | [L374](../../Bars/Effects.lua#L374) |
-| `Effects.SyncColumn` | [L430](../../Bars/Effects.lua#L430) |
-| `Effects.Refresh` | [L636](../../Bars/Effects.lua#L636) |
-| `Effects.RefreshAll` | [L656](../../Bars/Effects.lua#L656) |
-| `Effects.Start` | [L663](../../Bars/Effects.lua#L663) |
+| `Effects.SyncColumn` | [L434](../../Bars/Effects.lua#L434) |
+| `Effects.Refresh` | [L640](../../Bars/Effects.lua#L640) |
+| `Effects.RefreshAll` | [L660](../../Bars/Effects.lua#L660) |
+| `Effects.Start` | [L667](../../Bars/Effects.lua#L667) |
 
 ### Bars/Flyout.lua
 
@@ -1830,20 +1849,20 @@ Owner: [11-action-bars.md](../11-action-bars.md).
 |---|---|
 | `Hosts.MiniCountFontSize` | [L42](../../Bars/Hosts.lua#L42) |
 | `Hosts.ResolveParts` | [L65](../../Bars/Hosts.lua#L65) |
-| `Hosts.BindingCommand` | [L90](../../Bars/Hosts.lua#L90) |
-| `Hosts.LiveSlot` | [L100](../../Bars/Hosts.lua#L100) |
-| `Hosts.IndexSlot` | [L117](../../Bars/Hosts.lua#L117) |
-| `Hosts.ForSlot` | [L161](../../Bars/Hosts.lua#L161) |
-| `Hosts.UpdateTooltip` | [L465](../../Bars/Hosts.lua#L465) |
-| `Hosts.RefreshHoverTooltip` | [L505](../../Bars/Hosts.lua#L505) |
-| `Hosts.CreateSurface` | [L516](../../Bars/Hosts.lua#L516) |
-| `Hosts.Skin` | [L841](../../Bars/Hosts.lua#L841) |
-| `Hosts.FinishSurface` | [L851](../../Bars/Hosts.lua#L851) |
-| `Hosts.Build` | [L888](../../Bars/Hosts.lua#L888) |
-| `Hosts.ApplyChrome` | [L945](../../Bars/Hosts.lua#L945) |
-| `Hosts.InvalidateKeys` | [L951](../../Bars/Hosts.lua#L951) |
-| `Hosts.RefreshKeys` | [L957](../../Bars/Hosts.lua#L957) |
-| `Hosts.PrepareClicks` | [L963](../../Bars/Hosts.lua#L963) |
+| `Hosts.BindingCommand` | [L97](../../Bars/Hosts.lua#L97) |
+| `Hosts.LiveSlot` | [L107](../../Bars/Hosts.lua#L107) |
+| `Hosts.IndexSlot` | [L124](../../Bars/Hosts.lua#L124) |
+| `Hosts.ForSlot` | [L168](../../Bars/Hosts.lua#L168) |
+| `Hosts.UpdateTooltip` | [L472](../../Bars/Hosts.lua#L472) |
+| `Hosts.RefreshHoverTooltip` | [L512](../../Bars/Hosts.lua#L512) |
+| `Hosts.CreateSurface` | [L523](../../Bars/Hosts.lua#L523) |
+| `Hosts.Skin` | [L848](../../Bars/Hosts.lua#L848) |
+| `Hosts.FinishSurface` | [L858](../../Bars/Hosts.lua#L858) |
+| `Hosts.Build` | [L895](../../Bars/Hosts.lua#L895) |
+| `Hosts.ApplyChrome` | [L952](../../Bars/Hosts.lua#L952) |
+| `Hosts.InvalidateKeys` | [L958](../../Bars/Hosts.lua#L958) |
+| `Hosts.RefreshKeys` | [L964](../../Bars/Hosts.lua#L964) |
+| `Hosts.PrepareClicks` | [L970](../../Bars/Hosts.lua#L970) |
 
 ### Bars/Init.lua
 
@@ -1927,32 +1946,32 @@ Owner: [11-action-bars.md](../11-action-bars.md).
 | `Paint.UpdateName` | [L498](../../Bars/Paint.lua#L498) |
 | `Paint.UpdateIcon` | [L538](../../Bars/Paint.lua#L538) |
 | `Paint.UpdateCount` | [L865](../../Bars/Paint.lua#L865) |
-| `Paint.UpdateCooldown` | [L1206](../../Bars/Paint.lua#L1206) |
-| `Paint.UpdateUsable` | [L1302](../../Bars/Paint.lua#L1302) |
-| `Paint.NotePlayerCast` | [L1401](../../Bars/Paint.lua#L1401) |
-| `Paint.NeedsRange` | [L1470](../../Bars/Paint.lua#L1470) |
-| `Paint.UpdateRange` | [L1550](../../Bars/Paint.lua#L1550) |
-| `Paint.ApplySlotRange` | [L1574](../../Bars/Paint.lua#L1574) |
-| `Paint.SweepLitChecked` | [L1707](../../Bars/Paint.lua#L1707) |
-| `Paint.ArmCheckedPoll` | [L1731](../../Bars/Paint.lua#L1731) |
-| `Paint.UpdateFlash` | [L1747](../../Bars/Paint.lua#L1747) |
-| `Paint.UpdateChecked` | [L1773](../../Bars/Paint.lua#L1773) |
-| `Paint.UpdateEquipped` | [L1850](../../Bars/Paint.lua#L1850) |
-| `Paint.AbbreviateKey` | [L1961](../../Bars/Paint.lua#L1961) |
-| `Paint.UpdateHotkey` | [L1975](../../Bars/Paint.lua#L1975) |
-| `Paint.UpdateAssistedCombat` | [L2104](../../Bars/Paint.lua#L2104) |
-| `rot.OnUpdate` | [L2137](../../Bars/Paint.lua#L2137) |
-| `Paint.UpdateAssistedHighlight` | [L2212](../../Bars/Paint.lua#L2212) |
-| `Paint.PaintAssistedHighlights` | [L2293](../../Bars/Paint.lua#L2293) |
-| `Paint.PaintAssistedHosts` | [L2305](../../Bars/Paint.lua#L2305) |
-| `Paint.UpdateDisplay` | [L2327](../../Bars/Paint.lua#L2327) |
-| `Paint.UpdateAll` | [L2344](../../Bars/Paint.lua#L2344) |
-| `Paint.HostIsLive` | [L2354](../../Bars/Paint.lua#L2354) |
-| `Paint.MarkDirty` | [L2370](../../Bars/Paint.lua#L2370) |
-| `Paint.Dirty` | [L2378](../../Bars/Paint.lua#L2378) |
-| `Paint.EachDirty` | [L2383](../../Bars/Paint.lua#L2383) |
-| `Paint.Flush` | [L2584](../../Bars/Paint.lua#L2584) |
-| `Paint.ClearCache` | [L2592](../../Bars/Paint.lua#L2592) |
+| `Paint.UpdateCooldown` | [L1207](../../Bars/Paint.lua#L1207) |
+| `Paint.UpdateUsable` | [L1303](../../Bars/Paint.lua#L1303) |
+| `Paint.NotePlayerCast` | [L1402](../../Bars/Paint.lua#L1402) |
+| `Paint.NeedsRange` | [L1471](../../Bars/Paint.lua#L1471) |
+| `Paint.UpdateRange` | [L1551](../../Bars/Paint.lua#L1551) |
+| `Paint.ApplySlotRange` | [L1575](../../Bars/Paint.lua#L1575) |
+| `Paint.SweepLitChecked` | [L1708](../../Bars/Paint.lua#L1708) |
+| `Paint.ArmCheckedPoll` | [L1732](../../Bars/Paint.lua#L1732) |
+| `Paint.UpdateFlash` | [L1748](../../Bars/Paint.lua#L1748) |
+| `Paint.UpdateChecked` | [L1774](../../Bars/Paint.lua#L1774) |
+| `Paint.UpdateEquipped` | [L1851](../../Bars/Paint.lua#L1851) |
+| `Paint.AbbreviateKey` | [L1962](../../Bars/Paint.lua#L1962) |
+| `Paint.UpdateHotkey` | [L1976](../../Bars/Paint.lua#L1976) |
+| `Paint.UpdateAssistedCombat` | [L2105](../../Bars/Paint.lua#L2105) |
+| `rot.OnUpdate` | [L2138](../../Bars/Paint.lua#L2138) |
+| `Paint.UpdateAssistedHighlight` | [L2213](../../Bars/Paint.lua#L2213) |
+| `Paint.PaintAssistedHighlights` | [L2298](../../Bars/Paint.lua#L2298) |
+| `Paint.PaintAssistedHosts` | [L2310](../../Bars/Paint.lua#L2310) |
+| `Paint.UpdateDisplay` | [L2332](../../Bars/Paint.lua#L2332) |
+| `Paint.UpdateAll` | [L2349](../../Bars/Paint.lua#L2349) |
+| `Paint.HostIsLive` | [L2359](../../Bars/Paint.lua#L2359) |
+| `Paint.MarkDirty` | [L2375](../../Bars/Paint.lua#L2375) |
+| `Paint.Dirty` | [L2383](../../Bars/Paint.lua#L2383) |
+| `Paint.EachDirty` | [L2388](../../Bars/Paint.lua#L2388) |
+| `Paint.Flush` | [L2589](../../Bars/Paint.lua#L2589) |
+| `Paint.ClearCache` | [L2597](../../Bars/Paint.lua#L2597) |
 
 ### Bars/Pet/Init.lua
 
@@ -2048,8 +2067,8 @@ Owner: [11-action-bars.md](../11-action-bars.md).
 |---|---|
 | `M.Pack` | [L7](../../Bars/SlotMath.lua#L7) |
 | `M.Unpack` | [L16](../../Bars/SlotMath.lua#L16) |
-| `M.Resolve` | [L46](../../Bars/SlotMath.lua#L46) |
-| `M.MainSlot` | [L144](../../Bars/SlotMath.lua#L144) |
+| `M.Resolve` | [L55](../../Bars/SlotMath.lua#L55) |
+| `M.MainSlot` | [L152](../../Bars/SlotMath.lua#L152) |
 | `M.SecondarySlot` | [L156](../../Bars/SlotMath.lua#L156) |
 | `M.TertiarySlot` | [L164](../../Bars/SlotMath.lua#L164) |
 | `M.SelfTest` | [L178](../../Bars/SlotMath.lua#L178) |
@@ -2249,18 +2268,18 @@ Owner: [11-action-bars.md](../11-action-bars.md).
 | `State.GetCurrentPage` | [L113](../../Bars/State.lua#L113) |
 | `State.GetMinirowPosition` | [L133](../../Bars/State.lua#L133) |
 | `State.BuildNativeDriver` | [L203](../../Bars/State.lua#L203) |
-| `State.SyncMainKeyer` | [L663](../../Bars/State.lua#L663) |
-| `State.Attach` | [L747](../../Bars/State.lua#L747) |
-| `State.HeaderFor` | [L785](../../Bars/State.lua#L785) |
-| `State.Create` | [L890](../../Bars/State.lua#L890) |
-| `State.RegisterDrivers` | [L919](../../Bars/State.lua#L919) |
-| `State.CurrentSwap` | [L1072](../../Bars/State.lua#L1072) |
-| `State.ResolveCurrentSlot` | [L1085](../../Bars/State.lua#L1085) |
-| `State.IndexLiveSlots` | [L1103](../../Bars/State.lua#L1103) |
-| `State.ApplySlotsInsecure` | [L1151](../../Bars/State.lua#L1151) |
-| `State.OnModFallback` | [L1198](../../Bars/State.lua#L1198) |
-| `State.ForceApply` | [L1206](../../Bars/State.lua#L1206) |
-| `State.GetClassStances` | [L1248](../../Bars/State.lua#L1248) |
+| `State.SyncMainKeyer` | [L668](../../Bars/State.lua#L668) |
+| `State.Attach` | [L752](../../Bars/State.lua#L752) |
+| `State.HeaderFor` | [L790](../../Bars/State.lua#L790) |
+| `State.Create` | [L895](../../Bars/State.lua#L895) |
+| `State.RegisterDrivers` | [L924](../../Bars/State.lua#L924) |
+| `State.CurrentSwap` | [L1077](../../Bars/State.lua#L1077) |
+| `State.ResolveCurrentSlot` | [L1090](../../Bars/State.lua#L1090) |
+| `State.IndexLiveSlots` | [L1108](../../Bars/State.lua#L1108) |
+| `State.ApplySlotsInsecure` | [L1156](../../Bars/State.lua#L1156) |
+| `State.OnModFallback` | [L1203](../../Bars/State.lua#L1203) |
+| `State.ForceApply` | [L1211](../../Bars/State.lua#L1211) |
+| `State.GetClassStances` | [L1253](../../Bars/State.lua#L1253) |
 
 ### Bars/Strip.lua
 
@@ -2315,23 +2334,23 @@ Owner: [10-flux-window.md](../10-flux-window.md).
 
 | Declaration | Source |
 |---|---|
-| `FluxBattlefieldMap:SecureHideBlizzardMap` | [L166](../../Battlezonemap/FluxBattlefieldMap.lua#L166) |
-| `mapFrame.OnEventmapFrame.OnEvent` | [L717](../../Battlezonemap/FluxBattlefieldMap.lua#L717) |
-| `mapFrame.OnShowmapFrame.OnShow` | [L738](../../Battlezonemap/FluxBattlefieldMap.lua#L738) |
-| `mapFrame.HidemapFrame.Hide` | [L749](../../Battlezonemap/FluxBattlefieldMap.lua#L749) |
-| `FluxBattlefieldMap:Initialize` | [L1151](../../Battlezonemap/FluxBattlefieldMap.lua#L1151) |
-| `FluxBattlefieldMap:Show` | [L1169](../../Battlezonemap/FluxBattlefieldMap.lua#L1169) |
-| `FluxBattlefieldMap:Hide` | [L1247](../../Battlezonemap/FluxBattlefieldMap.lua#L1247) |
-| `FluxBattlefieldMap:SetScaling` | [L1269](../../Battlezonemap/FluxBattlefieldMap.lua#L1269) |
-| `FluxBattlefieldMap:GetScaling` | [L1281](../../Battlezonemap/FluxBattlefieldMap.lua#L1281) |
-| `FluxBattlefieldMap:UpdateLayout` | [L1286](../../Battlezonemap/FluxBattlefieldMap.lua#L1286) |
-| `FluxBattlefieldMap:SetParent` | [L1304](../../Battlezonemap/FluxBattlefieldMap.lua#L1304) |
-| `FluxBattlefieldMap:IsActive` | [L1314](../../Battlezonemap/FluxBattlefieldMap.lua#L1314) |
-| `FluxBattlefieldMap:GetMapFrame` | [L1319](../../Battlezonemap/FluxBattlefieldMap.lua#L1319) |
-| `FluxBattlefieldMap:SetWorldMapFeaturesEnabled` | [L1323](../../Battlezonemap/FluxBattlefieldMap.lua#L1323) |
-| `FluxBattlefieldMap:GetWorldMapFeaturesEnabled` | [L1329](../../Battlezonemap/FluxBattlefieldMap.lua#L1329) |
-| `FluxBattlefieldMap:Refresh` | [L1337](../../Battlezonemap/FluxBattlefieldMap.lua#L1337) |
-| `FluxBattlefieldMap:Cleanup` | [L1364](../../Battlezonemap/FluxBattlefieldMap.lua#L1364) |
+| `FluxBattlefieldMap:SecureHideBlizzardMap` | [L176](../../Battlezonemap/FluxBattlefieldMap.lua#L176) |
+| `mapFrame.OnEventmapFrame.OnEvent` | [L749](../../Battlezonemap/FluxBattlefieldMap.lua#L749) |
+| `mapFrame.OnShowmapFrame.OnShow` | [L770](../../Battlezonemap/FluxBattlefieldMap.lua#L770) |
+| `mapFrame.HidemapFrame.Hide` | [L781](../../Battlezonemap/FluxBattlefieldMap.lua#L781) |
+| `FluxBattlefieldMap:Initialize` | [L1251](../../Battlezonemap/FluxBattlefieldMap.lua#L1251) |
+| `FluxBattlefieldMap:Show` | [L1269](../../Battlezonemap/FluxBattlefieldMap.lua#L1269) |
+| `FluxBattlefieldMap:Hide` | [L1345](../../Battlezonemap/FluxBattlefieldMap.lua#L1345) |
+| `FluxBattlefieldMap:SetScaling` | [L1368](../../Battlezonemap/FluxBattlefieldMap.lua#L1368) |
+| `FluxBattlefieldMap:GetScaling` | [L1380](../../Battlezonemap/FluxBattlefieldMap.lua#L1380) |
+| `FluxBattlefieldMap:UpdateLayout` | [L1385](../../Battlezonemap/FluxBattlefieldMap.lua#L1385) |
+| `FluxBattlefieldMap:SetParent` | [L1403](../../Battlezonemap/FluxBattlefieldMap.lua#L1403) |
+| `FluxBattlefieldMap:IsActive` | [L1413](../../Battlezonemap/FluxBattlefieldMap.lua#L1413) |
+| `FluxBattlefieldMap:GetMapFrame` | [L1418](../../Battlezonemap/FluxBattlefieldMap.lua#L1418) |
+| `FluxBattlefieldMap:SetWorldMapFeaturesEnabled` | [L1422](../../Battlezonemap/FluxBattlefieldMap.lua#L1422) |
+| `FluxBattlefieldMap:GetWorldMapFeaturesEnabled` | [L1428](../../Battlezonemap/FluxBattlefieldMap.lua#L1428) |
+| `FluxBattlefieldMap:Refresh` | [L1436](../../Battlezonemap/FluxBattlefieldMap.lua#L1436) |
+| `FluxBattlefieldMap:Cleanup` | [L1463](../../Battlezonemap/FluxBattlefieldMap.lua#L1463) |
 
 ### Battlezonemap/FluxBattlefieldMapPinRouter.lua
 
@@ -2405,12 +2424,12 @@ Owner: [10-flux-window.md](../10-flux-window.md).
 | `FluxBattlefieldMapWorldFeatures:ClearShadowClonesOnBattlefield` | [L548](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L548) |
 | `FluxBattlefieldMapWorldFeatures:StripCombatUnsafeProviders` | [L694](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L694) |
 | `mapFrame.AddDataProvidermapFrame.AddDataProvider` | [L754](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L754) |
-| `FluxBattlefieldMapWorldFeatures:RefreshToggleLayout` | [L916](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L916) |
-| `FluxBattlefieldMapWorldFeatures:Activate` | [L1023](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L1023) |
-| `FluxBattlefieldMapWorldFeatures:Deactivate` | [L1051](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L1051) |
-| `FluxBattlefieldMapWorldFeatures:OnMapShown` | [L1079](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L1079) |
-| `FluxBattlefieldMapWorldFeatures:OnMapHidden` | [L1094](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L1094) |
-| `FluxBattlefieldMapWorldFeatures:SyncIfMapActive` | [L1104](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L1104) |
+| `FluxBattlefieldMapWorldFeatures:RefreshToggleLayout` | [L954](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L954) |
+| `FluxBattlefieldMapWorldFeatures:Activate` | [L1061](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L1061) |
+| `FluxBattlefieldMapWorldFeatures:Deactivate` | [L1089](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L1089) |
+| `FluxBattlefieldMapWorldFeatures:OnMapShown` | [L1117](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L1117) |
+| `FluxBattlefieldMapWorldFeatures:OnMapHidden` | [L1132](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L1132) |
+| `FluxBattlefieldMapWorldFeatures:SyncIfMapActive` | [L1142](../../Battlezonemap/FluxBattlefieldMapWorldFeatures.lua#L1142) |
 
 ### Battlezonemap/FluxBattlefieldWorldMap.lua
 
@@ -2418,14 +2437,14 @@ Owner: [10-flux-window.md](../10-flux-window.md).
 
 | Declaration | Source |
 |---|---|
-| `Surface:Activate` | [L722](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L722) |
-| `Surface:Deactivate` | [L735](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L735) |
-| `Surface:Sync` | [L742](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L742) |
-| `Surface:IsEmbedded` | [L743](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L743) |
-| `Surface:OwnsLayout` | [L744](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L744) |
-| `Surface:IsActive` | [L749](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L749) |
-| `Surface:IsRequested` | [L750](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L750) |
-| `Surface:GetDiagnostics` | [L751](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L751) |
+| `Surface:Activate` | [L745](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L745) |
+| `Surface:Deactivate` | [L758](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L758) |
+| `Surface:Sync` | [L765](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L765) |
+| `Surface:IsEmbedded` | [L766](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L766) |
+| `Surface:OwnsLayout` | [L767](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L767) |
+| `Surface:IsActive` | [L772](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L772) |
+| `Surface:IsRequested` | [L773](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L773) |
+| `Surface:GetDiagnostics` | [L774](../../Battlezonemap/FluxBattlefieldWorldMap.lua#L774) |
 
 ### Battlezonemap/FluxBlizzardMeter.lua
 
@@ -2433,28 +2452,29 @@ Owner: [10-flux-window.md](../10-flux-window.md).
 
 | Declaration | Source |
 |---|---|
-| `FluxBlizzardMeter:IsSupportedClient` | [L215](../../Battlezonemap/FluxBlizzardMeter.lua#L215) |
-| `FluxBlizzardMeter:IsAvailable` | [L222](../../Battlezonemap/FluxBlizzardMeter.lua#L222) |
-| `FluxBlizzardMeter:EnsureEnabled` | [L246](../../Battlezonemap/FluxBlizzardMeter.lua#L246) |
-| `FluxBlizzardMeter:IsContentAvailable` | [L253](../../Battlezonemap/FluxBlizzardMeter.lua#L253) |
-| `FluxBlizzardMeter:IsEmbedded` | [L263](../../Battlezonemap/FluxBlizzardMeter.lua#L263) |
-| `FluxBlizzardMeter:ResetAllSessionsIfOutOfCombat` | [L271](../../Battlezonemap/FluxBlizzardMeter.lua#L271) |
-| `FluxBlizzardMeter:OpenNativeMenu` | [L692](../../Battlezonemap/FluxBlizzardMeter.lua#L692) |
-| `FluxBlizzardMeter:GetNativeTypeChoices` | [L807](../../Battlezonemap/FluxBlizzardMeter.lua#L807) |
-| `FluxBlizzardMeter:SelectNativeType` | [L827](../../Battlezonemap/FluxBlizzardMeter.lua#L827) |
-| `FluxBlizzardMeter:ApplyRequestedTypes` | [L859](../../Battlezonemap/FluxBlizzardMeter.lua#L859) |
-| `FluxBlizzardMeter:QueueUserLayoutApply` | [L879](../../Battlezonemap/FluxBlizzardMeter.lua#L879) |
-| `FluxBlizzardMeter:ApplyCurrentSegments` | [L885](../../Battlezonemap/FluxBlizzardMeter.lua#L885) |
-| `FluxBlizzardMeter:Embed` | [L1274](../../Battlezonemap/FluxBlizzardMeter.lua#L1274) |
-| `FluxBlizzardMeter:SyncGeometryFromLayout` | [L1373](../../Battlezonemap/FluxBlizzardMeter.lua#L1373) |
-| `FluxBlizzardMeter:RefreshEmbeddedLayout` | [L1396](../../Battlezonemap/FluxBlizzardMeter.lua#L1396) |
-| `FluxBlizzardMeter:GetLayoutStatus` | [L1407](../../Battlezonemap/FluxBlizzardMeter.lua#L1407) |
-| `FluxBlizzardMeter:GetCallBoundaryStatus` | [L1439](../../Battlezonemap/FluxBlizzardMeter.lua#L1439) |
-| `FluxBlizzardMeter:TestCurrentSelection` | [L1487](../../Battlezonemap/FluxBlizzardMeter.lua#L1487) |
-| `FluxBlizzardMeter:GetCurrentSelectionTestStatus` | [L1491](../../Battlezonemap/FluxBlizzardMeter.lua#L1491) |
-| `FluxBlizzardMeter:Hide` | [L1501](../../Battlezonemap/FluxBlizzardMeter.lua#L1501) |
-| `FluxBlizzardMeter:Show` | [L1531](../../Battlezonemap/FluxBlizzardMeter.lua#L1531) |
-| `FluxBlizzardMeter:Cleanup` | [L1563](../../Battlezonemap/FluxBlizzardMeter.lua#L1563) |
+| `FluxBlizzardMeter:IsSupportedClient` | [L232](../../Battlezonemap/FluxBlizzardMeter.lua#L232) |
+| `FluxBlizzardMeter:IsAvailable` | [L239](../../Battlezonemap/FluxBlizzardMeter.lua#L239) |
+| `FluxBlizzardMeter:EnsureEnabled` | [L263](../../Battlezonemap/FluxBlizzardMeter.lua#L263) |
+| `FluxBlizzardMeter:IsContentAvailable` | [L270](../../Battlezonemap/FluxBlizzardMeter.lua#L270) |
+| `FluxBlizzardMeter:IsEmbedded` | [L280](../../Battlezonemap/FluxBlizzardMeter.lua#L280) |
+| `FluxBlizzardMeter:ResetAllSessionsIfOutOfCombat` | [L288](../../Battlezonemap/FluxBlizzardMeter.lua#L288) |
+| `FluxBlizzardMeter:OpenNativeMenu` | [L630](../../Battlezonemap/FluxBlizzardMeter.lua#L630) |
+| `FluxBlizzardMeter:GetPaneDisplay` | [L709](../../Battlezonemap/FluxBlizzardMeter.lua#L709) |
+| `FluxBlizzardMeter:GetNativeTypeChoices` | [L743](../../Battlezonemap/FluxBlizzardMeter.lua#L743) |
+| `FluxBlizzardMeter:SelectNativeType` | [L763](../../Battlezonemap/FluxBlizzardMeter.lua#L763) |
+| `FluxBlizzardMeter:ApplyRequestedTypes` | [L782](../../Battlezonemap/FluxBlizzardMeter.lua#L782) |
+| `FluxBlizzardMeter:QueueUserLayoutApply` | [L797](../../Battlezonemap/FluxBlizzardMeter.lua#L797) |
+| `FluxBlizzardMeter:ApplyCurrentSegments` | [L803](../../Battlezonemap/FluxBlizzardMeter.lua#L803) |
+| `FluxBlizzardMeter:Embed` | [L1205](../../Battlezonemap/FluxBlizzardMeter.lua#L1205) |
+| `FluxBlizzardMeter:SyncGeometryFromLayout` | [L1304](../../Battlezonemap/FluxBlizzardMeter.lua#L1304) |
+| `FluxBlizzardMeter:RefreshEmbeddedLayout` | [L1324](../../Battlezonemap/FluxBlizzardMeter.lua#L1324) |
+| `FluxBlizzardMeter:GetLayoutStatus` | [L1335](../../Battlezonemap/FluxBlizzardMeter.lua#L1335) |
+| `FluxBlizzardMeter:GetCallBoundaryStatus` | [L1367](../../Battlezonemap/FluxBlizzardMeter.lua#L1367) |
+| `FluxBlizzardMeter:TestCurrentSelection` | [L1415](../../Battlezonemap/FluxBlizzardMeter.lua#L1415) |
+| `FluxBlizzardMeter:GetCurrentSelectionTestStatus` | [L1419](../../Battlezonemap/FluxBlizzardMeter.lua#L1419) |
+| `FluxBlizzardMeter:Hide` | [L1429](../../Battlezonemap/FluxBlizzardMeter.lua#L1429) |
+| `FluxBlizzardMeter:Show` | [L1461](../../Battlezonemap/FluxBlizzardMeter.lua#L1461) |
+| `FluxBlizzardMeter:Cleanup` | [L1493](../../Battlezonemap/FluxBlizzardMeter.lua#L1493) |
 
 ### Battlezonemap/FluxDetails.lua
 
@@ -2475,21 +2495,21 @@ Owner: [10-flux-window.md](../10-flux-window.md).
 | `w.SetParentw.ClearAllPoints` | [L675](../../Battlezonemap/FluxDetails.lua#L675) |
 | `endw.SetPoint` | [L686](../../Battlezonemap/FluxDetails.lua#L686) |
 | `endw.SetParent` | [L699](../../Battlezonemap/FluxDetails.lua#L699) |
-| `inst.ReajustaGumpendinst.ReajustaGump` | [L840](../../Battlezonemap/FluxDetails.lua#L840) |
-| `inst.RestoreMainWindowPositionendinst.RestoreMainWindowPosition` | [L856](../../Battlezonemap/FluxDetails.lua#L856) |
-| `inst.RestoreMainWindowPositionNoResizeendinst.RestoreMainWindowPositionNoResize` | [L869](../../Battlezonemap/FluxDetails.lua#L869) |
-| `D.RestoreMainWindowPositionD.RestoreMainWindowPosition` | [L888](../../Battlezonemap/FluxDetails.lua#L888) |
-| `D.RestoreMainWindowPositionNoResizeD.RestoreMainWindowPositionNoResize` | [L904](../../Battlezonemap/FluxDetails.lua#L904) |
-| `D.AtivarInstanciaD.AtivarInstancia` | [L919](../../Battlezonemap/FluxDetails.lua#L919) |
-| `FluxDetails:Embed` | [L1425](../../Battlezonemap/FluxDetails.lua#L1425) |
-| `FluxDetails:CopyLayoutPreset` | [L1593](../../Battlezonemap/FluxDetails.lua#L1593) |
-| `FluxDetails:Hide` | [L1615](../../Battlezonemap/FluxDetails.lua#L1615) |
-| `FluxDetails:IsEmbedded` | [L1648](../../Battlezonemap/FluxDetails.lua#L1648) |
-| `FluxDetails:ApplyPostLoginState` | [L1655](../../Battlezonemap/FluxDetails.lua#L1655) |
-| `FluxDetails:RefreshEmbeddedLayout` | [L1684](../../Battlezonemap/FluxDetails.lua#L1684) |
-| `FluxDetails:SyncGeometryFromLayout` | [L1704](../../Battlezonemap/FluxDetails.lua#L1704) |
-| `FluxDetails:StabilizeAfterLayoutChange` | [L1737](../../Battlezonemap/FluxDetails.lua#L1737) |
-| `FluxDetails:ResetAllDataIfOutOfCombat` | [L1752](../../Battlezonemap/FluxDetails.lua#L1752) |
+| `inst.ReajustaGumpendinst.ReajustaGump` | [L848](../../Battlezonemap/FluxDetails.lua#L848) |
+| `inst.RestoreMainWindowPositionendinst.RestoreMainWindowPosition` | [L864](../../Battlezonemap/FluxDetails.lua#L864) |
+| `inst.RestoreMainWindowPositionNoResizeendinst.RestoreMainWindowPositionNoResize` | [L877](../../Battlezonemap/FluxDetails.lua#L877) |
+| `D.RestoreMainWindowPositionD.RestoreMainWindowPosition` | [L896](../../Battlezonemap/FluxDetails.lua#L896) |
+| `D.RestoreMainWindowPositionNoResizeD.RestoreMainWindowPositionNoResize` | [L912](../../Battlezonemap/FluxDetails.lua#L912) |
+| `D.AtivarInstanciaD.AtivarInstancia` | [L927](../../Battlezonemap/FluxDetails.lua#L927) |
+| `FluxDetails:Embed` | [L1463](../../Battlezonemap/FluxDetails.lua#L1463) |
+| `FluxDetails:CopyLayoutPreset` | [L1635](../../Battlezonemap/FluxDetails.lua#L1635) |
+| `FluxDetails:Hide` | [L1657](../../Battlezonemap/FluxDetails.lua#L1657) |
+| `FluxDetails:IsEmbedded` | [L1694](../../Battlezonemap/FluxDetails.lua#L1694) |
+| `FluxDetails:ApplyPostLoginState` | [L1701](../../Battlezonemap/FluxDetails.lua#L1701) |
+| `FluxDetails:RefreshEmbeddedLayout` | [L1730](../../Battlezonemap/FluxDetails.lua#L1730) |
+| `FluxDetails:SyncGeometryFromLayout` | [L1750](../../Battlezonemap/FluxDetails.lua#L1750) |
+| `FluxDetails:StabilizeAfterLayoutChange` | [L1777](../../Battlezonemap/FluxDetails.lua#L1777) |
+| `FluxDetails:ResetAllDataIfOutOfCombat` | [L1792](../../Battlezonemap/FluxDetails.lua#L1792) |
 
 ### Battlezonemap/FluxDetailsForever.lua
 
@@ -2509,9 +2529,11 @@ Owner: [10-flux-window.md](../10-flux-window.md).
 | Declaration | Source |
 |---|---|
 | `FluxDetailsWoWSkinTint.GetPlayerClassRGB` | [L20](../../Battlezonemap/FluxDetailsWoWSkinTint.lua#L20) |
-| `FluxDetailsWoWSkinTint.ApplyToInstance` | [L70](../../Battlezonemap/FluxDetailsWoWSkinTint.lua#L70) |
-| `FluxDetailsWoWSkinTint.RefreshAllEmbeddedInstances` | [L98](../../Battlezonemap/FluxDetailsWoWSkinTint.lua#L98) |
-| `FluxDetailsWoWSkinTint.EnsureInstanceColorHook` | [L109](../../Battlezonemap/FluxDetailsWoWSkinTint.lua#L109) |
+| `FluxDetailsWoWSkinTint.HidePaneBorder` | [L54](../../Battlezonemap/FluxDetailsWoWSkinTint.lua#L54) |
+| `FluxDetailsWoWSkinTint.ApplyPaneBorder` | [L64](../../Battlezonemap/FluxDetailsWoWSkinTint.lua#L64) |
+| `FluxDetailsWoWSkinTint.ApplyToInstance` | [L78](../../Battlezonemap/FluxDetailsWoWSkinTint.lua#L78) |
+| `FluxDetailsWoWSkinTint.RefreshAllEmbeddedInstances` | [L112](../../Battlezonemap/FluxDetailsWoWSkinTint.lua#L112) |
+| `FluxDetailsWoWSkinTint.EnsureInstanceColorHook` | [L123](../../Battlezonemap/FluxDetailsWoWSkinTint.lua#L123) |
 
 ### Battlezonemap/FluxMeterLayout.lua
 
@@ -2519,63 +2541,72 @@ Owner: [10-flux-window.md](../10-flux-window.md).
 
 | Declaration | Source |
 |---|---|
-| `FluxMeterLayout.IsDetailsAddonLoaded` | [L157](../../Battlezonemap/FluxMeterLayout.lua#L157) |
-| `FluxMeterLayout.HasBlizzardDamageMeterClient` | [L170](../../Battlezonemap/FluxMeterLayout.lua#L170) |
-| `FluxMeterLayout.GetMeterBackend` | [L185](../../Battlezonemap/FluxMeterLayout.lua#L185) |
-| `FluxMeterLayout.IsBlizzardBackend` | [L195](../../Battlezonemap/FluxMeterLayout.lua#L195) |
-| `FluxMeterLayout.IsDetailsBackend` | [L199](../../Battlezonemap/FluxMeterLayout.lua#L199) |
-| `FluxMeterLayout.HasMeterBackend` | [L203](../../Battlezonemap/FluxMeterLayout.lua#L203) |
-| `FluxMeterLayout.HasStandaloneThreat` | [L208](../../Battlezonemap/FluxMeterLayout.lua#L208) |
-| `FluxMeterLayout.IsThreatSlot` | [L212](../../Battlezonemap/FluxMeterLayout.lua#L212) |
-| `FluxMeterLayout.GetMaxPanes` | [L216](../../Battlezonemap/FluxMeterLayout.lua#L216) |
-| `FluxMeterLayout.GetBuiltinLabels` | [L368](../../Battlezonemap/FluxMeterLayout.lua#L368) |
-| `FluxMeterLayout.NormalizeSlot` | [L736](../../Battlezonemap/FluxMeterLayout.lua#L736) |
-| `FluxMeterLayout.NormalizeColFracs` | [L740](../../Battlezonemap/FluxMeterLayout.lua#L740) |
-| `FluxMeterLayout.CopyLayout` | [L744](../../Battlezonemap/FluxMeterLayout.lua#L744) |
-| `FluxMeterLayout.GetWorkingLayout` | [L748](../../Battlezonemap/FluxMeterLayout.lua#L748) |
-| `FluxMeterLayout.GetActiveLayoutId` | [L754](../../Battlezonemap/FluxMeterLayout.lua#L754) |
-| `FluxMeterLayout.GetUserLayouts` | [L759](../../Battlezonemap/FluxMeterLayout.lua#L759) |
-| `FluxMeterLayout.GetBuiltinCount` | [L764](../../Battlezonemap/FluxMeterLayout.lua#L764) |
-| `FluxMeterLayout.ApplyBuiltin` | [L771](../../Battlezonemap/FluxMeterLayout.lua#L771) |
-| `FluxMeterLayout.LoadUser` | [L781](../../Battlezonemap/FluxMeterLayout.lua#L781) |
-| `FluxMeterLayout.SaveWorkingAsNew` | [L793](../../Battlezonemap/FluxMeterLayout.lua#L793) |
-| `FluxMeterLayout.SaveWorkingOverActive` | [L804](../../Battlezonemap/FluxMeterLayout.lua#L804) |
-| `FluxMeterLayout.RenameActive` | [L822](../../Battlezonemap/FluxMeterLayout.lua#L822) |
-| `FluxMeterLayout.DeleteActive` | [L837](../../Battlezonemap/FluxMeterLayout.lua#L837) |
-| `FluxMeterLayout.SetTopColCount` | [L864](../../Battlezonemap/FluxMeterLayout.lua#L864) |
-| `FluxMeterLayout.SetBottomColCount` | [L886](../../Battlezonemap/FluxMeterLayout.lua#L886) |
-| `FluxMeterLayout.CanSetTopColCount` | [L913](../../Battlezonemap/FluxMeterLayout.lua#L913) |
-| `FluxMeterLayout.CanSetBottomColCount` | [L922](../../Battlezonemap/FluxMeterLayout.lua#L922) |
-| `FluxMeterLayout.SetSlot` | [L931](../../Battlezonemap/FluxMeterLayout.lua#L931) |
-| `FluxMeterLayout.SetTopRowFrac` | [L958](../../Battlezonemap/FluxMeterLayout.lua#L958) |
-| `FluxMeterLayout.SetColFracs` | [L963](../../Battlezonemap/FluxMeterLayout.lua#L963) |
-| `FluxMeterLayout.SlotIcon` | [L996](../../Battlezonemap/FluxMeterLayout.lua#L996) |
-| `FluxMeterLayout.BuildCatalog` | [L1105](../../Battlezonemap/FluxMeterLayout.lua#L1105) |
-| `FluxMeterLayout.SlotShortLabel` | [L1220](../../Battlezonemap/FluxMeterLayout.lua#L1220) |
-| `FluxMeterLayout.SlotColor` | [L1233](../../Battlezonemap/FluxMeterLayout.lua#L1233) |
-| `FluxMeterLayout.CancelPendingWork` | [L1304](../../Battlezonemap/FluxMeterLayout.lua#L1304) |
-| `FluxMeterLayout.ReembedQuiet` | [L1334](../../Battlezonemap/FluxMeterLayout.lua#L1334) |
-| `FluxMeterLayout.ScheduleReembed` | [L1338](../../Battlezonemap/FluxMeterLayout.lua#L1338) |
-| `FluxMeterLayout.OnNativeMeterTypeChanged` | [L1344](../../Battlezonemap/FluxMeterLayout.lua#L1344) |
-| `FluxMeterLayout.OpenNativeMenu` | [L1362](../../Battlezonemap/FluxMeterLayout.lua#L1362) |
-| `FluxMeterLayout.SelectNativeType` | [L1374](../../Battlezonemap/FluxMeterLayout.lua#L1374) |
-| `FluxMeterLayout.CommitUserLayout` | [L1388](../../Battlezonemap/FluxMeterLayout.lua#L1388) |
-| `FluxMeterLayout.GetPickerGroups` | [L1404](../../Battlezonemap/FluxMeterLayout.lua#L1404) |
-| `FluxMeterLayout.IsEditorOpen` | [L1448](../../Battlezonemap/FluxMeterLayout.lua#L1448) |
-| `FluxMeterLayout.CloseEditor` | [L1452](../../Battlezonemap/FluxMeterLayout.lua#L1452) |
-| `b:SetActive` | [L1791](../../Battlezonemap/FluxMeterLayout.lua#L1791) |
-| `f:RefreshPicker` | [L2068](../../Battlezonemap/FluxMeterLayout.lua#L2068) |
-| `f:RebuildLibList` | [L2170](../../Battlezonemap/FluxMeterLayout.lua#L2170) |
-| `f:RefreshCanvas` | [L2253](../../Battlezonemap/FluxMeterLayout.lua#L2253) |
-| `f:Refresh` | [L2360](../../Battlezonemap/FluxMeterLayout.lua#L2360) |
-| `FluxMeterLayout.DetachFromHost` | [L2450](../../Battlezonemap/FluxMeterLayout.lua#L2450) |
-| `FluxMeterLayout.AttachToHost` | [L2462](../../Battlezonemap/FluxMeterLayout.lua#L2462) |
-| `FluxMeterLayout.FitEditorToHost` | [L2515](../../Battlezonemap/FluxMeterLayout.lua#L2515) |
-| `FluxMeterLayout.AttachToAceWidget` | [L2545](../../Battlezonemap/FluxMeterLayout.lua#L2545) |
-| `FluxMeterLayout.DetachFromAceWidget` | [L2568](../../Battlezonemap/FluxMeterLayout.lua#L2568) |
-| `FluxMeterLayout.IsEmbeddedInOptions` | [L2575](../../Battlezonemap/FluxMeterLayout.lua#L2575) |
-| `FluxMeterLayout.OpenEditor` | [L2579](../../Battlezonemap/FluxMeterLayout.lua#L2579) |
-| `FluxMeterLayout.Init` | [L2605](../../Battlezonemap/FluxMeterLayout.lua#L2605) |
+| `FluxMeterLayout.IsDetailsAddonLoaded` | [L159](../../Battlezonemap/FluxMeterLayout.lua#L159) |
+| `FluxMeterLayout.HasBlizzardDamageMeterClient` | [L172](../../Battlezonemap/FluxMeterLayout.lua#L172) |
+| `FluxMeterLayout.GetMeterBackend` | [L187](../../Battlezonemap/FluxMeterLayout.lua#L187) |
+| `FluxMeterLayout.IsBlizzardBackend` | [L197](../../Battlezonemap/FluxMeterLayout.lua#L197) |
+| `FluxMeterLayout.IsDetailsBackend` | [L201](../../Battlezonemap/FluxMeterLayout.lua#L201) |
+| `FluxMeterLayout.HasMeterBackend` | [L205](../../Battlezonemap/FluxMeterLayout.lua#L205) |
+| `FluxMeterLayout.HasStandaloneThreat` | [L210](../../Battlezonemap/FluxMeterLayout.lua#L210) |
+| `FluxMeterLayout.IsThreatSlot` | [L214](../../Battlezonemap/FluxMeterLayout.lua#L214) |
+| `FluxMeterLayout.GetMaxPanes` | [L218](../../Battlezonemap/FluxMeterLayout.lua#L218) |
+| `FluxMeterLayout.GetBuiltinLabels` | [L370](../../Battlezonemap/FluxMeterLayout.lua#L370) |
+| `FluxMeterLayout.NormalizeSlot` | [L738](../../Battlezonemap/FluxMeterLayout.lua#L738) |
+| `FluxMeterLayout.NormalizeColFracs` | [L742](../../Battlezonemap/FluxMeterLayout.lua#L742) |
+| `FluxMeterLayout.CopyLayout` | [L746](../../Battlezonemap/FluxMeterLayout.lua#L746) |
+| `FluxMeterLayout.GetWorkingLayout` | [L750](../../Battlezonemap/FluxMeterLayout.lua#L750) |
+| `FluxMeterLayout.GetActiveLayoutId` | [L756](../../Battlezonemap/FluxMeterLayout.lua#L756) |
+| `FluxMeterLayout.GetUserLayouts` | [L761](../../Battlezonemap/FluxMeterLayout.lua#L761) |
+| `FluxMeterLayout.GetBuiltinCount` | [L766](../../Battlezonemap/FluxMeterLayout.lua#L766) |
+| `FluxMeterLayout.ApplyBuiltin` | [L773](../../Battlezonemap/FluxMeterLayout.lua#L773) |
+| `FluxMeterLayout.LoadUser` | [L783](../../Battlezonemap/FluxMeterLayout.lua#L783) |
+| `FluxMeterLayout.SaveWorkingAsNew` | [L795](../../Battlezonemap/FluxMeterLayout.lua#L795) |
+| `FluxMeterLayout.SaveWorkingOverActive` | [L806](../../Battlezonemap/FluxMeterLayout.lua#L806) |
+| `FluxMeterLayout.RenameActive` | [L824](../../Battlezonemap/FluxMeterLayout.lua#L824) |
+| `FluxMeterLayout.DeleteActive` | [L839](../../Battlezonemap/FluxMeterLayout.lua#L839) |
+| `FluxMeterLayout.SetTopColCount` | [L866](../../Battlezonemap/FluxMeterLayout.lua#L866) |
+| `FluxMeterLayout.SetBottomColCount` | [L890](../../Battlezonemap/FluxMeterLayout.lua#L890) |
+| `FluxMeterLayout.CanSetTopColCount` | [L919](../../Battlezonemap/FluxMeterLayout.lua#L919) |
+| `FluxMeterLayout.CanSetBottomColCount` | [L928](../../Battlezonemap/FluxMeterLayout.lua#L928) |
+| `FluxMeterLayout.SetSlot` | [L937](../../Battlezonemap/FluxMeterLayout.lua#L937) |
+| `FluxMeterLayout.SetTopRowFrac` | [L966](../../Battlezonemap/FluxMeterLayout.lua#L966) |
+| `FluxMeterLayout.SetColFracs` | [L974](../../Battlezonemap/FluxMeterLayout.lua#L974) |
+| `FluxMeterLayout.SlotIcon` | [L1012](../../Battlezonemap/FluxMeterLayout.lua#L1012) |
+| `FluxMeterLayout.BuildCatalog` | [L1121](../../Battlezonemap/FluxMeterLayout.lua#L1121) |
+| `FluxMeterLayout.SlotShortLabel` | [L1236](../../Battlezonemap/FluxMeterLayout.lua#L1236) |
+| `FluxMeterLayout.SlotColor` | [L1249](../../Battlezonemap/FluxMeterLayout.lua#L1249) |
+| `FluxMeterLayout.CancelPendingWork` | [L1347](../../Battlezonemap/FluxMeterLayout.lua#L1347) |
+| `FluxMeterLayout.ReembedQuiet` | [L1363](../../Battlezonemap/FluxMeterLayout.lua#L1363) |
+| `FluxMeterLayout.ScheduleReembed` | [L1367](../../Battlezonemap/FluxMeterLayout.lua#L1367) |
+| `FluxMeterLayout.OnNativeMeterTypeChanged` | [L1373](../../Battlezonemap/FluxMeterLayout.lua#L1373) |
+| `FluxMeterLayout.OpenNativeMenu` | [L1391](../../Battlezonemap/FluxMeterLayout.lua#L1391) |
+| `FluxMeterLayout.SelectNativeType` | [L1403](../../Battlezonemap/FluxMeterLayout.lua#L1403) |
+| `FluxMeterLayout.CommitUserLayout` | [L1426](../../Battlezonemap/FluxMeterLayout.lua#L1426) |
+| `FluxMeterLayout.GetPickerGroups` | [L1457](../../Battlezonemap/FluxMeterLayout.lua#L1457) |
+| `FluxMeterLayout.IsEditorOpen` | [L1508](../../Battlezonemap/FluxMeterLayout.lua#L1508) |
+| `FluxMeterLayout.CloseEditor` | [L1512](../../Battlezonemap/FluxMeterLayout.lua#L1512) |
+| `b:SetActive` | [L1846](../../Battlezonemap/FluxMeterLayout.lua#L1846) |
+| `f:RefreshPicker` | [L2133](../../Battlezonemap/FluxMeterLayout.lua#L2133) |
+| `f:RebuildLibList` | [L2237](../../Battlezonemap/FluxMeterLayout.lua#L2237) |
+| `f:RefreshCanvas` | [L2320](../../Battlezonemap/FluxMeterLayout.lua#L2320) |
+| `f:Refresh` | [L2427](../../Battlezonemap/FluxMeterLayout.lua#L2427) |
+| `FluxMeterLayout.DetachFromHost` | [L2514](../../Battlezonemap/FluxMeterLayout.lua#L2514) |
+| `FluxMeterLayout.AttachToHost` | [L2526](../../Battlezonemap/FluxMeterLayout.lua#L2526) |
+| `FluxMeterLayout.FitEditorToHost` | [L2574](../../Battlezonemap/FluxMeterLayout.lua#L2574) |
+| `FluxMeterLayout.AttachToAceWidget` | [L2604](../../Battlezonemap/FluxMeterLayout.lua#L2604) |
+| `FluxMeterLayout.DetachFromAceWidget` | [L2627](../../Battlezonemap/FluxMeterLayout.lua#L2627) |
+| `FluxMeterLayout.IsEmbeddedInOptions` | [L2634](../../Battlezonemap/FluxMeterLayout.lua#L2634) |
+| `FluxMeterLayout.OpenEditor` | [L2638](../../Battlezonemap/FluxMeterLayout.lua#L2638) |
+| `FluxMeterLayout.Init` | [L2664](../../Battlezonemap/FluxMeterLayout.lua#L2664) |
+
+### Battlezonemap/FluxMeterReadout.lua
+
+Owner: [10-flux-window.md](../10-flux-window.md).
+
+| Declaration | Source |
+|---|---|
+| `Readout:IsAvailable` | [L26](../../Battlezonemap/FluxMeterReadout.lua#L26) |
+| `Readout:GetPane` | [L215](../../Battlezonemap/FluxMeterReadout.lua#L215) |
 
 ### Battlezonemap/FluxMeterSkin.lua
 
@@ -2583,19 +2614,24 @@ Owner: [10-flux-window.md](../10-flux-window.md).
 
 | Declaration | Source |
 |---|---|
-| `Skin:StyleFont` | [L98](../../Battlezonemap/FluxMeterSkin.lua#L98) |
-| `Skin:StyleTitleFont` | [L108](../../Battlezonemap/FluxMeterSkin.lua#L108) |
-| `Skin:StyleRowBackground` | [L112](../../Battlezonemap/FluxMeterSkin.lua#L112) |
-| `Skin:ApplyToEntry` | [L123](../../Battlezonemap/FluxMeterSkin.lua#L123) |
-| `ifnotstate.repairHeaderControlsthenstate.repairHeaderControls` | [L446](../../Battlezonemap/FluxMeterSkin.lua#L446) |
-| `Skin:RefreshHeaderControls` | [L508](../../Battlezonemap/FluxMeterSkin.lua#L508) |
-| `Skin:SyncNativeTimer` | [L727](../../Battlezonemap/FluxMeterSkin.lua#L727) |
-| `Skin:SetOwnedTimerText` | [L764](../../Battlezonemap/FluxMeterSkin.lua#L764) |
-| `Skin:ApplyToWindow` | [L806](../../Battlezonemap/FluxMeterSkin.lua#L806) |
-| `Skin:ApplyToOwnedPane` | [L830](../../Battlezonemap/FluxMeterSkin.lua#L830) |
-| `Skin:RefreshTheme` | [L891](../../Battlezonemap/FluxMeterSkin.lua#L891) |
-| `Skin:ReleaseWindow` | [L896](../../Battlezonemap/FluxMeterSkin.lua#L896) |
-| `Skin:ReleaseAllNative` | [L924](../../Battlezonemap/FluxMeterSkin.lua#L924) |
+| `Skin:GetGridPixelCoordinates` | [L51](../../Battlezonemap/FluxMeterSkin.lua#L51) |
+| `Skin:SnapGridOffset` | [L62](../../Battlezonemap/FluxMeterSkin.lua#L62) |
+| `Skin:StyleFont` | [L115](../../Battlezonemap/FluxMeterSkin.lua#L115) |
+| `Skin:StyleTitleFont` | [L125](../../Battlezonemap/FluxMeterSkin.lua#L125) |
+| `Skin:StyleRowBackground` | [L129](../../Battlezonemap/FluxMeterSkin.lua#L129) |
+| `Skin:ApplyToEntry` | [L140](../../Battlezonemap/FluxMeterSkin.lua#L140) |
+| `Skin:ApplyPaneBorder` | [L198](../../Battlezonemap/FluxMeterSkin.lua#L198) |
+| `Skin:SetPaneNeighbors` | [L251](../../Battlezonemap/FluxMeterSkin.lua#L251) |
+| `Skin:HidePaneBorder` | [L264](../../Battlezonemap/FluxMeterSkin.lua#L264) |
+| `ifnotstate.repairHeaderControlsthenstate.repairHeaderControls` | [L589](../../Battlezonemap/FluxMeterSkin.lua#L589) |
+| `Skin:RefreshHeaderControls` | [L661](../../Battlezonemap/FluxMeterSkin.lua#L661) |
+| `Skin:SyncNativeTimer` | [L888](../../Battlezonemap/FluxMeterSkin.lua#L888) |
+| `Skin:SetOwnedTimerText` | [L925](../../Battlezonemap/FluxMeterSkin.lua#L925) |
+| `Skin:ApplyToWindow` | [L967](../../Battlezonemap/FluxMeterSkin.lua#L967) |
+| `Skin:ApplyToOwnedPane` | [L991](../../Battlezonemap/FluxMeterSkin.lua#L991) |
+| `Skin:RefreshTheme` | [L1052](../../Battlezonemap/FluxMeterSkin.lua#L1052) |
+| `Skin:ReleaseWindow` | [L1060](../../Battlezonemap/FluxMeterSkin.lua#L1060) |
+| `Skin:ReleaseAllNative` | [L1089](../../Battlezonemap/FluxMeterSkin.lua#L1089) |
 
 ### Battlezonemap/FluxThreat.lua
 
@@ -2640,42 +2676,43 @@ Owner: [10-flux-window.md](../10-flux-window.md).
 
 | Declaration | Source |
 |---|---|
-| `FluxWindowFrame:ApplyBottomLiftFromStatusBar` | [L224](../../Battlezonemap/FluxWindowFrame.lua#L224) |
-| `FluxWindowFrame:GetFrame` | [L235](../../Battlezonemap/FluxWindowFrame.lua#L235) |
-| `FluxWindowFrame:Show` | [L285](../../Battlezonemap/FluxWindowFrame.lua#L285) |
-| `FluxWindowFrame:Hide` | [L299](../../Battlezonemap/FluxWindowFrame.lua#L299) |
-| `FluxWindowFrame:Toggle` | [L313](../../Battlezonemap/FluxWindowFrame.lua#L313) |
-| `FluxWindowFrame:SetSize` | [L324](../../Battlezonemap/FluxWindowFrame.lua#L324) |
-| `FluxWindowFrame:SetOffset` | [L343](../../Battlezonemap/FluxWindowFrame.lua#L343) |
-| `FluxWindowFrame:GetContentFrame` | [L356](../../Battlezonemap/FluxWindowFrame.lua#L356) |
-| `FluxWindowFrame:SetBorderColor` | [L366](../../Battlezonemap/FluxWindowFrame.lua#L366) |
-| `FluxWindowFrame:SetBackdropColor` | [L377](../../Battlezonemap/FluxWindowFrame.lua#L377) |
-| `FluxWindowFrame:SetClassColor` | [L386](../../Battlezonemap/FluxWindowFrame.lua#L386) |
-| `FluxWindowFrame:ShowMeterLayoutMenu` | [L399](../../Battlezonemap/FluxWindowFrame.lua#L399) |
-| `FluxWindowFrame:IsMeterEditMode` | [L403](../../Battlezonemap/FluxWindowFrame.lua#L403) |
-| `FluxWindowFrame:ExitMeterEditMode` | [L407](../../Battlezonemap/FluxWindowFrame.lua#L407) |
-| `FluxWindowFrame:ReembedMeterQuiet` | [L413](../../Battlezonemap/FluxWindowFrame.lua#L413) |
-| `FluxWindowFrame:AddTab` | [L688](../../Battlezonemap/FluxWindowFrame.lua#L688) |
-| `FluxWindowFrame:SwitchToTab` | [L849](../../Battlezonemap/FluxWindowFrame.lua#L849) |
-| `FluxWindowFrame:RemoveTab` | [L903](../../Battlezonemap/FluxWindowFrame.lua#L903) |
-| `FluxWindowFrame:GetTabContent` | [L937](../../Battlezonemap/FluxWindowFrame.lua#L937) |
-| `FluxWindowFrame:GetActiveTab` | [L942](../../Battlezonemap/FluxWindowFrame.lua#L942) |
-| `FluxWindowFrame:GetManagedTabNames` | [L1013](../../Battlezonemap/FluxWindowFrame.lua#L1013) |
-| `FluxWindowFrame:GetTabOrder` | [L1017](../../Battlezonemap/FluxWindowFrame.lua#L1017) |
-| `FluxWindowFrame:IsTabEnabled` | [L1022](../../Battlezonemap/FluxWindowFrame.lua#L1022) |
-| `FluxWindowFrame:GetFirstEnabledTab` | [L1031](../../Battlezonemap/FluxWindowFrame.lua#L1031) |
-| `FluxWindowFrame:CountEnabledTabs` | [L1045](../../Battlezonemap/FluxWindowFrame.lua#L1045) |
-| `FluxWindowFrame:RepositionTabs` | [L1056](../../Battlezonemap/FluxWindowFrame.lua#L1056) |
-| `FluxWindowFrame:ApplyTabConfig` | [L1118](../../Battlezonemap/FluxWindowFrame.lua#L1118) |
-| `FluxWindowFrame:ReleaseMinimapEmbedIfMapDisabled` | [L1125](../../Battlezonemap/FluxWindowFrame.lua#L1125) |
-| `FluxWindowFrame:SetTabEnabled` | [L1145](../../Battlezonemap/FluxWindowFrame.lua#L1145) |
-| `FluxWindowFrame:MoveTabInOrder` | [L1169](../../Battlezonemap/FluxWindowFrame.lua#L1169) |
-| `FluxWindowFrame:SetTabOrder` | [L1196](../../Battlezonemap/FluxWindowFrame.lua#L1196) |
-| `FluxWindowFrame:ResetTabConfigDefaults` | [L1226](../../Battlezonemap/FluxWindowFrame.lua#L1226) |
-| `FluxWindowFrame:GetMeterLayoutConfig` | [L1237](../../Battlezonemap/FluxWindowFrame.lua#L1237) |
-| `FluxWindowFrame:GetMeterPresetIndex` | [L1256](../../Battlezonemap/FluxWindowFrame.lua#L1256) |
-| `FluxWindowFrame:SetMeterPresetIndex` | [L1262](../../Battlezonemap/FluxWindowFrame.lua#L1262) |
-| `FluxWindowFrame_RefreshTabAccent` | [L1777](../../Battlezonemap/FluxWindowFrame.lua#L1777) |
+| `FluxWindowFrame:ApplyBottomLiftFromStatusBar` | [L225](../../Battlezonemap/FluxWindowFrame.lua#L225) |
+| `FluxWindowFrame:GetFrame` | [L236](../../Battlezonemap/FluxWindowFrame.lua#L236) |
+| `FluxWindowFrame:SetMeterPerimeterLayer` | [L286](../../Battlezonemap/FluxWindowFrame.lua#L286) |
+| `FluxWindowFrame:Show` | [L309](../../Battlezonemap/FluxWindowFrame.lua#L309) |
+| `FluxWindowFrame:Hide` | [L323](../../Battlezonemap/FluxWindowFrame.lua#L323) |
+| `FluxWindowFrame:Toggle` | [L337](../../Battlezonemap/FluxWindowFrame.lua#L337) |
+| `FluxWindowFrame:SetSize` | [L348](../../Battlezonemap/FluxWindowFrame.lua#L348) |
+| `FluxWindowFrame:SetOffset` | [L367](../../Battlezonemap/FluxWindowFrame.lua#L367) |
+| `FluxWindowFrame:GetContentFrame` | [L380](../../Battlezonemap/FluxWindowFrame.lua#L380) |
+| `FluxWindowFrame:SetBorderColor` | [L390](../../Battlezonemap/FluxWindowFrame.lua#L390) |
+| `FluxWindowFrame:SetBackdropColor` | [L401](../../Battlezonemap/FluxWindowFrame.lua#L401) |
+| `FluxWindowFrame:SetClassColor` | [L410](../../Battlezonemap/FluxWindowFrame.lua#L410) |
+| `FluxWindowFrame:ShowMeterLayoutMenu` | [L423](../../Battlezonemap/FluxWindowFrame.lua#L423) |
+| `FluxWindowFrame:IsMeterEditMode` | [L427](../../Battlezonemap/FluxWindowFrame.lua#L427) |
+| `FluxWindowFrame:ExitMeterEditMode` | [L431](../../Battlezonemap/FluxWindowFrame.lua#L431) |
+| `FluxWindowFrame:ReembedMeterQuiet` | [L437](../../Battlezonemap/FluxWindowFrame.lua#L437) |
+| `FluxWindowFrame:AddTab` | [L712](../../Battlezonemap/FluxWindowFrame.lua#L712) |
+| `FluxWindowFrame:SwitchToTab` | [L873](../../Battlezonemap/FluxWindowFrame.lua#L873) |
+| `FluxWindowFrame:RemoveTab` | [L927](../../Battlezonemap/FluxWindowFrame.lua#L927) |
+| `FluxWindowFrame:GetTabContent` | [L961](../../Battlezonemap/FluxWindowFrame.lua#L961) |
+| `FluxWindowFrame:GetActiveTab` | [L966](../../Battlezonemap/FluxWindowFrame.lua#L966) |
+| `FluxWindowFrame:GetManagedTabNames` | [L1037](../../Battlezonemap/FluxWindowFrame.lua#L1037) |
+| `FluxWindowFrame:GetTabOrder` | [L1041](../../Battlezonemap/FluxWindowFrame.lua#L1041) |
+| `FluxWindowFrame:IsTabEnabled` | [L1046](../../Battlezonemap/FluxWindowFrame.lua#L1046) |
+| `FluxWindowFrame:GetFirstEnabledTab` | [L1055](../../Battlezonemap/FluxWindowFrame.lua#L1055) |
+| `FluxWindowFrame:CountEnabledTabs` | [L1069](../../Battlezonemap/FluxWindowFrame.lua#L1069) |
+| `FluxWindowFrame:RepositionTabs` | [L1080](../../Battlezonemap/FluxWindowFrame.lua#L1080) |
+| `FluxWindowFrame:ApplyTabConfig` | [L1142](../../Battlezonemap/FluxWindowFrame.lua#L1142) |
+| `FluxWindowFrame:ReleaseMinimapEmbedIfMapDisabled` | [L1149](../../Battlezonemap/FluxWindowFrame.lua#L1149) |
+| `FluxWindowFrame:SetTabEnabled` | [L1169](../../Battlezonemap/FluxWindowFrame.lua#L1169) |
+| `FluxWindowFrame:MoveTabInOrder` | [L1193](../../Battlezonemap/FluxWindowFrame.lua#L1193) |
+| `FluxWindowFrame:SetTabOrder` | [L1220](../../Battlezonemap/FluxWindowFrame.lua#L1220) |
+| `FluxWindowFrame:ResetTabConfigDefaults` | [L1250](../../Battlezonemap/FluxWindowFrame.lua#L1250) |
+| `FluxWindowFrame:GetMeterLayoutConfig` | [L1261](../../Battlezonemap/FluxWindowFrame.lua#L1261) |
+| `FluxWindowFrame:GetMeterPresetIndex` | [L1280](../../Battlezonemap/FluxWindowFrame.lua#L1280) |
+| `FluxWindowFrame:SetMeterPresetIndex` | [L1286](../../Battlezonemap/FluxWindowFrame.lua#L1286) |
+| `FluxWindowFrame_RefreshTabAccent` | [L1810](../../Battlezonemap/FluxWindowFrame.lua#L1810) |
 
 ### Binding/Core/Action.lua
 
@@ -2938,7 +2975,7 @@ Owner: [13-binding-system.md](../13-binding-system.md).
 | `PushPress.WipeUfHover` | [L801](../../Binding/Core/PushPress.lua#L801) |
 | `PushPress.RegisterUfHover` | [L807](../../Binding/Core/PushPress.lua#L807) |
 | `PushPress.BindButton` | [L843](../../Binding/Core/PushPress.lua#L843) |
-| `PushPress.OnApplyComplete` | [L862](../../Binding/Core/PushPress.lua#L862) |
+| `PushPress.OnApplyComplete` | [L860](../../Binding/Core/PushPress.lua#L860) |
 
 ### Binding/Core/SecurePool.lua
 
@@ -2981,22 +3018,22 @@ Owner: [13-binding-system.md](../13-binding-system.md).
 
 | Declaration | Source |
 |---|---|
-| `FluxMouseoverKeybind:HasHoverRoutingActive` | [L2030](../../Binding/Input/FluxMouseoverKeybind.lua#L2030) |
-| `FluxMouseoverKeybind:IsHovercastPeekMouseContext` | [L2034](../../Binding/Input/FluxMouseoverKeybind.lua#L2034) |
-| `FluxMouseoverKeybind:RegisterFrame` | [L2048](../../Binding/Input/FluxMouseoverKeybind.lua#L2048) |
-| `FluxMouseoverKeybind:IsFrameRegistered` | [L2052](../../Binding/Input/FluxMouseoverKeybind.lua#L2052) |
-| `FluxMouseoverKeybind:SyncNativePlayerSuppression` | [L2056](../../Binding/Input/FluxMouseoverKeybind.lua#L2056) |
-| `FluxMouseoverKeybind:UnregisterBlizzardCompactRaidFrames` | [L2062](../../Binding/Input/FluxMouseoverKeybind.lua#L2062) |
-| `FluxMouseoverKeybind:RefreshKeybinds` | [L2094](../../Binding/Input/FluxMouseoverKeybind.lua#L2094) |
-| `FluxMouseoverKeybind:ReapplyAllRegisteredFrames` | [L2101](../../Binding/Input/FluxMouseoverKeybind.lua#L2101) |
-| `FluxMouseoverKeybind:SetUfHoverRouting` | [L2110](../../Binding/Input/FluxMouseoverKeybind.lua#L2110) |
-| `FluxMouseoverKeybind:SetSpellHoverKeys` | [L2139](../../Binding/Input/FluxMouseoverKeybind.lua#L2139) |
-| `FluxMouseoverKeybind:FlushPendingHoverRouting` | [L2173](../../Binding/Input/FluxMouseoverKeybind.lua#L2173) |
-| `FluxMouseoverKeybind:HasPendingHoverRouting` | [L2188](../../Binding/Input/FluxMouseoverKeybind.lua#L2188) |
-| `FluxMouseoverKeybind:DebugRouting` | [L2192](../../Binding/Input/FluxMouseoverKeybind.lua#L2192) |
-| `end_G.FluxMouseoverKeybind_DebugRouting` | [L2232](../../Binding/Input/FluxMouseoverKeybind.lua#L2232) |
-| `FluxMouseoverKeybind_G.FluxRaidRegisterAllMouseoverKeybindFrames` | [L2239](../../Binding/Input/FluxMouseoverKeybind.lua#L2239) |
-| `headerClique.UpdateRegisteredClicks` | [L2270](../../Binding/Input/FluxMouseoverKeybind.lua#L2270) |
+| `FluxMouseoverKeybind:HasHoverRoutingActive` | [L2056](../../Binding/Input/FluxMouseoverKeybind.lua#L2056) |
+| `FluxMouseoverKeybind:IsHovercastPeekMouseContext` | [L2060](../../Binding/Input/FluxMouseoverKeybind.lua#L2060) |
+| `FluxMouseoverKeybind:RegisterFrame` | [L2074](../../Binding/Input/FluxMouseoverKeybind.lua#L2074) |
+| `FluxMouseoverKeybind:IsFrameRegistered` | [L2078](../../Binding/Input/FluxMouseoverKeybind.lua#L2078) |
+| `FluxMouseoverKeybind:SyncNativePlayerSuppression` | [L2082](../../Binding/Input/FluxMouseoverKeybind.lua#L2082) |
+| `FluxMouseoverKeybind:UnregisterBlizzardCompactRaidFrames` | [L2088](../../Binding/Input/FluxMouseoverKeybind.lua#L2088) |
+| `FluxMouseoverKeybind:RefreshKeybinds` | [L2120](../../Binding/Input/FluxMouseoverKeybind.lua#L2120) |
+| `FluxMouseoverKeybind:ReapplyAllRegisteredFrames` | [L2127](../../Binding/Input/FluxMouseoverKeybind.lua#L2127) |
+| `FluxMouseoverKeybind:SetUfHoverRouting` | [L2136](../../Binding/Input/FluxMouseoverKeybind.lua#L2136) |
+| `FluxMouseoverKeybind:SetSpellHoverKeys` | [L2165](../../Binding/Input/FluxMouseoverKeybind.lua#L2165) |
+| `FluxMouseoverKeybind:FlushPendingHoverRouting` | [L2199](../../Binding/Input/FluxMouseoverKeybind.lua#L2199) |
+| `FluxMouseoverKeybind:HasPendingHoverRouting` | [L2214](../../Binding/Input/FluxMouseoverKeybind.lua#L2214) |
+| `FluxMouseoverKeybind:DebugRouting` | [L2218](../../Binding/Input/FluxMouseoverKeybind.lua#L2218) |
+| `end_G.FluxMouseoverKeybind_DebugRouting` | [L2258](../../Binding/Input/FluxMouseoverKeybind.lua#L2258) |
+| `FluxMouseoverKeybind_G.FluxRaidRegisterAllMouseoverKeybindFrames` | [L2265](../../Binding/Input/FluxMouseoverKeybind.lua#L2265) |
+| `headerClique.UpdateRegisteredClicks` | [L2296](../../Binding/Input/FluxMouseoverKeybind.lua#L2296) |
 
 ### Binding/Respec.lua
 
@@ -3330,9 +3367,9 @@ Owner: [05-defaults-and-bindings.md](../05-defaults-and-bindings.md).
 | `Write.SetStickyTargetingOff` | [L143](../../BlizzardSettings/Write.lua#L143) |
 | `Write.RefreshShown` | [L158](../../BlizzardSettings/Write.lua#L158) |
 | `Write.Notify` | [L174](../../BlizzardSettings/Write.lua#L174) |
-| `Write.Run` | [L245](../../BlizzardSettings/Write.lua#L245) |
-| `Write.IsQueued` | [L260](../../BlizzardSettings/Write.lua#L260) |
-| `Write.Flush` | [L264](../../BlizzardSettings/Write.lua#L264) |
+| `Write.Run` | [L250](../../BlizzardSettings/Write.lua#L250) |
+| `Write.IsQueued` | [L267](../../BlizzardSettings/Write.lua#L267) |
+| `Write.Flush` | [L271](../../BlizzardSettings/Write.lua#L271) |
 
 ### CharacterInfo/GearScore.lua
 
@@ -3417,12 +3454,12 @@ Owner: [27-character-info.md](../27-character-info.md).
 
 | Declaration | Source |
 |---|---|
-| `CSC_ScanAuraCritBonuses` | [L524](../../CharacterInfo/StatsCritCalculator.lua#L524) |
-| `CSC_BuildSpellCritData` | [L689](../../CharacterInfo/StatsCritCalculator.lua#L689) |
-| `CSC_UpdateSpellCritStatFrameFromCalculator` | [L749](../../CharacterInfo/StatsCritCalculator.lua#L749) |
-| `CSC_GetDisplayMeleeCritPercent` | [L779](../../CharacterInfo/StatsCritCalculator.lua#L779) |
-| `CSC_GetDisplayRangedCritPercent` | [L790](../../CharacterInfo/StatsCritCalculator.lua#L790) |
-| `CSC_GetDisplayRangedCritPercent_G.CSC_InfoFrame_BuildSpellCritData` | [L809](../../CharacterInfo/StatsCritCalculator.lua#L809) |
+| `CSC_ScanAuraCritBonuses` | [L529](../../CharacterInfo/StatsCritCalculator.lua#L529) |
+| `CSC_BuildSpellCritData` | [L694](../../CharacterInfo/StatsCritCalculator.lua#L694) |
+| `CSC_UpdateSpellCritStatFrameFromCalculator` | [L754](../../CharacterInfo/StatsCritCalculator.lua#L754) |
+| `CSC_GetDisplayMeleeCritPercent` | [L784](../../CharacterInfo/StatsCritCalculator.lua#L784) |
+| `CSC_GetDisplayRangedCritPercent` | [L795](../../CharacterInfo/StatsCritCalculator.lua#L795) |
+| `CSC_GetDisplayRangedCritPercent_G.CSC_InfoFrame_BuildSpellCritData` | [L814](../../CharacterInfo/StatsCritCalculator.lua#L814) |
 
 ### CharacterInfo/StatsCustomExtensions.lua
 
@@ -3448,70 +3485,70 @@ Owner: [27-character-info.md](../27-character-info.md).
 | `UIConfig:SetStatsPanelVisibile` | [L361](../../CharacterInfo/StatsEra.lua#L361) |
 | `module.InstallClassicStatsPanel` | [L453](../../CharacterInfo/StatsEra.lua#L453) |
 | `dbLoader:OnEvent` | [L466](../../CharacterInfo/StatsEra.lua#L466) |
-| `CSC_QueuedUpdate` | [L543](../../CharacterInfo/StatsEra.lua#L543) |
-| `CSC_HideStatsPanel` | [L548](../../CharacterInfo/StatsEra.lua#L548) |
-| `CSC_ShowStatsPanel` | [L556](../../CharacterInfo/StatsEra.lua#L556) |
-| `CSC_GetPlayerWeaponSkill` | [L729](../../CharacterInfo/StatsEra.lua#L729) |
-| `CSC_GetPlayerMissChances` | [L761](../../CharacterInfo/StatsEra.lua#L761) |
-| `CSC_HasEnchant` | [L793](../../CharacterInfo/StatsEra.lua#L793) |
-| `CSC_GetAttackPowerFromArgentDawnItems` | [L807](../../CharacterInfo/StatsEra.lua#L807) |
-| `CSC_GetSpellkPowerFromArgentDawnItems` | [L849](../../CharacterInfo/StatsEra.lua#L849) |
-| `CSC_CacheAPFromADItems` | [L891](../../CharacterInfo/StatsEra.lua#L891) |
-| `CSC_GetDefense` | [L895](../../CharacterInfo/StatsEra.lua#L895) |
-| `CSC_PaperDollFrame_SetPrimaryStats` | [L929](../../CharacterInfo/StatsEra.lua#L929) |
-| `CSC_PaperDollFrame_SetDamage` | [L996](../../CharacterInfo/StatsEra.lua#L996) |
-| `CSC_PaperDollFrame_SetAttackBothHands` | [L1137](../../CharacterInfo/StatsEra.lua#L1137) |
-| `CSC_PaperDollFrame_SetMeleeAttackPower` | [L1160](../../CharacterInfo/StatsEra.lua#L1160) |
-| `CSC_PaperDollFrame_SetRangedAttackPower` | [L1176](../../CharacterInfo/StatsEra.lua#L1176) |
-| `CSC_PaperDollFrame_SetCritChance` | [L1206](../../CharacterInfo/StatsEra.lua#L1206) |
-| `CSC_PaperDollFrame_SetRangedCritChance` | [L1220](../../CharacterInfo/StatsEra.lua#L1220) |
-| `CSC_PaperDollFrame_SetSpellCritChance` | [L1235](../../CharacterInfo/StatsEra.lua#L1235) |
-| `CSC_PaperDollFrame_SetHitChance` | [L1249](../../CharacterInfo/StatsEra.lua#L1249) |
-| `CSC_PaperDollFrame_SetRangedHitChance` | [L1287](../../CharacterInfo/StatsEra.lua#L1287) |
-| `CSC_PaperDollFrame_SetSpellHitChance` | [L1317](../../CharacterInfo/StatsEra.lua#L1317) |
-| `CSC_PaperDollFrame_SetAttackSpeed` | [L1348](../../CharacterInfo/StatsEra.lua#L1348) |
-| `CSC_PaperDollFrame_SetRangedAttackSpeed` | [L1366](../../CharacterInfo/StatsEra.lua#L1366) |
-| `CSC_PaperDollFrame_SetArmor` | [L1383](../../CharacterInfo/StatsEra.lua#L1383) |
-| `CSC_PaperDollFrame_SetDefense` | [L1409](../../CharacterInfo/StatsEra.lua#L1409) |
-| `CSC_PaperDollFrame_SetDodge` | [L1432](../../CharacterInfo/StatsEra.lua#L1432) |
-| `CSC_PaperDollFrame_SetParry` | [L1440](../../CharacterInfo/StatsEra.lua#L1440) |
-| `CSC_GetBlockValue` | [L1448](../../CharacterInfo/StatsEra.lua#L1448) |
-| `CSC_PaperDollFrame_SetBlock` | [L1502](../../CharacterInfo/StatsEra.lua#L1502) |
-| `CSC_PaperDollFrame_SetSpellPower` | [L1517](../../CharacterInfo/StatsEra.lua#L1517) |
-| `CSC_PaperDollFrame_SetManaRegen` | [L1575](../../CharacterInfo/StatsEra.lua#L1575) |
-| `CSC_PaperDollFrame_SetHealing` | [L1626](../../CharacterInfo/StatsEra.lua#L1626) |
-| `CSC_GetTalentInfo` | [L1681](../../CharacterInfo/StatsEra.lua#L1681) |
-| `CSC_TalentPoints` | [L1691](../../CharacterInfo/StatsEra.lua#L1691) |
-| `CSC_GetMageCritStatsFromTalents` | [L1696](../../CharacterInfo/StatsEra.lua#L1696) |
-| `CSC_GetMageSpellHitFromTalents` | [L1719](../../CharacterInfo/StatsEra.lua#L1719) |
-| `CSC_GetWarlockSpellHitFromTalents` | [L1735](../../CharacterInfo/StatsEra.lua#L1735) |
-| `CSC_GetWarlockCritStatsFromTalents` | [L1746](../../CharacterInfo/StatsEra.lua#L1746) |
-| `CSC_GetPriestCritStatsFromTalents` | [L1754](../../CharacterInfo/StatsEra.lua#L1754) |
-| `CSC_GetPriestBonusHealingModifierFromTalents` | [L1777](../../CharacterInfo/StatsEra.lua#L1777) |
-| `CSC_GetPaladinCritStatsFromTalents` | [L1784](../../CharacterInfo/StatsEra.lua#L1784) |
-| `CSC_GetPaladinImprovedBoWModifier` | [L1807](../../CharacterInfo/StatsEra.lua#L1807) |
-| `CSC_IsBoWSpellId` | [L1815](../../CharacterInfo/StatsEra.lua#L1815) |
-| `CSC_GetDefenseFromTalents` | [L1839](../../CharacterInfo/StatsEra.lua#L1839) |
-| `CSC_GetShapeshiftForm` | [L1854](../../CharacterInfo/StatsEra.lua#L1854) |
-| `CSC_GetShamanHitFromTalents` | [L1867](../../CharacterInfo/StatsEra.lua#L1867) |
-| `CSC_GetShamanCallOfThunderCrit` | [L1874](../../CharacterInfo/StatsEra.lua#L1874) |
-| `CSC_GetShamanTidalMasteryCrit` | [L1889](../../CharacterInfo/StatsEra.lua#L1889) |
-| `CSC_GetMP5ModifierFromTalents` | [L1896](../../CharacterInfo/StatsEra.lua#L1896) |
-| `CSC_GetMP5ModifierFromSetBonus` | [L1916](../../CharacterInfo/StatsEra.lua#L1916) |
-| `CSC_GetShamanT2SpellCrit` | [L1946](../../CharacterInfo/StatsEra.lua#L1946) |
-| `CSC_GetHolyCritFromBenediction` | [L1969](../../CharacterInfo/StatsEra.lua#L1969) |
-| `CSC_GetBlockValueFromWarriorZGEnchants` | [L1980](../../CharacterInfo/StatsEra.lua#L1980) |
-| `CSC_GetMp5FromPriestZGEnchants` | [L1994](../../CharacterInfo/StatsEra.lua#L1994) |
-| `CSC_CharacterDamageFrame_OnEnter` | [L2011](../../CharacterInfo/StatsEra.lua#L2011) |
-| `CSC_CharacterSpellDamageFrame_OnEnter` | [L2030](../../CharacterInfo/StatsEra.lua#L2030) |
-| `CSC_CharacterSpellCritFrame_OnEnter` | [L2055](../../CharacterInfo/StatsEra.lua#L2055) |
-| `CSC_CharacterManaRegenFrame_OnEnter` | [L2073](../../CharacterInfo/StatsEra.lua#L2073) |
-| `CSC_CharacterBlock_OnEnter` | [L2082](../../CharacterInfo/StatsEra.lua#L2082) |
-| `CSC_CharacterHitChanceFrame_OnEnter` | [L2105](../../CharacterInfo/StatsEra.lua#L2105) |
-| `CSC_CharacterRangedHitChanceFrame_OnEnter` | [L2123](../../CharacterInfo/StatsEra.lua#L2123) |
-| `CSC_CharacterSpellHitChanceFrame_OnEnter` | [L2141](../../CharacterInfo/StatsEra.lua#L2141) |
-| `CSC_CharacterMeleeCritFrame_OnEnter` | [L2162](../../CharacterInfo/StatsEra.lua#L2162) |
-| `CSC_CharacterDefenseFrame_OnEnter` | [L2205](../../CharacterInfo/StatsEra.lua#L2205) |
+| `CSC_QueuedUpdate` | [L550](../../CharacterInfo/StatsEra.lua#L550) |
+| `CSC_HideStatsPanel` | [L555](../../CharacterInfo/StatsEra.lua#L555) |
+| `CSC_ShowStatsPanel` | [L563](../../CharacterInfo/StatsEra.lua#L563) |
+| `CSC_GetPlayerWeaponSkill` | [L736](../../CharacterInfo/StatsEra.lua#L736) |
+| `CSC_GetPlayerMissChances` | [L768](../../CharacterInfo/StatsEra.lua#L768) |
+| `CSC_HasEnchant` | [L800](../../CharacterInfo/StatsEra.lua#L800) |
+| `CSC_GetAttackPowerFromArgentDawnItems` | [L814](../../CharacterInfo/StatsEra.lua#L814) |
+| `CSC_GetSpellkPowerFromArgentDawnItems` | [L856](../../CharacterInfo/StatsEra.lua#L856) |
+| `CSC_CacheAPFromADItems` | [L898](../../CharacterInfo/StatsEra.lua#L898) |
+| `CSC_GetDefense` | [L902](../../CharacterInfo/StatsEra.lua#L902) |
+| `CSC_PaperDollFrame_SetPrimaryStats` | [L936](../../CharacterInfo/StatsEra.lua#L936) |
+| `CSC_PaperDollFrame_SetDamage` | [L1003](../../CharacterInfo/StatsEra.lua#L1003) |
+| `CSC_PaperDollFrame_SetAttackBothHands` | [L1144](../../CharacterInfo/StatsEra.lua#L1144) |
+| `CSC_PaperDollFrame_SetMeleeAttackPower` | [L1167](../../CharacterInfo/StatsEra.lua#L1167) |
+| `CSC_PaperDollFrame_SetRangedAttackPower` | [L1183](../../CharacterInfo/StatsEra.lua#L1183) |
+| `CSC_PaperDollFrame_SetCritChance` | [L1213](../../CharacterInfo/StatsEra.lua#L1213) |
+| `CSC_PaperDollFrame_SetRangedCritChance` | [L1227](../../CharacterInfo/StatsEra.lua#L1227) |
+| `CSC_PaperDollFrame_SetSpellCritChance` | [L1242](../../CharacterInfo/StatsEra.lua#L1242) |
+| `CSC_PaperDollFrame_SetHitChance` | [L1256](../../CharacterInfo/StatsEra.lua#L1256) |
+| `CSC_PaperDollFrame_SetRangedHitChance` | [L1294](../../CharacterInfo/StatsEra.lua#L1294) |
+| `CSC_PaperDollFrame_SetSpellHitChance` | [L1324](../../CharacterInfo/StatsEra.lua#L1324) |
+| `CSC_PaperDollFrame_SetAttackSpeed` | [L1355](../../CharacterInfo/StatsEra.lua#L1355) |
+| `CSC_PaperDollFrame_SetRangedAttackSpeed` | [L1373](../../CharacterInfo/StatsEra.lua#L1373) |
+| `CSC_PaperDollFrame_SetArmor` | [L1390](../../CharacterInfo/StatsEra.lua#L1390) |
+| `CSC_PaperDollFrame_SetDefense` | [L1416](../../CharacterInfo/StatsEra.lua#L1416) |
+| `CSC_PaperDollFrame_SetDodge` | [L1439](../../CharacterInfo/StatsEra.lua#L1439) |
+| `CSC_PaperDollFrame_SetParry` | [L1447](../../CharacterInfo/StatsEra.lua#L1447) |
+| `CSC_GetBlockValue` | [L1455](../../CharacterInfo/StatsEra.lua#L1455) |
+| `CSC_PaperDollFrame_SetBlock` | [L1509](../../CharacterInfo/StatsEra.lua#L1509) |
+| `CSC_PaperDollFrame_SetSpellPower` | [L1524](../../CharacterInfo/StatsEra.lua#L1524) |
+| `CSC_PaperDollFrame_SetManaRegen` | [L1582](../../CharacterInfo/StatsEra.lua#L1582) |
+| `CSC_PaperDollFrame_SetHealing` | [L1633](../../CharacterInfo/StatsEra.lua#L1633) |
+| `CSC_GetTalentInfo` | [L1688](../../CharacterInfo/StatsEra.lua#L1688) |
+| `CSC_TalentPoints` | [L1698](../../CharacterInfo/StatsEra.lua#L1698) |
+| `CSC_GetMageCritStatsFromTalents` | [L1703](../../CharacterInfo/StatsEra.lua#L1703) |
+| `CSC_GetMageSpellHitFromTalents` | [L1726](../../CharacterInfo/StatsEra.lua#L1726) |
+| `CSC_GetWarlockSpellHitFromTalents` | [L1742](../../CharacterInfo/StatsEra.lua#L1742) |
+| `CSC_GetWarlockCritStatsFromTalents` | [L1753](../../CharacterInfo/StatsEra.lua#L1753) |
+| `CSC_GetPriestCritStatsFromTalents` | [L1761](../../CharacterInfo/StatsEra.lua#L1761) |
+| `CSC_GetPriestBonusHealingModifierFromTalents` | [L1784](../../CharacterInfo/StatsEra.lua#L1784) |
+| `CSC_GetPaladinCritStatsFromTalents` | [L1791](../../CharacterInfo/StatsEra.lua#L1791) |
+| `CSC_GetPaladinImprovedBoWModifier` | [L1814](../../CharacterInfo/StatsEra.lua#L1814) |
+| `CSC_IsBoWSpellId` | [L1822](../../CharacterInfo/StatsEra.lua#L1822) |
+| `CSC_GetDefenseFromTalents` | [L1846](../../CharacterInfo/StatsEra.lua#L1846) |
+| `CSC_GetShapeshiftForm` | [L1861](../../CharacterInfo/StatsEra.lua#L1861) |
+| `CSC_GetShamanHitFromTalents` | [L1874](../../CharacterInfo/StatsEra.lua#L1874) |
+| `CSC_GetShamanCallOfThunderCrit` | [L1881](../../CharacterInfo/StatsEra.lua#L1881) |
+| `CSC_GetShamanTidalMasteryCrit` | [L1896](../../CharacterInfo/StatsEra.lua#L1896) |
+| `CSC_GetMP5ModifierFromTalents` | [L1903](../../CharacterInfo/StatsEra.lua#L1903) |
+| `CSC_GetMP5ModifierFromSetBonus` | [L1923](../../CharacterInfo/StatsEra.lua#L1923) |
+| `CSC_GetShamanT2SpellCrit` | [L1953](../../CharacterInfo/StatsEra.lua#L1953) |
+| `CSC_GetHolyCritFromBenediction` | [L1976](../../CharacterInfo/StatsEra.lua#L1976) |
+| `CSC_GetBlockValueFromWarriorZGEnchants` | [L1987](../../CharacterInfo/StatsEra.lua#L1987) |
+| `CSC_GetMp5FromPriestZGEnchants` | [L2001](../../CharacterInfo/StatsEra.lua#L2001) |
+| `CSC_CharacterDamageFrame_OnEnter` | [L2018](../../CharacterInfo/StatsEra.lua#L2018) |
+| `CSC_CharacterSpellDamageFrame_OnEnter` | [L2037](../../CharacterInfo/StatsEra.lua#L2037) |
+| `CSC_CharacterSpellCritFrame_OnEnter` | [L2062](../../CharacterInfo/StatsEra.lua#L2062) |
+| `CSC_CharacterManaRegenFrame_OnEnter` | [L2080](../../CharacterInfo/StatsEra.lua#L2080) |
+| `CSC_CharacterBlock_OnEnter` | [L2089](../../CharacterInfo/StatsEra.lua#L2089) |
+| `CSC_CharacterHitChanceFrame_OnEnter` | [L2112](../../CharacterInfo/StatsEra.lua#L2112) |
+| `CSC_CharacterRangedHitChanceFrame_OnEnter` | [L2130](../../CharacterInfo/StatsEra.lua#L2130) |
+| `CSC_CharacterSpellHitChanceFrame_OnEnter` | [L2148](../../CharacterInfo/StatsEra.lua#L2148) |
+| `CSC_CharacterMeleeCritFrame_OnEnter` | [L2169](../../CharacterInfo/StatsEra.lua#L2169) |
+| `CSC_CharacterDefenseFrame_OnEnter` | [L2212](../../CharacterInfo/StatsEra.lua#L2212) |
 
 ### CharacterInfo/StatsProgression.lua
 
@@ -3536,123 +3573,123 @@ Owner: [27-character-info.md](../27-character-info.md).
 | `UIConfig:SetStatsPanelVisibile` | [L747](../../CharacterInfo/StatsProgression.lua#L747) |
 | `module.InstallClassicStatsPanel` | [L893](../../CharacterInfo/StatsProgression.lua#L893) |
 | `dbLoader:OnEvent` | [L900](../../CharacterInfo/StatsProgression.lua#L900) |
-| `CSC_QueuedUpdate` | [L972](../../CharacterInfo/StatsProgression.lua#L972) |
-| `CSC_HideStatsPanel` | [L977](../../CharacterInfo/StatsProgression.lua#L977) |
-| `CSC_ShowStatsPanel` | [L985](../../CharacterInfo/StatsProgression.lua#L985) |
-| `CSC_GetCombatRatingPerUnitBonus` | [L998](../../CharacterInfo/StatsProgression.lua#L998) |
-| `CSC_TalentPoints` | [L1019](../../CharacterInfo/StatsProgression.lua#L1019) |
-| `CSC_GetTalentRankByName` | [L1027](../../CharacterInfo/StatsProgression.lua#L1027) |
-| `CSC_GetSpellHitModifier` | [L1045](../../CharacterInfo/StatsProgression.lua#L1045) |
-| `CSC_GetHitPercentFromGearByType` | [L1082](../../CharacterInfo/StatsProgression.lua#L1082) |
-| `CSC_GetSpellHitPercentFromGear` | [L1111](../../CharacterInfo/StatsProgression.lua#L1111) |
-| `CSC_GetTotalSpellHastePercent` | [L1116](../../CharacterInfo/StatsProgression.lua#L1116) |
-| `CSC_GetDisplayHastePercent` | [L1128](../../CharacterInfo/StatsProgression.lua#L1128) |
-| `CSC_FormatSpellHasteTooltipLine` | [L1137](../../CharacterInfo/StatsProgression.lua#L1137) |
-| `CSC_GetPhysicalHitPercentFromGear` | [L1144](../../CharacterInfo/StatsProgression.lua#L1144) |
-| `CSC_GetTotalMeleeHitPercent` | [L1150](../../CharacterInfo/StatsProgression.lua#L1150) |
-| `CSC_GetTotalSpellHitPercent` | [L1157](../../CharacterInfo/StatsProgression.lua#L1157) |
-| `CSC_GetPriestShadowFocusSpellHit` | [L1188](../../CharacterInfo/StatsProgression.lua#L1188) |
-| `CSC_GetSpellHitSharedBase` | [L1211](../../CharacterInfo/StatsProgression.lua#L1211) |
-| `CSC_GetAppropriateDamage` | [L1229](../../CharacterInfo/StatsProgression.lua#L1229) |
-| `CSC_GetAppropriateAttackSpeed` | [L1238](../../CharacterInfo/StatsProgression.lua#L1238) |
-| `CSC_GetAppropriateAttackRaiting` | [L1247](../../CharacterInfo/StatsProgression.lua#L1247) |
-| `CSC_PaperDollFrame_SetLabelAndText` | [L1275](../../CharacterInfo/StatsProgression.lua#L1275) |
-| `CSC_PaperDollFormatStat` | [L1297](../../CharacterInfo/StatsProgression.lua#L1297) |
-| `CSC_HasEnchant` | [L1329](../../CharacterInfo/StatsProgression.lua#L1329) |
-| `CSC_GetPlayerWeaponSkill` | [L1427](../../CharacterInfo/StatsProgression.lua#L1427) |
-| `CSC_GetPlayerMissChances` | [L1459](../../CharacterInfo/StatsProgression.lua#L1459) |
-| `CSC_GetPlayerCritCap` | [L1490](../../CharacterInfo/StatsProgression.lua#L1490) |
-| `CSC_GetAttackPowerFromArgentDawnItems` | [L1515](../../CharacterInfo/StatsProgression.lua#L1515) |
-| `CSC_GetSpellkPowerFromArgentDawnItems` | [L1557](../../CharacterInfo/StatsProgression.lua#L1557) |
-| `CSC_CacheAPFromADItems` | [L1599](../../CharacterInfo/StatsProgression.lua#L1599) |
-| `CSC_GetDefense` | [L1603](../../CharacterInfo/StatsProgression.lua#L1603) |
-| `CSC_PaperDollFrame_SetPrimaryStats` | [L1637](../../CharacterInfo/StatsProgression.lua#L1637) |
-| `CSC_PaperDollFrame_SetDamage` | [L1767](../../CharacterInfo/StatsProgression.lua#L1767) |
-| `CSC_PaperDollFrame_SetAttackBothHands` | [L1905](../../CharacterInfo/StatsProgression.lua#L1905) |
-| `CSC_PaperDollFrame_SetMeleeAttackPower` | [L1937](../../CharacterInfo/StatsProgression.lua#L1937) |
-| `CSC_PaperDollFrame_SetRangedAttackPower` | [L1953](../../CharacterInfo/StatsProgression.lua#L1953) |
-| `CSC_PaperDollFrame_SetCritChance` | [L1981](../../CharacterInfo/StatsProgression.lua#L1981) |
-| `CSC_PaperDollFrame_SetRangedCritChance` | [L1996](../../CharacterInfo/StatsProgression.lua#L1996) |
-| `CSC_UpdateSpellCritStatFrame` | [L2017](../../CharacterInfo/StatsProgression.lua#L2017) |
-| `CSC_PaperDollFrame_SetSpellCritChance` | [L2076](../../CharacterInfo/StatsProgression.lua#L2076) |
-| `CSC_PaperDollFrame_SetHitChance` | [L2100](../../CharacterInfo/StatsProgression.lua#L2100) |
-| `CSC_GetTotalRangedHitPercent` | [L2133](../../CharacterInfo/StatsProgression.lua#L2133) |
-| `CSC_PaperDollFrame_SetHitRating` | [L2138](../../CharacterInfo/StatsProgression.lua#L2138) |
-| `CSC_PaperDollFrame_SetExpertise` | [L2184](../../CharacterInfo/StatsProgression.lua#L2184) |
-| `CSC_PaperDollFrame_SetRangedHitChance` | [L2209](../../CharacterInfo/StatsProgression.lua#L2209) |
-| `CSC_PaperDollFrame_SetSpellHitChance` | [L2227](../../CharacterInfo/StatsProgression.lua#L2227) |
-| `CSC_PaperDollFrame_SetAttackSpeed` | [L2254](../../CharacterInfo/StatsProgression.lua#L2254) |
-| `CSC_PaperDollFrame_SetRangedAttackSpeed` | [L2273](../../CharacterInfo/StatsProgression.lua#L2273) |
-| `CSC_PaperDollFrame_GetArmorReduction` | [L2290](../../CharacterInfo/StatsProgression.lua#L2290) |
-| `CSC_PaperDollFrame_SetArmor` | [L2309](../../CharacterInfo/StatsProgression.lua#L2309) |
-| `CSC_PaperDollFrame_SetDefense` | [L2328](../../CharacterInfo/StatsProgression.lua#L2328) |
-| `CSC_PaperDollFrame_SetDodge` | [L2354](../../CharacterInfo/StatsProgression.lua#L2354) |
-| `CSC_PaperDollFrame_SetParry` | [L2361](../../CharacterInfo/StatsProgression.lua#L2361) |
-| `CSC_GetBlockValue` | [L2368](../../CharacterInfo/StatsProgression.lua#L2368) |
-| `CSC_PaperDollFrame_SetBlock` | [L2422](../../CharacterInfo/StatsProgression.lua#L2422) |
-| `CSC_PaperDollFrame_SetSpellPower` | [L2436](../../CharacterInfo/StatsProgression.lua#L2436) |
-| `CSC_PaperDollFrame_SetManaRegen` | [L2493](../../CharacterInfo/StatsProgression.lua#L2493) |
-| `CSC_PaperDollFrame_SetSpellHaste` | [L2524](../../CharacterInfo/StatsProgression.lua#L2524) |
-| `CSC_PaperDollFrame_SetPaperSpellPenetration` | [L2544](../../CharacterInfo/StatsProgression.lua#L2544) |
-| `CSC_PaperDollFrame_SetPaperArmorPenetration` | [L2569](../../CharacterInfo/StatsProgression.lua#L2569) |
-| `CSC_PaperDollFrame_SetResilience` | [L2610](../../CharacterInfo/StatsProgression.lua#L2610) |
-| `CSC_SideFrame_SetMissChance` | [L2620](../../CharacterInfo/StatsProgression.lua#L2620) |
-| `CSC_SideFrame_SetCritCap` | [L2650](../../CharacterInfo/StatsProgression.lua#L2650) |
-| `CSC_SideFrame_SetMeleeHitChance` | [L2665](../../CharacterInfo/StatsProgression.lua#L2665) |
-| `CSC_SideFrame_SetMeleeCritRating` | [L2676](../../CharacterInfo/StatsProgression.lua#L2676) |
-| `CSC_SideFrame_SetMeleeHasteRating` | [L2682](../../CharacterInfo/StatsProgression.lua#L2682) |
-| `CSC_SideFrame_SetArmorPenetration` | [L2689](../../CharacterInfo/StatsProgression.lua#L2689) |
-| `CSC_SideFrame_SetRangedHitChance` | [L2700](../../CharacterInfo/StatsProgression.lua#L2700) |
-| `CSC_SideFrame_SetRangedCritRating` | [L2716](../../CharacterInfo/StatsProgression.lua#L2716) |
-| `CSC_SideFrame_SetRangedHasteRating` | [L2727](../../CharacterInfo/StatsProgression.lua#L2727) |
-| `CSC_SideFrame_SetSpellHitChance` | [L2740](../../CharacterInfo/StatsProgression.lua#L2740) |
-| `CSC_SideFrame_SetSpellCritRating` | [L2751](../../CharacterInfo/StatsProgression.lua#L2751) |
-| `CSC_SideFrame_SetSpellHastePercent` | [L2757](../../CharacterInfo/StatsProgression.lua#L2757) |
-| `CSC_SideFrame_SetSpellPenetration` | [L2769](../../CharacterInfo/StatsProgression.lua#L2769) |
-| `CSC_SideFrame_SetDefenseRating` | [L2779](../../CharacterInfo/StatsProgression.lua#L2779) |
-| `CSC_SideFrame_SetDodgeRating` | [L2788](../../CharacterInfo/StatsProgression.lua#L2788) |
-| `CSC_SideFrame_SetParryRating` | [L2795](../../CharacterInfo/StatsProgression.lua#L2795) |
-| `CSC_SideFrame_SetBlockRating` | [L2802](../../CharacterInfo/StatsProgression.lua#L2802) |
-| `CSC_SideFrame_SetChanceToBeCrittedBy70` | [L2808](../../CharacterInfo/StatsProgression.lua#L2808) |
-| `CSC_SideFrame_SetChanceToBeCrittedBy73` | [L2831](../../CharacterInfo/StatsProgression.lua#L2831) |
-| `CSC_SideFrame_SetAvoidance` | [L2854](../../CharacterInfo/StatsProgression.lua#L2854) |
-| `CSC_SideFrame_SetDefenseUncritableCap` | [L2876](../../CharacterInfo/StatsProgression.lua#L2876) |
-| `CSC_SideFrame_SetResilienceUncritableCap` | [L2900](../../CharacterInfo/StatsProgression.lua#L2900) |
-| `CSC_GetMageCritStatsFromTalents` | [L2933](../../CharacterInfo/StatsProgression.lua#L2933) |
-| `CSC_GetMageSpellHitFromTalents` | [L2954](../../CharacterInfo/StatsProgression.lua#L2954) |
-| `CSC_GetWarlockSpellHitFromTalents` | [L2963](../../CharacterInfo/StatsProgression.lua#L2963) |
-| `CSC_GetWarlockCritStatsFromTalents` | [L2968](../../CharacterInfo/StatsProgression.lua#L2968) |
-| `CSC_GetPriestCritStatsFromTalents` | [L2976](../../CharacterInfo/StatsProgression.lua#L2976) |
-| `CSC_GetPriestBonusHealingModifierFromTalents` | [L2993](../../CharacterInfo/StatsProgression.lua#L2993) |
-| `CSC_GetPaladinCritStatsFromTalents` | [L3001](../../CharacterInfo/StatsProgression.lua#L3001) |
-| `CSC_GetPaladinImprovedBoWModifier` | [L3024](../../CharacterInfo/StatsProgression.lua#L3024) |
-| `CSC_IsBoWSpellId` | [L3032](../../CharacterInfo/StatsProgression.lua#L3032) |
-| `CSC_GetDefenseFromTalents` | [L3056](../../CharacterInfo/StatsProgression.lua#L3056) |
-| `CSC_GetShapeshiftForm` | [L3071](../../CharacterInfo/StatsProgression.lua#L3071) |
-| `CSC_GetShamanHitFromTalents` | [L3085](../../CharacterInfo/StatsProgression.lua#L3085) |
-| `CSC_GetShamanHitFromElementalPrecision` | [L3090](../../CharacterInfo/StatsProgression.lua#L3090) |
-| `CSC_GetShamanCallOfThunderCrit` | [L3096](../../CharacterInfo/StatsProgression.lua#L3096) |
-| `CSC_GetShamanTidalMasteryCrit` | [L3102](../../CharacterInfo/StatsProgression.lua#L3102) |
-| `CSC_GetMP5ModifierFromTalents` | [L3108](../../CharacterInfo/StatsProgression.lua#L3108) |
-| `CSC_GetMP5FromSetBonus` | [L3129](../../CharacterInfo/StatsProgression.lua#L3129) |
-| `CSC_GetMP5ModifierFromSetBonus` | [L3159](../../CharacterInfo/StatsProgression.lua#L3159) |
-| `CSC_GetShamanT2SpellCrit` | [L3188](../../CharacterInfo/StatsProgression.lua#L3188) |
-| `CSC_GetHolyCritFromBenediction` | [L3211](../../CharacterInfo/StatsProgression.lua#L3211) |
-| `CSC_GetBlockValueFromWarriorZGEnchants` | [L3222](../../CharacterInfo/StatsProgression.lua#L3222) |
-| `CSC_GetMp5FromPriestZGEnchants` | [L3236](../../CharacterInfo/StatsProgression.lua#L3236) |
-| `CSC_CharacterDamageFrame_OnEnter` | [L3253](../../CharacterInfo/StatsProgression.lua#L3253) |
-| `CSC_CharacterSpellDamageFrame_OnEnter` | [L3272](../../CharacterInfo/StatsProgression.lua#L3272) |
-| `CSC_CharacterSpellCritFrame_OnEnter` | [L3288](../../CharacterInfo/StatsProgression.lua#L3288) |
-| `CSC_CharacterManaRegenFrame_OnEnter` | [L3324](../../CharacterInfo/StatsProgression.lua#L3324) |
-| `CSC_CharacterBlock_OnEnter` | [L3333](../../CharacterInfo/StatsProgression.lua#L3333) |
-| `CSC_CharacterHitChanceFrame_OnEnter` | [L3357](../../CharacterInfo/StatsProgression.lua#L3357) |
-| `CSC_CharacterRangedHitChanceFrame_OnEnter` | [L3375](../../CharacterInfo/StatsProgression.lua#L3375) |
-| `CSC_CharacterSpellHitChanceFrame_OnEnter` | [L3393](../../CharacterInfo/StatsProgression.lua#L3393) |
-| `CSC_CharacterHitRatingFrame_OnEnter` | [L3434](../../CharacterInfo/StatsProgression.lua#L3434) |
-| `CSC_CharacterMeleeCritFrame_OnEnter` | [L3518](../../CharacterInfo/StatsProgression.lua#L3518) |
-| `CSC_CharacterRangedCritFrame_OnEnter` | [L3562](../../CharacterInfo/StatsProgression.lua#L3562) |
-| `CSC_CharacterDefenseFrame_OnEnter` | [L3595](../../CharacterInfo/StatsProgression.lua#L3595) |
-| `CSC_CharacterMeleeHitChanceSideFrame_OnEnter` | [L3606](../../CharacterInfo/StatsProgression.lua#L3606) |
+| `CSC_QueuedUpdate` | [L976](../../CharacterInfo/StatsProgression.lua#L976) |
+| `CSC_HideStatsPanel` | [L981](../../CharacterInfo/StatsProgression.lua#L981) |
+| `CSC_ShowStatsPanel` | [L989](../../CharacterInfo/StatsProgression.lua#L989) |
+| `CSC_GetCombatRatingPerUnitBonus` | [L1002](../../CharacterInfo/StatsProgression.lua#L1002) |
+| `CSC_TalentPoints` | [L1023](../../CharacterInfo/StatsProgression.lua#L1023) |
+| `CSC_GetTalentRankByName` | [L1031](../../CharacterInfo/StatsProgression.lua#L1031) |
+| `CSC_GetSpellHitModifier` | [L1049](../../CharacterInfo/StatsProgression.lua#L1049) |
+| `CSC_GetHitPercentFromGearByType` | [L1086](../../CharacterInfo/StatsProgression.lua#L1086) |
+| `CSC_GetSpellHitPercentFromGear` | [L1115](../../CharacterInfo/StatsProgression.lua#L1115) |
+| `CSC_GetTotalSpellHastePercent` | [L1120](../../CharacterInfo/StatsProgression.lua#L1120) |
+| `CSC_GetDisplayHastePercent` | [L1132](../../CharacterInfo/StatsProgression.lua#L1132) |
+| `CSC_FormatSpellHasteTooltipLine` | [L1141](../../CharacterInfo/StatsProgression.lua#L1141) |
+| `CSC_GetPhysicalHitPercentFromGear` | [L1148](../../CharacterInfo/StatsProgression.lua#L1148) |
+| `CSC_GetTotalMeleeHitPercent` | [L1154](../../CharacterInfo/StatsProgression.lua#L1154) |
+| `CSC_GetTotalSpellHitPercent` | [L1161](../../CharacterInfo/StatsProgression.lua#L1161) |
+| `CSC_GetPriestShadowFocusSpellHit` | [L1192](../../CharacterInfo/StatsProgression.lua#L1192) |
+| `CSC_GetSpellHitSharedBase` | [L1215](../../CharacterInfo/StatsProgression.lua#L1215) |
+| `CSC_GetAppropriateDamage` | [L1233](../../CharacterInfo/StatsProgression.lua#L1233) |
+| `CSC_GetAppropriateAttackSpeed` | [L1242](../../CharacterInfo/StatsProgression.lua#L1242) |
+| `CSC_GetAppropriateAttackRaiting` | [L1251](../../CharacterInfo/StatsProgression.lua#L1251) |
+| `CSC_PaperDollFrame_SetLabelAndText` | [L1279](../../CharacterInfo/StatsProgression.lua#L1279) |
+| `CSC_PaperDollFormatStat` | [L1301](../../CharacterInfo/StatsProgression.lua#L1301) |
+| `CSC_HasEnchant` | [L1333](../../CharacterInfo/StatsProgression.lua#L1333) |
+| `CSC_GetPlayerWeaponSkill` | [L1431](../../CharacterInfo/StatsProgression.lua#L1431) |
+| `CSC_GetPlayerMissChances` | [L1463](../../CharacterInfo/StatsProgression.lua#L1463) |
+| `CSC_GetPlayerCritCap` | [L1494](../../CharacterInfo/StatsProgression.lua#L1494) |
+| `CSC_GetAttackPowerFromArgentDawnItems` | [L1519](../../CharacterInfo/StatsProgression.lua#L1519) |
+| `CSC_GetSpellkPowerFromArgentDawnItems` | [L1561](../../CharacterInfo/StatsProgression.lua#L1561) |
+| `CSC_CacheAPFromADItems` | [L1603](../../CharacterInfo/StatsProgression.lua#L1603) |
+| `CSC_GetDefense` | [L1607](../../CharacterInfo/StatsProgression.lua#L1607) |
+| `CSC_PaperDollFrame_SetPrimaryStats` | [L1641](../../CharacterInfo/StatsProgression.lua#L1641) |
+| `CSC_PaperDollFrame_SetDamage` | [L1771](../../CharacterInfo/StatsProgression.lua#L1771) |
+| `CSC_PaperDollFrame_SetAttackBothHands` | [L1909](../../CharacterInfo/StatsProgression.lua#L1909) |
+| `CSC_PaperDollFrame_SetMeleeAttackPower` | [L1941](../../CharacterInfo/StatsProgression.lua#L1941) |
+| `CSC_PaperDollFrame_SetRangedAttackPower` | [L1957](../../CharacterInfo/StatsProgression.lua#L1957) |
+| `CSC_PaperDollFrame_SetCritChance` | [L1985](../../CharacterInfo/StatsProgression.lua#L1985) |
+| `CSC_PaperDollFrame_SetRangedCritChance` | [L2000](../../CharacterInfo/StatsProgression.lua#L2000) |
+| `CSC_UpdateSpellCritStatFrame` | [L2021](../../CharacterInfo/StatsProgression.lua#L2021) |
+| `CSC_PaperDollFrame_SetSpellCritChance` | [L2080](../../CharacterInfo/StatsProgression.lua#L2080) |
+| `CSC_PaperDollFrame_SetHitChance` | [L2104](../../CharacterInfo/StatsProgression.lua#L2104) |
+| `CSC_GetTotalRangedHitPercent` | [L2137](../../CharacterInfo/StatsProgression.lua#L2137) |
+| `CSC_PaperDollFrame_SetHitRating` | [L2142](../../CharacterInfo/StatsProgression.lua#L2142) |
+| `CSC_PaperDollFrame_SetExpertise` | [L2188](../../CharacterInfo/StatsProgression.lua#L2188) |
+| `CSC_PaperDollFrame_SetRangedHitChance` | [L2213](../../CharacterInfo/StatsProgression.lua#L2213) |
+| `CSC_PaperDollFrame_SetSpellHitChance` | [L2231](../../CharacterInfo/StatsProgression.lua#L2231) |
+| `CSC_PaperDollFrame_SetAttackSpeed` | [L2258](../../CharacterInfo/StatsProgression.lua#L2258) |
+| `CSC_PaperDollFrame_SetRangedAttackSpeed` | [L2277](../../CharacterInfo/StatsProgression.lua#L2277) |
+| `CSC_PaperDollFrame_GetArmorReduction` | [L2294](../../CharacterInfo/StatsProgression.lua#L2294) |
+| `CSC_PaperDollFrame_SetArmor` | [L2313](../../CharacterInfo/StatsProgression.lua#L2313) |
+| `CSC_PaperDollFrame_SetDefense` | [L2332](../../CharacterInfo/StatsProgression.lua#L2332) |
+| `CSC_PaperDollFrame_SetDodge` | [L2358](../../CharacterInfo/StatsProgression.lua#L2358) |
+| `CSC_PaperDollFrame_SetParry` | [L2365](../../CharacterInfo/StatsProgression.lua#L2365) |
+| `CSC_GetBlockValue` | [L2372](../../CharacterInfo/StatsProgression.lua#L2372) |
+| `CSC_PaperDollFrame_SetBlock` | [L2426](../../CharacterInfo/StatsProgression.lua#L2426) |
+| `CSC_PaperDollFrame_SetSpellPower` | [L2440](../../CharacterInfo/StatsProgression.lua#L2440) |
+| `CSC_PaperDollFrame_SetManaRegen` | [L2497](../../CharacterInfo/StatsProgression.lua#L2497) |
+| `CSC_PaperDollFrame_SetSpellHaste` | [L2528](../../CharacterInfo/StatsProgression.lua#L2528) |
+| `CSC_PaperDollFrame_SetPaperSpellPenetration` | [L2548](../../CharacterInfo/StatsProgression.lua#L2548) |
+| `CSC_PaperDollFrame_SetPaperArmorPenetration` | [L2573](../../CharacterInfo/StatsProgression.lua#L2573) |
+| `CSC_PaperDollFrame_SetResilience` | [L2614](../../CharacterInfo/StatsProgression.lua#L2614) |
+| `CSC_SideFrame_SetMissChance` | [L2624](../../CharacterInfo/StatsProgression.lua#L2624) |
+| `CSC_SideFrame_SetCritCap` | [L2654](../../CharacterInfo/StatsProgression.lua#L2654) |
+| `CSC_SideFrame_SetMeleeHitChance` | [L2669](../../CharacterInfo/StatsProgression.lua#L2669) |
+| `CSC_SideFrame_SetMeleeCritRating` | [L2680](../../CharacterInfo/StatsProgression.lua#L2680) |
+| `CSC_SideFrame_SetMeleeHasteRating` | [L2686](../../CharacterInfo/StatsProgression.lua#L2686) |
+| `CSC_SideFrame_SetArmorPenetration` | [L2693](../../CharacterInfo/StatsProgression.lua#L2693) |
+| `CSC_SideFrame_SetRangedHitChance` | [L2704](../../CharacterInfo/StatsProgression.lua#L2704) |
+| `CSC_SideFrame_SetRangedCritRating` | [L2720](../../CharacterInfo/StatsProgression.lua#L2720) |
+| `CSC_SideFrame_SetRangedHasteRating` | [L2731](../../CharacterInfo/StatsProgression.lua#L2731) |
+| `CSC_SideFrame_SetSpellHitChance` | [L2744](../../CharacterInfo/StatsProgression.lua#L2744) |
+| `CSC_SideFrame_SetSpellCritRating` | [L2755](../../CharacterInfo/StatsProgression.lua#L2755) |
+| `CSC_SideFrame_SetSpellHastePercent` | [L2761](../../CharacterInfo/StatsProgression.lua#L2761) |
+| `CSC_SideFrame_SetSpellPenetration` | [L2773](../../CharacterInfo/StatsProgression.lua#L2773) |
+| `CSC_SideFrame_SetDefenseRating` | [L2783](../../CharacterInfo/StatsProgression.lua#L2783) |
+| `CSC_SideFrame_SetDodgeRating` | [L2792](../../CharacterInfo/StatsProgression.lua#L2792) |
+| `CSC_SideFrame_SetParryRating` | [L2799](../../CharacterInfo/StatsProgression.lua#L2799) |
+| `CSC_SideFrame_SetBlockRating` | [L2806](../../CharacterInfo/StatsProgression.lua#L2806) |
+| `CSC_SideFrame_SetChanceToBeCrittedBy70` | [L2812](../../CharacterInfo/StatsProgression.lua#L2812) |
+| `CSC_SideFrame_SetChanceToBeCrittedBy73` | [L2835](../../CharacterInfo/StatsProgression.lua#L2835) |
+| `CSC_SideFrame_SetAvoidance` | [L2858](../../CharacterInfo/StatsProgression.lua#L2858) |
+| `CSC_SideFrame_SetDefenseUncritableCap` | [L2880](../../CharacterInfo/StatsProgression.lua#L2880) |
+| `CSC_SideFrame_SetResilienceUncritableCap` | [L2904](../../CharacterInfo/StatsProgression.lua#L2904) |
+| `CSC_GetMageCritStatsFromTalents` | [L2937](../../CharacterInfo/StatsProgression.lua#L2937) |
+| `CSC_GetMageSpellHitFromTalents` | [L2958](../../CharacterInfo/StatsProgression.lua#L2958) |
+| `CSC_GetWarlockSpellHitFromTalents` | [L2967](../../CharacterInfo/StatsProgression.lua#L2967) |
+| `CSC_GetWarlockCritStatsFromTalents` | [L2972](../../CharacterInfo/StatsProgression.lua#L2972) |
+| `CSC_GetPriestCritStatsFromTalents` | [L2980](../../CharacterInfo/StatsProgression.lua#L2980) |
+| `CSC_GetPriestBonusHealingModifierFromTalents` | [L2997](../../CharacterInfo/StatsProgression.lua#L2997) |
+| `CSC_GetPaladinCritStatsFromTalents` | [L3005](../../CharacterInfo/StatsProgression.lua#L3005) |
+| `CSC_GetPaladinImprovedBoWModifier` | [L3028](../../CharacterInfo/StatsProgression.lua#L3028) |
+| `CSC_IsBoWSpellId` | [L3036](../../CharacterInfo/StatsProgression.lua#L3036) |
+| `CSC_GetDefenseFromTalents` | [L3060](../../CharacterInfo/StatsProgression.lua#L3060) |
+| `CSC_GetShapeshiftForm` | [L3075](../../CharacterInfo/StatsProgression.lua#L3075) |
+| `CSC_GetShamanHitFromTalents` | [L3089](../../CharacterInfo/StatsProgression.lua#L3089) |
+| `CSC_GetShamanHitFromElementalPrecision` | [L3094](../../CharacterInfo/StatsProgression.lua#L3094) |
+| `CSC_GetShamanCallOfThunderCrit` | [L3100](../../CharacterInfo/StatsProgression.lua#L3100) |
+| `CSC_GetShamanTidalMasteryCrit` | [L3106](../../CharacterInfo/StatsProgression.lua#L3106) |
+| `CSC_GetMP5ModifierFromTalents` | [L3112](../../CharacterInfo/StatsProgression.lua#L3112) |
+| `CSC_GetMP5FromSetBonus` | [L3133](../../CharacterInfo/StatsProgression.lua#L3133) |
+| `CSC_GetMP5ModifierFromSetBonus` | [L3163](../../CharacterInfo/StatsProgression.lua#L3163) |
+| `CSC_GetShamanT2SpellCrit` | [L3192](../../CharacterInfo/StatsProgression.lua#L3192) |
+| `CSC_GetHolyCritFromBenediction` | [L3215](../../CharacterInfo/StatsProgression.lua#L3215) |
+| `CSC_GetBlockValueFromWarriorZGEnchants` | [L3226](../../CharacterInfo/StatsProgression.lua#L3226) |
+| `CSC_GetMp5FromPriestZGEnchants` | [L3240](../../CharacterInfo/StatsProgression.lua#L3240) |
+| `CSC_CharacterDamageFrame_OnEnter` | [L3257](../../CharacterInfo/StatsProgression.lua#L3257) |
+| `CSC_CharacterSpellDamageFrame_OnEnter` | [L3276](../../CharacterInfo/StatsProgression.lua#L3276) |
+| `CSC_CharacterSpellCritFrame_OnEnter` | [L3292](../../CharacterInfo/StatsProgression.lua#L3292) |
+| `CSC_CharacterManaRegenFrame_OnEnter` | [L3328](../../CharacterInfo/StatsProgression.lua#L3328) |
+| `CSC_CharacterBlock_OnEnter` | [L3337](../../CharacterInfo/StatsProgression.lua#L3337) |
+| `CSC_CharacterHitChanceFrame_OnEnter` | [L3361](../../CharacterInfo/StatsProgression.lua#L3361) |
+| `CSC_CharacterRangedHitChanceFrame_OnEnter` | [L3379](../../CharacterInfo/StatsProgression.lua#L3379) |
+| `CSC_CharacterSpellHitChanceFrame_OnEnter` | [L3397](../../CharacterInfo/StatsProgression.lua#L3397) |
+| `CSC_CharacterHitRatingFrame_OnEnter` | [L3438](../../CharacterInfo/StatsProgression.lua#L3438) |
+| `CSC_CharacterMeleeCritFrame_OnEnter` | [L3522](../../CharacterInfo/StatsProgression.lua#L3522) |
+| `CSC_CharacterRangedCritFrame_OnEnter` | [L3566](../../CharacterInfo/StatsProgression.lua#L3566) |
+| `CSC_CharacterDefenseFrame_OnEnter` | [L3599](../../CharacterInfo/StatsProgression.lua#L3599) |
+| `CSC_CharacterMeleeHitChanceSideFrame_OnEnter` | [L3610](../../CharacterInfo/StatsProgression.lua#L3610) |
 
 ### CharacterInfo/TacoTip.lua
 
@@ -4040,86 +4077,86 @@ Owner: [08-shared-services.md](../08-shared-services.md).
 | `J._PublicAncestorGetters` | [L1105](../../Core/BorderJunctions.lua#L1105) |
 | `J._RefreshObserverLinks` | [L1621](../../Core/BorderJunctions.lua#L1621) |
 | `J:PaintChanged` | [L1632](../../Core/BorderJunctions.lua#L1632) |
-| `J:Adopt` | [L1727](../../Core/BorderJunctions.lua#L1727) |
-| `J:Forget` | [L1854](../../Core/BorderJunctions.lua#L1854) |
-| `J:SetOverlay` | [L1866](../../Core/BorderJunctions.lua#L1866) |
-| `J:Recolor` | [L1887](../../Core/BorderJunctions.lua#L1887) |
-| `J:Subtract` | [L2140](../../Core/BorderJunctions.lua#L2140) |
-| `J._ReadPreparedSource` | [L2280](../../Core/BorderJunctions.lua#L2280) |
-| `J:AlignNearbyPanels` | [L2392](../../Core/BorderJunctions.lua#L2392) |
-| `J:GetArrowBorderLevel` | [L2529](../../Core/BorderJunctions.lua#L2529) |
-| `J._ArrowCanvasChanged` | [L2553](../../Core/BorderJunctions.lua#L2553) |
-| `J._RetireArrowCanvasLevels` | [L2556](../../Core/BorderJunctions.lua#L2556) |
-| `J._PublishArrowLayers` | [L2567](../../Core/BorderJunctions.lua#L2567) |
-| `J:Triangles` | [L2788](../../Core/BorderJunctions.lua#L2788) |
-| `J:_ClearBranchCompileCache` | [L3019](../../Core/BorderJunctions.lua#L3019) |
-| `J:_PublishBranchCompileCache` | [L3022](../../Core/BorderJunctions.lua#L3022) |
-| `J:BranchTriangles` | [L3158](../../Core/BorderJunctions.lua#L3158) |
-| `prepared.inputsendreturnresultendBranches` | [L3460](../../Core/BorderJunctions.lua#L3460) |
-| `J:_PrepareUnitBranchFallbacks` | [L3849](../../Core/BorderJunctions.lua#L3849) |
-| `J:_UnitFallbackProfileMatches` | [L3951](../../Core/BorderJunctions.lua#L3951) |
-| `J:_TrimUnitBranchFallbackRects` | [L3980](../../Core/BorderJunctions.lua#L3980) |
-| `J:_BeginFallbackCompileGeneration` | [L4018](../../Core/BorderJunctions.lua#L4018) |
-| `J:_ClearFallbackCompileCache` | [L4022](../../Core/BorderJunctions.lua#L4022) |
-| `J:_PublishFallbackCompileCache` | [L4025](../../Core/BorderJunctions.lua#L4025) |
-| `J._FallbackDisjoint` | [L4132](../../Core/BorderJunctions.lua#L4132) |
-| `J:_ClearFallbackPlanCache` | [L4236](../../Core/BorderJunctions.lua#L4236) |
-| `J:_ClearAlternatePlans` | [L4239](../../Core/BorderJunctions.lua#L4239) |
-| `J:_PublishFallbackPlanCache` | [L4242](../../Core/BorderJunctions.lua#L4242) |
-| `J:_CompileFallbackPlans` | [L4333](../../Core/BorderJunctions.lua#L4333) |
-| `J:_PreparePlan` | [L4593](../../Core/BorderJunctions.lua#L4593) |
-| `Spatial.Copy` | [L4801](../../Core/BorderJunctions.lua#L4801) |
-| `Spatial.Eligible` | [L4853](../../Core/BorderJunctions.lua#L4853) |
-| `Spatial.IsScoped` | [L4880](../../Core/BorderJunctions.lua#L4880) |
-| `Spatial.MarkGroup` | [L4883](../../Core/BorderJunctions.lua#L4883) |
-| `Spatial.ScopeBounds` | [L4896](../../Core/BorderJunctions.lua#L4896) |
-| `Spatial.RectCells` | [L4922](../../Core/BorderJunctions.lua#L4922) |
-| `Spatial.Owners` | [L4933](../../Core/BorderJunctions.lua#L4933) |
-| `Spatial.Changed` | [L4938](../../Core/BorderJunctions.lua#L4938) |
-| `Spatial.Intersection` | [L4968](../../Core/BorderJunctions.lua#L4968) |
-| `Spatial.ClipTriangle` | [L4980](../../Core/BorderJunctions.lua#L4980) |
-| `Spatial.TileSource` | [L5048](../../Core/BorderJunctions.lua#L5048) |
-| `Spatial.CopyDrawOperation` | [L5058](../../Core/BorderJunctions.lua#L5058) |
-| `Spatial.PrepareCell` | [L5071](../../Core/BorderJunctions.lua#L5071) |
-| `Spatial.IndexRegions` | [L5129](../../Core/BorderJunctions.lua#L5129) |
-| `Spatial.VisitTiles` | [L5151](../../Core/BorderJunctions.lua#L5151) |
-| `Spatial.TouchesHalo` | [L5185](../../Core/BorderJunctions.lua#L5185) |
-| `Spatial.Query` | [L5190](../../Core/BorderJunctions.lua#L5190) |
-| `Spatial.TouchesRegion` | [L5227](../../Core/BorderJunctions.lua#L5227) |
-| `Spatial.Affects` | [L5230](../../Core/BorderJunctions.lua#L5230) |
-| `Spatial.AddToRegion` | [L5235](../../Core/BorderJunctions.lua#L5235) |
-| `Spatial.RouteRegions` | [L5240](../../Core/BorderJunctions.lua#L5240) |
-| `Spatial.Hide` | [L5257](../../Core/BorderJunctions.lua#L5257) |
-| `Spatial.Pop` | [L5268](../../Core/BorderJunctions.lua#L5268) |
-| `Spatial.Push` | [L5276](../../Core/BorderJunctions.lua#L5276) |
-| `J._RemoveRegionalFragment` | [L5279](../../Core/BorderJunctions.lua#L5279) |
-| `Spatial.DetachListener` | [L5282](../../Core/BorderJunctions.lua#L5282) |
-| `Spatial.Detach` | [L5296](../../Core/BorderJunctions.lua#L5296) |
-| `Spatial.PruneListenerIndices` | [L5315](../../Core/BorderJunctions.lua#L5315) |
-| `Spatial.Attach` | [L5323](../../Core/BorderJunctions.lua#L5323) |
-| `Spatial.Reset` | [L5372](../../Core/BorderJunctions.lua#L5372) |
-| `J:_ForgetLocality` | [L5382](../../Core/BorderJunctions.lua#L5382) |
-| `Spatial.Acquire` | [L5396](../../Core/BorderJunctions.lua#L5396) |
-| `Spatial.Tick` | [L5411](../../Core/BorderJunctions.lua#L5411) |
-| `Spatial.Levels` | [L5422](../../Core/BorderJunctions.lua#L5422) |
-| `Spatial.ApplyLevels` | [L5475](../../Core/BorderJunctions.lua#L5475) |
-| `Spatial.Budget` | [L5486](../../Core/BorderJunctions.lua#L5486) |
-| `Spatial.Commit` | [L5516](../../Core/BorderJunctions.lua#L5516) |
-| `Spatial.MatchLayoutPose` | [L5676](../../Core/BorderJunctions.lua#L5676) |
-| `Spatial.CopyPoseOperations` | [L5705](../../Core/BorderJunctions.lua#L5705) |
-| `Spatial.SaveLayoutPose` | [L5715](../../Core/BorderJunctions.lua#L5715) |
-| `Spatial.PruneLayoutPoses` | [L5755](../../Core/BorderJunctions.lua#L5755) |
-| `Spatial.FindLayoutPose` | [L5765](../../Core/BorderJunctions.lua#L5765) |
-| `Spatial.RememberLayoutPose` | [L5773](../../Core/BorderJunctions.lua#L5773) |
-| `Spatial.SaveLayoutPlan` | [L5818](../../Core/BorderJunctions.lua#L5818) |
-| `Spatial.RestoreLayoutPlan` | [L5865](../../Core/BorderJunctions.lua#L5865) |
-| `Spatial.Try` | [L5914](../../Core/BorderJunctions.lua#L5914) |
-| `J:_LocalSegment` | [L6019](../../Core/BorderJunctions.lua#L6019) |
-| `Spatial.ReadFilter` | [L6034](../../Core/BorderJunctions.lua#L6034) |
-| `J:Flush` | [L6041](../../Core/BorderJunctions.lua#L6041) |
-| `J:CommitLayout` | [L6274](../../Core/BorderJunctions.lua#L6274) |
-| `J:Invalidate` | [L6278](../../Core/BorderJunctions.lua#L6278) |
-| `endendSlashCmdList.FLUXBORDERS` | [L6495](../../Core/BorderJunctions.lua#L6495) |
+| `J:Adopt` | [L1729](../../Core/BorderJunctions.lua#L1729) |
+| `J:Forget` | [L1856](../../Core/BorderJunctions.lua#L1856) |
+| `J:SetOverlay` | [L1868](../../Core/BorderJunctions.lua#L1868) |
+| `J:Recolor` | [L1889](../../Core/BorderJunctions.lua#L1889) |
+| `J:Subtract` | [L2142](../../Core/BorderJunctions.lua#L2142) |
+| `J._ReadPreparedSource` | [L2282](../../Core/BorderJunctions.lua#L2282) |
+| `J:AlignNearbyPanels` | [L2394](../../Core/BorderJunctions.lua#L2394) |
+| `J:GetArrowBorderLevel` | [L2531](../../Core/BorderJunctions.lua#L2531) |
+| `J._ArrowCanvasChanged` | [L2555](../../Core/BorderJunctions.lua#L2555) |
+| `J._RetireArrowCanvasLevels` | [L2558](../../Core/BorderJunctions.lua#L2558) |
+| `J._PublishArrowLayers` | [L2569](../../Core/BorderJunctions.lua#L2569) |
+| `J:Triangles` | [L2790](../../Core/BorderJunctions.lua#L2790) |
+| `J:_ClearBranchCompileCache` | [L3021](../../Core/BorderJunctions.lua#L3021) |
+| `J:_PublishBranchCompileCache` | [L3024](../../Core/BorderJunctions.lua#L3024) |
+| `J:BranchTriangles` | [L3160](../../Core/BorderJunctions.lua#L3160) |
+| `prepared.inputsendreturnresultendBranches` | [L3462](../../Core/BorderJunctions.lua#L3462) |
+| `J:_PrepareUnitBranchFallbacks` | [L3851](../../Core/BorderJunctions.lua#L3851) |
+| `J:_UnitFallbackProfileMatches` | [L3957](../../Core/BorderJunctions.lua#L3957) |
+| `J:_TrimUnitBranchFallbackRects` | [L3986](../../Core/BorderJunctions.lua#L3986) |
+| `J:_BeginFallbackCompileGeneration` | [L4024](../../Core/BorderJunctions.lua#L4024) |
+| `J:_ClearFallbackCompileCache` | [L4028](../../Core/BorderJunctions.lua#L4028) |
+| `J:_PublishFallbackCompileCache` | [L4031](../../Core/BorderJunctions.lua#L4031) |
+| `J._FallbackDisjoint` | [L4138](../../Core/BorderJunctions.lua#L4138) |
+| `J:_ClearFallbackPlanCache` | [L4242](../../Core/BorderJunctions.lua#L4242) |
+| `J:_ClearAlternatePlans` | [L4245](../../Core/BorderJunctions.lua#L4245) |
+| `J:_PublishFallbackPlanCache` | [L4248](../../Core/BorderJunctions.lua#L4248) |
+| `J:_CompileFallbackPlans` | [L4339](../../Core/BorderJunctions.lua#L4339) |
+| `J:_PreparePlan` | [L4599](../../Core/BorderJunctions.lua#L4599) |
+| `Spatial.Copy` | [L4807](../../Core/BorderJunctions.lua#L4807) |
+| `Spatial.Eligible` | [L4859](../../Core/BorderJunctions.lua#L4859) |
+| `Spatial.IsScoped` | [L4889](../../Core/BorderJunctions.lua#L4889) |
+| `Spatial.MarkGroup` | [L4892](../../Core/BorderJunctions.lua#L4892) |
+| `Spatial.ScopeBounds` | [L4905](../../Core/BorderJunctions.lua#L4905) |
+| `Spatial.RectCells` | [L4931](../../Core/BorderJunctions.lua#L4931) |
+| `Spatial.Owners` | [L4942](../../Core/BorderJunctions.lua#L4942) |
+| `Spatial.Changed` | [L4947](../../Core/BorderJunctions.lua#L4947) |
+| `Spatial.Intersection` | [L4977](../../Core/BorderJunctions.lua#L4977) |
+| `Spatial.ClipTriangle` | [L4989](../../Core/BorderJunctions.lua#L4989) |
+| `Spatial.TileSource` | [L5057](../../Core/BorderJunctions.lua#L5057) |
+| `Spatial.CopyDrawOperation` | [L5067](../../Core/BorderJunctions.lua#L5067) |
+| `Spatial.PrepareCell` | [L5080](../../Core/BorderJunctions.lua#L5080) |
+| `Spatial.IndexRegions` | [L5138](../../Core/BorderJunctions.lua#L5138) |
+| `Spatial.VisitTiles` | [L5160](../../Core/BorderJunctions.lua#L5160) |
+| `Spatial.TouchesHalo` | [L5194](../../Core/BorderJunctions.lua#L5194) |
+| `Spatial.Query` | [L5199](../../Core/BorderJunctions.lua#L5199) |
+| `Spatial.TouchesRegion` | [L5236](../../Core/BorderJunctions.lua#L5236) |
+| `Spatial.Affects` | [L5239](../../Core/BorderJunctions.lua#L5239) |
+| `Spatial.AddToRegion` | [L5244](../../Core/BorderJunctions.lua#L5244) |
+| `Spatial.RouteRegions` | [L5249](../../Core/BorderJunctions.lua#L5249) |
+| `Spatial.Hide` | [L5266](../../Core/BorderJunctions.lua#L5266) |
+| `Spatial.Pop` | [L5277](../../Core/BorderJunctions.lua#L5277) |
+| `Spatial.Push` | [L5285](../../Core/BorderJunctions.lua#L5285) |
+| `J._RemoveRegionalFragment` | [L5288](../../Core/BorderJunctions.lua#L5288) |
+| `Spatial.DetachListener` | [L5291](../../Core/BorderJunctions.lua#L5291) |
+| `Spatial.Detach` | [L5305](../../Core/BorderJunctions.lua#L5305) |
+| `Spatial.PruneListenerIndices` | [L5324](../../Core/BorderJunctions.lua#L5324) |
+| `Spatial.Attach` | [L5332](../../Core/BorderJunctions.lua#L5332) |
+| `Spatial.Reset` | [L5381](../../Core/BorderJunctions.lua#L5381) |
+| `J:_ForgetLocality` | [L5391](../../Core/BorderJunctions.lua#L5391) |
+| `Spatial.Acquire` | [L5405](../../Core/BorderJunctions.lua#L5405) |
+| `Spatial.Tick` | [L5420](../../Core/BorderJunctions.lua#L5420) |
+| `Spatial.Levels` | [L5431](../../Core/BorderJunctions.lua#L5431) |
+| `Spatial.ApplyLevels` | [L5484](../../Core/BorderJunctions.lua#L5484) |
+| `Spatial.Budget` | [L5495](../../Core/BorderJunctions.lua#L5495) |
+| `Spatial.Commit` | [L5525](../../Core/BorderJunctions.lua#L5525) |
+| `Spatial.MatchLayoutPose` | [L5685](../../Core/BorderJunctions.lua#L5685) |
+| `Spatial.CopyPoseOperations` | [L5714](../../Core/BorderJunctions.lua#L5714) |
+| `Spatial.SaveLayoutPose` | [L5724](../../Core/BorderJunctions.lua#L5724) |
+| `Spatial.PruneLayoutPoses` | [L5764](../../Core/BorderJunctions.lua#L5764) |
+| `Spatial.FindLayoutPose` | [L5774](../../Core/BorderJunctions.lua#L5774) |
+| `Spatial.RememberLayoutPose` | [L5782](../../Core/BorderJunctions.lua#L5782) |
+| `Spatial.SaveLayoutPlan` | [L5827](../../Core/BorderJunctions.lua#L5827) |
+| `Spatial.RestoreLayoutPlan` | [L5874](../../Core/BorderJunctions.lua#L5874) |
+| `Spatial.Try` | [L5923](../../Core/BorderJunctions.lua#L5923) |
+| `J:_LocalSegment` | [L6028](../../Core/BorderJunctions.lua#L6028) |
+| `Spatial.ReadFilter` | [L6043](../../Core/BorderJunctions.lua#L6043) |
+| `J:Flush` | [L6050](../../Core/BorderJunctions.lua#L6050) |
+| `J:CommitLayout` | [L6283](../../Core/BorderJunctions.lua#L6283) |
+| `J:Invalidate` | [L6287](../../Core/BorderJunctions.lua#L6287) |
+| `endendSlashCmdList.FLUXBORDERS` | [L6504](../../Core/BorderJunctions.lua#L6504) |
 
 ### Core/ButtonFX/Cast.lua
 
@@ -4158,7 +4195,7 @@ Owner: [08-shared-services.md](../08-shared-services.md).
 |---|---|
 | `Charges.Ensure` | [L294](../../Core/ButtonFX/Charges.lua#L294) |
 | `Charges.Apply` | [L368](../../Core/ButtonFX/Charges.lua#L368) |
-| `Charges.ClearCache` | [L466](../../Core/ButtonFX/Charges.lua#L466) |
+| `Charges.ClearCache` | [L468](../../Core/ButtonFX/Charges.lua#L468) |
 
 ### Core/ButtonFX/Click.lua
 
@@ -4192,34 +4229,34 @@ Owner: [08-shared-services.md](../08-shared-services.md).
 
 | Declaration | Source |
 |---|---|
-| `Glow.OnChange` | [L50](../../Core/ButtonFX/Glow.lua#L50) |
-| `Glow.IsLive` | [L89](../../Core/ButtonFX/Glow.lua#L89) |
-| `Glow.Set` | [L473](../../Core/ButtonFX/Glow.lua#L473) |
-| `Glow.Transfer` | [L611](../../Core/ButtonFX/Glow.lua#L611) |
-| `Glow.ShouldSkipBirth` | [L673](../../Core/ButtonFX/Glow.lua#L673) |
-| `Glow.NoteShown` | [L680](../../Core/ButtonFX/Glow.lua#L680) |
-| `Glow.NoteHidden` | [L690](../../Core/ButtonFX/Glow.lua#L690) |
-| `Glow.FaceShowsSpell` | [L722](../../Core/ButtonFX/Glow.lua#L722) |
-| `Glow.SaoMembership` | [L860](../../Core/ButtonFX/Glow.lua#L860) |
-| `Glow.Want` | [L1011](../../Core/ButtonFX/Glow.lua#L1011) |
-| `Glow.AnyWanted` | [L1028](../../Core/ButtonFX/Glow.lua#L1028) |
-| `Glow.SilenceMixin` | [L1036](../../Core/ButtonFX/Glow.lua#L1036) |
-| `Glow.Diagnostics` | [L1207](../../Core/ButtonFX/Glow.lua#L1207) |
-| `Glow.DiagnosticsWanted` | [L1225](../../Core/ButtonFX/Glow.lua#L1225) |
-| `Glow.DiagnosticsBars` | [L1233](../../Core/ButtonFX/Glow.lua#L1233) |
-| `Glow.IsSecureAuraSpell` | [L1719](../../Core/ButtonFX/Glow.lua#L1719) |
-| `Glow.CanPrepareSecureAura` | [L1723](../../Core/ButtonFX/Glow.lua#L1723) |
-| `Glow.MayShowSecureAuraText` | [L1732](../../Core/ButtonFX/Glow.lua#L1732) |
-| `Glow.MayShowSecureAuraSlot` | [L1741](../../Core/ButtonFX/Glow.lua#L1741) |
-| `Glow.SyncSecureAura` | [L1770](../../Core/ButtonFX/Glow.lua#L1770) |
-| `Glow.EnsureSecureAura` | [L1871](../../Core/ButtonFX/Glow.lua#L1871) |
-| `Glow.InstallSAO` | [L1878](../../Core/ButtonFX/Glow.lua#L1878) |
-| `trueframe.__sao.DoesIgnoreNative` | [L1885](../../Core/ButtonFX/Glow.lua#L1885) |
-| `returnfalseendframe.__sao.GetGlowID` | [L1888](../../Core/ButtonFX/Glow.lua#L1888) |
-| `endframe.__sao.EnableGlow` | [L1891](../../Core/ButtonFX/Glow.lua#L1891) |
-| `endframe.__sao.DisableGlow` | [L1899](../../Core/ButtonFX/Glow.lua#L1899) |
-| `Glow.NotifySAO` | [L1913](../../Core/ButtonFX/Glow.lua#L1913) |
-| `Glow.Start` | [L1920](../../Core/ButtonFX/Glow.lua#L1920) |
+| `Glow.OnChange` | [L44](../../Core/ButtonFX/Glow.lua#L44) |
+| `Glow.IsLive` | [L83](../../Core/ButtonFX/Glow.lua#L83) |
+| `Glow.Set` | [L467](../../Core/ButtonFX/Glow.lua#L467) |
+| `Glow.Transfer` | [L605](../../Core/ButtonFX/Glow.lua#L605) |
+| `Glow.ShouldSkipBirth` | [L667](../../Core/ButtonFX/Glow.lua#L667) |
+| `Glow.NoteShown` | [L674](../../Core/ButtonFX/Glow.lua#L674) |
+| `Glow.NoteHidden` | [L684](../../Core/ButtonFX/Glow.lua#L684) |
+| `Glow.FaceShowsSpell` | [L716](../../Core/ButtonFX/Glow.lua#L716) |
+| `Glow.SaoMembership` | [L856](../../Core/ButtonFX/Glow.lua#L856) |
+| `Glow.Want` | [L910](../../Core/ButtonFX/Glow.lua#L910) |
+| `Glow.AnyWanted` | [L931](../../Core/ButtonFX/Glow.lua#L931) |
+| `Glow.SilenceMixin` | [L939](../../Core/ButtonFX/Glow.lua#L939) |
+| `Glow.Diagnostics` | [L1086](../../Core/ButtonFX/Glow.lua#L1086) |
+| `Glow.DiagnosticsWanted` | [L1094](../../Core/ButtonFX/Glow.lua#L1094) |
+| `Glow.DiagnosticsBars` | [L1102](../../Core/ButtonFX/Glow.lua#L1102) |
+| `Glow.CollectSecureAuraSpell` | [L1529](../../Core/ButtonFX/Glow.lua#L1529) |
+| `Glow.CanPrepareSecureAura` | [L1540](../../Core/ButtonFX/Glow.lua#L1540) |
+| `Glow.CollectSecureAuraText` | [L1549](../../Core/ButtonFX/Glow.lua#L1549) |
+| `Glow.CollectSecureAuraSlot` | [L1568](../../Core/ButtonFX/Glow.lua#L1568) |
+| `Glow.SyncSecureAura` | [L1874](../../Core/ButtonFX/Glow.lua#L1874) |
+| `Glow.EnsureSecureAura` | [L2020](../../Core/ButtonFX/Glow.lua#L2020) |
+| `Glow.InstallSAO` | [L2027](../../Core/ButtonFX/Glow.lua#L2027) |
+| `trueframe.__sao.DoesIgnoreNative` | [L2034](../../Core/ButtonFX/Glow.lua#L2034) |
+| `returnfalseendframe.__sao.GetGlowID` | [L2037](../../Core/ButtonFX/Glow.lua#L2037) |
+| `endframe.__sao.EnableGlow` | [L2040](../../Core/ButtonFX/Glow.lua#L2040) |
+| `endframe.__sao.DisableGlow` | [L2048](../../Core/ButtonFX/Glow.lua#L2048) |
+| `Glow.NotifySAO` | [L2062](../../Core/ButtonFX/Glow.lua#L2062) |
+| `Glow.Start` | [L2069](../../Core/ButtonFX/Glow.lua#L2069) |
 
 ### Core/ButtonFX/Overlay.lua
 
@@ -4252,29 +4289,29 @@ Owner: [08-shared-services.md](../08-shared-services.md).
 | `Overlay.ForEachPressed` | [L1875](../../Core/ButtonFX/Overlay.lua#L1875) |
 | `Overlay.NotePressed` | [L1884](../../Core/ButtonFX/Overlay.lua#L1884) |
 | `Overlay.ReleasePress` | [L1895](../../Core/ButtonFX/Overlay.lua#L1895) |
-| `Overlay.IsCheckedSuppressed` | [L1970](../../Core/ButtonFX/Overlay.lua#L1970) |
-| `Overlay.EnsureCheckedTexture` | [L2014](../../Core/ButtonFX/Overlay.lua#L2014) |
-| `Overlay.CheckedVisualOn` | [L2040](../../Core/ButtonFX/Overlay.lua#L2040) |
-| `Overlay.ApplyChecked` | [L2068](../../Core/ButtonFX/Overlay.lua#L2068) |
-| `Overlay.IsPushed` | [L2104](../../Core/ButtonFX/Overlay.lua#L2104) |
-| `Overlay.FollowChrome` | [L2122](../../Core/ButtonFX/Overlay.lua#L2122) |
-| `Overlay.ResetTargetChrome` | [L2154](../../Core/ButtonFX/Overlay.lua#L2154) |
-| `Overlay.IsLiveBurst` | [L2351](../../Core/ButtonFX/Overlay.lua#L2351) |
-| `Overlay.IsLiveCast` | [L2364](../../Core/ButtonFX/Overlay.lua#L2364) |
-| `Overlay.IsLiveReticle` | [L2387](../../Core/ButtonFX/Overlay.lua#L2387) |
-| `Overlay.IsLiveInterrupt` | [L2413](../../Core/ButtonFX/Overlay.lua#L2413) |
-| `Overlay.ShouldHideCooldown` | [L2425](../../Core/ButtonFX/Overlay.lua#L2425) |
-| `Overlay.ForceClear` | [L2430](../../Core/ButtonFX/Overlay.lua#L2430) |
-| `Overlay.SyncCast` | [L2474](../../Core/ButtonFX/Overlay.lua#L2474) |
-| `Overlay.SyncInterrupt` | [L2495](../../Core/ButtonFX/Overlay.lua#L2495) |
-| `Overlay.SyncBurst` | [L2508](../../Core/ButtonFX/Overlay.lua#L2508) |
-| `Overlay.TickFill` | [L2520](../../Core/ButtonFX/Overlay.lua#L2520) |
-| `Overlay.TransferCast` | [L2534](../../Core/ButtonFX/Overlay.lua#L2534) |
-| `Overlay.TransferReticle` | [L2599](../../Core/ButtonFX/Overlay.lua#L2599) |
-| `Overlay.TransferInterrupt` | [L2624](../../Core/ButtonFX/Overlay.lua#L2624) |
-| `Overlay.Transfer` | [L2664](../../Core/ButtonFX/Overlay.lua#L2664) |
-| `endwidget.MatchesActiveButtonSpellID` | [L2717](../../Core/ButtonFX/Overlay.lua#L2717) |
-| `Overlay.Attach` | [L2727](../../Core/ButtonFX/Overlay.lua#L2727) |
+| `Overlay.IsCheckedSuppressed` | [L1974](../../Core/ButtonFX/Overlay.lua#L1974) |
+| `Overlay.EnsureCheckedTexture` | [L2018](../../Core/ButtonFX/Overlay.lua#L2018) |
+| `Overlay.CheckedVisualOn` | [L2044](../../Core/ButtonFX/Overlay.lua#L2044) |
+| `Overlay.ApplyChecked` | [L2072](../../Core/ButtonFX/Overlay.lua#L2072) |
+| `Overlay.IsPushed` | [L2108](../../Core/ButtonFX/Overlay.lua#L2108) |
+| `Overlay.FollowChrome` | [L2126](../../Core/ButtonFX/Overlay.lua#L2126) |
+| `Overlay.ResetTargetChrome` | [L2158](../../Core/ButtonFX/Overlay.lua#L2158) |
+| `Overlay.IsLiveBurst` | [L2355](../../Core/ButtonFX/Overlay.lua#L2355) |
+| `Overlay.IsLiveCast` | [L2368](../../Core/ButtonFX/Overlay.lua#L2368) |
+| `Overlay.IsLiveReticle` | [L2391](../../Core/ButtonFX/Overlay.lua#L2391) |
+| `Overlay.IsLiveInterrupt` | [L2417](../../Core/ButtonFX/Overlay.lua#L2417) |
+| `Overlay.ShouldHideCooldown` | [L2429](../../Core/ButtonFX/Overlay.lua#L2429) |
+| `Overlay.ForceClear` | [L2434](../../Core/ButtonFX/Overlay.lua#L2434) |
+| `Overlay.SyncCast` | [L2478](../../Core/ButtonFX/Overlay.lua#L2478) |
+| `Overlay.SyncInterrupt` | [L2499](../../Core/ButtonFX/Overlay.lua#L2499) |
+| `Overlay.SyncBurst` | [L2512](../../Core/ButtonFX/Overlay.lua#L2512) |
+| `Overlay.TickFill` | [L2524](../../Core/ButtonFX/Overlay.lua#L2524) |
+| `Overlay.TransferCast` | [L2538](../../Core/ButtonFX/Overlay.lua#L2538) |
+| `Overlay.TransferReticle` | [L2603](../../Core/ButtonFX/Overlay.lua#L2603) |
+| `Overlay.TransferInterrupt` | [L2628](../../Core/ButtonFX/Overlay.lua#L2628) |
+| `Overlay.Transfer` | [L2668](../../Core/ButtonFX/Overlay.lua#L2668) |
+| `endwidget.MatchesActiveButtonSpellID` | [L2721](../../Core/ButtonFX/Overlay.lua#L2721) |
+| `Overlay.Attach` | [L2731](../../Core/ButtonFX/Overlay.lua#L2731) |
 
 ### Core/ButtonFX/ThreatGlow.lua
 
@@ -4366,16 +4403,16 @@ Owner: [08-shared-services.md](../08-shared-services.md).
 
 | Declaration | Source |
 |---|---|
-| `Combat.ObserveTiming` | [L27](../../Core/Engine/Combat.lua#L27) |
-| `Combat.InLockdown` | [L50](../../Core/Engine/Combat.lua#L50) |
-| `Combat.ScheduleRegenQueues` | [L99](../../Core/Engine/Combat.lua#L99) |
-| `Combat.RegenDefer` | [L112](../../Core/Engine/Combat.lua#L112) |
-| `endend_G.FluxCombatRegenDeferQueue` | [L128](../../Core/Engine/Combat.lua#L128) |
-| `end_G.FluxRegenDeferHeavyQueue` | [L132](../../Core/Engine/Combat.lua#L132) |
-| `Combat.Defer` | [L137](../../Core/Engine/Combat.lua#L137) |
-| `Combat.Flush` | [L152](../../Core/Engine/Combat.lua#L152) |
-| `Combat.HasPending` | [L203](../../Core/Engine/Combat.lua#L203) |
-| `Combat.PendingCount` | [L207](../../Core/Engine/Combat.lua#L207) |
+| `Combat.ObserveTiming` | [L28](../../Core/Engine/Combat.lua#L28) |
+| `Combat.InLockdown` | [L51](../../Core/Engine/Combat.lua#L51) |
+| `Combat.ScheduleRegenQueues` | [L100](../../Core/Engine/Combat.lua#L100) |
+| `Combat.RegenDefer` | [L113](../../Core/Engine/Combat.lua#L113) |
+| `endend_G.FluxCombatRegenDeferQueue` | [L129](../../Core/Engine/Combat.lua#L129) |
+| `end_G.FluxRegenDeferHeavyQueue` | [L133](../../Core/Engine/Combat.lua#L133) |
+| `Combat.Defer` | [L138](../../Core/Engine/Combat.lua#L138) |
+| `Combat.Flush` | [L153](../../Core/Engine/Combat.lua#L153) |
+| `Combat.HasPending` | [L209](../../Core/Engine/Combat.lua#L209) |
+| `Combat.PendingCount` | [L213](../../Core/Engine/Combat.lua#L213) |
 
 ### Core/Engine/Context.lua
 
@@ -4383,19 +4420,19 @@ Owner: [08-shared-services.md](../08-shared-services.md).
 
 | Declaration | Source |
 |---|---|
-| `Context.Fingerprint` | [L266](../../Core/Engine/Context.lua#L266) |
-| `Context.MouseoverReactionClass` | [L273](../../Core/Engine/Context.lua#L273) |
-| `Context.IsUfPeek` | [L277](../../Core/Engine/Context.lua#L277) |
-| `Context.Subscribe` | [L281](../../Core/Engine/Context.lua#L281) |
-| `Context.Unsubscribe` | [L292](../../Core/Engine/Context.lua#L292) |
-| `Context.HasSubscribers` | [L307](../../Core/Engine/Context.lua#L307) |
-| `Context.Request` | [L311](../../Core/Engine/Context.lua#L311) |
-| `Context.RequestMouseover` | [L357](../../Core/Engine/Context.lua#L357) |
-| `Context.GetStats` | [L418](../../Core/Engine/Context.lua#L418) |
-| `Context.ResetStats` | [L422](../../Core/Engine/Context.lua#L422) |
-| `thenMK.RegisterFrame` | [L493](../../Core/Engine/Context.lua#L493) |
-| `Context.ArmEvents` | [L503](../../Core/Engine/Context.lua#L503) |
-| `Context.DisarmEvents` | [L558](../../Core/Engine/Context.lua#L558) |
+| `Context.Fingerprint` | [L268](../../Core/Engine/Context.lua#L268) |
+| `Context.MouseoverReactionClass` | [L275](../../Core/Engine/Context.lua#L275) |
+| `Context.IsUfPeek` | [L279](../../Core/Engine/Context.lua#L279) |
+| `Context.Subscribe` | [L283](../../Core/Engine/Context.lua#L283) |
+| `Context.Unsubscribe` | [L294](../../Core/Engine/Context.lua#L294) |
+| `Context.HasSubscribers` | [L309](../../Core/Engine/Context.lua#L309) |
+| `Context.Request` | [L313](../../Core/Engine/Context.lua#L313) |
+| `Context.RequestMouseover` | [L359](../../Core/Engine/Context.lua#L359) |
+| `Context.GetStats` | [L420](../../Core/Engine/Context.lua#L420) |
+| `Context.ResetStats` | [L424](../../Core/Engine/Context.lua#L424) |
+| `thenMK.RegisterFrame` | [L522](../../Core/Engine/Context.lua#L522) |
+| `Context.ArmEvents` | [L532](../../Core/Engine/Context.lua#L532) |
+| `Context.DisarmEvents` | [L587](../../Core/Engine/Context.lua#L587) |
 
 ### Core/Engine/Events.lua
 
@@ -4527,16 +4564,16 @@ Owner: [08-shared-services.md](../08-shared-services.md).
 | `Perf.IsIdle` | [L207](../../Core/Engine/Perf.lua#L207) |
 | `Regen.Active` | [L241](../../Core/Engine/Perf.lua#L241) |
 | `Regen.OnRegen` | [L245](../../Core/Engine/Perf.lua#L245) |
-| `Regen.NoteFlushKeys` | [L276](../../Core/Engine/Perf.lua#L276) |
-| `Regen.Begin` | [L283](../../Core/Engine/Perf.lua#L283) |
-| `Regen.Time` | [L293](../../Core/Engine/Perf.lua#L293) |
-| `Regen.Last` | [L306](../../Core/Engine/Perf.lua#L306) |
-| `Regen.Reset` | [L310](../../Core/Engine/Perf.lua#L310) |
-| `Regen.Print` | [L341](../../Core/Engine/Perf.lua#L341) |
-| `Regen.InstallHooks` | [L370](../../Core/Engine/Perf.lua#L370) |
-| `_G.FluxUnitFrames_SuppressAllBlizzardUnitFramesWhenFluxEnabled_G.FluxUnitFrames_SuppressAllBlizzardUnitFramesWhenFluxEnabled` | [L387](../../Core/Engine/Perf.lua#L387) |
-| `_G.FluxUnitFrames_UpdateAllEmulatedHorizontalSqueeze_G.FluxUnitFrames_UpdateAllEmulatedHorizontalSqueeze` | [L393](../../Core/Engine/Perf.lua#L393) |
-| `Perf.Snapshot` | [L399](../../Core/Engine/Perf.lua#L399) |
+| `Regen.NoteFlushKeys` | [L277](../../Core/Engine/Perf.lua#L277) |
+| `Regen.Begin` | [L284](../../Core/Engine/Perf.lua#L284) |
+| `Regen.Time` | [L295](../../Core/Engine/Perf.lua#L295) |
+| `Regen.Last` | [L309](../../Core/Engine/Perf.lua#L309) |
+| `Regen.Reset` | [L313](../../Core/Engine/Perf.lua#L313) |
+| `Regen.Print` | [L344](../../Core/Engine/Perf.lua#L344) |
+| `Regen.InstallHooks` | [L373](../../Core/Engine/Perf.lua#L373) |
+| `_G.FluxUnitFrames_SuppressAllBlizzardUnitFramesWhenFluxEnabled_G.FluxUnitFrames_SuppressAllBlizzardUnitFramesWhenFluxEnabled` | [L390](../../Core/Engine/Perf.lua#L390) |
+| `_G.FluxUnitFrames_UpdateAllEmulatedHorizontalSqueeze_G.FluxUnitFrames_UpdateAllEmulatedHorizontalSqueeze` | [L396](../../Core/Engine/Perf.lua#L396) |
+| `Perf.Snapshot` | [L402](../../Core/Engine/Perf.lua#L402) |
 
 ### Core/Engine/Range.lua
 
@@ -4619,18 +4656,19 @@ Owner: [08-shared-services.md](../08-shared-services.md).
 
 | Declaration | Source |
 |---|---|
-| `Chrome.Observe` | [L51](../../Core/Engine/SpellBookChrome.lua#L51) |
-| `Chrome.HasLowRankApi` | [L70](../../Core/Engine/SpellBookChrome.lua#L70) |
-| `Chrome.HasBlizzardShowAllRanksDropdown` | [L74](../../Core/Engine/SpellBookChrome.lua#L74) |
-| `Chrome.GetBlizzardShowAllRanksCheckbox` | [L79](../../Core/Engine/SpellBookChrome.lua#L79) |
-| `Chrome.GetFluxShowAllRanksCheckbox` | [L87](../../Core/Engine/SpellBookChrome.lua#L87) |
-| `Chrome.EnsureBlizzardShowAllRanks` | [L98](../../Core/Engine/SpellBookChrome.lua#L98) |
-| `Chrome.ShouldCreateFluxShowAllRanks` | [L118](../../Core/Engine/SpellBookChrome.lua#L118) |
-| `Chrome.RankChromeAllowed` | [L135](../../Core/Engine/SpellBookChrome.lua#L135) |
-| `Chrome.GetHost` | [L148](../../Core/Engine/SpellBookChrome.lua#L148) |
-| `Chrome.UsesCompactLayout` | [L158](../../Core/Engine/SpellBookChrome.lua#L158) |
-| `Chrome.HideRankChrome` | [L199](../../Core/Engine/SpellBookChrome.lua#L199) |
-| `Chrome.Layout` | [L271](../../Core/Engine/SpellBookChrome.lua#L271) |
+| `PollObservers` | [L31](../../Core/Engine/SpellBookChrome.lua#L31) |
+| `Chrome.Observe` | [L83](../../Core/Engine/SpellBookChrome.lua#L83) |
+| `Chrome.HasLowRankApi` | [L115](../../Core/Engine/SpellBookChrome.lua#L115) |
+| `Chrome.HasBlizzardShowAllRanksDropdown` | [L119](../../Core/Engine/SpellBookChrome.lua#L119) |
+| `Chrome.GetBlizzardShowAllRanksCheckbox` | [L124](../../Core/Engine/SpellBookChrome.lua#L124) |
+| `Chrome.GetFluxShowAllRanksCheckbox` | [L132](../../Core/Engine/SpellBookChrome.lua#L132) |
+| `Chrome.EnsureBlizzardShowAllRanks` | [L143](../../Core/Engine/SpellBookChrome.lua#L143) |
+| `Chrome.ShouldCreateFluxShowAllRanks` | [L163](../../Core/Engine/SpellBookChrome.lua#L163) |
+| `Chrome.RankChromeAllowed` | [L180](../../Core/Engine/SpellBookChrome.lua#L180) |
+| `Chrome.GetHost` | [L193](../../Core/Engine/SpellBookChrome.lua#L193) |
+| `Chrome.UsesCompactLayout` | [L203](../../Core/Engine/SpellBookChrome.lua#L203) |
+| `Chrome.HideRankChrome` | [L244](../../Core/Engine/SpellBookChrome.lua#L244) |
+| `Chrome.Layout` | [L316](../../Core/Engine/SpellBookChrome.lua#L316) |
 
 ### Core/Engine/Ticker.lua
 
@@ -4827,24 +4865,24 @@ Owner: [03-midnight-constraints.md](../03-midnight-constraints.md).
 | Declaration | Source |
 |---|---|
 | `ns.API.CanAccessValue` | [L4](../../Core/FluxAPI/Secrets.lua#L4) |
-| `ns.API.SafeAccessibleString` | [L12](../../Core/FluxAPI/Secrets.lua#L12) |
-| `ns.API.CanAccessSecrets` | [L26](../../Core/FluxAPI/Secrets.lua#L26) |
-| `ns.API.IsSecretValue` | [L33](../../Core/FluxAPI/Secrets.lua#L33) |
-| `ns.API.SafeGetNumber` | [L43](../../Core/FluxAPI/Secrets.lua#L43) |
-| `ns.API.KeepLastNumber` | [L63](../../Core/FluxAPI/Secrets.lua#L63) |
-| `ns.API.CoerceNumberLoose` | [L94](../../Core/FluxAPI/Secrets.lua#L94) |
-| `ns.API.SafeCompare` | [L106](../../Core/FluxAPI/Secrets.lua#L106) |
-| `ns.API.SafeEqualForCache` | [L133](../../Core/FluxAPI/Secrets.lua#L133) |
-| `ns.API.SafeGUIDsEqual` | [L144](../../Core/FluxAPI/Secrets.lua#L144) |
-| `ns.API.SafeGUIDChangedForRefresh` | [L154](../../Core/FluxAPI/Secrets.lua#L154) |
-| `ns.API.AccessibleGUIDForUnit` | [L162](../../Core/FluxAPI/Secrets.lua#L162) |
-| `ns.API.SafeBooleanTest` | [L182](../../Core/FluxAPI/Secrets.lua#L182) |
-| `SafeGetNumber` | [L211](../../Core/FluxAPI/Secrets.lua#L211) |
-| `SafeNumber` | [L221](../../Core/FluxAPI/Secrets.lua#L221) |
-| `SafeCompareValues` | [L225](../../Core/FluxAPI/Secrets.lua#L225) |
-| `IsWoWLegacyClient` | [L243](../../Core/FluxAPI/Secrets.lua#L243) |
-| `IsWoWModernClient` | [L247](../../Core/FluxAPI/Secrets.lua#L247) |
-| `IsTalentTreeClient` | [L251](../../Core/FluxAPI/Secrets.lua#L251) |
+| `ns.API.SafeAccessibleString` | [L17](../../Core/FluxAPI/Secrets.lua#L17) |
+| `ns.API.CanAccessSecrets` | [L31](../../Core/FluxAPI/Secrets.lua#L31) |
+| `ns.API.IsSecretValue` | [L38](../../Core/FluxAPI/Secrets.lua#L38) |
+| `ns.API.SafeGetNumber` | [L48](../../Core/FluxAPI/Secrets.lua#L48) |
+| `ns.API.KeepLastNumber` | [L68](../../Core/FluxAPI/Secrets.lua#L68) |
+| `ns.API.CoerceNumberLoose` | [L99](../../Core/FluxAPI/Secrets.lua#L99) |
+| `ns.API.SafeCompare` | [L111](../../Core/FluxAPI/Secrets.lua#L111) |
+| `ns.API.SafeEqualForCache` | [L138](../../Core/FluxAPI/Secrets.lua#L138) |
+| `ns.API.SafeGUIDsEqual` | [L149](../../Core/FluxAPI/Secrets.lua#L149) |
+| `ns.API.SafeGUIDChangedForRefresh` | [L159](../../Core/FluxAPI/Secrets.lua#L159) |
+| `ns.API.AccessibleGUIDForUnit` | [L167](../../Core/FluxAPI/Secrets.lua#L167) |
+| `ns.API.SafeBooleanTest` | [L187](../../Core/FluxAPI/Secrets.lua#L187) |
+| `SafeGetNumber` | [L216](../../Core/FluxAPI/Secrets.lua#L216) |
+| `SafeNumber` | [L226](../../Core/FluxAPI/Secrets.lua#L226) |
+| `SafeCompareValues` | [L230](../../Core/FluxAPI/Secrets.lua#L230) |
+| `IsWoWLegacyClient` | [L248](../../Core/FluxAPI/Secrets.lua#L248) |
+| `IsWoWModernClient` | [L252](../../Core/FluxAPI/Secrets.lua#L252) |
+| `IsTalentTreeClient` | [L256](../../Core/FluxAPI/Secrets.lua#L256) |
 
 ### Core/FluxAPI/Timers.lua
 
@@ -5029,6 +5067,19 @@ Owner: [08-shared-services.md](../08-shared-services.md).
 | `Startup.Snapshot` | [L86](../../Core/Startup.lua#L86) |
 | `SlashCmdList.FLUXSTARTUP` | [L100](../../Core/Startup.lua#L100) |
 
+### Core/Theme.lua
+
+Owner: [08-shared-services.md](../08-shared-services.md).
+
+| Declaration | Source |
+|---|---|
+| `Theme.IsBlock` | [L22](../../Core/Theme.lua#L22) |
+| `Theme.TrackText` | [L61](../../Core/Theme.lua#L61) |
+| `Theme.TrackCountdown` | [L119](../../Core/Theme.lua#L119) |
+| `Theme.RefreshTypography` | [L139](../../Core/Theme.lua#L139) |
+| `FluxThemeText` | [L157](../../Core/Theme.lua#L157) |
+| `Theme.TrackTree` | [L161](../../Core/Theme.lua#L161) |
+
 ### ExtraButtonSystem/CombatGrid/Buttons/Ammo.lua
 
 Owner: [12-extra-button-system.md](../12-extra-button-system.md).
@@ -5160,43 +5211,43 @@ Owner: [12-extra-button-system.md](../12-extra-button-system.md).
 | `Action.RefreshAssistantChrome` | [L886](../../ExtraButtonSystem/Engine/Action.lua#L886) |
 | `Action.PaintAssistantButtons` | [L900](../../ExtraButtonSystem/Engine/Action.lua#L900) |
 | `Action.RebindAssistant` | [L917](../../ExtraButtonSystem/Engine/Action.lua#L917) |
-| `Action.ClearEnv` | [L954](../../ExtraButtonSystem/Engine/Action.lua#L954) |
-| `Action.InvalidateMacroParseCache` | [L1574](../../ExtraButtonSystem/Engine/Action.lua#L1574) |
-| `Action.ShownFromBody` | [L1750](../../ExtraButtonSystem/Engine/Action.lua#L1750) |
-| `Action.CastFromBody` | [L1762](../../ExtraButtonSystem/Engine/Action.lua#L1762) |
-| `Action.CastForRange` | [L1812](../../ExtraButtonSystem/Engine/Action.lua#L1812) |
-| `Action.TranslateMacro` | [L1963](../../ExtraButtonSystem/Engine/Action.lua#L1963) |
-| `Action.TranslateMatching` | [L2122](../../ExtraButtonSystem/Engine/Action.lua#L2122) |
-| `Action.RefreshMacroDisplay` | [L2147](../../ExtraButtonSystem/Engine/Action.lua#L2147) |
-| `Action.SyncMacroProbes` | [L2319](../../ExtraButtonSystem/Engine/Action.lua#L2319) |
-| `Action.RequestMacroDisplay` | [L2354](../../ExtraButtonSystem/Engine/Action.lua#L2354) |
-| `Action.RefreshMacroBindings` | [L2431](../../ExtraButtonSystem/Engine/Action.lua#L2431) |
-| `Action.OnMacrosUpdated` | [L2493](../../ExtraButtonSystem/Engine/Action.lua#L2493) |
-| `Action.EnableMacroPrune` | [L2502](../../ExtraButtonSystem/Engine/Action.lua#L2502) |
-| `Action.ForceMacrosLoaded` | [L2509](../../ExtraButtonSystem/Engine/Action.lua#L2509) |
-| `Action.RefreshOutfits` | [L2538](../../ExtraButtonSystem/Engine/Action.lua#L2538) |
-| `Action.SetAction` | [L2555](../../ExtraButtonSystem/Engine/Action.lua#L2555) |
-| `Action.MouseoverCastSpell` | [L2626](../../ExtraButtonSystem/Engine/Action.lua#L2626) |
-| `Action.RefreshProfessions` | [L2637](../../ExtraButtonSystem/Engine/Action.lua#L2637) |
-| `Action.RefreshMounts` | [L2677](../../ExtraButtonSystem/Engine/Action.lua#L2677) |
-| `Action.Clear` | [L2710](../../ExtraButtonSystem/Engine/Action.lua#L2710) |
-| `Action.Pickup` | [L2899](../../ExtraButtonSystem/Engine/Action.lua#L2899) |
-| `Action.NoteFlyoutPopupSpell` | [L2962](../../ExtraButtonSystem/Engine/Action.lua#L2962) |
-| `Action.NoteFlyoutPopupItem` | [L2971](../../ExtraButtonSystem/Engine/Action.lua#L2971) |
-| `Action.OnReceiveDrag` | [L3174](../../ExtraButtonSystem/Engine/Action.lua#L3174) |
-| `Action.OnDragStart` | [L3232](../../ExtraButtonSystem/Engine/Action.lua#L3232) |
-| `Action.OnEnter` | [L3347](../../ExtraButtonSystem/Engine/Action.lua#L3347) |
-| `Action.AppendTooltipExtras` | [L3379](../../ExtraButtonSystem/Engine/Action.lua#L3379) |
-| `Action.OnLeave` | [L3405](../../ExtraButtonSystem/Engine/Action.lua#L3405) |
-| `Action.UpdateTooltip` | [L3494](../../ExtraButtonSystem/Engine/Action.lua#L3494) |
-| `FluxButton:SetAction` | [L3647](../../ExtraButtonSystem/Engine/Action.lua#L3647) |
-| `FluxButton:OnEnter` | [L3651](../../ExtraButtonSystem/Engine/Action.lua#L3651) |
-| `FluxButton:OnLeave` | [L3658](../../ExtraButtonSystem/Engine/Action.lua#L3658) |
-| `FluxButton:FullRefresh` | [L3662](../../ExtraButtonSystem/Engine/Action.lua#L3662) |
-| `FluxButton:TranslateFace` | [L3668](../../ExtraButtonSystem/Engine/Action.lua#L3668) |
-| `FluxButton:TranslateMacro` | [L3672](../../ExtraButtonSystem/Engine/Action.lua#L3672) |
-| `FluxButton:ClearAction` | [L3676](../../ExtraButtonSystem/Engine/Action.lua#L3676) |
-| `FluxButton:Pickup` | [L3680](../../ExtraButtonSystem/Engine/Action.lua#L3680) |
+| `Action.ClearEnv` | [L965](../../ExtraButtonSystem/Engine/Action.lua#L965) |
+| `Action.InvalidateMacroParseCache` | [L1589](../../ExtraButtonSystem/Engine/Action.lua#L1589) |
+| `Action.ShownFromBody` | [L1765](../../ExtraButtonSystem/Engine/Action.lua#L1765) |
+| `Action.CastFromBody` | [L1777](../../ExtraButtonSystem/Engine/Action.lua#L1777) |
+| `Action.CastForRange` | [L1827](../../ExtraButtonSystem/Engine/Action.lua#L1827) |
+| `Action.TranslateMacro` | [L1978](../../ExtraButtonSystem/Engine/Action.lua#L1978) |
+| `Action.TranslateMatching` | [L2137](../../ExtraButtonSystem/Engine/Action.lua#L2137) |
+| `Action.RefreshMacroDisplay` | [L2162](../../ExtraButtonSystem/Engine/Action.lua#L2162) |
+| `Action.SyncMacroProbes` | [L2344](../../ExtraButtonSystem/Engine/Action.lua#L2344) |
+| `Action.RequestMacroDisplay` | [L2370](../../ExtraButtonSystem/Engine/Action.lua#L2370) |
+| `Action.RefreshMacroBindings` | [L2447](../../ExtraButtonSystem/Engine/Action.lua#L2447) |
+| `Action.OnMacrosUpdated` | [L2512](../../ExtraButtonSystem/Engine/Action.lua#L2512) |
+| `Action.EnableMacroPrune` | [L2521](../../ExtraButtonSystem/Engine/Action.lua#L2521) |
+| `Action.ForceMacrosLoaded` | [L2528](../../ExtraButtonSystem/Engine/Action.lua#L2528) |
+| `Action.RefreshOutfits` | [L2557](../../ExtraButtonSystem/Engine/Action.lua#L2557) |
+| `Action.SetAction` | [L2574](../../ExtraButtonSystem/Engine/Action.lua#L2574) |
+| `Action.MouseoverCastSpell` | [L2646](../../ExtraButtonSystem/Engine/Action.lua#L2646) |
+| `Action.RefreshProfessions` | [L2657](../../ExtraButtonSystem/Engine/Action.lua#L2657) |
+| `Action.RefreshMounts` | [L2697](../../ExtraButtonSystem/Engine/Action.lua#L2697) |
+| `Action.Clear` | [L2730](../../ExtraButtonSystem/Engine/Action.lua#L2730) |
+| `Action.Pickup` | [L2919](../../ExtraButtonSystem/Engine/Action.lua#L2919) |
+| `Action.NoteFlyoutPopupSpell` | [L2982](../../ExtraButtonSystem/Engine/Action.lua#L2982) |
+| `Action.NoteFlyoutPopupItem` | [L2991](../../ExtraButtonSystem/Engine/Action.lua#L2991) |
+| `Action.OnReceiveDrag` | [L3194](../../ExtraButtonSystem/Engine/Action.lua#L3194) |
+| `Action.OnDragStart` | [L3252](../../ExtraButtonSystem/Engine/Action.lua#L3252) |
+| `Action.OnEnter` | [L3367](../../ExtraButtonSystem/Engine/Action.lua#L3367) |
+| `Action.AppendTooltipExtras` | [L3399](../../ExtraButtonSystem/Engine/Action.lua#L3399) |
+| `Action.OnLeave` | [L3425](../../ExtraButtonSystem/Engine/Action.lua#L3425) |
+| `Action.UpdateTooltip` | [L3514](../../ExtraButtonSystem/Engine/Action.lua#L3514) |
+| `FluxButton:SetAction` | [L3667](../../ExtraButtonSystem/Engine/Action.lua#L3667) |
+| `FluxButton:OnEnter` | [L3671](../../ExtraButtonSystem/Engine/Action.lua#L3671) |
+| `FluxButton:OnLeave` | [L3678](../../ExtraButtonSystem/Engine/Action.lua#L3678) |
+| `FluxButton:FullRefresh` | [L3682](../../ExtraButtonSystem/Engine/Action.lua#L3682) |
+| `FluxButton:TranslateFace` | [L3688](../../ExtraButtonSystem/Engine/Action.lua#L3688) |
+| `FluxButton:TranslateMacro` | [L3692](../../ExtraButtonSystem/Engine/Action.lua#L3692) |
+| `FluxButton:ClearAction` | [L3696](../../ExtraButtonSystem/Engine/Action.lua#L3696) |
+| `FluxButton:Pickup` | [L3700](../../ExtraButtonSystem/Engine/Action.lua#L3700) |
 
 ### ExtraButtonSystem/Engine/Badge.lua
 
@@ -5236,57 +5287,57 @@ Owner: [12-extra-button-system.md](../12-extra-button-system.md).
 | `Bridge.ShouldStickyManaGemItem` | [L411](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L411) |
 | `Bridge.GetPreferredManaGemItemID` | [L416](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L416) |
 | `Bridge.GetNextManaGemConjureSpell` | [L424](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L424) |
-| `Bridge.GetBestOwned` | [L506](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L506) |
-| `Bridge.GetOwnedLadder` | [L666](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L666) |
-| `Bridge.PromoteIfBetter` | [L975](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L975) |
-| `Bridge.CanCreate` | [L1035](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1035) |
-| `Bridge.GetPreferredCreateSpell` | [L1044](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1044) |
-| `Bridge.GetFoodConjureSpell` | [L1055](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1055) |
-| `Bridge.GetFoodSecondaryConjureSpell` | [L1063](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1063) |
-| `Bridge.GetWaterConjureSpell` | [L1071](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1071) |
-| `Bridge.GetWaterSecondaryConjureSpell` | [L1079](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1079) |
-| `Bridge.ApplyRightClickMacro` | [L1094](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1094) |
-| `Bridge.ResolveSpellName` | [L1113](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1113) |
-| `Bridge.ApplyRightClickSpell` | [L1140](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1140) |
-| `Bridge.ApplyShiftRightClickSpell` | [L1197](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1197) |
-| `Bridge.ApplyCtrlRightClickSpell` | [L1253](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1253) |
-| `Bridge.ApplyUseAndConjureBindings` | [L1312](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1312) |
-| `Bridge.BuildUseItemMacro` | [L1390](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1390) |
-| `Bridge.BuildCastSequenceMacro` | [L1398](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1398) |
-| `Bridge.After` | [L1422](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1422) |
-| `Bridge.DeleteOneOwned` | [L1433](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1433) |
-| `Bridge.IsConjured` | [L1469](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1469) |
-| `Bridge.DeleteOneConjuredOwned` | [L1496](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1496) |
-| `Bridge.ApplyBinding` | [L1504](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1504) |
-| `Bridge.FormatSpellTooltipLine` | [L1537](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1537) |
-| `Bridge.ResetFluxTooltipGap` | [L1654](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1654) |
-| `Bridge._EnsureFluxTooltipGap` | [L1661](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1661) |
-| `Bridge.AppendConjureSpellLines` | [L1669](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1669) |
-| `Bridge.AppendTierStatusLines` | [L1819](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1819) |
-| `Bridge.AppendDeleteStackHint` | [L1912](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1912) |
-| `Bridge.WireRestockEdit` | [L1948](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1948) |
-| `Bridge.GetRestockClickHint` | [L1990](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1990) |
-| `Bridge.AppendRestockEditHint` | [L1994](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1994) |
-| `Bridge.GetBestCraftable` | [L2086](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2086) |
-| `Bridge.CanCraft` | [L2095](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2095) |
-| `Bridge.GetCraftMacro` | [L2104](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2104) |
-| `Bridge.ApplyCraftOrRestockRightClick` | [L2142](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2142) |
-| `Bridge.AppendCraftTooltipLines` | [L2196](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2196) |
-| `Bridge.ApplyMiddleClickNoUse` | [L2233](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2233) |
-| `Bridge.SuppressCheckedVisual` | [L2276](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2276) |
-| `Bridge.SuppressCheckedVisualSettle` | [L2316](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2316) |
-| `Bridge.GetConsumableCombatSwap` | [L2356](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2356) |
-| `Bridge.SetConsumableCombatSwap` | [L2368](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2368) |
-| `Bridge.CombatSwapTooltipKind` | [L2383](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2383) |
-| `Bridge.SyncSwapEmptyFace` | [L2500](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2500) |
-| `Bridge.ApplyCombatSwap` | [L2597](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2597) |
-| `Bridge.RefreshConsumableCombatSwap` | [L2663](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2663) |
-| `Bridge.QueueConsumableFaceRefresh` | [L2763](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2763) |
-| `Refresh.Attach` | [L3005](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L3005) |
-| `Module.Update` | [L3352](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L3352) |
-| `Module.RefreshCountOnly` | [L3563](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L3563) |
-| `Module.RefreshCraftState` | [L3627](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L3627) |
-| `Module.Update` | [L3888](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L3888) |
+| `Bridge.GetBestOwned` | [L511](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L511) |
+| `Bridge.GetOwnedLadder` | [L671](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L671) |
+| `Bridge.PromoteIfBetter` | [L980](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L980) |
+| `Bridge.CanCreate` | [L1040](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1040) |
+| `Bridge.GetPreferredCreateSpell` | [L1049](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1049) |
+| `Bridge.GetFoodConjureSpell` | [L1060](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1060) |
+| `Bridge.GetFoodSecondaryConjureSpell` | [L1068](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1068) |
+| `Bridge.GetWaterConjureSpell` | [L1076](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1076) |
+| `Bridge.GetWaterSecondaryConjureSpell` | [L1084](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1084) |
+| `Bridge.ApplyRightClickMacro` | [L1099](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1099) |
+| `Bridge.ResolveSpellName` | [L1118](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1118) |
+| `Bridge.ApplyRightClickSpell` | [L1145](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1145) |
+| `Bridge.ApplyShiftRightClickSpell` | [L1202](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1202) |
+| `Bridge.ApplyCtrlRightClickSpell` | [L1258](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1258) |
+| `Bridge.ApplyUseAndConjureBindings` | [L1317](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1317) |
+| `Bridge.BuildUseItemMacro` | [L1395](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1395) |
+| `Bridge.BuildCastSequenceMacro` | [L1403](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1403) |
+| `Bridge.After` | [L1427](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1427) |
+| `Bridge.DeleteOneOwned` | [L1438](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1438) |
+| `Bridge.IsConjured` | [L1474](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1474) |
+| `Bridge.DeleteOneConjuredOwned` | [L1501](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1501) |
+| `Bridge.ApplyBinding` | [L1509](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1509) |
+| `Bridge.FormatSpellTooltipLine` | [L1542](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1542) |
+| `Bridge.ResetFluxTooltipGap` | [L1659](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1659) |
+| `Bridge._EnsureFluxTooltipGap` | [L1666](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1666) |
+| `Bridge.AppendConjureSpellLines` | [L1674](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1674) |
+| `Bridge.AppendTierStatusLines` | [L1824](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1824) |
+| `Bridge.AppendDeleteStackHint` | [L1917](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1917) |
+| `Bridge.WireRestockEdit` | [L1953](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1953) |
+| `Bridge.GetRestockClickHint` | [L1995](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1995) |
+| `Bridge.AppendRestockEditHint` | [L1999](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L1999) |
+| `Bridge.GetBestCraftable` | [L2091](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2091) |
+| `Bridge.CanCraft` | [L2100](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2100) |
+| `Bridge.GetCraftMacro` | [L2109](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2109) |
+| `Bridge.ApplyCraftOrRestockRightClick` | [L2147](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2147) |
+| `Bridge.AppendCraftTooltipLines` | [L2201](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2201) |
+| `Bridge.ApplyMiddleClickNoUse` | [L2238](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2238) |
+| `Bridge.SuppressCheckedVisual` | [L2281](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2281) |
+| `Bridge.SuppressCheckedVisualSettle` | [L2321](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2321) |
+| `Bridge.GetConsumableCombatSwap` | [L2361](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2361) |
+| `Bridge.SetConsumableCombatSwap` | [L2373](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2373) |
+| `Bridge.CombatSwapTooltipKind` | [L2388](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2388) |
+| `Bridge.SyncSwapEmptyFace` | [L2505](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2505) |
+| `Bridge.ApplyCombatSwap` | [L2602](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2602) |
+| `Bridge.RefreshConsumableCombatSwap` | [L2668](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2668) |
+| `Bridge.QueueConsumableFaceRefresh` | [L2793](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L2793) |
+| `Refresh.Attach` | [L3049](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L3049) |
+| `Module.Update` | [L3396](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L3396) |
+| `Module.RefreshCountOnly` | [L3607](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L3607) |
+| `Module.RefreshCraftState` | [L3671](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L3671) |
+| `Module.Update` | [L3949](../../ExtraButtonSystem/Engine/ConsumableBind.lua#L3949) |
 
 ### ExtraButtonSystem/Engine/Paint.lua
 
@@ -5300,34 +5351,35 @@ Owner: [12-extra-button-system.md](../12-extra-button-system.md).
 | `Paint.RequestShown` | [L112](../../ExtraButtonSystem/Engine/Paint.lua#L112) |
 | `Paint.HasPendingIcon` | [L133](../../ExtraButtonSystem/Engine/Paint.lua#L133) |
 | `Paint.UpdateEmpty` | [L250](../../ExtraButtonSystem/Engine/Paint.lua#L250) |
-| `Paint.EnsureAutocast` | [L362](../../ExtraButtonSystem/Engine/Paint.lua#L362) |
-| `Paint.UpdateAutocast` | [L393](../../ExtraButtonSystem/Engine/Paint.lua#L393) |
-| `Paint.UpdateIcon` | [L711](../../ExtraButtonSystem/Engine/Paint.lua#L711) |
-| `Paint.UpdateCount` | [L1182](../../ExtraButtonSystem/Engine/Paint.lua#L1182) |
-| `Paint.UpdateCooldown` | [L1876](../../ExtraButtonSystem/Engine/Paint.lua#L1876) |
-| `Paint.UpdateAllCooldowns` | [L2033](../../ExtraButtonSystem/Engine/Paint.lua#L2033) |
-| `Paint.UpdateUsable` | [L2385](../../ExtraButtonSystem/Engine/Paint.lua#L2385) |
-| `Paint.NotePlayerCast` | [L2654](../../ExtraButtonSystem/Engine/Paint.lua#L2654) |
-| `Paint.UpdateFlash` | [L3048](../../ExtraButtonSystem/Engine/Paint.lua#L3048) |
-| `Paint.FlushFlash` | [L3086](../../ExtraButtonSystem/Engine/Paint.lua#L3086) |
-| `Paint.UpdateChecked` | [L3101](../../ExtraButtonSystem/Engine/Paint.lua#L3101) |
-| `Paint.FlushIcons` | [L3241](../../ExtraButtonSystem/Engine/Paint.lua#L3241) |
-| `Paint.RequestIcon` | [L3265](../../ExtraButtonSystem/Engine/Paint.lua#L3265) |
-| `Paint.FlushChecked` | [L3299](../../ExtraButtonSystem/Engine/Paint.lua#L3299) |
-| `Paint.ArmCheckedPoll` | [L3374](../../ExtraButtonSystem/Engine/Paint.lua#L3374) |
-| `Paint.RequestChecked` | [L3382](../../ExtraButtonSystem/Engine/Paint.lua#L3382) |
-| `Paint.RequestCheckedSettle` | [L3398](../../ExtraButtonSystem/Engine/Paint.lua#L3398) |
-| `Paint.UpdateGlow` | [L3411](../../ExtraButtonSystem/Engine/Paint.lua#L3411) |
-| `Paint.UpdateEquipped` | [L3557](../../ExtraButtonSystem/Engine/Paint.lua#L3557) |
-| `Paint.UpdateRange` | [L3704](../../ExtraButtonSystem/Engine/Paint.lua#L3704) |
-| `Paint.Update` | [L3726](../../ExtraButtonSystem/Engine/Paint.lua#L3726) |
-| `Paint.UpdateLiveFace` | [L3746](../../ExtraButtonSystem/Engine/Paint.lua#L3746) |
-| `Paint.FlushEval` | [L3757](../../ExtraButtonSystem/Engine/Paint.lua#L3757) |
-| `Paint.FlushCounts` | [L3863](../../ExtraButtonSystem/Engine/Paint.lua#L3863) |
-| `FluxButton:UpdateEmptyBackground` | [L3912](../../ExtraButtonSystem/Engine/Paint.lua#L3912) |
-| `FluxButton:UpdateUsable` | [L3916](../../ExtraButtonSystem/Engine/Paint.lua#L3916) |
-| `FluxButton:UpdateCooldown` | [L3920](../../ExtraButtonSystem/Engine/Paint.lua#L3920) |
-| `FluxButton:UpdateEquipped` | [L3924](../../ExtraButtonSystem/Engine/Paint.lua#L3924) |
+| `Paint.EnsureAutocast` | [L366](../../ExtraButtonSystem/Engine/Paint.lua#L366) |
+| `Paint.UpdateAutocast` | [L397](../../ExtraButtonSystem/Engine/Paint.lua#L397) |
+| `Paint.UpdateIcon` | [L715](../../ExtraButtonSystem/Engine/Paint.lua#L715) |
+| `Paint.UpdateCount` | [L1186](../../ExtraButtonSystem/Engine/Paint.lua#L1186) |
+| `Paint.UpdateCooldown` | [L1882](../../ExtraButtonSystem/Engine/Paint.lua#L1882) |
+| `Paint.UpdateAllCooldowns` | [L2039](../../ExtraButtonSystem/Engine/Paint.lua#L2039) |
+| `Paint.IsPlayerDeadOrGhost` | [L2331](../../ExtraButtonSystem/Engine/Paint.lua#L2331) |
+| `Paint.UpdateUsable` | [L2398](../../ExtraButtonSystem/Engine/Paint.lua#L2398) |
+| `Paint.NotePlayerCast` | [L2666](../../ExtraButtonSystem/Engine/Paint.lua#L2666) |
+| `Paint.UpdateFlash` | [L3060](../../ExtraButtonSystem/Engine/Paint.lua#L3060) |
+| `Paint.FlushFlash` | [L3098](../../ExtraButtonSystem/Engine/Paint.lua#L3098) |
+| `Paint.UpdateChecked` | [L3113](../../ExtraButtonSystem/Engine/Paint.lua#L3113) |
+| `Paint.FlushIcons` | [L3253](../../ExtraButtonSystem/Engine/Paint.lua#L3253) |
+| `Paint.RequestIcon` | [L3277](../../ExtraButtonSystem/Engine/Paint.lua#L3277) |
+| `Paint.FlushChecked` | [L3311](../../ExtraButtonSystem/Engine/Paint.lua#L3311) |
+| `Paint.ArmCheckedPoll` | [L3386](../../ExtraButtonSystem/Engine/Paint.lua#L3386) |
+| `Paint.RequestChecked` | [L3394](../../ExtraButtonSystem/Engine/Paint.lua#L3394) |
+| `Paint.RequestCheckedSettle` | [L3410](../../ExtraButtonSystem/Engine/Paint.lua#L3410) |
+| `Paint.UpdateGlow` | [L3423](../../ExtraButtonSystem/Engine/Paint.lua#L3423) |
+| `Paint.UpdateEquipped` | [L3573](../../ExtraButtonSystem/Engine/Paint.lua#L3573) |
+| `Paint.UpdateRange` | [L3720](../../ExtraButtonSystem/Engine/Paint.lua#L3720) |
+| `Paint.Update` | [L3742](../../ExtraButtonSystem/Engine/Paint.lua#L3742) |
+| `Paint.UpdateLiveFace` | [L3762](../../ExtraButtonSystem/Engine/Paint.lua#L3762) |
+| `Paint.FlushEval` | [L3773](../../ExtraButtonSystem/Engine/Paint.lua#L3773) |
+| `Paint.FlushCounts` | [L3879](../../ExtraButtonSystem/Engine/Paint.lua#L3879) |
+| `FluxButton:UpdateEmptyBackground` | [L3928](../../ExtraButtonSystem/Engine/Paint.lua#L3928) |
+| `FluxButton:UpdateUsable` | [L3932](../../ExtraButtonSystem/Engine/Paint.lua#L3932) |
+| `FluxButton:UpdateCooldown` | [L3936](../../ExtraButtonSystem/Engine/Paint.lua#L3936) |
+| `FluxButton:UpdateEquipped` | [L3940](../../ExtraButtonSystem/Engine/Paint.lua#L3940) |
 
 ### ExtraButtonSystem/Engine/Range.lua
 
@@ -5349,13 +5401,14 @@ Owner: [12-extra-button-system.md](../12-extra-button-system.md).
 
 | Declaration | Source |
 |---|---|
-| `Style.UseQuickslotRing` | [L25](../../ExtraButtonSystem/Engine/Style.lua#L25) |
-| `Style.StampFace` | [L109](../../ExtraButtonSystem/Engine/Style.lua#L109) |
-| `Style.RefreshSqueezeChrome` | [L122](../../ExtraButtonSystem/Engine/Style.lua#L122) |
-| `Style.SizeRing` | [L421](../../ExtraButtonSystem/Engine/Style.lua#L421) |
-| `Style.RefreshAccent` | [L529](../../ExtraButtonSystem/Engine/Style.lua#L529) |
-| `Style.Apply` | [L536](../../ExtraButtonSystem/Engine/Style.lua#L536) |
-| `Style.ApplySlotRing` | [L565](../../ExtraButtonSystem/Engine/Style.lua#L565) |
+| `Style.UseQuickslotRing` | [L27](../../ExtraButtonSystem/Engine/Style.lua#L27) |
+| `Style.StampFace` | [L111](../../ExtraButtonSystem/Engine/Style.lua#L111) |
+| `Style.RefreshSqueezeChrome` | [L124](../../ExtraButtonSystem/Engine/Style.lua#L124) |
+| `Style.SizeRing` | [L450](../../ExtraButtonSystem/Engine/Style.lua#L450) |
+| `Style.RefreshTheme` | [L560](../../ExtraButtonSystem/Engine/Style.lua#L560) |
+| `Style.RefreshAccent` | [L588](../../ExtraButtonSystem/Engine/Style.lua#L588) |
+| `Style.Apply` | [L595](../../ExtraButtonSystem/Engine/Style.lua#L595) |
+| `Style.ApplySlotRing` | [L624](../../ExtraButtonSystem/Engine/Style.lua#L624) |
 
 ### ExtraButtonSystem/Engine/Watch.lua
 
@@ -5375,12 +5428,12 @@ Owner: [12-extra-button-system.md](../12-extra-button-system.md).
 | `Widget.SyncCVars` | [L12](../../ExtraButtonSystem/Engine/Widget.lua#L12) |
 | `Widget.ResolveKind` | [L39](../../ExtraButtonSystem/Engine/Widget.lua#L39) |
 | `widget.SetCheckedifnotnativeSetCheckedthenreturnendwidget.SetChecked` | [L81](../../ExtraButtonSystem/Engine/Widget.lua#L81) |
-| `Widget.AfterClickPaint` | [L350](../../ExtraButtonSystem/Engine/Widget.lua#L350) |
-| `Widget.BindLockedExtraHost` | [L392](../../ExtraButtonSystem/Engine/Widget.lua#L392) |
-| `Widget.Attach` | [L441](../../ExtraButtonSystem/Engine/Widget.lua#L441) |
-| `Widget.Create` | [L543](../../ExtraButtonSystem/Engine/Widget.lua#L543) |
-| `widget:UpdateFlyout` | [L619](../../ExtraButtonSystem/Engine/Widget.lua#L619) |
-| `widget:UpdateCooldown` | [L660](../../ExtraButtonSystem/Engine/Widget.lua#L660) |
+| `Widget.AfterClickPaint` | [L357](../../ExtraButtonSystem/Engine/Widget.lua#L357) |
+| `Widget.BindLockedExtraHost` | [L399](../../ExtraButtonSystem/Engine/Widget.lua#L399) |
+| `Widget.Attach` | [L448](../../ExtraButtonSystem/Engine/Widget.lua#L448) |
+| `Widget.Create` | [L550](../../ExtraButtonSystem/Engine/Widget.lua#L550) |
+| `widget:UpdateFlyout` | [L626](../../ExtraButtonSystem/Engine/Widget.lua#L626) |
+| `widget:UpdateCooldown` | [L667](../../ExtraButtonSystem/Engine/Widget.lua#L667) |
 
 ### ExtraButtonSystem/ExtraButtons/Buttons.lua
 
@@ -5651,116 +5704,115 @@ Owner: [12-extra-button-system.md](../12-extra-button-system.md).
 | `Module.GetDefaultChronoboonItemID` | [L559](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L559) |
 | `Module.GetDefaultSuperChronoboonItemID` | [L566](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L566) |
 | `Module.EnsureChronoboonPresetEntry` | [L609](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L609) |
-| `Module.GetConfigItems` | [L733](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L733) |
-| `Module.SetConfigItems` | [L744](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L744) |
-| `Module.GetItems` | [L762](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L762) |
-| `Module.GetRefreshThreshold` | [L807](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L807) |
-| `Module.GetRefreshTimerInfo` | [L814](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L814) |
-| `Module.SetRefreshThreshold` | [L837](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L837) |
-| `Module.SetItems` | [L844](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L844) |
-| `Module.AddItem` | [L854](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L854) |
-| `Module.RemoveItem` | [L879](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L879) |
-| `Module.RemoveItemAtIndex` | [L898](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L898) |
-| `Module.MoveItem` | [L913](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L913) |
-| `Module.AddItemAtIndex` | [L926](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L926) |
-| `Module.SetActivePreset` | [L950](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L950) |
-| `Module.CreatePreset` | [L961](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L961) |
-| `Module.DeletePreset` | [L977](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L977) |
-| `Module.GetPresetNames` | [L997](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L997) |
-| `Module.GetCanonicalChronoboonID` | [L1100](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1100) |
-| `Module.GetChronoboonRestockTarget` | [L1105](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1105) |
-| `Module.SetChronoboonRestockTarget` | [L1153](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1153) |
-| `Module.GetPresetRestockTarget` | [L1193](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1193) |
-| `Module.SetPresetRestockTarget` | [L1216](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1216) |
-| `Module.GetRestockUIItemIDs` | [L1271](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1271) |
-| `Module.IsRestockUIItem` | [L1299](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1299) |
-| `Module.GetPresetRestockMembership` | [L1314](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1314) |
-| `Module.SetPresetRestockMembership` | [L1324](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1324) |
-| `Module.GetEffectiveRestockTargets` | [L1339](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1339) |
-| `Module.GetItemChargeCount` | [L1375](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1375) |
-| `Module.GetPhysicalItemCount` | [L1543](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1543) |
-| `Module.GetItemCount` | [L1569](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1569) |
-| `Module.IsChronoboonName` | [L1814](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1814) |
-| `Module.ClassifyChronoboon` | [L1819](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1819) |
-| `Module.NoteChronoboonVariant` | [L1851](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1851) |
-| `Module.GetRegularChronoboonVariantIDs` | [L2070](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2070) |
-| `Module.CollectChronoboonIDs` | [L2090](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2090) |
-| `Module.GetChronoboonBagCount` | [L2126](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2126) |
-| `Module.GetChronoboonBankCount` | [L2133](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2133) |
-| `Module.FindChronoboonBankSlotStacks` | [L2145](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2145) |
-| `Module.ResolveMerchantRegularChronoboon` | [L2182](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2182) |
-| `Module.ReadChronoboonRestockTargetCombined` | [L2208](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2208) |
-| `Module.IsChronoboonItem` | [L2239](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2239) |
-| `Module.IsSuperchargedChronoboonItem` | [L2252](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2252) |
-| `Module.HasSuperchargedChronoboonBuff` | [L2264](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2264) |
-| `Module.HasSuperchargedChronoboonInBags` | [L2327](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2327) |
-| `Module.HasWorldBuff` | [L2351](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2351) |
-| `Module.GetWorldBuffCount` | [L2357](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2357) |
-| `Module.FindChronoboonItemIDs` | [L2418](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2418) |
-| `Module.GetGroundAuraBinding` | [L2540](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2540) |
-| `Module.SetGroundAuraBinding` | [L2554](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2554) |
-| `Module.ClearGroundAuraBinding` | [L2568](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2568) |
-| `Module.IsGroundAuraLearnerArmed` | [L2583](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2583) |
-| `Module.IsGroundPlaceableItem` | [L2606](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2606) |
-| `Module.FindBuffBySpellID` | [L2638](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2638) |
-| `Module.TryProcessGroundAuraLearner` | [L2804](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2804) |
-| `Module.OnGroundPlaceableCastSucceeded` | [L2859](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2859) |
-| `Module.ItemGrantsWellFed` | [L2894](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2894) |
-| `Module.FindWellFedBuff` | [L2936](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2936) |
-| `Module.FindBuffForItem` | [L3053](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3053) |
-| `Module.GetWeaponEnchantTargetRule` | [L3426](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3426) |
-| `Module.GetConsumableDescription` | [L3461](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3461) |
-| `Module.IsWeaponEnchantItem` | [L3492](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3492) |
-| `Module.CanEnchantApplyToSlot` | [L3539](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3539) |
-| `Module.GetWeaponEnchantSlot` | [L3609](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3609) |
-| `Module.FindPreferredBagSlot` | [L3848](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3848) |
-| `Module.GetWeaponEnchantSlotWithLowestCharges` | [L3893](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3893) |
-| `Module.GetBagSlotWithLowestStack` | [L3897](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3897) |
-| `Module.IsItemEligible` | [L3966](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3966) |
-| `Module.GetFirstEligibleItem` | [L4053](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4053) |
-| `Module.GetEligibleRegularChronoboonItemID` | [L4094](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4094) |
-| `Module.GetChronoboonModifierOverrideChronoID` | [L4108](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4108) |
-| `Module.RefreshConsumablesUsability` | [L4123](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4123) |
-| `Module.RebindPreferredUseSlot` | [L4302](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4302) |
-| `Module.ApplyConsumablesChronoboonModifierVisual` | [L4403](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4403) |
-| `Module.ApplyChronoboonModifierLayer` | [L4452](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4452) |
-| `Module.ClearChronoboonModifierLayer` | [L4487](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4487) |
-| `Module.CheckWispLockState` | [L4507](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4507) |
-| `Module.UseNextConsumable` | [L4584](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4584) |
-| `Module.UpdateWispLockCooldown` | [L4793](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4793) |
-| `Module.SetupRightClickConfig` | [L4844](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4844) |
-| `falsebtn.UpdateTextCount` | [L4981](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4981) |
-| `Module.RefreshAuraTimerOverlay` | [L5151](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5151) |
-| `Module.UpdateBuffCooldown` | [L5165](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5165) |
-| `Module.ApplyPendingChanges` | [L5174](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5174) |
-| `Module.UpdateButtonState` | [L5197](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5197) |
-| `Module.Register` | [L5507](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5507) |
-| `Module.CreateButton` | [L5535](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5535) |
-| `truebtn.UpdateUsable` | [L5560](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5560) |
-| `btn.SetActionbtn.SetAction` | [L5582](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5582) |
-| `btn.ClearActionbtn.ClearAction` | [L5594](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5594) |
-| `btn.UpdateTexturebtn.UpdateTexture` | [L5605](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5605) |
-| `btn.FullRefreshbtn.FullRefresh` | [L5657](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5657) |
-| `btn.UpdateAppearancebtn.UpdateAppearance` | [L5713](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5713) |
-| `btn.UpdateTextCountbtn.UpdateTextCount` | [L5765](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5765) |
-| `btn.UpdateCooldownbtn.UpdateCooldown` | [L5781](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5781) |
-| `Module.SetupClickHandling` | [L5820](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5820) |
-| `Module.SetupTooltip` | [L6000](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6000) |
-| `Module.ShowTooltip` | [L6061](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6061) |
-| `Module.RefreshTooltip` | [L6270](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6270) |
-| `Module.UpdateWeaponEnchantButton` | [L6282](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6282) |
-| `Module.RunPostLoginConsumablesRefresh` | [L6316](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6316) |
-| `Module.SeedConsumableAuraWatchSig` | [L6386](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6386) |
-| `Module.RegisterEvents` | [L6392](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6392) |
-| `Module._BuffWatchNeeded` | [L6469](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6469) |
-| `Module._StopBuffCheckTicker` | [L6487](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6487) |
-| `Module._StartBuffCheckTicker` | [L6494](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6494) |
-| `Module._SyncBuffCheckTicker` | [L6501](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6501) |
-| `Module.ForceUpdate` | [L6913](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6913) |
-| `Module.GetButton` | [L6919](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6919) |
-| `Module.UpdateKeybindings` | [L6933](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6933) |
-| `Module.ClearKeybindings` | [L6962](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6962) |
-| `FluxNCConsumables_OpenConfig` | [L6972](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6972) |
+| `Module.GetConfigItems` | [L739](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L739) |
+| `Module.SetConfigItems` | [L750](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L750) |
+| `Module.GetItems` | [L768](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L768) |
+| `Module.GetRefreshThreshold` | [L813](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L813) |
+| `Module.GetRefreshTimerInfo` | [L820](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L820) |
+| `Module.SetRefreshThreshold` | [L843](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L843) |
+| `Module.SetItems` | [L850](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L850) |
+| `Module.AddItem` | [L860](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L860) |
+| `Module.RemoveItem` | [L885](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L885) |
+| `Module.RemoveItemAtIndex` | [L904](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L904) |
+| `Module.MoveItem` | [L919](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L919) |
+| `Module.AddItemAtIndex` | [L932](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L932) |
+| `Module.SetActivePreset` | [L956](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L956) |
+| `Module.CreatePreset` | [L967](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L967) |
+| `Module.DeletePreset` | [L983](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L983) |
+| `Module.GetPresetNames` | [L1003](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1003) |
+| `Module.GetCanonicalChronoboonID` | [L1106](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1106) |
+| `Module.GetChronoboonRestockTarget` | [L1111](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1111) |
+| `Module.SetChronoboonRestockTarget` | [L1159](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1159) |
+| `Module.GetPresetRestockTarget` | [L1199](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1199) |
+| `Module.SetPresetRestockTarget` | [L1222](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1222) |
+| `Module.GetRestockUIItemIDs` | [L1277](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1277) |
+| `Module.IsRestockUIItem` | [L1305](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1305) |
+| `Module.GetPresetRestockMembership` | [L1320](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1320) |
+| `Module.SetPresetRestockMembership` | [L1330](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1330) |
+| `Module.GetEffectiveRestockTargets` | [L1345](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1345) |
+| `Module.GetItemChargeCount` | [L1381](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1381) |
+| `Module.GetPhysicalItemCount` | [L1549](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1549) |
+| `Module.GetItemCount` | [L1575](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1575) |
+| `Module.IsChronoboonName` | [L1820](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1820) |
+| `Module.ClassifyChronoboon` | [L1825](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1825) |
+| `Module.NoteChronoboonVariant` | [L1857](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L1857) |
+| `Module.GetRegularChronoboonVariantIDs` | [L2076](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2076) |
+| `Module.CollectChronoboonIDs` | [L2096](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2096) |
+| `Module.GetChronoboonBagCount` | [L2132](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2132) |
+| `Module.GetChronoboonBankCount` | [L2139](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2139) |
+| `Module.FindChronoboonBankSlotStacks` | [L2151](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2151) |
+| `Module.ResolveMerchantRegularChronoboon` | [L2188](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2188) |
+| `Module.ReadChronoboonRestockTargetCombined` | [L2214](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2214) |
+| `Module.IsChronoboonItem` | [L2245](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2245) |
+| `Module.IsSuperchargedChronoboonItem` | [L2258](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2258) |
+| `Module.HasSuperchargedChronoboonBuff` | [L2270](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2270) |
+| `Module.HasWorldBuff` | [L2358](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2358) |
+| `Module.GetWorldBuffCount` | [L2364](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2364) |
+| `Module.FindChronoboonItemIDs` | [L2425](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2425) |
+| `Module.GetGroundAuraBinding` | [L2547](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2547) |
+| `Module.SetGroundAuraBinding` | [L2561](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2561) |
+| `Module.ClearGroundAuraBinding` | [L2575](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2575) |
+| `Module.IsGroundAuraLearnerArmed` | [L2590](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2590) |
+| `Module.IsGroundPlaceableItem` | [L2613](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2613) |
+| `Module.FindBuffBySpellID` | [L2645](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2645) |
+| `Module.TryProcessGroundAuraLearner` | [L2811](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2811) |
+| `Module.OnGroundPlaceableCastSucceeded` | [L2866](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2866) |
+| `Module.ItemGrantsWellFed` | [L2901](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2901) |
+| `Module.FindWellFedBuff` | [L2943](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L2943) |
+| `Module.FindBuffForItem` | [L3060](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3060) |
+| `Module.GetWeaponEnchantTargetRule` | [L3433](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3433) |
+| `Module.GetConsumableDescription` | [L3468](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3468) |
+| `Module.IsWeaponEnchantItem` | [L3499](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3499) |
+| `Module.CanEnchantApplyToSlot` | [L3546](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3546) |
+| `Module.GetWeaponEnchantSlot` | [L3616](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3616) |
+| `Module.FindPreferredBagSlot` | [L3855](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3855) |
+| `Module.GetWeaponEnchantSlotWithLowestCharges` | [L3900](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3900) |
+| `Module.GetBagSlotWithLowestStack` | [L3904](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L3904) |
+| `Module.IsItemEligible` | [L4055](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4055) |
+| `Module.GetFirstEligibleItem` | [L4061](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4061) |
+| `Module.GetEligibleRegularChronoboonItemID` | [L4087](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4087) |
+| `Module.GetChronoboonModifierOverrideChronoID` | [L4101](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4101) |
+| `Module.RefreshConsumablesUsability` | [L4116](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4116) |
+| `Module.RebindPreferredUseSlot` | [L4295](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4295) |
+| `Module.ApplyConsumablesChronoboonModifierVisual` | [L4396](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4396) |
+| `Module.ApplyChronoboonModifierLayer` | [L4445](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4445) |
+| `Module.ClearChronoboonModifierLayer` | [L4480](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4480) |
+| `Module.CheckWispLockState` | [L4500](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4500) |
+| `Module.UseNextConsumable` | [L4577](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4577) |
+| `Module.UpdateWispLockCooldown` | [L4786](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4786) |
+| `Module.SetupRightClickConfig` | [L4837](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4837) |
+| `falsebtn.UpdateTextCount` | [L4974](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L4974) |
+| `Module.RefreshAuraTimerOverlay` | [L5144](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5144) |
+| `Module.UpdateBuffCooldown` | [L5158](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5158) |
+| `Module.ApplyPendingChanges` | [L5167](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5167) |
+| `Module.UpdateButtonState` | [L5190](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5190) |
+| `Module.Register` | [L5500](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5500) |
+| `Module.CreateButton` | [L5528](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5528) |
+| `truebtn.UpdateUsable` | [L5553](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5553) |
+| `btn.SetActionbtn.SetAction` | [L5575](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5575) |
+| `btn.ClearActionbtn.ClearAction` | [L5587](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5587) |
+| `btn.UpdateTexturebtn.UpdateTexture` | [L5598](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5598) |
+| `btn.FullRefreshbtn.FullRefresh` | [L5650](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5650) |
+| `btn.UpdateAppearancebtn.UpdateAppearance` | [L5706](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5706) |
+| `btn.UpdateTextCountbtn.UpdateTextCount` | [L5758](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5758) |
+| `btn.UpdateCooldownbtn.UpdateCooldown` | [L5774](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5774) |
+| `Module.SetupClickHandling` | [L5813](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5813) |
+| `Module.SetupTooltip` | [L5993](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L5993) |
+| `Module.ShowTooltip` | [L6054](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6054) |
+| `Module.RefreshTooltip` | [L6263](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6263) |
+| `Module.UpdateWeaponEnchantButton` | [L6275](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6275) |
+| `Module.RunPostLoginConsumablesRefresh` | [L6309](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6309) |
+| `Module.SeedConsumableAuraWatchSig` | [L6379](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6379) |
+| `Module.RegisterEvents` | [L6385](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6385) |
+| `Module._BuffWatchNeeded` | [L6462](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6462) |
+| `Module._StopBuffCheckTicker` | [L6480](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6480) |
+| `Module._StartBuffCheckTicker` | [L6487](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6487) |
+| `Module._SyncBuffCheckTicker` | [L6494](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6494) |
+| `Module.ForceUpdate` | [L6906](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6906) |
+| `Module.GetButton` | [L6912](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6912) |
+| `Module.UpdateKeybindings` | [L6926](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6926) |
+| `Module.ClearKeybindings` | [L6955](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6955) |
+| `FluxNCConsumables_OpenConfig` | [L6965](../../ExtraButtonSystem/NonCombatGrid/Buttons/Consumables.lua#L6965) |
 
 ### ExtraButtonSystem/NonCombatGrid/Buttons/ConsumablesConfig.lua
 
@@ -5800,14 +5852,15 @@ Owner: [12-extra-button-system.md](../12-extra-button-system.md).
 
 | Declaration | Source |
 |---|---|
-| `Module.GetRecuperateSpellId` | [L108](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L108) |
-| `Module.HasRecuperate` | [L144](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L144) |
-| `Module.GetPreferRecuperate` | [L149](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L149) |
-| `Module.SetPreferRecuperate` | [L158](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L158) |
-| `Module.ToggleRecuperate` | [L175](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L175) |
-| `Module.Create` | [L454](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L454) |
-| `Module.Update` | [L484](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L484) |
-| `Module.UpdateKeybinding` | [L515](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L515) |
+| `Module.GetRecuperateSpellId` | [L109](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L109) |
+| `Module.HasRecuperate` | [L145](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L145) |
+| `Module.GetPreferRecuperate` | [L150](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L150) |
+| `ns.QueryOwnedRecuperatePreference` | [L161](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L161) |
+| `Module.SetPreferRecuperate` | [L172](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L172) |
+| `Module.ToggleRecuperate` | [L189](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L189) |
+| `Module.Create` | [L468](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L468) |
+| `Module.Update` | [L498](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L498) |
+| `Module.UpdateKeybinding` | [L529](../../ExtraButtonSystem/NonCombatGrid/Buttons/Food.lua#L529) |
 
 ### ExtraButtonSystem/NonCombatGrid/Buttons/Hearthstone.lua
 
@@ -5868,67 +5921,67 @@ Owner: [12-extra-button-system.md](../12-extra-button-system.md).
 | Declaration | Source |
 |---|---|
 | `Timer.After` | [L115](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L115) |
-| `Module.InvalidateCollectedMountCache` | [L450](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L450) |
-| `Module.HasAnyMount` | [L459](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L459) |
-| `Module.HasAnyMountInBags` | [L582](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L582) |
-| `Module.InvalidateRidingSkillCache` | [L669](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L669) |
-| `Module.HasRidingSkill` | [L675](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L675) |
-| `Module.HasAnyVendorMount` | [L876](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L876) |
-| `Module.GetBestVendorMount` | [L896](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L896) |
-| `Module.GetMountConfig` | [L928](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L928) |
-| `Module.GetGroundMount` | [L1016](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1016) |
-| `Module.GetFlyingMount` | [L1025](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1025) |
-| `Module.GetMode` | [L1038](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1038) |
-| `Module.SetMode` | [L1066](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1066) |
-| `Module.ToggleMode` | [L1106](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1106) |
-| `Module.LockToMount` | [L1235](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1235) |
-| `Module.Unlock` | [L1257](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1257) |
-| `Module.IsLocked` | [L1292](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1292) |
-| `Module.GetLockedMount` | [L1297](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1297) |
-| `Module.UpdateLockedState` | [L1302](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1302) |
-| `Module.GetMountForCurrentModifiers` | [L1376](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1376) |
-| `Module.CastSmartMount` | [L1499](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1499) |
-| `Module.BuildSmartMountMacro` | [L1521](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1521) |
-| `Module.HasBrutosaur` | [L1594](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1594) |
-| `Module.HasYak` | [L1600](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1600) |
-| `Module.GetBrutosaur` | [L1607](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1607) |
-| `Module.GetYak` | [L1613](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1613) |
-| `Module.BuildVendorMountMacro` | [L1621](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1621) |
-| `Module.GetCurrentMacro` | [L1649](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1649) |
-| `Module.CanDisplayMountButton` | [L1729](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1729) |
-| `Module.Register` | [L1873](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1873) |
-| `Module.CreateButton` | [L1997](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1997) |
-| `falsebtn.UpdateUsable` | [L2045](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2045) |
-| `Module.UpdateHotkeyText` | [L2156](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2156) |
-| `Module.UpdateMountKeybinding` | [L2164](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2164) |
-| `Module.ClearMountKeybinding` | [L2191](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2191) |
-| `Module.SetupRightClick` | [L2200](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2200) |
-| `Module.SetupMiddleClick` | [L2230](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2230) |
-| `Module.SetupPreClick` | [L2255](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2255) |
-| `Module.SetupTooltip` | [L2882](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2882) |
-| `Module.RefreshTooltip` | [L2921](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2921) |
-| `Module.GetCurrentScope` | [L2932](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2932) |
-| `Module.UpdateButtonScope` | [L2948](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2948) |
-| `Module.GetOppositeMountModeIconForBindingGhost` | [L3040](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3040) |
-| `Module.UpdateTexture` | [L3049](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3049) |
-| `Module.Update` | [L3124](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3124) |
-| `Module.GetMountItemId` | [L4147](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4147) |
-| `Module.GetBagMountItems` | [L4155](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4155) |
-| `Module.BuildMountItemFlyoutActions` | [L4162](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4162) |
-| `Module.OnMountPickedFromFlyout` | [L4169](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4169) |
-| `Module.ShowMountItemFlyout` | [L4175](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4175) |
-| `Module.RefreshFlyoutIfOpen` | [L4181](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4181) |
-| `Module.RegisterForFavorites` | [L4187](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4187) |
-| `Module.GetBagMountItemsSet` | [L4200](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4200) |
-| `Module.GetBestAvailableMount` | [L4207](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4207) |
-| `Module.GetAvailableFavorites` | [L4214](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4214) |
-| `Module.GetFavoriteMount` | [L4221](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4221) |
-| `Module.BuildModifierActions` | [L4247](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4247) |
-| `Module.BuildBagMountMacro` | [L4305](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4305) |
-| `btn.WIcon.SetTexturebtn.WIcon.SetTexture` | [L4438](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4438) |
-| `Module.UpdateJournalMountIcon` | [L4490](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4490) |
-| `Module.UpdateBagMountIcon` | [L4510](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4510) |
-| `Module.SetupBagMountButton` | [L4630](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4630) |
+| `Module.InvalidateCollectedMountCache` | [L455](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L455) |
+| `Module.HasAnyMount` | [L464](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L464) |
+| `Module.HasAnyMountInBags` | [L587](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L587) |
+| `Module.InvalidateRidingSkillCache` | [L674](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L674) |
+| `Module.HasRidingSkill` | [L680](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L680) |
+| `Module.HasAnyVendorMount` | [L881](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L881) |
+| `Module.GetBestVendorMount` | [L901](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L901) |
+| `Module.GetMountConfig` | [L933](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L933) |
+| `Module.GetGroundMount` | [L1021](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1021) |
+| `Module.GetFlyingMount` | [L1030](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1030) |
+| `Module.GetMode` | [L1043](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1043) |
+| `Module.SetMode` | [L1071](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1071) |
+| `Module.ToggleMode` | [L1111](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1111) |
+| `Module.LockToMount` | [L1240](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1240) |
+| `Module.Unlock` | [L1262](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1262) |
+| `Module.IsLocked` | [L1297](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1297) |
+| `Module.GetLockedMount` | [L1302](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1302) |
+| `Module.UpdateLockedState` | [L1307](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1307) |
+| `Module.GetMountForCurrentModifiers` | [L1381](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1381) |
+| `Module.CastSmartMount` | [L1504](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1504) |
+| `Module.BuildSmartMountMacro` | [L1526](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1526) |
+| `Module.HasBrutosaur` | [L1599](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1599) |
+| `Module.HasYak` | [L1605](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1605) |
+| `Module.GetBrutosaur` | [L1612](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1612) |
+| `Module.GetYak` | [L1618](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1618) |
+| `Module.BuildVendorMountMacro` | [L1626](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1626) |
+| `Module.GetCurrentMacro` | [L1654](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1654) |
+| `Module.CanDisplayMountButton` | [L1734](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1734) |
+| `Module.Register` | [L1878](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L1878) |
+| `Module.CreateButton` | [L2002](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2002) |
+| `falsebtn.UpdateUsable` | [L2050](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2050) |
+| `Module.UpdateHotkeyText` | [L2161](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2161) |
+| `Module.UpdateMountKeybinding` | [L2169](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2169) |
+| `Module.ClearMountKeybinding` | [L2196](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2196) |
+| `Module.SetupRightClick` | [L2205](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2205) |
+| `Module.SetupMiddleClick` | [L2235](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2235) |
+| `Module.SetupPreClick` | [L2260](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2260) |
+| `Module.SetupTooltip` | [L2895](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2895) |
+| `Module.RefreshTooltip` | [L2934](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2934) |
+| `Module.GetCurrentScope` | [L2945](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2945) |
+| `Module.UpdateButtonScope` | [L2961](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L2961) |
+| `Module.GetOppositeMountModeIconForBindingGhost` | [L3053](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3053) |
+| `Module.UpdateTexture` | [L3062](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3062) |
+| `Module.Update` | [L3137](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L3137) |
+| `Module.GetMountItemId` | [L4178](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4178) |
+| `Module.GetBagMountItems` | [L4186](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4186) |
+| `Module.BuildMountItemFlyoutActions` | [L4193](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4193) |
+| `Module.OnMountPickedFromFlyout` | [L4200](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4200) |
+| `Module.ShowMountItemFlyout` | [L4206](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4206) |
+| `Module.RefreshFlyoutIfOpen` | [L4212](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4212) |
+| `Module.RegisterForFavorites` | [L4218](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4218) |
+| `Module.GetBagMountItemsSet` | [L4231](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4231) |
+| `Module.GetBestAvailableMount` | [L4238](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4238) |
+| `Module.GetAvailableFavorites` | [L4245](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4245) |
+| `Module.GetFavoriteMount` | [L4252](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4252) |
+| `Module.BuildModifierActions` | [L4278](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4278) |
+| `Module.BuildBagMountMacro` | [L4336](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4336) |
+| `btn.WIcon.SetTexturebtn.WIcon.SetTexture` | [L4469](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4469) |
+| `Module.UpdateJournalMountIcon` | [L4521](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4521) |
+| `Module.UpdateBagMountIcon` | [L4541](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4541) |
+| `Module.SetupBagMountButton` | [L4661](../../ExtraButtonSystem/NonCombatGrid/Buttons/Mount.lua#L4661) |
 
 ### ExtraButtonSystem/NonCombatGrid/Buttons/MountCollection.lua
 
@@ -6053,8 +6106,8 @@ Owner: [12-extra-button-system.md](../12-extra-button-system.md).
 
 | Declaration | Source |
 |---|---|
-| `Module.Create` | [L139](../../ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua#L139) |
-| `Module.UpdateKeybinding` | [L166](../../ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua#L166) |
+| `Module.Create` | [L144](../../ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua#L144) |
+| `Module.UpdateKeybinding` | [L171](../../ExtraButtonSystem/NonCombatGrid/Buttons/Water.lua#L171) |
 
 ### ExtraButtonSystem/NonCombatGrid/FluxSmartHearthConfig.lua
 
@@ -6338,54 +6391,54 @@ Owner: [12-extra-button-system.md](../12-extra-button-system.md).
 | `TM.RefreshArrowLayersOnBorder` | [L350](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L350) |
 | `TM.ApplyHorizontalSqueeze` | [L369](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L369) |
 | `TM.CreateGrid` | [L495](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L495) |
-| `TM.WidgetForTrinketBind` | [L686](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L686) |
-| `TM.SyncKeybindPushWatch` | [L834](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L834) |
-| `TM.HookTrinketClickScripts` | [L945](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L945) |
-| `TM.SyncEquippedFace` | [L979](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L979) |
-| `TM.CreateTrinketButton` | [L1010](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1010) |
-| `btn.UpdateUsable` | [L1098](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1098) |
-| `endbtn.UpdateEquipped` | [L1102](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1102) |
-| `btn.Widget.UpdateTooltip` | [L1111](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1111) |
-| `button.UpdateUsable` | [L1202](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1202) |
-| `endbutton.UpdateEquipped` | [L1205](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1205) |
-| `TM.CreateFlyoutArrow` | [L1264](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1264) |
-| `TM.UpdateArrowRotation` | [L1284](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1284) |
-| `TM.UpdateArrowVisibility` | [L1298](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1298) |
-| `TM.SetupButtonScripts` | [L1370](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1370) |
-| `TM.OnTrinketClick` | [L1398](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1398) |
-| `TM.ShowTrinketTooltip` | [L1420](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1420) |
-| `TM.RestoreTrinketIconColor` | [L1453](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1453) |
-| `TM.RestoreTrinketBorderColor` | [L1465](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1465) |
-| `TM.HideEquippedGreenBorder` | [L1492](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1492) |
-| `TM.EnsureUsabilityTextureRefs` | [L1513](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1513) |
-| `TM.ApplyTrinketUsability` | [L1535](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1535) |
-| `TM.ApplyMenuTrinketUsability` | [L1594](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1594) |
-| `TM.UpdateTrinketButton` | [L1603](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1603) |
-| `TM.UpdateTrinketCooldown` | [L1639](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1639) |
-| `TM.UpdateAllTrinkets` | [L1673](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1673) |
-| `TM.UpdateAllCooldowns` | [L1680](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1680) |
-| `TM.UpdateAllUsability` | [L1688](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1688) |
-| `TM.CreateMenuFrame` | [L1699](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1699) |
-| `TM.ScanBagsForTrinkets` | [L1732](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1732) |
-| `TM.SyncFlyoutEngine` | [L1860](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1860) |
-| `TM.BuildMenu` | [L1928](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1928) |
-| `TM.UpdateMenuButtonCooldown` | [L1953](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1953) |
-| `TM.OnMenuTrinketClick` | [L1964](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1964) |
-| `TM.ShowMenuTrinketTooltip` | [L1997](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1997) |
-| `TM.StartMenuMouseoverTimer` | [L2030](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2030) |
-| `TM.QueueTrinketSwap` | [L2078](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2078) |
-| `TM.ProcessCombatQueue` | [L2098](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2098) |
-| `TM.EquipTrinket` | [L2114](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2114) |
-| `TM.UpdateQueueVisuals` | [L2158](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2158) |
-| `TM.UpdateKeybindings` | [L2167](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2167) |
-| `TM.Show` | [L2294](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2294) |
-| `TM.Hide` | [L2310](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2310) |
-| `TM.Toggle` | [L2336](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2336) |
-| `TM.HasEquippedTrinkets` | [L2353](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2353) |
-| `TM.GetEquippedTrinketSlots` | [L2358](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2358) |
-| `TM.GetTrinketVisibilityState` | [L2370](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2370) |
-| `TM.UpdateTrinketVisibility` | [L2387](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2387) |
-| `FluxTrinketMenu_ApplyAppearanceAccent` | [L2572](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2572) |
+| `TM.WidgetForTrinketBind` | [L690](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L690) |
+| `TM.SyncKeybindPushWatch` | [L839](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L839) |
+| `TM.HookTrinketClickScripts` | [L957](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L957) |
+| `TM.SyncEquippedFace` | [L991](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L991) |
+| `TM.CreateTrinketButton` | [L1022](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1022) |
+| `btn.UpdateUsable` | [L1110](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1110) |
+| `endbtn.UpdateEquipped` | [L1114](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1114) |
+| `btn.Widget.UpdateTooltip` | [L1123](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1123) |
+| `button.UpdateUsable` | [L1214](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1214) |
+| `endbutton.UpdateEquipped` | [L1217](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1217) |
+| `TM.CreateFlyoutArrow` | [L1276](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1276) |
+| `TM.UpdateArrowRotation` | [L1296](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1296) |
+| `TM.UpdateArrowVisibility` | [L1310](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1310) |
+| `TM.SetupButtonScripts` | [L1382](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1382) |
+| `TM.OnTrinketClick` | [L1410](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1410) |
+| `TM.ShowTrinketTooltip` | [L1432](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1432) |
+| `TM.RestoreTrinketIconColor` | [L1465](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1465) |
+| `TM.RestoreTrinketBorderColor` | [L1477](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1477) |
+| `TM.HideEquippedGreenBorder` | [L1504](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1504) |
+| `TM.EnsureUsabilityTextureRefs` | [L1525](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1525) |
+| `TM.ApplyTrinketUsability` | [L1547](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1547) |
+| `TM.ApplyMenuTrinketUsability` | [L1606](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1606) |
+| `TM.UpdateTrinketButton` | [L1615](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1615) |
+| `TM.UpdateTrinketCooldown` | [L1651](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1651) |
+| `TM.UpdateAllTrinkets` | [L1685](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1685) |
+| `TM.UpdateAllCooldowns` | [L1692](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1692) |
+| `TM.UpdateAllUsability` | [L1700](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1700) |
+| `TM.CreateMenuFrame` | [L1711](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1711) |
+| `TM.ScanBagsForTrinkets` | [L1744](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1744) |
+| `TM.SyncFlyoutEngine` | [L1872](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1872) |
+| `TM.BuildMenu` | [L1940](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1940) |
+| `TM.UpdateMenuButtonCooldown` | [L1965](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1965) |
+| `TM.OnMenuTrinketClick` | [L1976](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L1976) |
+| `TM.ShowMenuTrinketTooltip` | [L2009](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2009) |
+| `TM.StartMenuMouseoverTimer` | [L2042](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2042) |
+| `TM.QueueTrinketSwap` | [L2090](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2090) |
+| `TM.ProcessCombatQueue` | [L2110](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2110) |
+| `TM.EquipTrinket` | [L2126](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2126) |
+| `TM.UpdateQueueVisuals` | [L2170](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2170) |
+| `TM.UpdateKeybindings` | [L2179](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2179) |
+| `TM.Show` | [L2306](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2306) |
+| `TM.Hide` | [L2322](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2322) |
+| `TM.Toggle` | [L2348](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2348) |
+| `TM.HasEquippedTrinkets` | [L2365](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2365) |
+| `TM.GetEquippedTrinketSlots` | [L2370](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2370) |
+| `TM.GetTrinketVisibilityState` | [L2382](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2382) |
+| `TM.UpdateTrinketVisibility` | [L2399](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2399) |
+| `FluxTrinketMenu_ApplyAppearanceAccent` | [L2584](../../ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua#L2584) |
 
 ### ExtraButtonSystem/TrinketMenu/FluxTrinketMenuManager.lua
 
@@ -6408,45 +6461,46 @@ Owner: [04-visual-system.md](../04-visual-system.md).
 |---|---|
 | `Border:GetBorderType` | [L46](../../FluxBorder.lua#L46) |
 | `Border:GetBorderThickness` | [L52](../../FluxBorder.lua#L52) |
-| `Border:IsUntintedAtlasAccent` | [L83](../../FluxBorder.lua#L83) |
-| `Border:GetForeverClientChromeRGB` | [L88](../../FluxBorder.lua#L88) |
-| `Border:GetForeverClientBackdropRGB` | [L96](../../FluxBorder.lua#L96) |
-| `Border:GetDefaultAccentRGB` | [L105](../../FluxBorder.lua#L105) |
-| `Border:GetDefaultBackdropRGB` | [L111](../../FluxBorder.lua#L111) |
-| `Border:GetAccentColor` | [L120](../../FluxBorder.lua#L120) |
-| `Border:RefreshAllAccentedFrames` | [L143](../../FluxBorder.lua#L143) |
-| `Border:GetAccentMode` | [L159](../../FluxBorder.lua#L159) |
-| `Border:GetThemedVertexRGB` | [L165](../../FluxBorder.lua#L165) |
-| `Border:GetThemedBackdropFillRGB` | [L174](../../FluxBorder.lua#L174) |
-| `Border:RefreshAppearanceDependents` | [L186](../../FluxBorder.lua#L186) |
-| `FluxUI_RefreshAppearance` | [L245](../../FluxBorder.lua#L245) |
-| `Border:CanUseAtlases` | [L276](../../FluxBorder.lua#L276) |
-| `Border:GetJoinTracks` | [L325](../../FluxBorder.lua#L325) |
-| `Border:GetSideTrackOffset` | [L339](../../FluxBorder.lua#L339) |
-| `Border:RefreshPaintOwners` | [L404](../../FluxBorder.lua#L404) |
-| `Border:RegisterPiece` | [L470](../../FluxBorder.lua#L470) |
-| `Border:SetUntinted` | [L503](../../FluxBorder.lua#L503) |
-| `Border:SetUnitColor` | [L515](../../FluxBorder.lua#L515) |
-| `Border:RefreshBorderType` | [L525](../../FluxBorder.lua#L525) |
-| `Border:RefreshAllBorderTypes` | [L549](../../FluxBorder.lua#L549) |
-| `Border:GetBorderPreview` | [L570](../../FluxBorder.lua#L570) |
-| `Border:GetBorderTypeChoices` | [L583](../../FluxBorder.lua#L583) |
-| `Border:CreateTypeOption` | [L591](../../FluxBorder.lua#L591) |
-| `Border:ApplyTo` | [L635](../../FluxBorder.lua#L635) |
-| `Border:SetPortraitAttachment` | [L798](../../FluxBorder.lua#L798) |
-| `Border:RemoveFrom` | [L848](../../FluxBorder.lua#L848) |
-| `Border:SetOverlayLayer` | [L876](../../FluxBorder.lua#L876) |
-| `Border:PreparePortraitBackdrop` | [L885](../../FluxBorder.lua#L885) |
-| `Border:SetBorderColor` | [L906](../../FluxBorder.lua#L906) |
-| `Border:SetNativeUnitColor` | [L927](../../FluxBorder.lua#L927) |
-| `Border:SetNativeUnitBackdrop` | [L938](../../FluxBorder.lua#L938) |
-| `Border:SetBackdropColor` | [L954](../../FluxBorder.lua#L954) |
-| `Border:SetBackdropAlpha` | [L968](../../FluxBorder.lua#L968) |
-| `Border:SetClassColor` | [L986](../../FluxBorder.lua#L986) |
-| `Border:HideBackground` | [L1012](../../FluxBorder.lua#L1012) |
-| `Border:ShowBackground` | [L1022](../../FluxBorder.lua#L1022) |
-| `Border:ApplyCircle` | [L1040](../../FluxBorder.lua#L1040) |
-| `Border:RefreshClassColor` | [L1055](../../FluxBorder.lua#L1055) |
+| `Border:IsUntintedAtlasAccent` | [L84](../../FluxBorder.lua#L84) |
+| `Border:GetForeverClientChromeRGB` | [L89](../../FluxBorder.lua#L89) |
+| `Border:GetForeverClientBackdropRGB` | [L97](../../FluxBorder.lua#L97) |
+| `Border:GetDefaultAccentRGB` | [L106](../../FluxBorder.lua#L106) |
+| `Border:GetDefaultBackdropRGB` | [L112](../../FluxBorder.lua#L112) |
+| `Border:GetAccentColor` | [L124](../../FluxBorder.lua#L124) |
+| `Border:RefreshAllAccentedFrames` | [L147](../../FluxBorder.lua#L147) |
+| `Border:GetAccentMode` | [L163](../../FluxBorder.lua#L163) |
+| `Border:GetThemedVertexRGB` | [L169](../../FluxBorder.lua#L169) |
+| `Border:GetThemedBackdropFillRGB` | [L178](../../FluxBorder.lua#L178) |
+| `Border:RefreshAppearanceDependents` | [L187](../../FluxBorder.lua#L187) |
+| `FluxUI_RefreshAppearance` | [L250](../../FluxBorder.lua#L250) |
+| `Border:CanUseAtlases` | [L281](../../FluxBorder.lua#L281) |
+| `Border:GetJoinTracks` | [L333](../../FluxBorder.lua#L333) |
+| `Border:GetSideTrackOffset` | [L347](../../FluxBorder.lua#L347) |
+| `Border:RefreshPaintOwners` | [L420](../../FluxBorder.lua#L420) |
+| `Border:RegisterPiece` | [L493](../../FluxBorder.lua#L493) |
+| `Border:SetUntinted` | [L526](../../FluxBorder.lua#L526) |
+| `Border:SetUnitColor` | [L538](../../FluxBorder.lua#L538) |
+| `Border:RefreshBorderType` | [L548](../../FluxBorder.lua#L548) |
+| `Border:RefreshAllBorderTypes` | [L572](../../FluxBorder.lua#L572) |
+| `Border:GetBorderPreview` | [L593](../../FluxBorder.lua#L593) |
+| `Border:GetBorderTypeChoices` | [L606](../../FluxBorder.lua#L606) |
+| `Border:CreateTypeOption` | [L614](../../FluxBorder.lua#L614) |
+| `Border:ApplyTo` | [L658](../../FluxBorder.lua#L658) |
+| `Border:LayoutMeterPane` | [L821](../../FluxBorder.lua#L821) |
+| `Border:SetPortraitAttachment` | [L875](../../FluxBorder.lua#L875) |
+| `Border:RemoveFrom` | [L925](../../FluxBorder.lua#L925) |
+| `Border:SetOverlayLayer` | [L953](../../FluxBorder.lua#L953) |
+| `Border:PreparePortraitBackdrop` | [L962](../../FluxBorder.lua#L962) |
+| `Border:SetBorderColor` | [L983](../../FluxBorder.lua#L983) |
+| `Border:SetNativeUnitColor` | [L1003](../../FluxBorder.lua#L1003) |
+| `Border:SetNativeUnitBackdrop` | [L1014](../../FluxBorder.lua#L1014) |
+| `Border:SetBackdropColor` | [L1030](../../FluxBorder.lua#L1030) |
+| `Border:SetBackdropAlpha` | [L1044](../../FluxBorder.lua#L1044) |
+| `Border:SetClassColor` | [L1062](../../FluxBorder.lua#L1062) |
+| `Border:HideBackground` | [L1088](../../FluxBorder.lua#L1088) |
+| `Border:ShowBackground` | [L1098](../../FluxBorder.lua#L1098) |
+| `Border:ApplyCircle` | [L1116](../../FluxBorder.lua#L1116) |
+| `Border:RefreshClassColor` | [L1131](../../FluxBorder.lua#L1131) |
 
 ### FluxDefaultSettings.lua
 
@@ -6483,42 +6537,42 @@ Owner: [05-defaults-and-bindings.md](../05-defaults-and-bindings.md).
 | `FluxUILayoutSqueeze.EnsureDisplayRefreshHooks` | [L1133](../../FluxDefaultSettings.lua#L1133) |
 | `FluxUILayoutSqueeze.RequestRefresh` | [L1149](../../FluxDefaultSettings.lua#L1149) |
 | `FluxDefaultSettings.GetState` | [L1197](../../FluxDefaultSettings.lua#L1197) |
-| `FluxDefaultSettings.ApplyNameplateScalarDefaults` | [L1375](../../FluxDefaultSettings.lua#L1375) |
-| `FluxDefaultSettings.ApplyNameplateClassColorDefault` | [L1379](../../FluxDefaultSettings.lua#L1379) |
-| `FluxDefaultSettings.ApplyNameplateNpcNameDefaults` | [L1383](../../FluxDefaultSettings.lua#L1383) |
-| `FluxDefaultSettings.ApplyNameplateBitfieldDefaults` | [L1387](../../FluxDefaultSettings.lua#L1387) |
-| `FluxDefaultSettings.ApplyNameplateDefaultsPack` | [L1391](../../FluxDefaultSettings.lua#L1391) |
-| `FluxDefaultSettings.ScheduleNameplateDefaultsPack` | [L1395](../../FluxDefaultSettings.lua#L1395) |
-| `FluxDefaultSettings.ApplySpecialCVarSettings` | [L1415](../../FluxDefaultSettings.lua#L1415) |
-| `FluxDefaultSettings.ApplyRaidFrameSettings` | [L1452](../../FluxDefaultSettings.lua#L1452) |
-| `FluxDefaultSettings.EnsureNameplateSizeMedium` | [L1457](../../FluxDefaultSettings.lua#L1457) |
-| `FluxDefaultSettings.ScheduleRaidArenaFrameDefaultsPack` | [L1474](../../FluxDefaultSettings.lua#L1474) |
-| `FluxDefaultSettings.ApplyRaidArenaFrameDefaultsPackNow` | [L1478](../../FluxDefaultSettings.lua#L1478) |
-| `FluxDefaultSettings.ApplyRaidArenaFrameDefaultsPack` | [L1482](../../FluxDefaultSettings.lua#L1482) |
-| `FluxDefaultSettings.ApplyInterfaceDefaultsPack` | [L1488](../../FluxDefaultSettings.lua#L1488) |
-| `FluxDefaultSettings.ApplyStickyTargetingOff` | [L1496](../../FluxDefaultSettings.lua#L1496) |
-| `FluxDefaultSettings.GetMaxCameraDistanceZoomFactor` | [L1527](../../FluxDefaultSettings.lua#L1527) |
-| `FluxDefaultSettings.ApplyMaxCameraDistance` | [L1550](../../FluxDefaultSettings.lua#L1550) |
-| `FluxDefaultSettings.ApplyControlsDefaultsPack` | [L1581](../../FluxDefaultSettings.lua#L1581) |
-| `FluxDefaultSettings.ApplyChatSettings` | [L1661](../../FluxDefaultSettings.lua#L1661) |
-| `FluxDefaultSettings.ApplySelfCastAndFocusCastDefaults` | [L1707](../../FluxDefaultSettings.lua#L1707) |
-| `FluxDefaultSettings.ApplyCombatDefaultsPack` | [L1712](../../FluxDefaultSettings.lua#L1712) |
-| `FluxDefaultSettings.ApplyActionBarDefaultsPack` | [L1840](../../FluxDefaultSettings.lua#L1840) |
-| `FluxDefaultSettings.ShouldSuppressBindingRefresh` | [L1932](../../FluxDefaultSettings.lua#L1932) |
-| `FluxDefaultSettings.FlushBindingRefreshAfterBulk` | [L1947](../../FluxDefaultSettings.lua#L1947) |
-| `FluxDefaultSettings.SavePendingModifiedClicks` | [L2028](../../FluxDefaultSettings.lua#L2028) |
-| `FluxDefaultSettings.ApplyKeybinds` | [L2079](../../FluxDefaultSettings.lua#L2079) |
-| `FluxDefaultSettings.PrepareAccountBindingBootstrap` | [L2351](../../FluxDefaultSettings.lua#L2351) |
-| `FluxDefaultSettings.EnsureDefaultFluxBindings` | [L2416](../../FluxDefaultSettings.lua#L2416) |
-| `FluxDefaultSettings.ReassertSoftTargetEnemyFromDefaults` | [L2463](../../FluxDefaultSettings.lua#L2463) |
-| `FluxDefaultSettings.ScheduleSoftTargetEnemyReassertFromDefaults` | [L2492](../../FluxDefaultSettings.lua#L2492) |
-| `FluxDefaultSettings.SyncSettingsRegistryProxies` | [L2501](../../FluxDefaultSettings.lua#L2501) |
-| `FluxDefaultSettings.ApplyCharacterFirstLogin` | [L2537](../../FluxDefaultSettings.lua#L2537) |
-| `FluxDefaultSettings.VerifyInitialNonBindingDefaults` | [L2571](../../FluxDefaultSettings.lua#L2571) |
-| `FluxDefaultSettings.VerifyPostLoginDefaults` | [L2657](../../FluxDefaultSettings.lua#L2657) |
-| `FluxDefaultSettings.Apply` | [L2710](../../FluxDefaultSettings.lua#L2710) |
-| `FluxDefaultSettings.ApplyCVarsOnly` | [L2991](../../FluxDefaultSettings.lua#L2991) |
-| `FluxDefaultSettings.PrintDebug` | [L3434](../../FluxDefaultSettings.lua#L3434) |
+| `FluxDefaultSettings.ApplyNameplateScalarDefaults` | [L1371](../../FluxDefaultSettings.lua#L1371) |
+| `FluxDefaultSettings.ApplyNameplateClassColorDefault` | [L1375](../../FluxDefaultSettings.lua#L1375) |
+| `FluxDefaultSettings.ApplyNameplateNpcNameDefaults` | [L1379](../../FluxDefaultSettings.lua#L1379) |
+| `FluxDefaultSettings.ApplyNameplateBitfieldDefaults` | [L1383](../../FluxDefaultSettings.lua#L1383) |
+| `FluxDefaultSettings.ApplyNameplateDefaultsPack` | [L1387](../../FluxDefaultSettings.lua#L1387) |
+| `FluxDefaultSettings.ScheduleNameplateDefaultsPack` | [L1391](../../FluxDefaultSettings.lua#L1391) |
+| `FluxDefaultSettings.ApplySpecialCVarSettings` | [L1411](../../FluxDefaultSettings.lua#L1411) |
+| `FluxDefaultSettings.ApplyRaidFrameSettings` | [L1448](../../FluxDefaultSettings.lua#L1448) |
+| `FluxDefaultSettings.EnsureNameplateSizeMedium` | [L1453](../../FluxDefaultSettings.lua#L1453) |
+| `FluxDefaultSettings.ScheduleRaidArenaFrameDefaultsPack` | [L1470](../../FluxDefaultSettings.lua#L1470) |
+| `FluxDefaultSettings.ApplyRaidArenaFrameDefaultsPackNow` | [L1474](../../FluxDefaultSettings.lua#L1474) |
+| `FluxDefaultSettings.ApplyRaidArenaFrameDefaultsPack` | [L1478](../../FluxDefaultSettings.lua#L1478) |
+| `FluxDefaultSettings.ApplyInterfaceDefaultsPack` | [L1484](../../FluxDefaultSettings.lua#L1484) |
+| `FluxDefaultSettings.ApplyStickyTargetingOff` | [L1492](../../FluxDefaultSettings.lua#L1492) |
+| `FluxDefaultSettings.GetMaxCameraDistanceZoomFactor` | [L1523](../../FluxDefaultSettings.lua#L1523) |
+| `FluxDefaultSettings.ApplyMaxCameraDistance` | [L1546](../../FluxDefaultSettings.lua#L1546) |
+| `FluxDefaultSettings.ApplyControlsDefaultsPack` | [L1577](../../FluxDefaultSettings.lua#L1577) |
+| `FluxDefaultSettings.ApplyChatSettings` | [L1657](../../FluxDefaultSettings.lua#L1657) |
+| `FluxDefaultSettings.ApplySelfCastAndFocusCastDefaults` | [L1703](../../FluxDefaultSettings.lua#L1703) |
+| `FluxDefaultSettings.ApplyCombatDefaultsPack` | [L1708](../../FluxDefaultSettings.lua#L1708) |
+| `FluxDefaultSettings.ApplyActionBarDefaultsPack` | [L1836](../../FluxDefaultSettings.lua#L1836) |
+| `FluxDefaultSettings.ShouldSuppressBindingRefresh` | [L1928](../../FluxDefaultSettings.lua#L1928) |
+| `FluxDefaultSettings.FlushBindingRefreshAfterBulk` | [L1943](../../FluxDefaultSettings.lua#L1943) |
+| `FluxDefaultSettings.SavePendingModifiedClicks` | [L2024](../../FluxDefaultSettings.lua#L2024) |
+| `FluxDefaultSettings.ApplyKeybinds` | [L2075](../../FluxDefaultSettings.lua#L2075) |
+| `FluxDefaultSettings.PrepareAccountBindingBootstrap` | [L2347](../../FluxDefaultSettings.lua#L2347) |
+| `FluxDefaultSettings.EnsureDefaultFluxBindings` | [L2412](../../FluxDefaultSettings.lua#L2412) |
+| `FluxDefaultSettings.ReassertSoftTargetEnemyFromDefaults` | [L2459](../../FluxDefaultSettings.lua#L2459) |
+| `FluxDefaultSettings.ScheduleSoftTargetEnemyReassertFromDefaults` | [L2488](../../FluxDefaultSettings.lua#L2488) |
+| `FluxDefaultSettings.SyncSettingsRegistryProxies` | [L2497](../../FluxDefaultSettings.lua#L2497) |
+| `FluxDefaultSettings.ApplyCharacterFirstLogin` | [L2533](../../FluxDefaultSettings.lua#L2533) |
+| `FluxDefaultSettings.VerifyInitialNonBindingDefaults` | [L2567](../../FluxDefaultSettings.lua#L2567) |
+| `FluxDefaultSettings.VerifyPostLoginDefaults` | [L2653](../../FluxDefaultSettings.lua#L2653) |
+| `FluxDefaultSettings.Apply` | [L2706](../../FluxDefaultSettings.lua#L2706) |
+| `FluxDefaultSettings.ApplyCVarsOnly` | [L2987](../../FluxDefaultSettings.lua#L2987) |
+| `FluxDefaultSettings.PrintDebug` | [L3430](../../FluxDefaultSettings.lua#L3430) |
 
 ### Inventory/Builtin/AuctionPurchases.lua
 
@@ -6538,8 +6592,8 @@ Owner: [21-inventory-foundation.md](../21-inventory-foundation.md).
 
 | Declaration | Source |
 |---|---|
-| `Auctions.Refresh` | [L288](../../Inventory/Builtin/Auctions.lua#L288) |
-| `Auctions.Start` | [L307](../../Inventory/Builtin/Auctions.lua#L307) |
+| `Auctions.Refresh` | [L317](../../Inventory/Builtin/Auctions.lua#L317) |
+| `Auctions.Start` | [L335](../../Inventory/Builtin/Auctions.lua#L335) |
 
 ### Inventory/Builtin/Bags.lua
 
@@ -6631,11 +6685,11 @@ Owner: [21-inventory-foundation.md](../21-inventory-foundation.md).
 
 | Declaration | Source |
 |---|---|
-| `Mail.GetPredictedCount` | [L124](../../Inventory/Builtin/Mail.lua#L124) |
-| `Mail.RecordAuctionDelivery` | [L133](../../Inventory/Builtin/Mail.lua#L133) |
-| `Mail.IsOpen` | [L200](../../Inventory/Builtin/Mail.lua#L200) |
-| `Mail.Refresh` | [L319](../../Inventory/Builtin/Mail.lua#L319) |
-| `Mail.Start` | [L387](../../Inventory/Builtin/Mail.lua#L387) |
+| `Mail.GetPredictedCount` | [L134](../../Inventory/Builtin/Mail.lua#L134) |
+| `Mail.RecordAuctionDelivery` | [L143](../../Inventory/Builtin/Mail.lua#L143) |
+| `Mail.IsOpen` | [L210](../../Inventory/Builtin/Mail.lua#L210) |
+| `Mail.Refresh` | [L350](../../Inventory/Builtin/Mail.lua#L350) |
+| `Mail.Start` | [L418](../../Inventory/Builtin/Mail.lua#L418) |
 
 ### Inventory/Builtin/Void.lua
 
@@ -6748,17 +6802,16 @@ Owner: [21-inventory-foundation.md](../21-inventory-foundation.md).
 
 | Declaration | Source |
 |---|---|
-| `Best._notifyListeners` | [L123](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L123) |
-| `Best.RegisterListener` | [L131](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L131) |
-| `Best.UnregisterListener` | [L138](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L138) |
-| `Best.RequestRecompute` | [L142](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L142) |
-| `Best.GetBest` | [L185](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L185) |
-| `Best.GetBestRef` | [L208](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L208) |
-| `Best.GetLadder` | [L312](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L312) |
-| `Best.GetBestOwned` | [L331](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L331) |
-| `Best.GetAllBest` | [L350](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L350) |
-| `Best.FindStacks` | [L370](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L370) |
-| `Best.Init` | [L551](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L551) |
+| `ns.RegisterOwnedConsumableListener` | [L175](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L175) |
+| `ns.GetOwnedConsumablePendingDemand` | [L187](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L187) |
+| `Best.RequestRecompute` | [L204](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L204) |
+| `Best.GetBest` | [L247](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L247) |
+| `Best.GetBestRef` | [L270](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L270) |
+| `Best.GetLadder` | [L374](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L374) |
+| `Best.GetBestOwned` | [L393](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L393) |
+| `Best.GetAllBest` | [L412](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L412) |
+| `Best.FindStacks` | [L432](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L432) |
+| `Best.Init` | [L613](../../Inventory/FluxConsumableBest/FluxConsumableBest.lua#L613) |
 
 ### Inventory/FluxConsumableBest/Init.lua
 
@@ -6803,11 +6856,11 @@ Owner: [21-inventory-foundation.md](../21-inventory-foundation.md).
 
 | Declaration | Source |
 |---|---|
-| `Scan.Recompute` | [L560](../../Inventory/FluxConsumableBest/Scan.lua#L560) |
-| `Scan.OnItemDataLoaded` | [L1209](../../Inventory/FluxConsumableBest/Scan.lua#L1209) |
-| `Best.IsSettled` | [L1269](../../Inventory/FluxConsumableBest/Scan.lua#L1269) |
-| `Best.GetPendingLoadCount` | [L1279](../../Inventory/FluxConsumableBest/Scan.lua#L1279) |
-| `Best.GetClassifyQueueCount` | [L1289](../../Inventory/FluxConsumableBest/Scan.lua#L1289) |
+| `Scan.Recompute` | [L592](../../Inventory/FluxConsumableBest/Scan.lua#L592) |
+| `Scan.OnItemDataLoaded` | [L1246](../../Inventory/FluxConsumableBest/Scan.lua#L1246) |
+| `Best.IsSettled` | [L1306](../../Inventory/FluxConsumableBest/Scan.lua#L1306) |
+| `Best.GetPendingLoadCount` | [L1316](../../Inventory/FluxConsumableBest/Scan.lua#L1316) |
+| `Best.GetClassifyQueueCount` | [L1326](../../Inventory/FluxConsumableBest/Scan.lua#L1326) |
 
 ### Inventory/FluxConsumableBest/Score.lua
 
@@ -6851,17 +6904,17 @@ Owner: [21-inventory-foundation.md](../21-inventory-foundation.md).
 | `C.IsHealingPotionName` | [L793](../../Inventory/FluxConsumableClassify.lua#L793) |
 | `C.IsManaPotionName` | [L797](../../Inventory/FluxConsumableClassify.lua#L797) |
 | `C.ParseFoodWaterRestore` | [L825](../../Inventory/FluxConsumableClassify.lua#L825) |
-| `C.GetInvalidationRevision` | [L960](../../Inventory/FluxConsumableClassify.lua#L960) |
-| `C.ResetParseBudget` | [L964](../../Inventory/FluxConsumableClassify.lua#L964) |
-| `C.InvalidateCache` | [L973](../../Inventory/FluxConsumableClassify.lua#L973) |
-| `C.IsPending` | [L985](../../Inventory/FluxConsumableClassify.lua#L985) |
-| `C.IsRejected` | [L992](../../Inventory/FluxConsumableClassify.lua#L992) |
-| `C.ForceReject` | [L999](../../Inventory/FluxConsumableClassify.lua#L999) |
-| `C.Classify` | [L1219](../../Inventory/FluxConsumableClassify.lua#L1219) |
-| `C.ResolveCombatTierAxes` | [L1450](../../Inventory/FluxConsumableClassify.lua#L1450) |
-| `FluxNCItemDetection.ParseFoodWaterRestore` | [L1468](../../Inventory/FluxConsumableClassify.lua#L1468) |
-| `endFluxNCItemDetection.ItemGrantsWellFed` | [L1473](../../Inventory/FluxConsumableClassify.lua#L1473) |
-| `FluxItemDetection.ResolveCombatTierAxes` | [L1501](../../Inventory/FluxConsumableClassify.lua#L1501) |
+| `C.GetInvalidationRevision` | [L962](../../Inventory/FluxConsumableClassify.lua#L962) |
+| `C.ResetParseBudget` | [L966](../../Inventory/FluxConsumableClassify.lua#L966) |
+| `C.InvalidateCache` | [L975](../../Inventory/FluxConsumableClassify.lua#L975) |
+| `C.IsPending` | [L987](../../Inventory/FluxConsumableClassify.lua#L987) |
+| `C.IsRejected` | [L994](../../Inventory/FluxConsumableClassify.lua#L994) |
+| `C.ForceReject` | [L1001](../../Inventory/FluxConsumableClassify.lua#L1001) |
+| `C.Classify` | [L1221](../../Inventory/FluxConsumableClassify.lua#L1221) |
+| `C.ResolveCombatTierAxes` | [L1462](../../Inventory/FluxConsumableClassify.lua#L1462) |
+| `FluxNCItemDetection.ParseFoodWaterRestore` | [L1480](../../Inventory/FluxConsumableClassify.lua#L1480) |
+| `endFluxNCItemDetection.ItemGrantsWellFed` | [L1485](../../Inventory/FluxConsumableClassify.lua#L1485) |
+| `FluxItemDetection.ResolveCombatTierAxes` | [L1513](../../Inventory/FluxConsumableClassify.lua#L1513) |
 
 ### Inventory/FluxEquipSlotCandidates.lua
 
@@ -6999,47 +7052,47 @@ Owner: [21-inventory-foundation.md](../21-inventory-foundation.md).
 | `Inv.ClassifyCountKeys` | [L133](../../Inventory/Init.lua#L133) |
 | `Inv.MergeChangeKind` | [L181](../../Inventory/Init.lua#L181) |
 | `Inv.IsScanPending` | [L212](../../Inventory/Init.lua#L212) |
-| `Inv.RequestItemData` | [L324](../../Inventory/Init.lua#L324) |
-| `Inv.PruneItemDataForBag` | [L356](../../Inventory/Init.lua#L356) |
-| `Inv.NoteItemDataArrived` | [L395](../../Inventory/Init.lua#L395) |
-| `Inv.IsBagStorm` | [L475](../../Inventory/Init.lua#L475) |
-| `Inv.NotifyBagStorm` | [L503](../../Inventory/Init.lua#L503) |
-| `Inv.EndBagStorm` | [L517](../../Inventory/Init.lua#L517) |
-| `Inv.OnStormSettled` | [L525](../../Inventory/Init.lua#L525) |
-| `Inv.RegisterStormSettled` | [L540](../../Inventory/Init.lua#L540) |
-| `Inv.UnregisterStormSettled` | [L547](../../Inventory/Init.lua#L547) |
-| `Inv.SetMerchantOpen` | [L551](../../Inventory/Init.lua#L551) |
-| `Inv.IsMerchantOpen` | [L555](../../Inventory/Init.lua#L555) |
-| `Inv.SetMailboxOpen` | [L560](../../Inventory/Init.lua#L560) |
-| `Inv.IsMailboxOpen` | [L580](../../Inventory/Init.lua#L580) |
-| `Inv.ShouldDeferHeavyWork` | [L594](../../Inventory/Init.lua#L594) |
-| `Inv.GetLastAddedItemIDs` | [L863](../../Inventory/Init.lua#L863) |
-| `Inv.Notify` | [L906](../../Inventory/Init.lua#L906) |
-| `Inv.Register` | [L972](../../Inventory/Init.lua#L972) |
-| `Inv.Unregister` | [L990](../../Inventory/Init.lua#L990) |
-| `Inv.GetListenerInfo` | [L996](../../Inventory/Init.lua#L996) |
-| `Inv.GetSource` | [L1013](../../Inventory/Init.lua#L1013) |
-| `Inv.IsReady` | [L1017](../../Inventory/Init.lua#L1017) |
-| `Inv.SnapshotLooksCollapsed` | [L1056](../../Inventory/Init.lua#L1056) |
-| `Inv.MarkUnreliable` | [L1069](../../Inventory/Init.lua#L1069) |
-| `Inv.BeginLoginHold` | [L1103](../../Inventory/Init.lua#L1103) |
-| `Inv.IsLoginHold` | [L1130](../../Inventory/Init.lua#L1130) |
-| `Inv.NoteLoginBagsDelayed` | [L1142](../../Inventory/Init.lua#L1142) |
-| `Inv.IsReliable` | [L1197](../../Inventory/Init.lua#L1197) |
-| `Inv.NoteRefreshSettling` | [L1209](../../Inventory/Init.lua#L1209) |
-| `Inv.HasWarband` | [L1273](../../Inventory/Init.lua#L1273) |
-| `Inv.IsBaganatorBankViewShown` | [L1364](../../Inventory/Init.lua#L1364) |
-| `Inv.IsBaganatorBankLiveShown` | [L1385](../../Inventory/Init.lua#L1385) |
-| `Inv.RegisterBankStateListener` | [L1404](../../Inventory/Init.lua#L1404) |
-| `Inv.ShouldKeepBankOpen` | [L1440](../../Inventory/Init.lua#L1440) |
-| `Inv.SetBankOpenLatch` | [L1444](../../Inventory/Init.lua#L1444) |
-| `Inv.SetBaganatorBankLive` | [L1475](../../Inventory/Init.lua#L1475) |
-| `Inv.IsBaganatorBankLive` | [L1507](../../Inventory/Init.lua#L1507) |
-| `Inv.IsBankLive` | [L1513](../../Inventory/Init.lua#L1513) |
-| `Inv.CanTakeFromBank` | [L1535](../../Inventory/Init.lua#L1535) |
-| `Inv.IsBankOpen` | [L1554](../../Inventory/Init.lua#L1554) |
-| `Inv.PrepareHUD` | [L1626](../../Inventory/Init.lua#L1626) |
-| `Inv.Start` | [L1639](../../Inventory/Init.lua#L1639) |
+| `Inv.RequestItemData` | [L330](../../Inventory/Init.lua#L330) |
+| `Inv.PruneItemDataForBag` | [L362](../../Inventory/Init.lua#L362) |
+| `Inv.NoteItemDataArrived` | [L404](../../Inventory/Init.lua#L404) |
+| `Inv.IsBagStorm` | [L484](../../Inventory/Init.lua#L484) |
+| `Inv.NotifyBagStorm` | [L512](../../Inventory/Init.lua#L512) |
+| `Inv.EndBagStorm` | [L526](../../Inventory/Init.lua#L526) |
+| `Inv.OnStormSettled` | [L534](../../Inventory/Init.lua#L534) |
+| `Inv.RegisterStormSettled` | [L549](../../Inventory/Init.lua#L549) |
+| `Inv.UnregisterStormSettled` | [L556](../../Inventory/Init.lua#L556) |
+| `Inv.SetMerchantOpen` | [L560](../../Inventory/Init.lua#L560) |
+| `Inv.IsMerchantOpen` | [L564](../../Inventory/Init.lua#L564) |
+| `Inv.SetMailboxOpen` | [L569](../../Inventory/Init.lua#L569) |
+| `Inv.IsMailboxOpen` | [L589](../../Inventory/Init.lua#L589) |
+| `Inv.ShouldDeferHeavyWork` | [L603](../../Inventory/Init.lua#L603) |
+| `Inv.GetLastAddedItemIDs` | [L872](../../Inventory/Init.lua#L872) |
+| `Inv.Notify` | [L915](../../Inventory/Init.lua#L915) |
+| `Inv.Register` | [L981](../../Inventory/Init.lua#L981) |
+| `Inv.Unregister` | [L999](../../Inventory/Init.lua#L999) |
+| `Inv.GetListenerInfo` | [L1005](../../Inventory/Init.lua#L1005) |
+| `Inv.GetSource` | [L1022](../../Inventory/Init.lua#L1022) |
+| `Inv.IsReady` | [L1026](../../Inventory/Init.lua#L1026) |
+| `Inv.SnapshotLooksCollapsed` | [L1065](../../Inventory/Init.lua#L1065) |
+| `Inv.MarkUnreliable` | [L1078](../../Inventory/Init.lua#L1078) |
+| `Inv.BeginLoginHold` | [L1112](../../Inventory/Init.lua#L1112) |
+| `Inv.IsLoginHold` | [L1139](../../Inventory/Init.lua#L1139) |
+| `Inv.NoteLoginBagsDelayed` | [L1151](../../Inventory/Init.lua#L1151) |
+| `Inv.IsReliable` | [L1206](../../Inventory/Init.lua#L1206) |
+| `Inv.NoteRefreshSettling` | [L1218](../../Inventory/Init.lua#L1218) |
+| `Inv.HasWarband` | [L1282](../../Inventory/Init.lua#L1282) |
+| `Inv.IsBaganatorBankViewShown` | [L1373](../../Inventory/Init.lua#L1373) |
+| `Inv.IsBaganatorBankLiveShown` | [L1394](../../Inventory/Init.lua#L1394) |
+| `Inv.RegisterBankStateListener` | [L1413](../../Inventory/Init.lua#L1413) |
+| `Inv.ShouldKeepBankOpen` | [L1449](../../Inventory/Init.lua#L1449) |
+| `Inv.SetBankOpenLatch` | [L1453](../../Inventory/Init.lua#L1453) |
+| `Inv.SetBaganatorBankLive` | [L1484](../../Inventory/Init.lua#L1484) |
+| `Inv.IsBaganatorBankLive` | [L1516](../../Inventory/Init.lua#L1516) |
+| `Inv.IsBankLive` | [L1522](../../Inventory/Init.lua#L1522) |
+| `Inv.CanTakeFromBank` | [L1544](../../Inventory/Init.lua#L1544) |
+| `Inv.IsBankOpen` | [L1563](../../Inventory/Init.lua#L1563) |
+| `Inv.PrepareHUD` | [L1635](../../Inventory/Init.lua#L1635) |
+| `Inv.Start` | [L1648](../../Inventory/Init.lua#L1648) |
 
 ### Inventory/Ledger.lua
 
@@ -7162,23 +7215,23 @@ Owner: [20-vendor-restock-junk.md](../20-vendor-restock-junk.md).
 | `A.GetLogisticsState` | [L85](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L85) |
 | `A.GetLogisticsRow` | [L97](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L97) |
 | `A.Invalidate` | [L172](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L172) |
-| `A.IsLegacy` | [L308](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L308) |
-| `A.Select` | [L315](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L315) |
-| `A.BeginPotionBrowse` | [L787](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L787) |
-| `A.PrepareNext` | [L956](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L956) |
-| `A.ScanQueue` | [L961](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L961) |
-| `A.Primary` | [L1166](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1166) |
-| `A.ScanLogisticsBooks` | [L1328](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1328) |
-| `A.PrepareLogistics` | [L1444](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1444) |
-| `A.ExecuteLogistics` | [L1448](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1448) |
-| `A.IsLogisticsPrimaryReady` | [L1458](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1458) |
-| `A.ClickPrimary` | [L1467](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1467) |
-| `A.GetFollowupOffer` | [L1480](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1480) |
-| `A.ClickFollowupOffer` | [L1489](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1489) |
-| `A.ShowSession` | [L1520](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1520) |
-| `ns.AuctionRestockOnShow` | [L1525](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1525) |
-| `A.HideSession` | [L1534](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1534) |
-| `A.SettingsChanged` | [L1541](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1541) |
+| `A.IsLegacy` | [L309](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L309) |
+| `A.Select` | [L316](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L316) |
+| `A.BeginPotionBrowse` | [L806](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L806) |
+| `A.PrepareNext` | [L976](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L976) |
+| `A.ScanQueue` | [L981](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L981) |
+| `A.Primary` | [L1186](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1186) |
+| `A.ScanLogisticsBooks` | [L1353](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1353) |
+| `A.PrepareLogistics` | [L1469](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1469) |
+| `A.ExecuteLogistics` | [L1473](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1473) |
+| `A.IsLogisticsPrimaryReady` | [L1483](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1483) |
+| `A.ClickPrimary` | [L1492](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1492) |
+| `A.GetFollowupOffer` | [L1505](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1505) |
+| `A.ClickFollowupOffer` | [L1514](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1514) |
+| `A.ShowSession` | [L1545](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1545) |
+| `ns.AuctionRestockOnShow` | [L1550](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1550) |
+| `A.HideSession` | [L1559](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1559) |
+| `A.SettingsChanged` | [L1566](../../Inventory/Restock/Auction/FluxAuctionRestock.lua#L1566) |
 
 ### Inventory/Restock/Auction/FluxAuctionRestockCraft.lua
 
@@ -7262,10 +7315,10 @@ Owner: [20-vendor-restock-junk.md](../20-vendor-restock-junk.md).
 | `A.Release` | [L522](../../Inventory/Restock/Auction/FluxAuctionRestockData.lua#L522) |
 | `A.RowLess` | [L548](../../Inventory/Restock/Auction/FluxAuctionRestockData.lua#L548) |
 | `A.GetRows` | [L610](../../Inventory/Restock/Auction/FluxAuctionRestockData.lua#L610) |
-| `A.GetVendorScanRows` | [L665](../../Inventory/Restock/Auction/FluxAuctionRestockData.lua#L665) |
-| `A.FindRow` | [L667](../../Inventory/Restock/Auction/FluxAuctionRestockData.lua#L667) |
-| `A.SelectStack` | [L674](../../Inventory/Restock/Auction/FluxAuctionRestockData.lua#L674) |
-| `A.CommodityOffer` | [L701](../../Inventory/Restock/Auction/FluxAuctionRestockData.lua#L701) |
+| `A.GetVendorScanRows` | [L682](../../Inventory/Restock/Auction/FluxAuctionRestockData.lua#L682) |
+| `A.FindRow` | [L684](../../Inventory/Restock/Auction/FluxAuctionRestockData.lua#L684) |
+| `A.SelectStack` | [L691](../../Inventory/Restock/Auction/FluxAuctionRestockData.lua#L691) |
+| `A.CommodityOffer` | [L718](../../Inventory/Restock/Auction/FluxAuctionRestockData.lua#L718) |
 
 ### Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua
 
@@ -7273,36 +7326,36 @@ Owner: [20-vendor-restock-junk.md](../20-vendor-restock-junk.md).
 
 | Declaration | Source |
 |---|---|
-| `F.Capture` | [L244](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L244) |
-| `F.Purchased` | [L294](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L294) |
-| `F.HasWork` | [L309](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L309) |
-| `F.IsAutoEnabled` | [L313](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L313) |
-| `F.SetAutoEnabled` | [L314](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L314) |
-| `F.IsContextOpen` | [L319](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L319) |
-| `F.CanAct` | [L341](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L341) |
-| `F.GetMailItems` | [L376](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L376) |
-| `F.LogisticsMailTaken` | [L394](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L394) |
-| `F.MailTakeStarted` | [L400](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L400) |
-| `F.MailTakeFinished` | [L413](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L413) |
-| `F.MailTakeCancelled` | [L421](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L421) |
-| `F.OwnerRejected` | [L428](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L428) |
-| `F.MailSnapshotComplete` | [L437](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L437) |
-| `F.Planned` | [L468](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L468) |
-| `F.Clear` | [L477](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L477) |
-| `F.GetState` | [L827](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L827) |
-| `F.GetProfessionWindowAction` | [L828](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L828) |
-| `F.RegisterProfessionWindowListener` | [L849](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L849) |
-| `F.UnregisterProfessionWindowListener` | [L855](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L855) |
-| `F.ClickProfessionWindowAction` | [L859](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L859) |
-| `F.GetBankTargets` | [L865](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L865) |
-| `F.GetVendorTargets` | [L869](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L869) |
-| `F.Refresh` | [L874](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L874) |
-| `F.RefreshLogistics` | [L964](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L964) |
-| `F.RegisterLogisticsCraft` | [L986](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L986) |
-| `F.RevealCompanionNativeCraft` | [L1006](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L1006) |
-| `F.ClickProfession` | [L1015](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L1015) |
-| `F.Click` | [L1046](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L1046) |
-| `F.Resume` | [L1117](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L1117) |
+| `F.Capture` | [L258](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L258) |
+| `F.Purchased` | [L308](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L308) |
+| `F.HasWork` | [L323](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L323) |
+| `F.IsAutoEnabled` | [L327](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L327) |
+| `F.SetAutoEnabled` | [L328](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L328) |
+| `F.IsContextOpen` | [L333](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L333) |
+| `F.CanAct` | [L355](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L355) |
+| `F.GetMailItems` | [L390](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L390) |
+| `F.LogisticsMailTaken` | [L408](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L408) |
+| `F.MailTakeStarted` | [L414](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L414) |
+| `F.MailTakeFinished` | [L427](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L427) |
+| `F.MailTakeCancelled` | [L435](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L435) |
+| `F.OwnerRejected` | [L442](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L442) |
+| `F.MailSnapshotComplete` | [L451](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L451) |
+| `F.Planned` | [L482](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L482) |
+| `F.Clear` | [L491](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L491) |
+| `F.GetState` | [L841](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L841) |
+| `F.GetProfessionWindowAction` | [L842](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L842) |
+| `F.RegisterProfessionWindowListener` | [L863](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L863) |
+| `F.UnregisterProfessionWindowListener` | [L869](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L869) |
+| `F.ClickProfessionWindowAction` | [L873](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L873) |
+| `F.GetBankTargets` | [L879](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L879) |
+| `F.GetVendorTargets` | [L883](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L883) |
+| `F.Refresh` | [L888](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L888) |
+| `F.RefreshLogistics` | [L978](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L978) |
+| `F.RegisterLogisticsCraft` | [L1000](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L1000) |
+| `F.RevealCompanionNativeCraft` | [L1020](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L1020) |
+| `F.ClickProfession` | [L1029](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L1029) |
+| `F.Click` | [L1060](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L1060) |
+| `F.Resume` | [L1131](../../Inventory/Restock/Auction/FluxAuctionRestockFollowup.lua#L1131) |
 
 ### Inventory/Restock/Auction/FluxAuctionRestockFollowupCraft.lua
 
@@ -7337,19 +7390,19 @@ Owner: [20-vendor-restock-junk.md](../20-vendor-restock-junk.md).
 
 | Declaration | Source |
 |---|---|
-| `A.GetUpgradeProposals` | [L10](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L10) |
-| `A.ResolveUpgrade` | [L17](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L17) |
-| `A.CapturePotionTargets` | [L42](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L42) |
-| `A.PotionReplacement` | [L64](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L64) |
-| `A.ApplyPotionReplacements` | [L73](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L73) |
-| `A.CancelPotionDiscovery` | [L108](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L108) |
-| `A.ResetPotionUpgradeChoices` | [L113](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L113) |
-| `A.ResetPotionDiscovery` | [L114](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L114) |
-| `A.HasPotionCatalog` | [L121](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L121) |
-| `A.HasBlockedPotionTargets` | [L127](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L127) |
-| `A.PotionRowBlocked` | [L128](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L128) |
-| `A.DiscoverPotionUpgrades` | [L211](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L211) |
-| `proposal.resolve` | [L306](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L306) |
+| `A.GetUpgradeProposals` | [L28](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L28) |
+| `A.ResolveUpgrade` | [L41](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L41) |
+| `A.CapturePotionTargets` | [L70](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L70) |
+| `A.PotionReplacement` | [L92](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L92) |
+| `A.ApplyPotionReplacements` | [L101](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L101) |
+| `A.CancelPotionDiscovery` | [L136](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L136) |
+| `A.ResetPotionUpgradeChoices` | [L141](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L141) |
+| `A.ResetPotionDiscovery` | [L142](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L142) |
+| `A.HasPotionCatalog` | [L149](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L149) |
+| `A.HasBlockedPotionTargets` | [L155](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L155) |
+| `A.PotionRowBlocked` | [L156](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L156) |
+| `A.DiscoverPotionUpgrades` | [L239](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L239) |
+| `proposal.resolve` | [L336](../../Inventory/Restock/Auction/FluxAuctionRestockPotions.lua#L336) |
 
 ### Inventory/Restock/Auction/FluxAuctionRestockPrices.lua
 
@@ -7357,14 +7410,17 @@ Owner: [20-vendor-restock-junk.md](../20-vendor-restock-junk.md).
 
 | Declaration | Source |
 |---|---|
-| `A.VendorOfferAllowed` | [L35](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L35) |
-| `A.FilterVendorOffers` | [L46](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L46) |
-| `A.HasCheaperVendorBook` | [L64](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L64) |
-| `A.CommodityVendorLimit` | [L72](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L72) |
-| `A.MarketPrice` | [L81](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L81) |
-| `A.LoadMarketHints` | [L95](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L95) |
-| `A.PublishPriceBook` | [L98](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L98) |
-| `A.FlushAuctionatorPrices` | [L127](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L127) |
+| `A.VendorOfferAllowed` | [L36](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L36) |
+| `A.FilterVendorOffers` | [L47](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L47) |
+| `A.HasFreshVendorAuctionBook` | [L65](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L65) |
+| `A.HasCheaperVendorBook` | [L70](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L70) |
+| `A.WatchVendorAuctionExpiry` | [L87](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L87) |
+| `A.InvalidateVendorAuctionBooks` | [L98](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L98) |
+| `A.CommodityVendorLimit` | [L107](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L107) |
+| `A.MarketPrice` | [L116](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L116) |
+| `A.LoadMarketHints` | [L130](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L130) |
+| `A.PublishPriceBook` | [L133](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L133) |
+| `A.FlushAuctionatorPrices` | [L163](../../Inventory/Restock/Auction/FluxAuctionRestockPrices.lua#L163) |
 
 ### Inventory/Restock/Auction/FluxAuctionRestockUI.lua
 
@@ -7372,23 +7428,23 @@ Owner: [20-vendor-restock-junk.md](../20-vendor-restock-junk.md).
 
 | Declaration | Source |
 |---|---|
-| `A.RegisterLogisticsRows` | [L140](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L140) |
-| `A.RefreshLogisticsRows` | [L150](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L150) |
-| `f.PaintViewport` | [L303](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L303) |
-| `f.Reveal` | [L329](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L329) |
-| `f.CreateCell` | [L337](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L337) |
-| `cell.EnsureChrome` | [L351](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L351) |
-| `cell.Bind` | [L379](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L379) |
-| `cell.RefreshTip` | [L418](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L418) |
-| `cell.ShowTip` | [L436](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L436) |
-| `cell.EnsureUpgrade` | [L466](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L466) |
-| `card.BindProposal` | [L495](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L495) |
-| `cardcontrol.RefreshTip` | [L502](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L502) |
-| `A.UpdateUI` | [L614](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L614) |
-| `A.PrepareLogisticsSearch` | [L771](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L771) |
-| `A.Toggle` | [L804](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L804) |
-| `A.AttachButton` | [L818](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L818) |
-| `SlashCmdList.FLUXAUCTIONRESTOCK` | [L865](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L865) |
+| `A.RegisterLogisticsRows` | [L159](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L159) |
+| `A.RefreshLogisticsRows` | [L169](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L169) |
+| `f.PaintViewport` | [L322](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L322) |
+| `f.Reveal` | [L348](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L348) |
+| `f.CreateCell` | [L356](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L356) |
+| `cell.EnsureChrome` | [L370](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L370) |
+| `cell.Bind` | [L398](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L398) |
+| `cell.RefreshTip` | [L438](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L438) |
+| `cell.ShowTip` | [L456](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L456) |
+| `cell.EnsureUpgrade` | [L486](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L486) |
+| `card.BindProposal` | [L515](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L515) |
+| `cardcontrol.RefreshTip` | [L522](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L522) |
+| `A.UpdateUI` | [L636](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L636) |
+| `A.PrepareLogisticsSearch` | [L809](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L809) |
+| `A.Toggle` | [L842](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L842) |
+| `A.AttachButton` | [L856](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L856) |
+| `SlashCmdList.FLUXAUCTIONRESTOCK` | [L903](../../Inventory/Restock/Auction/FluxAuctionRestockUI.lua#L903) |
 
 ### Inventory/Restock/Auction/FluxAuctionRestockVendorCatalog.lua
 
@@ -7733,35 +7789,35 @@ Owner: [20-vendor-restock-junk.md](../20-vendor-restock-junk.md).
 
 | Declaration | Source |
 |---|---|
-| `Tiers.NotifyTierCountsOnly` | [L27](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L27) |
-| `Tiers.RegisterCountsOnlyHandler` | [L31](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L31) |
-| `Tiers.Init` | [L63](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L63) |
-| `Combat.GetTarget` | [L225](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L225) |
-| `Combat.SetTarget` | [L228](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L228) |
-| `Combat.GetCurrentCount` | [L231](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L231) |
-| `Combat.GetBankCountForKind` | [L234](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L234) |
-| `Combat.IsTierEligible` | [L237](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L237) |
-| `Combat.RememberOwnedTiers` | [L240](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L240) |
-| `Combat.ApplyVendorTierStatusToEntry` | [L243](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L243) |
-| `Combat.PrepareInferiorForRestock` | [L263](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L263) |
-| `Combat.GetRestockState` | [L266](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L266) |
-| `Combat.ToggleEditBox` | [L273](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L273) |
-| `Combat.WireRestockClick` | [L278](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L278) |
-| `Combat.AppendRestockTooltipLines` | [L283](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L283) |
-| `FFWR.GetTierCount` | [L290](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L290) |
-| `FFWR.CountBankForRestockKind` | [L293](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L293) |
-| `FFWR.GetTargets` | [L296](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L296) |
-| `FFWR.IsEligible` | [L302](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L302) |
-| `FFWR.IsWaterEligible` | [L305](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L305) |
-| `FFWR.ToggleEditBox` | [L308](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L308) |
-| `FFWR.ApplyVendorTierStatusToEntry` | [L313](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L313) |
-| `FFWR.VendorHasTierFoodWater` | [L316](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L316) |
-| `FFWR.GetVendorTierInfo` | [L321](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L321) |
-| `FluxNCFoodWaterRestockUI.ToggleEditBox` | [L327](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L327) |
-| `FluxNCFoodWaterRestockUI.SuppressCheckedVisual` | [L332](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L332) |
-| `JunkSync.Schedule` | [L341](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L341) |
-| `JunkSync.RunNow` | [L344](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L344) |
-| `JunkSync.GetInferiorTierReferences` | [L347](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L347) |
+| `Tiers.NotifyTierCountsOnly` | [L28](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L28) |
+| `Tiers.RegisterCountsOnlyHandler` | [L32](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L32) |
+| `Tiers.Init` | [L64](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L64) |
+| `Combat.GetTarget` | [L244](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L244) |
+| `Combat.SetTarget` | [L247](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L247) |
+| `Combat.GetCurrentCount` | [L250](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L250) |
+| `Combat.GetBankCountForKind` | [L253](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L253) |
+| `Combat.IsTierEligible` | [L256](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L256) |
+| `Combat.RememberOwnedTiers` | [L259](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L259) |
+| `Combat.ApplyVendorTierStatusToEntry` | [L262](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L262) |
+| `Combat.PrepareInferiorForRestock` | [L282](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L282) |
+| `Combat.GetRestockState` | [L285](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L285) |
+| `Combat.ToggleEditBox` | [L292](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L292) |
+| `Combat.WireRestockClick` | [L297](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L297) |
+| `Combat.AppendRestockTooltipLines` | [L302](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L302) |
+| `FFWR.GetTierCount` | [L309](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L309) |
+| `FFWR.CountBankForRestockKind` | [L312](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L312) |
+| `FFWR.GetTargets` | [L315](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L315) |
+| `FFWR.IsEligible` | [L321](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L321) |
+| `FFWR.IsWaterEligible` | [L324](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L324) |
+| `FFWR.ToggleEditBox` | [L327](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L327) |
+| `FFWR.ApplyVendorTierStatusToEntry` | [L332](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L332) |
+| `FFWR.VendorHasTierFoodWater` | [L335](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L335) |
+| `FFWR.GetVendorTierInfo` | [L340](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L340) |
+| `FluxNCFoodWaterRestockUI.ToggleEditBox` | [L346](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L346) |
+| `FluxNCFoodWaterRestockUI.SuppressCheckedVisual` | [L351](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L351) |
+| `JunkSync.Schedule` | [L360](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L360) |
+| `JunkSync.RunNow` | [L363](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L363) |
+| `JunkSync.GetInferiorTierReferences` | [L366](../../Inventory/Restock/Core/Tiers/FluxRestockTiers.lua#L366) |
 
 ### Inventory/Restock/Core/Tiers/FluxRestockTiers_Bank.lua
 
@@ -7793,8 +7849,8 @@ Owner: [20-vendor-restock-junk.md](../20-vendor-restock-junk.md).
 | `Tiers.BagsHaveInferiorForPendingKinds` | [L605](../../Inventory/Restock/Core/Tiers/FluxRestockTiers_Inferior.lua#L605) |
 | `Tiers.ForcePublishInferiorForKinds` | [L644](../../Inventory/Restock/Core/Tiers/FluxRestockTiers_Inferior.lua#L644) |
 | `Tiers.RequestRecompute` | [L696](../../Inventory/Restock/Core/Tiers/FluxRestockTiers_Inferior.lua#L696) |
-| `Tiers.TryRunDeferredLoginSettle` | [L790](../../Inventory/Restock/Core/Tiers/FluxRestockTiers_Inferior.lua#L790) |
-| `Tiers.RunPulseEndLoginSettle` | [L794](../../Inventory/Restock/Core/Tiers/FluxRestockTiers_Inferior.lua#L794) |
+| `Tiers.TryRunDeferredLoginSettle` | [L791](../../Inventory/Restock/Core/Tiers/FluxRestockTiers_Inferior.lua#L791) |
+| `Tiers.RunPulseEndLoginSettle` | [L795](../../Inventory/Restock/Core/Tiers/FluxRestockTiers_Inferior.lua#L795) |
 
 ### Inventory/Restock/Core/Tiers/FluxRestockTiers_Init.lua
 
@@ -8193,29 +8249,29 @@ Owner: [20-vendor-restock-junk.md](../20-vendor-restock-junk.md).
 | `M:IsConfirmLargeEnabled` | [L66](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L66) |
 | `M:SetConfirmLargeEnabled` | [L71](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L71) |
 | `M:OnLoad` | [L93](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L93) |
-| `M:SlashHandler` | [L139](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L139) |
-| `M:MerchantFrame_OnHide` | [L161](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L161) |
-| `M:CogsFreeBagSpace` | [L169](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L169) |
-| `M:MerchantItemButton_OnModifiedClick` | [L176](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L176) |
-| `M:AltCurrencyHandling` | [L274](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L274) |
-| `M:Show` | [L326](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L326) |
-| `M:VerifyPurchase` | [L343](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L343) |
-| `M:onUpdate` | [L374](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L374) |
-| `M:DoPurchase` | [L401](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L401) |
-| `M:AltCurrRounding` | [L432](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L432) |
-| `M:UpdateDisplay` | [L453](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L453) |
-| `M:DoConfirmation` | [L508](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L508) |
-| `M:SetStackClick` | [L513](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L513) |
-| `M:DeStackClick` | [L518](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L518) |
-| `M:OnClick` | [L529](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L529) |
-| `M:OnChar` | [L559](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L559) |
-| `M:OnKeyDown` | [L588](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L588) |
-| `M:Left_Click` | [L614](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L614) |
-| `M:Right_Click` | [L624](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L624) |
-| `M:OnEnter` | [L656](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L656) |
-| `M:CreateTooltip` | [L667](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L667) |
-| `M:OnLeave` | [L681](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L681) |
-| `M:OnHide` | [L685](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L685) |
+| `M:SlashHandler` | [L141](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L141) |
+| `M:MerchantFrame_OnHide` | [L163](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L163) |
+| `M:CogsFreeBagSpace` | [L171](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L171) |
+| `M:MerchantItemButton_OnModifiedClick` | [L178](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L178) |
+| `M:AltCurrencyHandling` | [L276](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L276) |
+| `M:Show` | [L328](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L328) |
+| `M:VerifyPurchase` | [L345](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L345) |
+| `M:onUpdate` | [L376](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L376) |
+| `M:DoPurchase` | [L403](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L403) |
+| `M:AltCurrRounding` | [L434](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L434) |
+| `M:UpdateDisplay` | [L455](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L455) |
+| `M:DoConfirmation` | [L510](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L510) |
+| `M:SetStackClick` | [L515](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L515) |
+| `M:DeStackClick` | [L520](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L520) |
+| `M:OnClick` | [L531](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L531) |
+| `M:OnChar` | [L561](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L561) |
+| `M:OnKeyDown` | [L590](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L590) |
+| `M:Left_Click` | [L616](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L616) |
+| `M:Right_Click` | [L626](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L626) |
+| `M:OnEnter` | [L658](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L658) |
+| `M:CreateTooltip` | [L669](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L669) |
+| `M:OnLeave` | [L683](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L683) |
+| `M:OnHide` | [L687](../../Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll.lua#L687) |
 
 ### Inventory/Restock/Vendor/BuyEmAll/FluxBuyEmAll_Compat.lua
 
@@ -8310,26 +8366,26 @@ Owner: [20-vendor-restock-junk.md](../20-vendor-restock-junk.md).
 
 | Declaration | Source |
 |---|---|
-| `FV.AddBatchCopper` | [L120](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L120) |
-| `Buy.MaybeRunAutoVendorBatch` | [L709](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L709) |
-| `FV.GetMerchantIndexGeneration` | [L845](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L845) |
-| `FV.GetMerchantItemIndex` | [L849](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L849) |
-| `FV.IsMerchantIndexBuildPending` | [L869](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L869) |
-| `FV.InvalidateMerchantIndex` | [L873](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L873) |
-| `FV.RegisterMerchantIndexListener` | [L879](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L879) |
-| `FV.ComputeRestockPurchaseQty` | [L1047](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1047) |
-| `Buy.OnIndexReady` | [L1388](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1388) |
-| `FV.IsRestockBuyActive` | [L1419](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1419) |
-| `FV.IsAuctionFollowupBusy` | [L1422](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1422) |
-| `FV.DoAuctionFollowup` | [L1428](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1428) |
-| `FV.CanAuctionFollowup` | [L1436](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1436) |
-| `FV.IsVendorBurstActive` | [L1446](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1446) |
-| `FV.GetLogisticsOffer` | [L1491](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1491) |
-| `FV.AllowsLogisticsAutomaticPurchase` | [L1511](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1511) |
-| `FV.BuyForLogistics` | [L1516](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1516) |
-| `FV.DoRestockManual` | [L1537](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1537) |
-| `FV.TriggerAutoRestock` | [L1636](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1636) |
-| `FV.RunAutoVendorBatch` | [L1686](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1686) |
+| `FV.AddBatchCopper` | [L121](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L121) |
+| `Buy.MaybeRunAutoVendorBatch` | [L710](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L710) |
+| `FV.GetMerchantIndexGeneration` | [L859](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L859) |
+| `FV.GetMerchantItemIndex` | [L863](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L863) |
+| `FV.IsMerchantIndexBuildPending` | [L883](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L883) |
+| `FV.InvalidateMerchantIndex` | [L887](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L887) |
+| `FV.RegisterMerchantIndexListener` | [L893](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L893) |
+| `FV.ComputeRestockPurchaseQty` | [L1061](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1061) |
+| `Buy.OnIndexReady` | [L1445](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1445) |
+| `FV.IsRestockBuyActive` | [L1476](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1476) |
+| `FV.IsAuctionFollowupBusy` | [L1479](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1479) |
+| `FV.DoAuctionFollowup` | [L1488](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1488) |
+| `FV.CanAuctionFollowup` | [L1496](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1496) |
+| `FV.IsVendorBurstActive` | [L1506](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1506) |
+| `FV.GetLogisticsOffer` | [L1551](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1551) |
+| `FV.AllowsLogisticsAutomaticPurchase` | [L1571](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1571) |
+| `FV.BuyForLogistics` | [L1576](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1576) |
+| `FV.DoRestockManual` | [L1597](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1597) |
+| `FV.TriggerAutoRestock` | [L1696](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1696) |
+| `FV.RunAutoVendorBatch` | [L1746](../../Inventory/Restock/Vendor/FluxVendorBuy.lua#L1746) |
 
 ### Inventory/Restock/Vendor/FluxVendorGossip.lua
 
@@ -8520,8 +8576,8 @@ Owner: [06-layout.md](../06-layout.md).
 | `UnifiedBorder.GamepadStripFrames` | [L171](../../Layout/UnifiedBorder.lua#L171) |
 | `UnifiedBorder.UpdateAfterGridLayout` | [L685](../../Layout/UnifiedBorder.lua#L685) |
 | `UnifiedBorder.RequestGridLayoutUpdate` | [L715](../../Layout/UnifiedBorder.lua#L715) |
-| `UnifiedBorder.GetActionGridBorderTop` | [L1027](../../Layout/UnifiedBorder.lua#L1027) |
-| `UnifiedBorder.RefreshGapAppearance` | [L1044](../../Layout/UnifiedBorder.lua#L1044) |
+| `UnifiedBorder.GetActionGridBorderTop` | [L1024](../../Layout/UnifiedBorder.lua#L1024) |
+| `UnifiedBorder.RefreshGapAppearance` | [L1041](../../Layout/UnifiedBorder.lua#L1041) |
 
 ### Mail/CategoryAttach.lua
 
@@ -8850,16 +8906,16 @@ Owner: [18-minimap-and-trackers.md](../18-minimap-and-trackers.md).
 
 | Declaration | Source |
 |---|---|
-| `M:PositionBuffFrames` | [L27](../../Minimap/FluxBuffDebuffFrames.lua#L27) |
-| `M:RefreshBlizzardAuraFrames` | [L51](../../Minimap/FluxBuffDebuffFrames.lua#L51) |
-| `M:TryInstallBlizzardAuraSqueezeHooks` | [L63](../../Minimap/FluxBuffDebuffFrames.lua#L63) |
-| `M:RefreshBlizzardBuffDebuffSqueeze` | [L66](../../Minimap/FluxBuffDebuffFrames.lua#L66) |
-| `M:HookConsolidatedBuffs` | [L69](../../Minimap/FluxBuffDebuffFrames.lua#L69) |
-| `M:InstallOnMinimap` | [L72](../../Minimap/FluxBuffDebuffFrames.lua#L72) |
-| `ifnotminimapthenreturnendminimap.RefreshBlizzardAuraFrames` | [L76](../../Minimap/FluxBuffDebuffFrames.lua#L76) |
-| `endminimap.TryInstallBlizzardAuraSqueezeHooks` | [L79](../../Minimap/FluxBuffDebuffFrames.lua#L79) |
-| `endminimap.RefreshBlizzardBuffDebuffSqueeze` | [L82](../../Minimap/FluxBuffDebuffFrames.lua#L82) |
-| `endminimap.PositionBuffFrames` | [L85](../../Minimap/FluxBuffDebuffFrames.lua#L85) |
+| `M:PositionBuffFrames` | [L42](../../Minimap/FluxBuffDebuffFrames.lua#L42) |
+| `M:RefreshBlizzardAuraFrames` | [L66](../../Minimap/FluxBuffDebuffFrames.lua#L66) |
+| `M:TryInstallBlizzardAuraSqueezeHooks` | [L78](../../Minimap/FluxBuffDebuffFrames.lua#L78) |
+| `M:RefreshBlizzardBuffDebuffSqueeze` | [L81](../../Minimap/FluxBuffDebuffFrames.lua#L81) |
+| `M:HookConsolidatedBuffs` | [L84](../../Minimap/FluxBuffDebuffFrames.lua#L84) |
+| `M:InstallOnMinimap` | [L87](../../Minimap/FluxBuffDebuffFrames.lua#L87) |
+| `ifnotminimapthenreturnendminimap.RefreshBlizzardAuraFrames` | [L91](../../Minimap/FluxBuffDebuffFrames.lua#L91) |
+| `endminimap.TryInstallBlizzardAuraSqueezeHooks` | [L94](../../Minimap/FluxBuffDebuffFrames.lua#L94) |
+| `endminimap.RefreshBlizzardBuffDebuffSqueeze` | [L97](../../Minimap/FluxBuffDebuffFrames.lua#L97) |
+| `endminimap.PositionBuffFrames` | [L100](../../Minimap/FluxBuffDebuffFrames.lua#L100) |
 
 ### Minimap/FluxMinimap.lua
 
@@ -8889,26 +8945,26 @@ Owner: [18-minimap-and-trackers.md](../18-minimap-and-trackers.md).
 | `FluxMinimap:UpdateQuestTrackerPosition` | [L1366](../../Minimap/FluxMinimap.lua#L1366) |
 | `FluxMinimap:HandleEditMode` | [L1723](../../Minimap/FluxMinimap.lua#L1723) |
 | `FluxMinimap:CreateInfoBar` | [L1867](../../Minimap/FluxMinimap.lua#L1867) |
-| `FluxMinimap:ApplyInfoBarZoneTextFit` | [L2058](../../Minimap/FluxMinimap.lua#L2058) |
-| `FluxMinimap:OnInfoBarZoneHitEnter` | [L2097](../../Minimap/FluxMinimap.lua#L2097) |
-| `FluxMinimap:OnInfoBarZoneHitLeave` | [L2132](../../Minimap/FluxMinimap.lua#L2132) |
-| `FluxMinimap:UpdateInfoBarZoneScroll` | [L2149](../../Minimap/FluxMinimap.lua#L2149) |
-| `FluxMinimap:RefreshInfoBarZoneFit` | [L2199](../../Minimap/FluxMinimap.lua#L2199) |
-| `FluxMinimap:UpdateInfoBarZone` | [L2203](../../Minimap/FluxMinimap.lua#L2203) |
-| `FluxMinimap:UpdateInfoBarTime` | [L2240](../../Minimap/FluxMinimap.lua#L2240) |
-| `FluxMinimap:RestoreNormalAnchors` | [L2279](../../Minimap/FluxMinimap.lua#L2279) |
-| `FluxMinimap:EmbedInFrame` | [L2310](../../Minimap/FluxMinimap.lua#L2310) |
-| `FluxMinimap:RefreshEmbeddedLayout` | [L2564](../../Minimap/FluxMinimap.lua#L2564) |
-| `FluxMinimap:CalculateEmbeddedMapSize` | [L2598](../../Minimap/FluxMinimap.lua#L2598) |
-| `FluxMinimap:RestoreToNormal` | [L2605](../../Minimap/FluxMinimap.lua#L2605) |
-| `FluxMinimap:IsEmbedded` | [L2725](../../Minimap/FluxMinimap.lua#L2725) |
-| `FluxMinimap:GetNormalWidth` | [L2730](../../Minimap/FluxMinimap.lua#L2730) |
-| `FluxMinimap:HideEmbedded` | [L2742](../../Minimap/FluxMinimap.lua#L2742) |
-| `FluxMinimap:ShowEmbedded` | [L2767](../../Minimap/FluxMinimap.lua#L2767) |
-| `FluxMinimap.NotifyInfoFrameLayoutChanged` | [L2789](../../Minimap/FluxMinimap.lua#L2789) |
-| `FluxMinimap:Refresh` | [L2802](../../Minimap/FluxMinimap.lua#L2802) |
-| `Tracking.IsActive` | [L2904](../../Minimap/FluxMinimap.lua#L2904) |
-| `Tracking.SetActive` | [L2910](../../Minimap/FluxMinimap.lua#L2910) |
+| `FluxMinimap:ApplyInfoBarZoneTextFit` | [L2055](../../Minimap/FluxMinimap.lua#L2055) |
+| `FluxMinimap:OnInfoBarZoneHitEnter` | [L2094](../../Minimap/FluxMinimap.lua#L2094) |
+| `FluxMinimap:OnInfoBarZoneHitLeave` | [L2129](../../Minimap/FluxMinimap.lua#L2129) |
+| `FluxMinimap:UpdateInfoBarZoneScroll` | [L2146](../../Minimap/FluxMinimap.lua#L2146) |
+| `FluxMinimap:RefreshInfoBarZoneFit` | [L2196](../../Minimap/FluxMinimap.lua#L2196) |
+| `FluxMinimap:UpdateInfoBarZone` | [L2200](../../Minimap/FluxMinimap.lua#L2200) |
+| `FluxMinimap:UpdateInfoBarTime` | [L2237](../../Minimap/FluxMinimap.lua#L2237) |
+| `FluxMinimap:RestoreNormalAnchors` | [L2276](../../Minimap/FluxMinimap.lua#L2276) |
+| `FluxMinimap:EmbedInFrame` | [L2307](../../Minimap/FluxMinimap.lua#L2307) |
+| `FluxMinimap:RefreshEmbeddedLayout` | [L2561](../../Minimap/FluxMinimap.lua#L2561) |
+| `FluxMinimap:CalculateEmbeddedMapSize` | [L2595](../../Minimap/FluxMinimap.lua#L2595) |
+| `FluxMinimap:RestoreToNormal` | [L2602](../../Minimap/FluxMinimap.lua#L2602) |
+| `FluxMinimap:IsEmbedded` | [L2722](../../Minimap/FluxMinimap.lua#L2722) |
+| `FluxMinimap:GetNormalWidth` | [L2727](../../Minimap/FluxMinimap.lua#L2727) |
+| `FluxMinimap:HideEmbedded` | [L2739](../../Minimap/FluxMinimap.lua#L2739) |
+| `FluxMinimap:ShowEmbedded` | [L2764](../../Minimap/FluxMinimap.lua#L2764) |
+| `FluxMinimap.NotifyInfoFrameLayoutChanged` | [L2786](../../Minimap/FluxMinimap.lua#L2786) |
+| `FluxMinimap:Refresh` | [L2799](../../Minimap/FluxMinimap.lua#L2799) |
+| `Tracking.IsActive` | [L2901](../../Minimap/FluxMinimap.lua#L2901) |
+| `Tracking.SetActive` | [L2907](../../Minimap/FluxMinimap.lua#L2907) |
 
 ### Minimap/FluxMinimapButtons.lua
 
@@ -8934,14 +8990,14 @@ Owner: [18-minimap-and-trackers.md](../18-minimap-and-trackers.md).
 | `M:LayoutSlots` | [L535](../../Minimap/FluxMinimapButtons.lua#L535) |
 | `M:UpdateSideBorder` | [L611](../../Minimap/FluxMinimapButtons.lua#L611) |
 | `M:RefreshAppearanceAccent` | [L644](../../Minimap/FluxMinimapButtons.lua#L644) |
-| `M:Show` | [L727](../../Minimap/FluxMinimapButtons.lua#L727) |
-| `M:Hide` | [L734](../../Minimap/FluxMinimapButtons.lua#L734) |
-| `M:IsShown` | [L747](../../Minimap/FluxMinimapButtons.lua#L747) |
-| `M:PositionInWindow` | [L751](../../Minimap/FluxMinimapButtons.lua#L751) |
-| `M:OnEmbedStateChanged` | [L758](../../Minimap/FluxMinimapButtons.lua#L758) |
-| `M:RefreshLayout` | [L763](../../Minimap/FluxMinimapButtons.lua#L763) |
-| `M:RequestRefresh` | [L789](../../Minimap/FluxMinimapButtons.lua#L789) |
-| `M:Initialize` | [L812](../../Minimap/FluxMinimapButtons.lua#L812) |
+| `M:Show` | [L733](../../Minimap/FluxMinimapButtons.lua#L733) |
+| `M:Hide` | [L740](../../Minimap/FluxMinimapButtons.lua#L740) |
+| `M:IsShown` | [L753](../../Minimap/FluxMinimapButtons.lua#L753) |
+| `M:PositionInWindow` | [L757](../../Minimap/FluxMinimapButtons.lua#L757) |
+| `M:OnEmbedStateChanged` | [L764](../../Minimap/FluxMinimapButtons.lua#L764) |
+| `M:RefreshLayout` | [L769](../../Minimap/FluxMinimapButtons.lua#L769) |
+| `M:RequestRefresh` | [L795](../../Minimap/FluxMinimapButtons.lua#L795) |
+| `M:Initialize` | [L818](../../Minimap/FluxMinimapButtons.lua#L818) |
 
 ### Minimap/FluxObjectiveTrackerScroll.lua
 
@@ -8975,14 +9031,14 @@ Owner: [18-minimap-and-trackers.md](../18-minimap-and-trackers.md).
 | `FluxObjectiveTrackerScroll:SyncAfterUpdate` | [L1001](../../Minimap/FluxObjectiveTrackerScroll.lua#L1001) |
 | `ObjectiveTrackerContainerMixin.UpdateObjectiveTrackerContainerMixin.Update` | [L1161](../../Minimap/FluxObjectiveTrackerScroll.lua#L1161) |
 | `self._fluxSecureDirtyCbthencallback` | [L1165](../../Minimap/FluxObjectiveTrackerScroll.lua#L1165) |
-| `FluxObjectiveTrackerScroll:StartForeverLoginPulse` | [L1295](../../Minimap/FluxObjectiveTrackerScroll.lua#L1295) |
-| `FluxObjectiveTrackerScroll:InstallForeverCompat` | [L1330](../../Minimap/FluxObjectiveTrackerScroll.lua#L1330) |
-| `FluxObjectiveTrackerScroll:ReadyForScrollDock` | [L1346](../../Minimap/FluxObjectiveTrackerScroll.lua#L1346) |
-| `FluxObjectiveTrackerScroll:KickScrollLayoutOnce` | [L1362](../../Minimap/FluxObjectiveTrackerScroll.lua#L1362) |
-| `FluxObjectiveTrackerScroll:EnsureViewport` | [L1382](../../Minimap/FluxObjectiveTrackerScroll.lua#L1382) |
-| `outerViewport:ToggleCollapsed` | [L1427](../../Minimap/FluxObjectiveTrackerScroll.lua#L1427) |
-| `FluxObjectiveTrackerScroll:ApplyViewportSize` | [L1498](../../Minimap/FluxObjectiveTrackerScroll.lua#L1498) |
-| `FluxObjectiveTrackerScroll:RefreshLayout` | [L1519](../../Minimap/FluxObjectiveTrackerScroll.lua#L1519) |
+| `FluxObjectiveTrackerScroll:StartForeverLoginPulse` | [L1287](../../Minimap/FluxObjectiveTrackerScroll.lua#L1287) |
+| `FluxObjectiveTrackerScroll:InstallForeverCompat` | [L1322](../../Minimap/FluxObjectiveTrackerScroll.lua#L1322) |
+| `FluxObjectiveTrackerScroll:ReadyForScrollDock` | [L1338](../../Minimap/FluxObjectiveTrackerScroll.lua#L1338) |
+| `FluxObjectiveTrackerScroll:KickScrollLayoutOnce` | [L1354](../../Minimap/FluxObjectiveTrackerScroll.lua#L1354) |
+| `FluxObjectiveTrackerScroll:EnsureViewport` | [L1374](../../Minimap/FluxObjectiveTrackerScroll.lua#L1374) |
+| `outerViewport:ToggleCollapsed` | [L1419](../../Minimap/FluxObjectiveTrackerScroll.lua#L1419) |
+| `FluxObjectiveTrackerScroll:ApplyViewportSize` | [L1490](../../Minimap/FluxObjectiveTrackerScroll.lua#L1490) |
+| `FluxObjectiveTrackerScroll:RefreshLayout` | [L1511](../../Minimap/FluxObjectiveTrackerScroll.lua#L1511) |
 
 ### Minimap/FluxQuestie.lua
 
@@ -9061,7 +9117,7 @@ Owner: [19-nameplates.md](../19-nameplates.md).
 | `Quest.Removed` | [L985](../../NamePlates/Core.lua#L985) |
 | `Quest.Refresh` | [L989](../../NamePlates/Core.lua#L989) |
 | `Quest.RefreshAll` | [L990](../../NamePlates/Core.lua#L990) |
-| `Quest.Poll` | [L999](../../NamePlates/Core.lua#L999) |
+| `Quest.Poll` | [L1002](../../NamePlates/Core.lua#L1002) |
 
 ### NamePlates/Countdown.lua
 
@@ -9113,9 +9169,9 @@ Owner: [25-other-qol.md](../25-other-qol.md).
 
 | Declaration | Source |
 |---|---|
-| `true_G.CharacterFrame_OnShow` | [L594](../../Other/FluxChatColumnMicros.lua#L594) |
-| `true_G.CharacterFrame_OnHide` | [L601](../../Other/FluxChatColumnMicros.lua#L601) |
-| `FluxChatColumnMicros.Create` | [L1310](../../Other/FluxChatColumnMicros.lua#L1310) |
+| `true_G.CharacterFrame_OnShow` | [L595](../../Other/FluxChatColumnMicros.lua#L595) |
+| `true_G.CharacterFrame_OnHide` | [L602](../../Other/FluxChatColumnMicros.lua#L602) |
+| `FluxChatColumnMicros.Create` | [L1384](../../Other/FluxChatColumnMicros.lua#L1384) |
 
 ### Other/FluxChatCopyPaste.lua
 
@@ -9131,14 +9187,14 @@ Owner: [25-other-qol.md](../25-other-qol.md).
 | `FluxCCP.AttachColumnToDock` | [L556](../../Other/FluxChatCopyPaste.lua#L556) |
 | `FluxCCP.PinClassicButtonFrame` | [L671](../../Other/FluxChatCopyPaste.lua#L671) |
 | `FluxCCP.PlaceColumnButtons` | [L721](../../Other/FluxChatCopyPaste.lua#L721) |
-| `FluxCCP:UpdateColumnButtons` | [L867](../../Other/FluxChatCopyPaste.lua#L867) |
-| `FluxCCP:InstallColumnButtons` | [L897](../../Other/FluxChatCopyPaste.lua#L897) |
-| `FluxCCP:loadUrlColor` | [L1144](../../Other/FluxChatCopyPaste.lua#L1144) |
-| `FluxCCP.fluxccpChatWebLinks` | [L1166](../../Other/FluxChatCopyPaste.lua#L1166) |
-| `ItemRefTooltip:SetHyperlink` | [L1238](../../Other/FluxChatCopyPaste.lua#L1238) |
-| `FluxCCP.createUrlLinkFrame` | [L1245](../../Other/FluxChatCopyPaste.lua#L1245) |
-| `FluxCCP:updateChatOptions` | [L1249](../../Other/FluxChatCopyPaste.lua#L1249) |
-| `FluxCCP:RGBToHex` | [L1272](../../Other/FluxChatCopyPaste.lua#L1272) |
+| `FluxCCP:UpdateColumnButtons` | [L885](../../Other/FluxChatCopyPaste.lua#L885) |
+| `FluxCCP:InstallColumnButtons` | [L915](../../Other/FluxChatCopyPaste.lua#L915) |
+| `FluxCCP:loadUrlColor` | [L1162](../../Other/FluxChatCopyPaste.lua#L1162) |
+| `FluxCCP.fluxccpChatWebLinks` | [L1184](../../Other/FluxChatCopyPaste.lua#L1184) |
+| `ItemRefTooltip:SetHyperlink` | [L1256](../../Other/FluxChatCopyPaste.lua#L1256) |
+| `FluxCCP.createUrlLinkFrame` | [L1263](../../Other/FluxChatCopyPaste.lua#L1263) |
+| `FluxCCP:updateChatOptions` | [L1267](../../Other/FluxChatCopyPaste.lua#L1267) |
+| `FluxCCP:RGBToHex` | [L1290](../../Other/FluxChatCopyPaste.lua#L1290) |
 
 ### Other/FluxChatFrame.lua
 
@@ -9207,12 +9263,12 @@ Owner: [25-other-qol.md](../25-other-qol.md).
 
 | Declaration | Source |
 |---|---|
-| `Debug.Capture` | [L100](../../Other/FluxInputDebug.lua#L100) |
-| `Debug.CaptureEditMode` | [L175](../../Other/FluxInputDebug.lua#L175) |
-| `Debug.CaptureBags` | [L219](../../Other/FluxInputDebug.lua#L219) |
-| `Debug.CaptureTooltip` | [L310](../../Other/FluxInputDebug.lua#L310) |
-| `Debug.CaptureCooldown` | [L372](../../Other/FluxInputDebug.lua#L372) |
-| `SlashCmdList.FLUXINPUT` | [L429](../../Other/FluxInputDebug.lua#L429) |
+| `Debug.Capture` | [L107](../../Other/FluxInputDebug.lua#L107) |
+| `Debug.CaptureEditMode` | [L178](../../Other/FluxInputDebug.lua#L178) |
+| `Debug.CaptureBags` | [L222](../../Other/FluxInputDebug.lua#L222) |
+| `Debug.CaptureTooltip` | [L309](../../Other/FluxInputDebug.lua#L309) |
+| `Debug.CaptureCooldown` | [L370](../../Other/FluxInputDebug.lua#L370) |
+| `SlashCmdList.FLUXINPUT` | [L437](../../Other/FluxInputDebug.lua#L437) |
 
 ### Other/FluxLoot.lua
 
@@ -9286,13 +9342,13 @@ Owner: [15-raid-frames.md](../15-raid-frames.md).
 | Declaration | Source |
 |---|---|
 | `A.OnHiddenGroupBuffsChanged` | [L101](../../RaidFrame/FluxRaidAuras.lua#L101) |
-| `A.Setup` | [L537](../../RaidFrame/FluxRaidAuras.lua#L537) |
-| `A.Update` | [L790](../../RaidFrame/FluxRaidAuras.lua#L790) |
-| `A.UpdateDispel` | [L862](../../RaidFrame/FluxRaidAuras.lua#L862) |
-| `A.Refresh` | [L890](../../RaidFrame/FluxRaidAuras.lua#L890) |
-| `A.Clear` | [L900](../../RaidFrame/FluxRaidAuras.lua#L900) |
-| `A.Diagnostics` | [L909](../../RaidFrame/FluxRaidAuras.lua#L909) |
-| `A.DebugDuration` | [L945](../../RaidFrame/FluxRaidAuras.lua#L945) |
+| `A.Setup` | [L538](../../RaidFrame/FluxRaidAuras.lua#L538) |
+| `A.Update` | [L791](../../RaidFrame/FluxRaidAuras.lua#L791) |
+| `A.UpdateDispel` | [L863](../../RaidFrame/FluxRaidAuras.lua#L863) |
+| `A.Refresh` | [L891](../../RaidFrame/FluxRaidAuras.lua#L891) |
+| `A.Clear` | [L901](../../RaidFrame/FluxRaidAuras.lua#L901) |
+| `A.Diagnostics` | [L910](../../RaidFrame/FluxRaidAuras.lua#L910) |
+| `A.DebugDuration` | [L946](../../RaidFrame/FluxRaidAuras.lua#L946) |
 
 ### RaidFrame/FluxRaidCompat.lua
 
@@ -9389,11 +9445,11 @@ Owner: [15-raid-frames.md](../15-raid-frames.md).
 |---|---|
 | `H.IsSupported` | [L48](../../RaidFrame/FluxRaidHoTs.lua#L48) |
 | `H.Learn` | [L81](../../RaidFrame/FluxRaidHoTs.lua#L81) |
-| `H.OnEvent` | [L256](../../RaidFrame/FluxRaidHoTs.lua#L256) |
-| `H.Setup` | [L325](../../RaidFrame/FluxRaidHoTs.lua#L325) |
-| `H.Update` | [L358](../../RaidFrame/FluxRaidHoTs.lua#L358) |
-| `H.Clear` | [L372](../../RaidFrame/FluxRaidHoTs.lua#L372) |
-| `H.GetStatus` | [L382](../../RaidFrame/FluxRaidHoTs.lua#L382) |
+| `H.OnEvent` | [L263](../../RaidFrame/FluxRaidHoTs.lua#L263) |
+| `H.Setup` | [L332](../../RaidFrame/FluxRaidHoTs.lua#L332) |
+| `H.Update` | [L365](../../RaidFrame/FluxRaidHoTs.lua#L365) |
+| `H.Clear` | [L379](../../RaidFrame/FluxRaidHoTs.lua#L379) |
+| `H.GetStatus` | [L389](../../RaidFrame/FluxRaidHoTs.lua#L389) |
 
 ### RaidFrame/FluxRaidLayout.lua
 
@@ -9541,34 +9597,34 @@ Owner: [15-raid-frames.md](../15-raid-frames.md).
 | `FluxRaidVisuals.GetAuraDurationTextScale` | [L352](../../RaidFrame/FluxRaidVisuals.lua#L352) |
 | `FluxRaidVisuals.GetAuraDurationFormatter` | [L409](../../RaidFrame/FluxRaidVisuals.lua#L409) |
 | `FluxRaidVisuals.GetAuraDurationFontObject` | [L429](../../RaidFrame/FluxRaidVisuals.lua#L429) |
-| `FluxRaidVisuals.StyleAuraDuration` | [L444](../../RaidFrame/FluxRaidVisuals.lua#L444) |
-| `FluxRaidVisuals.ApplyRaidFrameTunables` | [L465](../../RaidFrame/FluxRaidVisuals.lua#L465) |
-| `FluxRaidVisuals.ApplyRaidHighlightVertexColors` | [L534](../../RaidFrame/FluxRaidVisuals.lua#L534) |
-| `FluxRaidVisuals.SafeSetUnitFrameSize` | [L550](../../RaidFrame/FluxRaidVisuals.lua#L550) |
-| `FluxRaidVisuals.EnsureFluxOverlays` | [L575](../../RaidFrame/FluxRaidVisuals.lua#L575) |
-| `FluxRaidVisuals.GetAuraFocusMode` | [L660](../../RaidFrame/FluxRaidVisuals.lua#L660) |
-| `FluxRaidVisuals.GetAuraOrganizationType` | [L672](../../RaidFrame/FluxRaidVisuals.lua#L672) |
-| `FluxRaidVisuals.UsesPrivateAuras` | [L703](../../RaidFrame/FluxRaidVisuals.lua#L703) |
-| `FluxRaidVisuals.GetFluxRaidOptionTable` | [L712](../../RaidFrame/FluxRaidVisuals.lua#L712) |
-| `FluxRaidVisuals.ShouldDisplayOnlyDispellableDebuffs` | [L727](../../RaidFrame/FluxRaidVisuals.lua#L727) |
-| `FluxRaidVisuals.UseOwnRaidSettings` | [L740](../../RaidFrame/FluxRaidVisuals.lua#L740) |
-| `FluxRaidVisuals.SyncAuraDisplayOptions` | [L745](../../RaidFrame/FluxRaidVisuals.lua#L745) |
-| `FluxRaidVisuals.EnsureAuraMaxSlots` | [L785](../../RaidFrame/FluxRaidVisuals.lua#L785) |
-| `FluxRaidVisuals.ConfigurePrivateAuras` | [L818](../../RaidFrame/FluxRaidVisuals.lua#L818) |
-| `FluxRaidVisuals.UpdatePrivateAuraUnit` | [L874](../../RaidFrame/FluxRaidVisuals.lua#L874) |
-| `FluxRaidVisuals.SyncPrivateAuraSettings` | [L900](../../RaidFrame/FluxRaidVisuals.lua#L900) |
-| `FluxRaidVisuals.PushAuraDisplayToFrame` | [L928](../../RaidFrame/FluxRaidVisuals.lua#L928) |
-| `FluxRaidVisuals.NeutralizeBlizzardSharedUpdateAllSetup` | [L938](../../RaidFrame/FluxRaidVisuals.lua#L938) |
-| `FluxRaidVisuals.ResealCompactUnitFrameOnUpdate` | [L941](../../RaidFrame/FluxRaidVisuals.lua#L941) |
-| `FluxRaidVisuals.SetUnitName` | [L1192](../../RaidFrame/FluxRaidVisuals.lua#L1192) |
-| `FluxRaidVisuals.SetHealthStatus` | [L1204](../../RaidFrame/FluxRaidVisuals.lua#L1204) |
-| `FluxRaidVisuals.SetUnitStatus` | [L1235](../../RaidFrame/FluxRaidVisuals.lua#L1235) |
-| `FluxRaidVisuals.SetJoinedEdges` | [L1249](../../RaidFrame/FluxRaidVisuals.lua#L1249) |
-| `FluxRaidVisuals.ApplyCellChrome` | [L1312](../../RaidFrame/FluxRaidVisuals.lua#L1312) |
-| `FluxRaidVisuals.ApplyVisuals` | [L1491](../../RaidFrame/FluxRaidVisuals.lua#L1491) |
-| `FluxRaidVisuals.SetupHealAbsorbLayers` | [L1496](../../RaidFrame/FluxRaidVisuals.lua#L1496) |
-| `FluxRaidVisuals.SetupReadyCheckIcon` | [L1499](../../RaidFrame/FluxRaidVisuals.lua#L1499) |
-| `FluxRaidVisuals.RefreshNeutralBarTracks` | [L1502](../../RaidFrame/FluxRaidVisuals.lua#L1502) |
+| `FluxRaidVisuals.StyleAuraDuration` | [L447](../../RaidFrame/FluxRaidVisuals.lua#L447) |
+| `FluxRaidVisuals.ApplyRaidFrameTunables` | [L468](../../RaidFrame/FluxRaidVisuals.lua#L468) |
+| `FluxRaidVisuals.ApplyRaidHighlightVertexColors` | [L537](../../RaidFrame/FluxRaidVisuals.lua#L537) |
+| `FluxRaidVisuals.SafeSetUnitFrameSize` | [L553](../../RaidFrame/FluxRaidVisuals.lua#L553) |
+| `FluxRaidVisuals.EnsureFluxOverlays` | [L578](../../RaidFrame/FluxRaidVisuals.lua#L578) |
+| `FluxRaidVisuals.GetAuraFocusMode` | [L663](../../RaidFrame/FluxRaidVisuals.lua#L663) |
+| `FluxRaidVisuals.GetAuraOrganizationType` | [L675](../../RaidFrame/FluxRaidVisuals.lua#L675) |
+| `FluxRaidVisuals.UsesPrivateAuras` | [L706](../../RaidFrame/FluxRaidVisuals.lua#L706) |
+| `FluxRaidVisuals.GetFluxRaidOptionTable` | [L715](../../RaidFrame/FluxRaidVisuals.lua#L715) |
+| `FluxRaidVisuals.ShouldDisplayOnlyDispellableDebuffs` | [L730](../../RaidFrame/FluxRaidVisuals.lua#L730) |
+| `FluxRaidVisuals.UseOwnRaidSettings` | [L743](../../RaidFrame/FluxRaidVisuals.lua#L743) |
+| `FluxRaidVisuals.SyncAuraDisplayOptions` | [L748](../../RaidFrame/FluxRaidVisuals.lua#L748) |
+| `FluxRaidVisuals.EnsureAuraMaxSlots` | [L788](../../RaidFrame/FluxRaidVisuals.lua#L788) |
+| `FluxRaidVisuals.ConfigurePrivateAuras` | [L821](../../RaidFrame/FluxRaidVisuals.lua#L821) |
+| `FluxRaidVisuals.UpdatePrivateAuraUnit` | [L877](../../RaidFrame/FluxRaidVisuals.lua#L877) |
+| `FluxRaidVisuals.SyncPrivateAuraSettings` | [L903](../../RaidFrame/FluxRaidVisuals.lua#L903) |
+| `FluxRaidVisuals.PushAuraDisplayToFrame` | [L931](../../RaidFrame/FluxRaidVisuals.lua#L931) |
+| `FluxRaidVisuals.NeutralizeBlizzardSharedUpdateAllSetup` | [L941](../../RaidFrame/FluxRaidVisuals.lua#L941) |
+| `FluxRaidVisuals.ResealCompactUnitFrameOnUpdate` | [L944](../../RaidFrame/FluxRaidVisuals.lua#L944) |
+| `FluxRaidVisuals.SetUnitName` | [L1195](../../RaidFrame/FluxRaidVisuals.lua#L1195) |
+| `FluxRaidVisuals.SetHealthStatus` | [L1207](../../RaidFrame/FluxRaidVisuals.lua#L1207) |
+| `FluxRaidVisuals.SetUnitStatus` | [L1238](../../RaidFrame/FluxRaidVisuals.lua#L1238) |
+| `FluxRaidVisuals.SetJoinedEdges` | [L1252](../../RaidFrame/FluxRaidVisuals.lua#L1252) |
+| `FluxRaidVisuals.ApplyCellChrome` | [L1315](../../RaidFrame/FluxRaidVisuals.lua#L1315) |
+| `FluxRaidVisuals.ApplyVisuals` | [L1498](../../RaidFrame/FluxRaidVisuals.lua#L1498) |
+| `FluxRaidVisuals.SetupHealAbsorbLayers` | [L1503](../../RaidFrame/FluxRaidVisuals.lua#L1503) |
+| `FluxRaidVisuals.SetupReadyCheckIcon` | [L1506](../../RaidFrame/FluxRaidVisuals.lua#L1506) |
+| `FluxRaidVisuals.RefreshNeutralBarTracks` | [L1509](../../RaidFrame/FluxRaidVisuals.lua#L1509) |
 
 ### Respec/FluxRespec_ActionBars.lua
 
@@ -10301,77 +10357,78 @@ Owner: [16-status-bars.md](../16-status-bars.md).
 | `InfoFrame._CamelotLiveCombatText` | [L359](../../StatusBars/FluxInfoFrame.lua#L359) |
 | `InfoFrame._RetailLiveCombatText` | [L437](../../StatusBars/FluxInfoFrame.lua#L437) |
 | `InfoFrame._RenderCamelotLiveText` | [L453](../../StatusBars/FluxInfoFrame.lua#L453) |
-| `InfoFrame._ClassicSpellPinKey` | [L660](../../StatusBars/FluxInfoFrame.lua#L660) |
-| `InfoFrame._UseClassicSpellPowerLine` | [L683](../../StatusBars/FluxInfoFrame.lua#L683) |
-| `InfoFrame._FoldClassicSpellPins` | [L690](../../StatusBars/FluxInfoFrame.lua#L690) |
-| `InfoFrame._PlainStatNumber` | [L732](../../StatusBars/FluxInfoFrame.lua#L732) |
-| `InfoFrame._EnsureCamelotSpellSnapshotHooks` | [L758](../../StatusBars/FluxInfoFrame.lua#L758) |
-| `InfoFrame._CamelotSpellBonus` | [L765](../../StatusBars/FluxInfoFrame.lua#L765) |
-| `InfoFrame._ClassicSpellDamageColorHex` | [L833](../../StatusBars/FluxInfoFrame.lua#L833) |
-| `.get` | [L1297](../../StatusBars/FluxInfoFrame.lua#L1297) |
-| `.get` | [L1306](../../StatusBars/FluxInfoFrame.lua#L1306) |
-| `InfoFrame.GetStatRegistry` | [L1632](../../StatusBars/FluxInfoFrame.lua#L1632) |
-| `InfoFrame._RefreshCamelotLiveText` | [L1641](../../StatusBars/FluxInfoFrame.lua#L1641) |
-| `InfoFrame.RefreshIntegratedStripBackdrop` | [L1706](../../StatusBars/FluxInfoFrame.lua#L1706) |
-| `InfoFrame.IsDockedToActionStrip` | [L1725](../../StatusBars/FluxInfoFrame.lua#L1725) |
-| `InfoFrame.GetEffectivePlacement` | [L1729](../../StatusBars/FluxInfoFrame.lua#L1729) |
-| `InfoFrame.SetAnchoredByStatusBarColumn` | [L1734](../../StatusBars/FluxInfoFrame.lua#L1734) |
-| `_GetTooltipMeasureFS` | [L3009](../../StatusBars/FluxInfoFrame.lua#L3009) |
-| `_MeasureTooltipTextWidth` | [L3021](../../StatusBars/FluxInfoFrame.lua#L3021) |
-| `_SplitMergedSegments` | [L3032](../../StatusBars/FluxInfoFrame.lua#L3032) |
-| `_BuildTooltipLabelKeyMap` | [L3052](../../StatusBars/FluxInfoFrame.lua#L3052) |
-| `_StripTooltipCodes` | [L3080](../../StatusBars/FluxInfoFrame.lua#L3080) |
-| `_InferKeyFromSegmentText` | [L3085](../../StatusBars/FluxInfoFrame.lua#L3085) |
-| `_ResolveTooltipKeysForEntry` | [L3098](../../StatusBars/FluxInfoFrame.lua#L3098) |
-| `_BuildSegmentSpansForEntry` | [L3124](../../StatusBars/FluxInfoFrame.lua#L3124) |
-| `_GetHoveredKeyFromEntryFS` | [L3238](../../StatusBars/FluxInfoFrame.lua#L3238) |
-| `_PositionFluxInfoTooltipAnchor` | [L3360](../../StatusBars/FluxInfoFrame.lua#L3360) |
-| `gt.SetOwnergt.SetOwner` | [L3412](../../StatusBars/FluxInfoFrame.lua#L3412) |
-| `_InvalidateTooltipStatFrameCache` | [L3456](../../StatusBars/FluxInfoFrame.lua#L3456) |
-| `_G.FluxAutoRepairEnabled` | [L3460](../../StatusBars/FluxInfoFrame.lua#L3460) |
-| `_G.FluxToggleAutoRepair` | [L3469](../../StatusBars/FluxInfoFrame.lua#L3469) |
-| `_SetDurabilityRepairTooltip` | [L3485](../../StatusBars/FluxInfoFrame.lua#L3485) |
-| `_SetCompactPairTooltip` | [L3553](../../StatusBars/FluxInfoFrame.lua#L3553) |
-| `_SetEquipmentRatingTooltip` | [L3563](../../StatusBars/FluxInfoFrame.lua#L3563) |
-| `_GetCompactInfoPairValues` | [L3581](../../StatusBars/FluxInfoFrame.lua#L3581) |
-| `_GetTooltipSourceStatFrames` | [L3602](../../StatusBars/FluxInfoFrame.lua#L3602) |
-| `_GetTooltipSourceStatFrame` | [L3630](../../StatusBars/FluxInfoFrame.lua#L3630) |
-| `InfoFrame._CharacterPanelStatNumber` | [L3636](../../StatusBars/FluxInfoFrame.lua#L3636) |
-| `InfoFrame._ShowCamelotSpellPinTooltip` | [L3657](../../StatusBars/FluxInfoFrame.lua#L3657) |
-| `_ShowInfoTooltipForKey` | [L3747](../../StatusBars/FluxInfoFrame.lua#L3747) |
-| `InfoFrame.StatLabel` | [L3967](../../StatusBars/FluxInfoFrame.lua#L3967) |
-| `InfoFrame._CollectVisibleStatKeys` | [L3999](../../StatusBars/FluxInfoFrame.lua#L3999) |
-| `InfoFrame._NormalizeStatOrder` | [L4054](../../StatusBars/FluxInfoFrame.lua#L4054) |
-| `InfoFrame.HasVisibleLines` | [L4090](../../StatusBars/FluxInfoFrame.lua#L4090) |
-| `InfoFrame.GetOrderedVisibleStats` | [L4106](../../StatusBars/FluxInfoFrame.lua#L4106) |
-| `InfoFrame.SetStatOrder` | [L4131](../../StatusBars/FluxInfoFrame.lua#L4131) |
-| `InfoFrame._FlushPlayerStatRefresh` | [L4374](../../StatusBars/FluxInfoFrame.lua#L4374) |
-| `InfoFrame.RequestStatRefresh` | [L4381](../../StatusBars/FluxInfoFrame.lua#L4381) |
-| `InfoFrame.PrepareIntegratedStripLayout` | [L4437](../../StatusBars/FluxInfoFrame.lua#L4437) |
-| `InfoFrame._AnchorActionStripSlot` | [L4464](../../StatusBars/FluxInfoFrame.lua#L4464) |
-| `InfoFrame.PositionActionStripSlotFrame` | [L4590](../../StatusBars/FluxInfoFrame.lua#L4590) |
-| `InfoFrame._LayoutScreenTopLeft` | [L4659](../../StatusBars/FluxInfoFrame.lua#L4659) |
-| `InfoFrame.GetFrame` | [L5246](../../StatusBars/FluxInfoFrame.lua#L5246) |
-| `InfoFrame.GetStableIntegratedColumnWidth` | [L5251](../../StatusBars/FluxInfoFrame.lua#L5251) |
-| `InfoFrame.UpdateAfterStripLayout` | [L5262](../../StatusBars/FluxInfoFrame.lua#L5262) |
-| `InfoFrame.ForceUpdatePosition` | [L5276](../../StatusBars/FluxInfoFrame.lua#L5276) |
-| `InfoFrame.ForceRebuild` | [L5297](../../StatusBars/FluxInfoFrame.lua#L5297) |
-| `InfoFrame.TogglePinnedStat` | [L5320](../../StatusBars/FluxInfoFrame.lua#L5320) |
-| `InfoFrame.IsStatPinned` | [L5396](../../StatusBars/FluxInfoFrame.lua#L5396) |
-| `_RebuildTooltipStatFrameCache` | [L6075](../../StatusBars/FluxInfoFrame.lua#L6075) |
-| `InfoFrame.ResolveStatFramesForTooltip` | [L6143](../../StatusBars/FluxInfoFrame.lua#L6143) |
-| `InfoFrame.RefreshAllPinIndicators` | [L6189](../../StatusBars/FluxInfoFrame.lua#L6189) |
-| `InfoFrame.ApplyRespecProfileSnapshot` | [L6194](../../StatusBars/FluxInfoFrame.lua#L6194) |
-| `InfoFrame.HookClassicCSCStatFrame` | [L6238](../../StatusBars/FluxInfoFrame.lua#L6238) |
-| `InfoFrame.HookRetailPaperDollStatFrame` | [L6247](../../StatusBars/FluxInfoFrame.lua#L6247) |
-| `InfoFrame.HookRetailPaperDollPoolStatFrame` | [L6258](../../StatusBars/FluxInfoFrame.lua#L6258) |
-| `InfoFrame.ReadForeverDisplayText` | [L6271](../../StatusBars/FluxInfoFrame.lua#L6271) |
-| `InfoFrame.RememberPinnedStatValue` | [L6322](../../StatusBars/FluxInfoFrame.lua#L6322) |
-| `InfoFrame.HookForeverScrollBoxStatFrame` | [L6366](../../StatusBars/FluxInfoFrame.lua#L6366) |
-| `InfoFrame.InstallRetailPaperDollHooks` | [L6394](../../StatusBars/FluxInfoFrame.lua#L6394) |
-| `InfoFrame.AfterCharacterShown` | [L6400](../../StatusBars/FluxInfoFrame.lua#L6400) |
-| `InfoFrame._StartCamelotCharacterWatch` | [L6408](../../StatusBars/FluxInfoFrame.lua#L6408) |
-| `InfoFrame.InstallCharacterInfoPinHooks` | [L6440](../../StatusBars/FluxInfoFrame.lua#L6440) |
+| `InfoFrame._ClassicSpellPinKey` | [L663](../../StatusBars/FluxInfoFrame.lua#L663) |
+| `InfoFrame._UseClassicSpellPowerLine` | [L686](../../StatusBars/FluxInfoFrame.lua#L686) |
+| `InfoFrame._FoldClassicSpellPins` | [L693](../../StatusBars/FluxInfoFrame.lua#L693) |
+| `InfoFrame._PlainStatNumber` | [L735](../../StatusBars/FluxInfoFrame.lua#L735) |
+| `InfoFrame._EnsureCamelotSpellSnapshotHooks` | [L761](../../StatusBars/FluxInfoFrame.lua#L761) |
+| `InfoFrame._CamelotSpellBonus` | [L768](../../StatusBars/FluxInfoFrame.lua#L768) |
+| `InfoFrame._ClassicSpellDamageColorHex` | [L836](../../StatusBars/FluxInfoFrame.lua#L836) |
+| `.get` | [L1300](../../StatusBars/FluxInfoFrame.lua#L1300) |
+| `.get` | [L1309](../../StatusBars/FluxInfoFrame.lua#L1309) |
+| `InfoFrame.GetStatRegistry` | [L1635](../../StatusBars/FluxInfoFrame.lua#L1635) |
+| `InfoFrame._RefreshCamelotLiveText` | [L1646](../../StatusBars/FluxInfoFrame.lua#L1646) |
+| `InfoFrame.RefreshIntegratedStripBackdrop` | [L1716](../../StatusBars/FluxInfoFrame.lua#L1716) |
+| `InfoFrame.IsDockedToActionStrip` | [L1735](../../StatusBars/FluxInfoFrame.lua#L1735) |
+| `InfoFrame.GetEffectivePlacement` | [L1739](../../StatusBars/FluxInfoFrame.lua#L1739) |
+| `InfoFrame.SetAnchoredByStatusBarColumn` | [L1744](../../StatusBars/FluxInfoFrame.lua#L1744) |
+| `_GetTooltipMeasureFS` | [L2993](../../StatusBars/FluxInfoFrame.lua#L2993) |
+| `_MeasureTooltipTextWidth` | [L3005](../../StatusBars/FluxInfoFrame.lua#L3005) |
+| `_SplitMergedSegments` | [L3016](../../StatusBars/FluxInfoFrame.lua#L3016) |
+| `_BuildTooltipLabelKeyMap` | [L3036](../../StatusBars/FluxInfoFrame.lua#L3036) |
+| `_StripTooltipCodes` | [L3064](../../StatusBars/FluxInfoFrame.lua#L3064) |
+| `_InferKeyFromSegmentText` | [L3069](../../StatusBars/FluxInfoFrame.lua#L3069) |
+| `_ResolveTooltipKeysForEntry` | [L3082](../../StatusBars/FluxInfoFrame.lua#L3082) |
+| `_BuildSegmentSpansForEntry` | [L3111](../../StatusBars/FluxInfoFrame.lua#L3111) |
+| `_GetHoveredKeyFromEntryFS` | [L3230](../../StatusBars/FluxInfoFrame.lua#L3230) |
+| `_PositionFluxInfoTooltipAnchor` | [L3352](../../StatusBars/FluxInfoFrame.lua#L3352) |
+| `gt.SetOwnergt.SetOwner` | [L3404](../../StatusBars/FluxInfoFrame.lua#L3404) |
+| `_InvalidateTooltipStatFrameCache` | [L3448](../../StatusBars/FluxInfoFrame.lua#L3448) |
+| `_G.FluxAutoRepairEnabled` | [L3452](../../StatusBars/FluxInfoFrame.lua#L3452) |
+| `_G.FluxToggleAutoRepair` | [L3461](../../StatusBars/FluxInfoFrame.lua#L3461) |
+| `_SetDurabilityRepairTooltip` | [L3477](../../StatusBars/FluxInfoFrame.lua#L3477) |
+| `_SetCompactPairTooltip` | [L3545](../../StatusBars/FluxInfoFrame.lua#L3545) |
+| `_SetEquipmentRatingTooltip` | [L3555](../../StatusBars/FluxInfoFrame.lua#L3555) |
+| `_GetCompactInfoPairValues` | [L3573](../../StatusBars/FluxInfoFrame.lua#L3573) |
+| `_GetTooltipSourceStatFrames` | [L3594](../../StatusBars/FluxInfoFrame.lua#L3594) |
+| `_GetTooltipSourceStatFrame` | [L3622](../../StatusBars/FluxInfoFrame.lua#L3622) |
+| `InfoFrame._CharacterPanelStatNumber` | [L3628](../../StatusBars/FluxInfoFrame.lua#L3628) |
+| `InfoFrame._ShowCamelotSpellPinTooltip` | [L3649](../../StatusBars/FluxInfoFrame.lua#L3649) |
+| `_ShowInfoTooltipForKey` | [L3739](../../StatusBars/FluxInfoFrame.lua#L3739) |
+| `InfoFrame.StatLabel` | [L3972](../../StatusBars/FluxInfoFrame.lua#L3972) |
+| `InfoFrame._CollectVisibleStatKeys` | [L4004](../../StatusBars/FluxInfoFrame.lua#L4004) |
+| `InfoFrame._NormalizeStatOrder` | [L4059](../../StatusBars/FluxInfoFrame.lua#L4059) |
+| `InfoFrame.HasVisibleLines` | [L4095](../../StatusBars/FluxInfoFrame.lua#L4095) |
+| `InfoFrame.GetOrderedVisibleStats` | [L4111](../../StatusBars/FluxInfoFrame.lua#L4111) |
+| `InfoFrame.SetStatOrder` | [L4136](../../StatusBars/FluxInfoFrame.lua#L4136) |
+| `InfoFrame._FlushPlayerStatRefresh` | [L4379](../../StatusBars/FluxInfoFrame.lua#L4379) |
+| `InfoFrame.RequestStatRefresh` | [L4386](../../StatusBars/FluxInfoFrame.lua#L4386) |
+| `InfoFrame.PrepareIntegratedStripLayout` | [L4442](../../StatusBars/FluxInfoFrame.lua#L4442) |
+| `InfoFrame._SetActionStripDimension` | [L4499](../../StatusBars/FluxInfoFrame.lua#L4499) |
+| `InfoFrame._AnchorActionStripSlot` | [L4508](../../StatusBars/FluxInfoFrame.lua#L4508) |
+| `InfoFrame.PositionActionStripSlotFrame` | [L4647](../../StatusBars/FluxInfoFrame.lua#L4647) |
+| `InfoFrame._LayoutScreenTopLeft` | [L4716](../../StatusBars/FluxInfoFrame.lua#L4716) |
+| `InfoFrame.GetFrame` | [L5305](../../StatusBars/FluxInfoFrame.lua#L5305) |
+| `InfoFrame.GetStableIntegratedColumnWidth` | [L5310](../../StatusBars/FluxInfoFrame.lua#L5310) |
+| `InfoFrame.UpdateAfterStripLayout` | [L5321](../../StatusBars/FluxInfoFrame.lua#L5321) |
+| `InfoFrame.ForceUpdatePosition` | [L5335](../../StatusBars/FluxInfoFrame.lua#L5335) |
+| `InfoFrame.ForceRebuild` | [L5356](../../StatusBars/FluxInfoFrame.lua#L5356) |
+| `InfoFrame.TogglePinnedStat` | [L5379](../../StatusBars/FluxInfoFrame.lua#L5379) |
+| `InfoFrame.IsStatPinned` | [L5455](../../StatusBars/FluxInfoFrame.lua#L5455) |
+| `_RebuildTooltipStatFrameCache` | [L6134](../../StatusBars/FluxInfoFrame.lua#L6134) |
+| `InfoFrame.ResolveStatFramesForTooltip` | [L6202](../../StatusBars/FluxInfoFrame.lua#L6202) |
+| `InfoFrame.RefreshAllPinIndicators` | [L6248](../../StatusBars/FluxInfoFrame.lua#L6248) |
+| `InfoFrame.ApplyRespecProfileSnapshot` | [L6253](../../StatusBars/FluxInfoFrame.lua#L6253) |
+| `InfoFrame.HookClassicCSCStatFrame` | [L6297](../../StatusBars/FluxInfoFrame.lua#L6297) |
+| `InfoFrame.HookRetailPaperDollStatFrame` | [L6306](../../StatusBars/FluxInfoFrame.lua#L6306) |
+| `InfoFrame.HookRetailPaperDollPoolStatFrame` | [L6317](../../StatusBars/FluxInfoFrame.lua#L6317) |
+| `InfoFrame.ReadForeverDisplayText` | [L6330](../../StatusBars/FluxInfoFrame.lua#L6330) |
+| `InfoFrame.RememberPinnedStatValue` | [L6381](../../StatusBars/FluxInfoFrame.lua#L6381) |
+| `InfoFrame.HookForeverScrollBoxStatFrame` | [L6425](../../StatusBars/FluxInfoFrame.lua#L6425) |
+| `InfoFrame.InstallRetailPaperDollHooks` | [L6453](../../StatusBars/FluxInfoFrame.lua#L6453) |
+| `InfoFrame.AfterCharacterShown` | [L6459](../../StatusBars/FluxInfoFrame.lua#L6459) |
+| `InfoFrame._StartCamelotCharacterWatch` | [L6467](../../StatusBars/FluxInfoFrame.lua#L6467) |
+| `InfoFrame.InstallCharacterInfoPinHooks` | [L6544](../../StatusBars/FluxInfoFrame.lua#L6544) |
 
 ### StatusBars/FluxInfoFrameStats.lua
 
@@ -10379,24 +10436,24 @@ Owner: [16-status-bars.md](../16-status-bars.md).
 
 | Declaration | Source |
 |---|---|
-| `providers.spellPower` | [L145](../../StatusBars/FluxInfoFrameStats.lua#L145) |
-| `endproviders.spellPowerOnly` | [L146](../../StatusBars/FluxInfoFrameStats.lua#L146) |
-| `endproviders.healPower` | [L147](../../StatusBars/FluxInfoFrameStats.lua#L147) |
-| `endendproviders.versatility` | [L155](../../StatusBars/FluxInfoFrameStats.lua#L155) |
-| `endproviders.attackPower` | [L184](../../StatusBars/FluxInfoFrameStats.lua#L184) |
-| `endproviders.rangedAttackPower` | [L185](../../StatusBars/FluxInfoFrameStats.lua#L185) |
-| `endproviders.armor` | [L186](../../StatusBars/FluxInfoFrameStats.lua#L186) |
-| `endproviders.health` | [L190](../../StatusBars/FluxInfoFrameStats.lua#L190) |
-| `endproviders.power` | [L191](../../StatusBars/FluxInfoFrameStats.lua#L191) |
-| `endendproviders.weaponDamage` | [L198](../../StatusBars/FluxInfoFrameStats.lua#L198) |
-| `endproviders.rangedWeaponDamage` | [L210](../../StatusBars/FluxInfoFrameStats.lua#L210) |
-| `endproviders.weaponSpeed` | [L217](../../StatusBars/FluxInfoFrameStats.lua#L217) |
-| `endproviders.rangedWeaponSpeed` | [L222](../../StatusBars/FluxInfoFrameStats.lua#L222) |
-| `endproviders.mp5` | [L223](../../StatusBars/FluxInfoFrameStats.lua#L223) |
-| `endproviders.speed` | [L230](../../StatusBars/FluxInfoFrameStats.lua#L230) |
-| `providers.speedproviders.defense` | [L240](../../StatusBars/FluxInfoFrameStats.lua#L240) |
-| `endproviders.resilience` | [L247](../../StatusBars/FluxInfoFrameStats.lua#L247) |
-| `Info.GetLiveStatText` | [L262](../../StatusBars/FluxInfoFrameStats.lua#L262) |
+| `providers.spellPower` | [L156](../../StatusBars/FluxInfoFrameStats.lua#L156) |
+| `endproviders.spellPowerOnly` | [L157](../../StatusBars/FluxInfoFrameStats.lua#L157) |
+| `endproviders.healPower` | [L158](../../StatusBars/FluxInfoFrameStats.lua#L158) |
+| `endendproviders.versatility` | [L166](../../StatusBars/FluxInfoFrameStats.lua#L166) |
+| `endproviders.attackPower` | [L197](../../StatusBars/FluxInfoFrameStats.lua#L197) |
+| `endproviders.rangedAttackPower` | [L198](../../StatusBars/FluxInfoFrameStats.lua#L198) |
+| `endproviders.armor` | [L199](../../StatusBars/FluxInfoFrameStats.lua#L199) |
+| `endproviders.health` | [L203](../../StatusBars/FluxInfoFrameStats.lua#L203) |
+| `endproviders.power` | [L204](../../StatusBars/FluxInfoFrameStats.lua#L204) |
+| `endendproviders.weaponDamage` | [L211](../../StatusBars/FluxInfoFrameStats.lua#L211) |
+| `endproviders.rangedWeaponDamage` | [L223](../../StatusBars/FluxInfoFrameStats.lua#L223) |
+| `endproviders.weaponSpeed` | [L230](../../StatusBars/FluxInfoFrameStats.lua#L230) |
+| `endproviders.rangedWeaponSpeed` | [L235](../../StatusBars/FluxInfoFrameStats.lua#L235) |
+| `endproviders.mp5` | [L236](../../StatusBars/FluxInfoFrameStats.lua#L236) |
+| `endproviders.speed` | [L243](../../StatusBars/FluxInfoFrameStats.lua#L243) |
+| `providers.speedproviders.defense` | [L253](../../StatusBars/FluxInfoFrameStats.lua#L253) |
+| `endproviders.resilience` | [L260](../../StatusBars/FluxInfoFrameStats.lua#L260) |
+| `Info.GetLiveStatText` | [L275](../../StatusBars/FluxInfoFrameStats.lua#L275) |
 
 ### StatusBars/FluxItemCurrencyTracking.lua
 
@@ -10433,13 +10490,13 @@ Owner: [16-status-bars.md](../16-status-bars.md).
 
 | Declaration | Source |
 |---|---|
-| `UpdateExpBar` | [L1766](../../StatusBars/FluxStatusBar.lua#L1766) |
-| `UpdateFluxDurabilityFramePosition` | [L2310](../../StatusBars/FluxStatusBar.lua#L2310) |
-| `_G.FluxStatusBar_GetLocation2MinBottomOffset` | [L2406](../../StatusBars/FluxStatusBar.lua#L2406) |
-| `_G.FluxStatusBar_GetBottomOverlayHeight` | [L2427](../../StatusBars/FluxStatusBar.lua#L2427) |
-| `_G.FluxStatusBar_GetBottomOverlayHeightForAlignedChrome` | [L2446](../../StatusBars/FluxStatusBar.lua#L2446) |
-| `UpdateLayout` | [L2637](../../StatusBars/FluxStatusBar.lua#L2637) |
-| `endend_G.FluxStatusBarUpdateLayout` | [L3098](../../StatusBars/FluxStatusBar.lua#L3098) |
+| `UpdateExpBar` | [L1760](../../StatusBars/FluxStatusBar.lua#L1760) |
+| `UpdateFluxDurabilityFramePosition` | [L2304](../../StatusBars/FluxStatusBar.lua#L2304) |
+| `_G.FluxStatusBar_GetLocation2MinBottomOffset` | [L2400](../../StatusBars/FluxStatusBar.lua#L2400) |
+| `_G.FluxStatusBar_GetBottomOverlayHeight` | [L2421](../../StatusBars/FluxStatusBar.lua#L2421) |
+| `_G.FluxStatusBar_GetBottomOverlayHeightForAlignedChrome` | [L2440](../../StatusBars/FluxStatusBar.lua#L2440) |
+| `UpdateLayout` | [L2631](../../StatusBars/FluxStatusBar.lua#L2631) |
+| `endend_G.FluxStatusBarUpdateLayout` | [L3089](../../StatusBars/FluxStatusBar.lua#L3089) |
 
 ### UnitFrames/FluxCastBar.lua
 
@@ -10585,8 +10642,8 @@ Owner: [14-unit-frames.md](../14-unit-frames.md).
 
 | Declaration | Source |
 |---|---|
-| `MP5.Shutdown` | [L319](../../UnitFrames/FluxMP5Overlay.lua#L319) |
-| `MP5.Initialize` | [L339](../../UnitFrames/FluxMP5Overlay.lua#L339) |
+| `MP5.Shutdown` | [L312](../../UnitFrames/FluxMP5Overlay.lua#L312) |
+| `MP5.Initialize` | [L332](../../UnitFrames/FluxMP5Overlay.lua#L332) |
 
 ### UnitFrames/FluxPortraitCombatFeedback.lua
 
@@ -10610,7 +10667,7 @@ Owner: [14-unit-frames.md](../14-unit-frames.md).
 | `PCO.RefreshPrediction` | [L444](../../UnitFrames/FluxPowerCostOverlay.lua#L444) |
 | `PCO.AfterPowerApplied` | [L805](../../UnitFrames/FluxPowerCostOverlay.lua#L805) |
 | `PCO.DisableForFrame` | [L896](../../UnitFrames/FluxPowerCostOverlay.lua#L896) |
-| `PCO.Initialize` | [L920](../../UnitFrames/FluxPowerCostOverlay.lua#L920) |
+| `PCO.Initialize` | [L935](../../UnitFrames/FluxPowerCostOverlay.lua#L935) |
 
 ### UnitFrames/FluxSwingTimer.lua
 
@@ -10620,12 +10677,12 @@ Owner: [14-unit-frames.md](../14-unit-frames.md).
 |---|---|
 | `ST._ResumeHeaderLayout` | [L159](../../UnitFrames/FluxSwingTimer.lua#L159) |
 | `ST._DeferHeaderLayout` | [L163](../../UnitFrames/FluxSwingTimer.lua#L163) |
-| `ST.HideForCastBarClaim` | [L1305](../../UnitFrames/FluxSwingTimer.lua#L1305) |
-| `ST.OnCastBarSlotReleased` | [L1310](../../UnitFrames/FluxSwingTimer.lua#L1310) |
-| `FluxSwingTimer_IsCleuRegistered` | [L1965](../../UnitFrames/FluxSwingTimer.lua#L1965) |
-| `ST._ResumeHeaderAttach` | [L2547](../../UnitFrames/FluxSwingTimer.lua#L2547) |
-| `ST.AttachToCastBar` | [L2552](../../UnitFrames/FluxSwingTimer.lua#L2552) |
-| `ST.SetPlayerSwingTimerEnabled` | [L2690](../../UnitFrames/FluxSwingTimer.lua#L2690) |
+| `ST.HideForCastBarClaim` | [L1308](../../UnitFrames/FluxSwingTimer.lua#L1308) |
+| `ST.OnCastBarSlotReleased` | [L1313](../../UnitFrames/FluxSwingTimer.lua#L1313) |
+| `FluxSwingTimer_IsCleuRegistered` | [L1972](../../UnitFrames/FluxSwingTimer.lua#L1972) |
+| `ST._ResumeHeaderAttach` | [L2554](../../UnitFrames/FluxSwingTimer.lua#L2554) |
+| `ST.AttachToCastBar` | [L2559](../../UnitFrames/FluxSwingTimer.lua#L2559) |
+| `ST.SetPlayerSwingTimerEnabled` | [L2697](../../UnitFrames/FluxSwingTimer.lua#L2697) |
 
 ### UnitFrames/FluxUnitFrames_Auras.lua
 
@@ -10633,19 +10690,19 @@ Owner: [14-unit-frames.md](../14-unit-frames.md).
 
 | Declaration | Source |
 |---|---|
-| `UF.GetAuraPackingWidth` | [L222](../../UnitFrames/FluxUnitFrames_Auras.lua#L222) |
-| `button.GetFilter` | [L912](../../UnitFrames/FluxUnitFrames_Auras.lua#L912) |
-| `UF.GetAuraContentOffsets` | [L1514](../../UnitFrames/FluxUnitFrames_Auras.lua#L1514) |
-| `UF.UpdateAuraPosition` | [L1652](../../UnitFrames/FluxUnitFrames_Auras.lua#L1652) |
-| `_G.FluxUnitFrames_UpdateFocusAuraLayoutForRaidStack` | [L1696](../../UnitFrames/FluxUnitFrames_Auras.lua#L1696) |
-| `UF.PaintOptionsAuraCountdown` | [L2135](../../UnitFrames/FluxUnitFrames_Auras.lua#L2135) |
-| `UF.PaintIndividualPreviewAuraValues` | [L2156](../../UnitFrames/FluxUnitFrames_Auras.lua#L2156) |
-| `UF.PaintIndividualPreviewAuras` | [L2217](../../UnitFrames/FluxUnitFrames_Auras.lua#L2217) |
-| `UF.ApplyAuraOptionsToFrame` | [L2226](../../UnitFrames/FluxUnitFrames_Auras.lua#L2226) |
-| `UF.EnableAuras` | [L2251](../../UnitFrames/FluxUnitFrames_Auras.lua#L2251) |
-| `UF.DisableAuras` | [L2537](../../UnitFrames/FluxUnitFrames_Auras.lua#L2537) |
-| `UF.UpdateAuras` | [L2542](../../UnitFrames/FluxUnitFrames_Auras.lua#L2542) |
-| `UF.CleanupAuras` | [L2551](../../UnitFrames/FluxUnitFrames_Auras.lua#L2551) |
+| `UF.GetAuraPackingWidth` | [L274](../../UnitFrames/FluxUnitFrames_Auras.lua#L274) |
+| `button.GetFilter` | [L966](../../UnitFrames/FluxUnitFrames_Auras.lua#L966) |
+| `UF.GetAuraContentOffsets` | [L1553](../../UnitFrames/FluxUnitFrames_Auras.lua#L1553) |
+| `UF.UpdateAuraPosition` | [L1691](../../UnitFrames/FluxUnitFrames_Auras.lua#L1691) |
+| `_G.FluxUnitFrames_UpdateFocusAuraLayoutForRaidStack` | [L1735](../../UnitFrames/FluxUnitFrames_Auras.lua#L1735) |
+| `UF.PaintOptionsAuraCountdown` | [L2174](../../UnitFrames/FluxUnitFrames_Auras.lua#L2174) |
+| `UF.PaintIndividualPreviewAuraValues` | [L2195](../../UnitFrames/FluxUnitFrames_Auras.lua#L2195) |
+| `UF.PaintIndividualPreviewAuras` | [L2256](../../UnitFrames/FluxUnitFrames_Auras.lua#L2256) |
+| `UF.ApplyAuraOptionsToFrame` | [L2265](../../UnitFrames/FluxUnitFrames_Auras.lua#L2265) |
+| `UF.EnableAuras` | [L2290](../../UnitFrames/FluxUnitFrames_Auras.lua#L2290) |
+| `UF.DisableAuras` | [L2578](../../UnitFrames/FluxUnitFrames_Auras.lua#L2578) |
+| `UF.UpdateAuras` | [L2583](../../UnitFrames/FluxUnitFrames_Auras.lua#L2583) |
+| `UF.CleanupAuras` | [L2592](../../UnitFrames/FluxUnitFrames_Auras.lua#L2592) |
 
 ### UnitFrames/FluxUnitFrames_AurasEngine.lua
 
@@ -10728,9 +10785,9 @@ Owner: [14-unit-frames.md](../14-unit-frames.md).
 
 | Declaration | Source |
 |---|---|
-| `frame.UpdatePartitionframe.UpdatePartition` | [L107](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L107) |
-| `FluxUnitFrames_ApplyRuntimeFocusTarget` | [L244](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L244) |
-| `FluxUnitFrames_MatchFocusTargetToFocus` | [L327](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L327) |
+| `frame.UpdatePartitionframe.UpdatePartition` | [L114](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L114) |
+| `FluxUnitFrames_ApplyRuntimeFocusTarget` | [L251](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L251) |
+| `FluxUnitFrames_MatchFocusTargetToFocus` | [L334](../../UnitFrames/FluxUnitFrames_FocusTarget.lua#L334) |
 
 ### UnitFrames/FluxUnitFrames_Lifecycle.lua
 
@@ -10934,153 +10991,153 @@ Owner: [14-unit-frames.md](../14-unit-frames.md).
 |---|---|
 | `UF.ConfigureUnitMenu` | [L12](../../UnitFrames/FluxUnitFrames_Shared.lua#L12) |
 | `UF.ConfigureTargetClickVisibility` | [L33](../../UnitFrames/FluxUnitFrames_Shared.lua#L33) |
-| `UF.RegisterUnitFramePoll` | [L168](../../UnitFrames/FluxUnitFrames_Shared.lua#L168) |
-| `UF.UnregisterUnitFramePoll` | [L181](../../UnitFrames/FluxUnitFrames_Shared.lua#L181) |
-| `FluxUI_GetUnitFramePollStats` | [L188](../../UnitFrames/FluxUnitFrames_Shared.lua#L188) |
-| `UF.SyncBigDebuffsFrameLevelForUnitFrame` | [L342](../../UnitFrames/FluxUnitFrames_Shared.lua#L342) |
-| `UF.SetFocusUnitWatch` | [L397](../../UnitFrames/FluxUnitFrames_Shared.lua#L397) |
-| `UF.UnitTokenIsResolved` | [L433](../../UnitFrames/FluxUnitFrames_Shared.lua#L433) |
-| `UF.ShouldShowWatchedUnitFrame` | [L491](../../UnitFrames/FluxUnitFrames_Shared.lua#L491) |
-| `UF.HideEmptyUnitPortrait` | [L633](../../UnitFrames/FluxUnitFrames_Shared.lua#L633) |
-| `UF.SyncTargetPlaceholderVisibility` | [L655](../../UnitFrames/FluxUnitFrames_Shared.lua#L655) |
-| `UF.SyncWatchedUnitFrameVisibility` | [L715](../../UnitFrames/FluxUnitFrames_Shared.lua#L715) |
-| `UF.GetHudBarTexture` | [L901](../../UnitFrames/FluxUnitFrames_Shared.lua#L901) |
-| `UF.UsesHudUnitBars` | [L909](../../UnitFrames/FluxUnitFrames_Shared.lua#L909) |
-| `UF.RecordFrameDimensions` | [L944](../../UnitFrames/FluxUnitFrames_Shared.lua#L944) |
-| `UF.GetFramePublicDimensions` | [L954](../../UnitFrames/FluxUnitFrames_Shared.lua#L954) |
-| `UF.GetFramePublicLevel` | [L964](../../UnitFrames/FluxUnitFrames_Shared.lua#L964) |
-| `UF.SetFramePublicLevel` | [L983](../../UnitFrames/FluxUnitFrames_Shared.lua#L983) |
-| `UF.RecordRelativeFramePublicLevel` | [L998](../../UnitFrames/FluxUnitFrames_Shared.lua#L998) |
-| `UF.SetRelativeFramePublicLevel` | [L1005](../../UnitFrames/FluxUnitFrames_Shared.lua#L1005) |
-| `UF.SyncPublicHealthGeometry` | [L1033](../../UnitFrames/FluxUnitFrames_Shared.lua#L1033) |
-| `UF.GetPowerPredictionColor` | [L1082](../../UnitFrames/FluxUnitFrames_Shared.lua#L1082) |
-| `UF.GetPowerStatusAtlas` | [L1101](../../UnitFrames/FluxUnitFrames_Shared.lua#L1101) |
-| `UF.UpdateResourceSpark` | [L1155](../../UnitFrames/FluxUnitFrames_Shared.lua#L1155) |
-| `pulse:StartAnimIfFull` | [L1373](../../UnitFrames/FluxUnitFrames_Shared.lua#L1373) |
-| `pulse:RemoveAnims` | [L1396](../../UnitFrames/FluxUnitFrames_Shared.lua#L1396) |
-| `UF.SetFullResourcePulseActive` | [L1439](../../UnitFrames/FluxUnitFrames_Shared.lua#L1439) |
-| `UF.UpdateFullResourcePulse` | [L1468](../../UnitFrames/FluxUnitFrames_Shared.lua#L1468) |
-| `UF.PowerValueForDisplay` | [L1497](../../UnitFrames/FluxUnitFrames_Shared.lua#L1497) |
-| `UF.ApplyResourceBarStyle` | [L1533](../../UnitFrames/FluxUnitFrames_Shared.lua#L1533) |
-| `UF.RefreshResourceConnection` | [L1629](../../UnitFrames/FluxUnitFrames_Shared.lua#L1629) |
-| `UF.ApplyStaggerBarStyle` | [L1652](../../UnitFrames/FluxUnitFrames_Shared.lua#L1652) |
-| `UF.LayoutPetHappinessIcon` | [L1734](../../UnitFrames/FluxUnitFrames_Shared.lua#L1734) |
-| `UF.GetNativeUnitClassRGB` | [L2203](../../UnitFrames/FluxUnitFrames_Shared.lua#L2203) |
-| `UF.GetUnitNameRGB` | [L2221](../../UnitFrames/FluxUnitFrames_Shared.lua#L2221) |
-| `UF.PaintUnitNameColor` | [L2238](../../UnitFrames/FluxUnitFrames_Shared.lua#L2238) |
-| `UF.GetUnitNameColorHex` | [L2244](../../UnitFrames/FluxUnitFrames_Shared.lua#L2244) |
-| `UF.PaintRestrictedUnitChrome` | [L2252](../../UnitFrames/FluxUnitFrames_Shared.lua#L2252) |
-| `UF.GetMiniUnitChromeColor` | [L2277](../../UnitFrames/FluxUnitFrames_Shared.lua#L2277) |
-| `UF.PaintMiniUnitChrome` | [L2299](../../UnitFrames/FluxUnitFrames_Shared.lua#L2299) |
-| `UF.ForeverNpcChrome` | [L2311](../../UnitFrames/FluxUnitFrames_Shared.lua#L2311) |
-| `UF.GetForeverNpcChromePalette` | [L2325](../../UnitFrames/FluxUnitFrames_Shared.lua#L2325) |
-| `UF.GetFrameUnitChrome` | [L2359](../../UnitFrames/FluxUnitFrames_Shared.lua#L2359) |
-| `UF.LayerIndividualPreviewBackdrop` | [L2368](../../UnitFrames/FluxUnitFrames_Shared.lua#L2368) |
-| `UF.GetNormalUnitBackdrop` | [L2379](../../UnitFrames/FluxUnitFrames_Shared.lua#L2379) |
-| `UF.GetUnitChromeColors` | [L2388](../../UnitFrames/FluxUnitFrames_Shared.lua#L2388) |
-| `AnimatedHealthLossMixin:OnLoad` | [L2464](../../UnitFrames/FluxUnitFrames_Shared.lua#L2464) |
-| `AnimatedHealthLossMixin:SetDuration` | [L2472](../../UnitFrames/FluxUnitFrames_Shared.lua#L2472) |
-| `AnimatedHealthLossMixin:SetStartDelay` | [L2476](../../UnitFrames/FluxUnitFrames_Shared.lua#L2476) |
-| `AnimatedHealthLossMixin:SetPauseDelay` | [L2480](../../UnitFrames/FluxUnitFrames_Shared.lua#L2480) |
-| `AnimatedHealthLossMixin:SetPostponeDelay` | [L2484](../../UnitFrames/FluxUnitFrames_Shared.lua#L2484) |
-| `AnimatedHealthLossMixin:SetUnitHealthBar` | [L2488](../../UnitFrames/FluxUnitFrames_Shared.lua#L2488) |
-| `AnimatedHealthLossMixin:UpdateHealthMinMax` | [L2498](../../UnitFrames/FluxUnitFrames_Shared.lua#L2498) |
-| `AnimatedHealthLossMixin:GetHealthLossAnimationData` | [L2503](../../UnitFrames/FluxUnitFrames_Shared.lua#L2503) |
-| `AnimatedHealthLossMixin:CancelAnimation` | [L2520](../../UnitFrames/FluxUnitFrames_Shared.lua#L2520) |
-| `AnimatedHealthLossMixin:SetDisplayedLoss` | [L2526](../../UnitFrames/FluxUnitFrames_Shared.lua#L2526) |
-| `AnimatedHealthLossMixin:BeginAnimation` | [L2536](../../UnitFrames/FluxUnitFrames_Shared.lua#L2536) |
-| `AnimatedHealthLossMixin:PostponeStartTime` | [L2545](../../UnitFrames/FluxUnitFrames_Shared.lua#L2545) |
-| `AnimatedHealthLossMixin:UpdateHealth` | [L2549](../../UnitFrames/FluxUnitFrames_Shared.lua#L2549) |
-| `AnimatedHealthLossMixin:ReadableAbsorbBlocks` | [L2567](../../UnitFrames/FluxUnitFrames_Shared.lua#L2567) |
-| `AnimatedHealthLossMixin:UpdateLossAnimation` | [L2575](../../UnitFrames/FluxUnitFrames_Shared.lua#L2575) |
-| `AnimatedHealthLossMixin:ShowPixelDriver` | [L2594](../../UnitFrames/FluxUnitFrames_Shared.lua#L2594) |
-| `AnimatedHealthLossMixin:UpdateFromPixels` | [L2617](../../UnitFrames/FluxUnitFrames_Shared.lua#L2617) |
-| `UF.ApplyHealAbsorbOptionVisibility` | [L2921](../../UnitFrames/FluxUnitFrames_Shared.lua#L2921) |
-| `UF.PaintPreviewDamageAbsorb` | [L2947](../../UnitFrames/FluxUnitFrames_Shared.lua#L2947) |
-| `UF.UpdateHealPrediction` | [L2981](../../UnitFrames/FluxUnitFrames_Shared.lua#L2981) |
-| `UF.UnitIsAFKDisplay` | [L3218](../../UnitFrames/FluxUnitFrames_Shared.lua#L3218) |
-| `UF.ShouldShowAFKHealthOverlay` | [L3228](../../UnitFrames/FluxUnitFrames_Shared.lua#L3228) |
-| `UF.GetHealthDeadGhostStatusText` | [L3235](../../UnitFrames/FluxUnitFrames_Shared.lua#L3235) |
-| `UF.LayoutVerticalTargetHealth` | [L3259](../../UnitFrames/FluxUnitFrames_Shared.lua#L3259) |
-| `UF.CreateVerticalTargetAbsorbs` | [L3288](../../UnitFrames/FluxUnitFrames_Shared.lua#L3288) |
-| `UF.UpdateVerticalTargetAbsorbs` | [L3327](../../UnitFrames/FluxUnitFrames_Shared.lua#L3327) |
-| `UF.UpdateVerticalTargetColor` | [L3379](../../UnitFrames/FluxUnitFrames_Shared.lua#L3379) |
-| `UF.ResetVerticalTargetHealth` | [L3396](../../UnitFrames/FluxUnitFrames_Shared.lua#L3396) |
-| `UF.ConfigureVerticalTargetHealth` | [L3400](../../UnitFrames/FluxUnitFrames_Shared.lua#L3400) |
-| `UF.UpdateVerticalTargetHealth` | [L3439](../../UnitFrames/FluxUnitFrames_Shared.lua#L3439) |
-| `UF.PaintHealthLabels` | [L3473](../../UnitFrames/FluxUnitFrames_Shared.lua#L3473) |
-| `UF.UpdateHealth` | [L3575](../../UnitFrames/FluxUnitFrames_Shared.lua#L3575) |
-| `UF.CreateHealthBar` | [L3635](../../UnitFrames/FluxUnitFrames_Shared.lua#L3635) |
-| `UF.UpdateHealthColor` | [L3908](../../UnitFrames/FluxUnitFrames_Shared.lua#L3908) |
-| `UF.PaintPowerLabels` | [L3969](../../UnitFrames/FluxUnitFrames_Shared.lua#L3969) |
-| `UF.UpdatePower` | [L4045](../../UnitFrames/FluxUnitFrames_Shared.lua#L4045) |
-| `UF.CreatePowerBar` | [L4159](../../UnitFrames/FluxUnitFrames_Shared.lua#L4159) |
-| `UF.FitPortraitBorderBounds` | [L4440](../../UnitFrames/FluxUnitFrames_Shared.lua#L4440) |
-| `UF.FitPortraitOverlay` | [L4468](../../UnitFrames/FluxUnitFrames_Shared.lua#L4468) |
-| `UF.CreatePortrait` | [L4549](../../UnitFrames/FluxUnitFrames_Shared.lua#L4549) |
-| `UF.PaintIndividualPreviewPortrait` | [L4775](../../UnitFrames/FluxUnitFrames_Shared.lua#L4775) |
-| `UF.FrameUsesPortraitLayout` | [L4812](../../UnitFrames/FluxUnitFrames_Shared.lua#L4812) |
-| `UF.LayoutBigDebuffsCornerPlaceholder` | [L4829](../../UnitFrames/FluxUnitFrames_Shared.lua#L4829) |
-| `UF.ForgetRosterPortrait` | [L4959](../../UnitFrames/FluxUnitFrames_Shared.lua#L4959) |
-| `UF.UpdatePortrait` | [L4967](../../UnitFrames/FluxUnitFrames_Shared.lua#L4967) |
-| `UF.SyncPortraitModelGeometry` | [L5088](../../UnitFrames/FluxUnitFrames_Shared.lua#L5088) |
-| `UF.RefreshPortraitAfterDisplayMetrics` | [L5109](../../UnitFrames/FluxUnitFrames_Shared.lua#L5109) |
-| `UF.UpdatePlayerSpecIconOnly` | [L5268](../../UnitFrames/FluxUnitFrames_Shared.lua#L5268) |
-| `_G.FluxUnitFrames_RefreshPlayerSpecIcon` | [L5327](../../UnitFrames/FluxUnitFrames_Shared.lua#L5327) |
-| `_G.FluxUnitFrames_GetPlayerSpecIcon` | [L5398](../../UnitFrames/FluxUnitFrames_Shared.lua#L5398) |
-| `UF.CreateAtlasBorder` | [L5436](../../UnitFrames/FluxUnitFrames_Shared.lua#L5436) |
-| `UF.UpdateAtlasBorder` | [L5490](../../UnitFrames/FluxUnitFrames_Shared.lua#L5490) |
-| `UF.GetUnitTooltip` | [L5545](../../UnitFrames/FluxUnitFrames_Shared.lua#L5545) |
-| `UF.IsUnitTooltipOwner` | [L5559](../../UnitFrames/FluxUnitFrames_Shared.lua#L5559) |
-| `UF.BeginUnitTooltip` | [L5565](../../UnitFrames/FluxUnitFrames_Shared.lua#L5565) |
-| `UF.SetUnitTooltipRefresh` | [L5575](../../UnitFrames/FluxUnitFrames_Shared.lua#L5575) |
-| `UF.ShowUnitTooltip` | [L5581](../../UnitFrames/FluxUnitFrames_Shared.lua#L5581) |
-| `UF.HideUnitTooltip` | [L5628](../../UnitFrames/FluxUnitFrames_Shared.lua#L5628) |
-| `UF.CreateMouseoverHighlight` | [L5672](../../UnitFrames/FluxUnitFrames_Shared.lua#L5672) |
-| `UF.SetIndicatorArt` | [L5754](../../UnitFrames/FluxUnitFrames_Shared.lua#L5754) |
-| `UF.CreatePvpBadge` | [L5772](../../UnitFrames/FluxUnitFrames_Shared.lua#L5772) |
-| `UF.UpdatePvpBadge` | [L5790](../../UnitFrames/FluxUnitFrames_Shared.lua#L5790) |
-| `UF.PrepareClassIconBounds` | [L5836](../../UnitFrames/FluxUnitFrames_Shared.lua#L5836) |
-| `UF.CreateOuterBorder` | [L5866](../../UnitFrames/FluxUnitFrames_Shared.lua#L5866) |
-| `outerBorderFrame.SetRightClickMenu` | [L6141](../../UnitFrames/FluxUnitFrames_Shared.lua#L6141) |
-| `UF.SetFrameLevelIfChanged` | [L6264](../../UnitFrames/FluxUnitFrames_Shared.lua#L6264) |
-| `UF.UpdatePortraitCombatTint` | [L6367](../../UnitFrames/FluxUnitFrames_Shared.lua#L6367) |
-| `UF.PaintIndividualPreviewChrome` | [L6396](../../UnitFrames/FluxUnitFrames_Shared.lua#L6396) |
-| `UF.UpdateBorderColors` | [L6431](../../UnitFrames/FluxUnitFrames_Shared.lua#L6431) |
-| `UF.SetNameStripIconSize` | [L6910](../../UnitFrames/FluxUnitFrames_Shared.lua#L6910) |
-| `UF.SetNameStripIconDrawLayer` | [L6917](../../UnitFrames/FluxUnitFrames_Shared.lua#L6917) |
-| `UF.SetNameStripIconShown` | [L6923](../../UnitFrames/FluxUnitFrames_Shared.lua#L6923) |
-| `UF.NameStripIconPointMatches` | [L6930](../../UnitFrames/FluxUnitFrames_Shared.lua#L6930) |
-| `UF.SetNameStripIconPoint` | [L6939](../../UnitFrames/FluxUnitFrames_Shared.lua#L6939) |
-| `UF.SetNameStripIconHeight` | [L6947](../../UnitFrames/FluxUnitFrames_Shared.lua#L6947) |
-| `UF.LayoutNameStripIcon` | [L6953](../../UnitFrames/FluxUnitFrames_Shared.lua#L6953) |
-| `UF.SetNameStripIconFrameLevel` | [L6966](../../UnitFrames/FluxUnitFrames_Shared.lua#L6966) |
-| `UF.UpdateRaidMarker` | [L7344](../../UnitFrames/FluxUnitFrames_Shared.lua#L7344) |
-| `UF.LayoutRaidMarker` | [L7360](../../UnitFrames/FluxUnitFrames_Shared.lua#L7360) |
-| `UF.LayoutOuterBorderGeometry` | [L7400](../../UnitFrames/FluxUnitFrames_Shared.lua#L7400) |
-| `UF.LayoutUnitName` | [L7438](../../UnitFrames/FluxUnitFrames_Shared.lua#L7438) |
-| `UF.UpdateOuterBorder` | [L7474](../../UnitFrames/FluxUnitFrames_Shared.lua#L7474) |
-| `UF.PaintIndividualPreviewValues` | [L7990](../../UnitFrames/FluxUnitFrames_Shared.lua#L7990) |
-| `UF.PaintIndividualPreview` | [L8028](../../UnitFrames/FluxUnitFrames_Shared.lua#L8028) |
-| `UF.UpdateAdditionalPower` | [L8163](../../UnitFrames/FluxUnitFrames_Shared.lua#L8163) |
-| `UF.CreateAdditionalPowerBar` | [L8316](../../UnitFrames/FluxUnitFrames_Shared.lua#L8316) |
-| `UF.GetThreatBarPosition` | [L8501](../../UnitFrames/FluxUnitFrames_Shared.lua#L8501) |
-| `UF.CreateThreatBar` | [L8794](../../UnitFrames/FluxUnitFrames_Shared.lua#L8794) |
-| `UF.LayoutThreatBar` | [L8862](../../UnitFrames/FluxUnitFrames_Shared.lua#L8862) |
-| `UF.UpdateThreatBar` | [L8994](../../UnitFrames/FluxUnitFrames_Shared.lua#L8994) |
-| `UF.UpdateFrameVisualElements` | [L9198](../../UnitFrames/FluxUnitFrames_Shared.lua#L9198) |
-| `UF.UpdateFramePartitionSeparators` | [L9294](../../UnitFrames/FluxUnitFrames_Shared.lua#L9294) |
-| `UF.GetFluxStylePartitionHealthHeight` | [L9341](../../UnitFrames/FluxUnitFrames_Shared.lua#L9341) |
-| `UF.UpdateFramePartition` | [L9355](../../UnitFrames/FluxUnitFrames_Shared.lua#L9355) |
-| `UF.QueueRosterChrome` | [L9651](../../UnitFrames/FluxUnitFrames_Shared.lua#L9651) |
-| `UF.ApplyEmulatedHorizontalSqueezeForFrame` | [L10029](../../UnitFrames/FluxUnitFrames_Shared.lua#L10029) |
-| `UF.UpdateAllEmulatedHorizontalSqueeze` | [L10033](../../UnitFrames/FluxUnitFrames_Shared.lua#L10033) |
-| `FluxUnitFrames_UpdateAllEmulatedHorizontalSqueeze` | [L10045](../../UnitFrames/FluxUnitFrames_Shared.lua#L10045) |
-| `UF.RegisterEmulatedHorizontalSqueeze` | [L10049](../../UnitFrames/FluxUnitFrames_Shared.lua#L10049) |
-| `UF.RegisterBaseFrameEvents` | [L10098](../../UnitFrames/FluxUnitFrames_Shared.lua#L10098) |
-| `UF.CreateBaseFrame` | [L10208](../../UnitFrames/FluxUnitFrames_Shared.lua#L10208) |
-| `UF.RefreshSelfDisplayNames` | [L10393](../../UnitFrames/FluxUnitFrames_Shared.lua#L10393) |
-| `FluxUnitFrames_RefreshAppearanceChrome` | [L10415](../../UnitFrames/FluxUnitFrames_Shared.lua#L10415) |
+| `UF.RegisterUnitFramePoll` | [L227](../../UnitFrames/FluxUnitFrames_Shared.lua#L227) |
+| `UF.UnregisterUnitFramePoll` | [L240](../../UnitFrames/FluxUnitFrames_Shared.lua#L240) |
+| `FluxUI_GetUnitFramePollStats` | [L247](../../UnitFrames/FluxUnitFrames_Shared.lua#L247) |
+| `UF.SyncBigDebuffsFrameLevelForUnitFrame` | [L401](../../UnitFrames/FluxUnitFrames_Shared.lua#L401) |
+| `UF.SetFocusUnitWatch` | [L456](../../UnitFrames/FluxUnitFrames_Shared.lua#L456) |
+| `UF.UnitTokenIsResolved` | [L492](../../UnitFrames/FluxUnitFrames_Shared.lua#L492) |
+| `UF.ShouldShowWatchedUnitFrame` | [L550](../../UnitFrames/FluxUnitFrames_Shared.lua#L550) |
+| `UF.HideEmptyUnitPortrait` | [L712](../../UnitFrames/FluxUnitFrames_Shared.lua#L712) |
+| `UF.SyncTargetPlaceholderVisibility` | [L734](../../UnitFrames/FluxUnitFrames_Shared.lua#L734) |
+| `UF.SyncWatchedUnitFrameVisibility` | [L794](../../UnitFrames/FluxUnitFrames_Shared.lua#L794) |
+| `UF.GetHudBarTexture` | [L980](../../UnitFrames/FluxUnitFrames_Shared.lua#L980) |
+| `UF.UsesHudUnitBars` | [L988](../../UnitFrames/FluxUnitFrames_Shared.lua#L988) |
+| `UF.RecordFrameDimensions` | [L1023](../../UnitFrames/FluxUnitFrames_Shared.lua#L1023) |
+| `UF.GetFramePublicDimensions` | [L1033](../../UnitFrames/FluxUnitFrames_Shared.lua#L1033) |
+| `UF.GetFramePublicLevel` | [L1043](../../UnitFrames/FluxUnitFrames_Shared.lua#L1043) |
+| `UF.SetFramePublicLevel` | [L1062](../../UnitFrames/FluxUnitFrames_Shared.lua#L1062) |
+| `UF.RecordRelativeFramePublicLevel` | [L1077](../../UnitFrames/FluxUnitFrames_Shared.lua#L1077) |
+| `UF.SetRelativeFramePublicLevel` | [L1084](../../UnitFrames/FluxUnitFrames_Shared.lua#L1084) |
+| `UF.SyncPublicHealthGeometry` | [L1112](../../UnitFrames/FluxUnitFrames_Shared.lua#L1112) |
+| `UF.GetPowerPredictionColor` | [L1161](../../UnitFrames/FluxUnitFrames_Shared.lua#L1161) |
+| `UF.GetPowerStatusAtlas` | [L1180](../../UnitFrames/FluxUnitFrames_Shared.lua#L1180) |
+| `UF.UpdateResourceSpark` | [L1234](../../UnitFrames/FluxUnitFrames_Shared.lua#L1234) |
+| `pulse:StartAnimIfFull` | [L1452](../../UnitFrames/FluxUnitFrames_Shared.lua#L1452) |
+| `pulse:RemoveAnims` | [L1475](../../UnitFrames/FluxUnitFrames_Shared.lua#L1475) |
+| `UF.SetFullResourcePulseActive` | [L1518](../../UnitFrames/FluxUnitFrames_Shared.lua#L1518) |
+| `UF.UpdateFullResourcePulse` | [L1547](../../UnitFrames/FluxUnitFrames_Shared.lua#L1547) |
+| `UF.PowerValueForDisplay` | [L1576](../../UnitFrames/FluxUnitFrames_Shared.lua#L1576) |
+| `UF.ApplyResourceBarStyle` | [L1612](../../UnitFrames/FluxUnitFrames_Shared.lua#L1612) |
+| `UF.RefreshResourceConnection` | [L1708](../../UnitFrames/FluxUnitFrames_Shared.lua#L1708) |
+| `UF.ApplyStaggerBarStyle` | [L1731](../../UnitFrames/FluxUnitFrames_Shared.lua#L1731) |
+| `UF.LayoutPetHappinessIcon` | [L1813](../../UnitFrames/FluxUnitFrames_Shared.lua#L1813) |
+| `UF.GetNativeUnitClassRGB` | [L2282](../../UnitFrames/FluxUnitFrames_Shared.lua#L2282) |
+| `UF.GetUnitNameRGB` | [L2300](../../UnitFrames/FluxUnitFrames_Shared.lua#L2300) |
+| `UF.PaintUnitNameColor` | [L2317](../../UnitFrames/FluxUnitFrames_Shared.lua#L2317) |
+| `UF.GetUnitNameColorHex` | [L2323](../../UnitFrames/FluxUnitFrames_Shared.lua#L2323) |
+| `UF.PaintRestrictedUnitChrome` | [L2331](../../UnitFrames/FluxUnitFrames_Shared.lua#L2331) |
+| `UF.GetMiniUnitChromeColor` | [L2356](../../UnitFrames/FluxUnitFrames_Shared.lua#L2356) |
+| `UF.PaintMiniUnitChrome` | [L2378](../../UnitFrames/FluxUnitFrames_Shared.lua#L2378) |
+| `UF.ForeverNpcChrome` | [L2390](../../UnitFrames/FluxUnitFrames_Shared.lua#L2390) |
+| `UF.GetForeverNpcChromePalette` | [L2404](../../UnitFrames/FluxUnitFrames_Shared.lua#L2404) |
+| `UF.GetFrameUnitChrome` | [L2438](../../UnitFrames/FluxUnitFrames_Shared.lua#L2438) |
+| `UF.LayerIndividualPreviewBackdrop` | [L2447](../../UnitFrames/FluxUnitFrames_Shared.lua#L2447) |
+| `UF.GetNormalUnitBackdrop` | [L2458](../../UnitFrames/FluxUnitFrames_Shared.lua#L2458) |
+| `UF.GetUnitChromeColors` | [L2467](../../UnitFrames/FluxUnitFrames_Shared.lua#L2467) |
+| `AnimatedHealthLossMixin:OnLoad` | [L2543](../../UnitFrames/FluxUnitFrames_Shared.lua#L2543) |
+| `AnimatedHealthLossMixin:SetDuration` | [L2551](../../UnitFrames/FluxUnitFrames_Shared.lua#L2551) |
+| `AnimatedHealthLossMixin:SetStartDelay` | [L2555](../../UnitFrames/FluxUnitFrames_Shared.lua#L2555) |
+| `AnimatedHealthLossMixin:SetPauseDelay` | [L2559](../../UnitFrames/FluxUnitFrames_Shared.lua#L2559) |
+| `AnimatedHealthLossMixin:SetPostponeDelay` | [L2563](../../UnitFrames/FluxUnitFrames_Shared.lua#L2563) |
+| `AnimatedHealthLossMixin:SetUnitHealthBar` | [L2567](../../UnitFrames/FluxUnitFrames_Shared.lua#L2567) |
+| `AnimatedHealthLossMixin:UpdateHealthMinMax` | [L2577](../../UnitFrames/FluxUnitFrames_Shared.lua#L2577) |
+| `AnimatedHealthLossMixin:GetHealthLossAnimationData` | [L2582](../../UnitFrames/FluxUnitFrames_Shared.lua#L2582) |
+| `AnimatedHealthLossMixin:CancelAnimation` | [L2599](../../UnitFrames/FluxUnitFrames_Shared.lua#L2599) |
+| `AnimatedHealthLossMixin:SetDisplayedLoss` | [L2605](../../UnitFrames/FluxUnitFrames_Shared.lua#L2605) |
+| `AnimatedHealthLossMixin:BeginAnimation` | [L2615](../../UnitFrames/FluxUnitFrames_Shared.lua#L2615) |
+| `AnimatedHealthLossMixin:PostponeStartTime` | [L2624](../../UnitFrames/FluxUnitFrames_Shared.lua#L2624) |
+| `AnimatedHealthLossMixin:UpdateHealth` | [L2628](../../UnitFrames/FluxUnitFrames_Shared.lua#L2628) |
+| `AnimatedHealthLossMixin:ReadableAbsorbBlocks` | [L2646](../../UnitFrames/FluxUnitFrames_Shared.lua#L2646) |
+| `AnimatedHealthLossMixin:UpdateLossAnimation` | [L2654](../../UnitFrames/FluxUnitFrames_Shared.lua#L2654) |
+| `AnimatedHealthLossMixin:ShowPixelDriver` | [L2673](../../UnitFrames/FluxUnitFrames_Shared.lua#L2673) |
+| `AnimatedHealthLossMixin:UpdateFromPixels` | [L2696](../../UnitFrames/FluxUnitFrames_Shared.lua#L2696) |
+| `UF.ApplyHealAbsorbOptionVisibility` | [L3000](../../UnitFrames/FluxUnitFrames_Shared.lua#L3000) |
+| `UF.PaintPreviewDamageAbsorb` | [L3026](../../UnitFrames/FluxUnitFrames_Shared.lua#L3026) |
+| `UF.UpdateHealPrediction` | [L3060](../../UnitFrames/FluxUnitFrames_Shared.lua#L3060) |
+| `UF.UnitIsAFKDisplay` | [L3297](../../UnitFrames/FluxUnitFrames_Shared.lua#L3297) |
+| `UF.ShouldShowAFKHealthOverlay` | [L3307](../../UnitFrames/FluxUnitFrames_Shared.lua#L3307) |
+| `UF.GetHealthDeadGhostStatusText` | [L3314](../../UnitFrames/FluxUnitFrames_Shared.lua#L3314) |
+| `UF.LayoutVerticalTargetHealth` | [L3338](../../UnitFrames/FluxUnitFrames_Shared.lua#L3338) |
+| `UF.CreateVerticalTargetAbsorbs` | [L3367](../../UnitFrames/FluxUnitFrames_Shared.lua#L3367) |
+| `UF.UpdateVerticalTargetAbsorbs` | [L3406](../../UnitFrames/FluxUnitFrames_Shared.lua#L3406) |
+| `UF.UpdateVerticalTargetColor` | [L3458](../../UnitFrames/FluxUnitFrames_Shared.lua#L3458) |
+| `UF.ResetVerticalTargetHealth` | [L3475](../../UnitFrames/FluxUnitFrames_Shared.lua#L3475) |
+| `UF.ConfigureVerticalTargetHealth` | [L3479](../../UnitFrames/FluxUnitFrames_Shared.lua#L3479) |
+| `UF.UpdateVerticalTargetHealth` | [L3518](../../UnitFrames/FluxUnitFrames_Shared.lua#L3518) |
+| `UF.PaintHealthLabels` | [L3552](../../UnitFrames/FluxUnitFrames_Shared.lua#L3552) |
+| `UF.UpdateHealth` | [L3654](../../UnitFrames/FluxUnitFrames_Shared.lua#L3654) |
+| `UF.CreateHealthBar` | [L3714](../../UnitFrames/FluxUnitFrames_Shared.lua#L3714) |
+| `UF.UpdateHealthColor` | [L3987](../../UnitFrames/FluxUnitFrames_Shared.lua#L3987) |
+| `UF.PaintPowerLabels` | [L4048](../../UnitFrames/FluxUnitFrames_Shared.lua#L4048) |
+| `UF.UpdatePower` | [L4124](../../UnitFrames/FluxUnitFrames_Shared.lua#L4124) |
+| `UF.CreatePowerBar` | [L4238](../../UnitFrames/FluxUnitFrames_Shared.lua#L4238) |
+| `UF.FitPortraitBorderBounds` | [L4519](../../UnitFrames/FluxUnitFrames_Shared.lua#L4519) |
+| `UF.FitPortraitOverlay` | [L4547](../../UnitFrames/FluxUnitFrames_Shared.lua#L4547) |
+| `UF.CreatePortrait` | [L4628](../../UnitFrames/FluxUnitFrames_Shared.lua#L4628) |
+| `UF.PaintIndividualPreviewPortrait` | [L4854](../../UnitFrames/FluxUnitFrames_Shared.lua#L4854) |
+| `UF.FrameUsesPortraitLayout` | [L4891](../../UnitFrames/FluxUnitFrames_Shared.lua#L4891) |
+| `UF.LayoutBigDebuffsCornerPlaceholder` | [L4908](../../UnitFrames/FluxUnitFrames_Shared.lua#L4908) |
+| `UF.ForgetRosterPortrait` | [L5038](../../UnitFrames/FluxUnitFrames_Shared.lua#L5038) |
+| `UF.UpdatePortrait` | [L5046](../../UnitFrames/FluxUnitFrames_Shared.lua#L5046) |
+| `UF.SyncPortraitModelGeometry` | [L5167](../../UnitFrames/FluxUnitFrames_Shared.lua#L5167) |
+| `UF.RefreshPortraitAfterDisplayMetrics` | [L5188](../../UnitFrames/FluxUnitFrames_Shared.lua#L5188) |
+| `UF.UpdatePlayerSpecIconOnly` | [L5347](../../UnitFrames/FluxUnitFrames_Shared.lua#L5347) |
+| `_G.FluxUnitFrames_RefreshPlayerSpecIcon` | [L5406](../../UnitFrames/FluxUnitFrames_Shared.lua#L5406) |
+| `_G.FluxUnitFrames_GetPlayerSpecIcon` | [L5477](../../UnitFrames/FluxUnitFrames_Shared.lua#L5477) |
+| `UF.CreateAtlasBorder` | [L5515](../../UnitFrames/FluxUnitFrames_Shared.lua#L5515) |
+| `UF.UpdateAtlasBorder` | [L5569](../../UnitFrames/FluxUnitFrames_Shared.lua#L5569) |
+| `UF.GetUnitTooltip` | [L5624](../../UnitFrames/FluxUnitFrames_Shared.lua#L5624) |
+| `UF.IsUnitTooltipOwner` | [L5638](../../UnitFrames/FluxUnitFrames_Shared.lua#L5638) |
+| `UF.BeginUnitTooltip` | [L5644](../../UnitFrames/FluxUnitFrames_Shared.lua#L5644) |
+| `UF.SetUnitTooltipRefresh` | [L5654](../../UnitFrames/FluxUnitFrames_Shared.lua#L5654) |
+| `UF.ShowUnitTooltip` | [L5660](../../UnitFrames/FluxUnitFrames_Shared.lua#L5660) |
+| `UF.HideUnitTooltip` | [L5707](../../UnitFrames/FluxUnitFrames_Shared.lua#L5707) |
+| `UF.CreateMouseoverHighlight` | [L5751](../../UnitFrames/FluxUnitFrames_Shared.lua#L5751) |
+| `UF.SetIndicatorArt` | [L5833](../../UnitFrames/FluxUnitFrames_Shared.lua#L5833) |
+| `UF.CreatePvpBadge` | [L5851](../../UnitFrames/FluxUnitFrames_Shared.lua#L5851) |
+| `UF.UpdatePvpBadge` | [L5869](../../UnitFrames/FluxUnitFrames_Shared.lua#L5869) |
+| `UF.PrepareClassIconBounds` | [L5915](../../UnitFrames/FluxUnitFrames_Shared.lua#L5915) |
+| `UF.CreateOuterBorder` | [L5945](../../UnitFrames/FluxUnitFrames_Shared.lua#L5945) |
+| `outerBorderFrame.SetRightClickMenu` | [L6223](../../UnitFrames/FluxUnitFrames_Shared.lua#L6223) |
+| `UF.SetFrameLevelIfChanged` | [L6346](../../UnitFrames/FluxUnitFrames_Shared.lua#L6346) |
+| `UF.UpdatePortraitCombatTint` | [L6449](../../UnitFrames/FluxUnitFrames_Shared.lua#L6449) |
+| `UF.PaintIndividualPreviewChrome` | [L6478](../../UnitFrames/FluxUnitFrames_Shared.lua#L6478) |
+| `UF.UpdateBorderColors` | [L6513](../../UnitFrames/FluxUnitFrames_Shared.lua#L6513) |
+| `UF.SetNameStripIconSize` | [L6992](../../UnitFrames/FluxUnitFrames_Shared.lua#L6992) |
+| `UF.SetNameStripIconDrawLayer` | [L6999](../../UnitFrames/FluxUnitFrames_Shared.lua#L6999) |
+| `UF.SetNameStripIconShown` | [L7005](../../UnitFrames/FluxUnitFrames_Shared.lua#L7005) |
+| `UF.NameStripIconPointMatches` | [L7012](../../UnitFrames/FluxUnitFrames_Shared.lua#L7012) |
+| `UF.SetNameStripIconPoint` | [L7021](../../UnitFrames/FluxUnitFrames_Shared.lua#L7021) |
+| `UF.SetNameStripIconHeight` | [L7029](../../UnitFrames/FluxUnitFrames_Shared.lua#L7029) |
+| `UF.LayoutNameStripIcon` | [L7035](../../UnitFrames/FluxUnitFrames_Shared.lua#L7035) |
+| `UF.SetNameStripIconFrameLevel` | [L7048](../../UnitFrames/FluxUnitFrames_Shared.lua#L7048) |
+| `UF.UpdateRaidMarker` | [L7428](../../UnitFrames/FluxUnitFrames_Shared.lua#L7428) |
+| `UF.LayoutRaidMarker` | [L7444](../../UnitFrames/FluxUnitFrames_Shared.lua#L7444) |
+| `UF.LayoutOuterBorderGeometry` | [L7484](../../UnitFrames/FluxUnitFrames_Shared.lua#L7484) |
+| `UF.LayoutUnitName` | [L7522](../../UnitFrames/FluxUnitFrames_Shared.lua#L7522) |
+| `UF.UpdateOuterBorder` | [L7558](../../UnitFrames/FluxUnitFrames_Shared.lua#L7558) |
+| `UF.PaintIndividualPreviewValues` | [L8074](../../UnitFrames/FluxUnitFrames_Shared.lua#L8074) |
+| `UF.PaintIndividualPreview` | [L8112](../../UnitFrames/FluxUnitFrames_Shared.lua#L8112) |
+| `UF.UpdateAdditionalPower` | [L8247](../../UnitFrames/FluxUnitFrames_Shared.lua#L8247) |
+| `UF.CreateAdditionalPowerBar` | [L8400](../../UnitFrames/FluxUnitFrames_Shared.lua#L8400) |
+| `UF.GetThreatBarPosition` | [L8585](../../UnitFrames/FluxUnitFrames_Shared.lua#L8585) |
+| `UF.CreateThreatBar` | [L8878](../../UnitFrames/FluxUnitFrames_Shared.lua#L8878) |
+| `UF.LayoutThreatBar` | [L8946](../../UnitFrames/FluxUnitFrames_Shared.lua#L8946) |
+| `UF.UpdateThreatBar` | [L9078](../../UnitFrames/FluxUnitFrames_Shared.lua#L9078) |
+| `UF.UpdateFrameVisualElements` | [L9282](../../UnitFrames/FluxUnitFrames_Shared.lua#L9282) |
+| `UF.UpdateFramePartitionSeparators` | [L9378](../../UnitFrames/FluxUnitFrames_Shared.lua#L9378) |
+| `UF.GetFluxStylePartitionHealthHeight` | [L9425](../../UnitFrames/FluxUnitFrames_Shared.lua#L9425) |
+| `UF.UpdateFramePartition` | [L9439](../../UnitFrames/FluxUnitFrames_Shared.lua#L9439) |
+| `UF.QueueRosterChrome` | [L9735](../../UnitFrames/FluxUnitFrames_Shared.lua#L9735) |
+| `UF.ApplyEmulatedHorizontalSqueezeForFrame` | [L10113](../../UnitFrames/FluxUnitFrames_Shared.lua#L10113) |
+| `UF.UpdateAllEmulatedHorizontalSqueeze` | [L10117](../../UnitFrames/FluxUnitFrames_Shared.lua#L10117) |
+| `FluxUnitFrames_UpdateAllEmulatedHorizontalSqueeze` | [L10129](../../UnitFrames/FluxUnitFrames_Shared.lua#L10129) |
+| `UF.RegisterEmulatedHorizontalSqueeze` | [L10133](../../UnitFrames/FluxUnitFrames_Shared.lua#L10133) |
+| `UF.RegisterBaseFrameEvents` | [L10182](../../UnitFrames/FluxUnitFrames_Shared.lua#L10182) |
+| `UF.CreateBaseFrame` | [L10292](../../UnitFrames/FluxUnitFrames_Shared.lua#L10292) |
+| `UF.RefreshSelfDisplayNames` | [L10477](../../UnitFrames/FluxUnitFrames_Shared.lua#L10477) |
+| `FluxUnitFrames_RefreshAppearanceChrome` | [L10499](../../UnitFrames/FluxUnitFrames_Shared.lua#L10499) |
 
 ### UnitFrames/FluxUnitFrames_Target.lua
 
@@ -11117,19 +11174,19 @@ Owner: [28-window-mover.md](../28-window-mover.md).
 
 | Declaration | Source |
 |---|---|
-| `WindowMover.Settings` | [L135](../../WindowMover/Engine.lua#L135) |
-| `WindowMover.Apply` | [L300](../../WindowMover/Engine.lua#L300) |
-| `WindowMover._OnProxyUpdate` | [L478](../../WindowMover/Engine.lua#L478) |
-| `WindowMover.ResetFrame` | [L623](../../WindowMover/Engine.lua#L623) |
-| `WindowMover.ResetAll` | [L640](../../WindowMover/Engine.lua#L640) |
-| `WindowMover.SetLocked` | [L652](../../WindowMover/Engine.lua#L652) |
-| `WindowMover.IsLocked` | [L659](../../WindowMover/Engine.lua#L659) |
-| `WindowMover.Attach` | [L821](../../WindowMover/Engine.lua#L821) |
-| `WindowMover.Scan` | [L915](../../WindowMover/Engine.lua#L915) |
-| `WindowMover.Refresh` | [L943](../../WindowMover/Engine.lua#L943) |
-| `WindowMover.Start` | [L960](../../WindowMover/Engine.lua#L960) |
-| `WindowMover.AttachedCount` | [L989](../../WindowMover/Engine.lua#L989) |
-| `WindowMover.Smoke` | [L999](../../WindowMover/Engine.lua#L999) |
+| `WindowMover.Settings` | [L156](../../WindowMover/Engine.lua#L156) |
+| `WindowMover.Apply` | [L321](../../WindowMover/Engine.lua#L321) |
+| `WindowMover._OnProxyUpdate` | [L499](../../WindowMover/Engine.lua#L499) |
+| `WindowMover.ResetFrame` | [L644](../../WindowMover/Engine.lua#L644) |
+| `WindowMover.ResetAll` | [L661](../../WindowMover/Engine.lua#L661) |
+| `WindowMover.SetLocked` | [L673](../../WindowMover/Engine.lua#L673) |
+| `WindowMover.IsLocked` | [L680](../../WindowMover/Engine.lua#L680) |
+| `WindowMover.Attach` | [L842](../../WindowMover/Engine.lua#L842) |
+| `WindowMover.Scan` | [L936](../../WindowMover/Engine.lua#L936) |
+| `WindowMover.Refresh` | [L964](../../WindowMover/Engine.lua#L964) |
+| `WindowMover.Start` | [L981](../../WindowMover/Engine.lua#L981) |
+| `WindowMover.AttachedCount` | [L1010](../../WindowMover/Engine.lua#L1010) |
+| `WindowMover.Smoke` | [L1020](../../WindowMover/Engine.lua#L1020) |
 
 ### WindowMover/Init.lua
 

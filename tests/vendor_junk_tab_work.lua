@@ -29,8 +29,11 @@ local function boot(family, count)
     local e = t.env
     local h = {frames = {}, queue = {}, loaded = {}, names = {}, requests = {}, itemReads = 0,
         scans = 0, paints = 0, rowPaints = 0, sizeWrites = 0, now = 0, errors = {}, depth = 0, maxDepth = 0}
-    e.WOW_PROJECT_MAINLINE, e.WOW_PROJECT_CLASSIC = 1, 2
-    e.WOW_PROJECT_ID = (family == 'live' or family == 'forever') and 1 or 2
+    e.WOW_PROJECT_MAINLINE, e.WOW_PROJECT_CAMELOT = 1, 20
+    e.WOW_PROJECT_CLASSIC, e.WOW_PROJECT_BURNING_CRUSADE_CLASSIC, e.WOW_PROJECT_MISTS_CLASSIC = 2, 5, 19
+    e.WOW_PROJECT_ID = ({live = 1, forever = 20, era = 2, anniversary = 5, mists = 19})[family]
+    h.classic = family ~= 'live' and family ~= 'forever'
+    e.FLUX_API = {isPreDF = h.classic}
     e.LE_EXPANSION_LEVEL_CURRENT = 12
     e.FluxItemClass = nil
     e.FluxVendorAuto.EnsureSettings = function() return t.settings end
@@ -79,9 +82,10 @@ local function boot(family, count)
     e.geterrorhandler = function() return function(err) h.errors[#h.errors + 1] = err end end
     local methods = {}
     local function noop() end
-    for _, name in ipairs({'SetPoint','ClearAllPoints','SetAllPoints','SetFrameStrata','RegisterForClicks',
+    for _, name in ipairs({'ClearAllPoints','SetAllPoints','SetFrameStrata','RegisterForClicks',
         'RegisterForDrag','SetJustifyH','SetWordWrap','SetNonSpaceWrap','SetColorTexture','SetTexture',
         'SetBlendMode','SetAlpha','LockHighlight','UnlockHighlight','EnableMouse','SetID'}) do methods[name] = noop end
+    function methods:SetPoint(...) self.anchor = {...} end
     function methods:GetName() return self.name end
     function methods:GetFrameLevel() return self.level or 1 end
     function methods:SetFrameLevel(level) self.level = level end
@@ -123,8 +127,9 @@ local function boot(family, count)
     function methods:SetScrollChild(child) self.child = child; child.scrollOwner = self; h.scroll = self end
     function methods:GetVerticalScroll() return self.offset or 0 end
     function methods:SetVerticalScroll(value) self.offset = value end
-    local function frame(kind, name, parent)
-        local f = setmetatable({name = name, parent = parent, scripts = {}, events = {}, shown = true}, {__index = methods})
+    local function frame(kind, name, parent, template)
+        local f = setmetatable({name = name, parent = parent, template = template,
+            scripts = {}, events = {}, shown = true}, {__index = methods})
         if name then e[name] = f end
         h.frames[#h.frames + 1] = f
         return f
@@ -155,6 +160,11 @@ end
 for _, family in ipairs({'live','forever','mists','era','anniversary'}) do
     local h = boot(family, 400)
     h.frame:Show()
+    local usefulTab, junkTab = h.env.FluxVendorJunkPanelFrameTab1, h.env.FluxVendorJunkPanelFrameTab2
+    local template = h.classic and 'CharacterFrameTabButtonTemplate' or 'PanelTabButtonTemplate'
+    check(usefulTab.template == template and junkTab.template == template, family .. ' native Useful/Junk tab style')
+    check(usefulTab.anchor[5] == (h.classic and -26 or -20) and junkTab.anchor[4] == (h.classic and -16 or -4),
+        family .. ' header tab positions')
     local coldRequests, coldScans, coldPaints, coldRows = #h.requests, h.scans, h.paints, h.rowPaints
     for id = 400001, 400400 do h.loaded[id] = true; h:event('ITEM_DATA_LOAD_RESULT', id, true) end
     h:advance(.21)

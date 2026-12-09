@@ -8,14 +8,16 @@ local function corrected(v,m)if not measure then check(v,m)end end
 local function read(p)local f=assert(io.open(p,"rb"));local s=f:read("*a");f:close();return s end
 local function replace(s,a,b)local i=assert(s:find(a,1,true),a);return s:sub(1,i-1)..b..s:sub(i+#a)end
 local core=read(sourcePath):gsub("\r\n","\n")
-core=replace(core,"local function RegisterFallback(","local function NativeRegisterFallback(")
 local paintStart=core:find("\ndo\n    local function PaintFallbackList",1,true) and "\ndo\n    local function PaintFallbackList" or "\nPaintFallbacks="
 core=replace(core,paintStart,[[
 
-local function RegisterFallback(...)
-    _G.fallbackDepth=(_G.fallbackDepth or 0)+1
-    NativeRegisterFallback(...)
-    _G.fallbackDepth=_G.fallbackDepth-1
+do
+    local original=RegisterFallback
+    RegisterFallback=function(...)
+        _G.fallbackDepth=(_G.fallbackDepth or 0)+1
+        original(...)
+        _G.fallbackDepth=_G.fallbackDepth-1
+    end
 end
 ]]..paintStart)
 local availabilityHeader=assert(core:match("local function PaintAvailable%b()"))

@@ -424,12 +424,12 @@ function UI:CreateNewCategoryDialog()
     dialog:Hide()
     
     -- Title
-    local title = dialog:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+    local title = (_G.FluxThemeText or dialog.CreateFontString)(dialog, nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOP", dialog, "TOP", 0, -12)
     title:SetText("Add New Category")
     
     -- Name label (compact spacing from title)
-    local nameLabel = dialog:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    local nameLabel = (_G.FluxThemeText or dialog.CreateFontString)(dialog, nil, "ARTWORK", "GameFontNormal")
     nameLabel:SetPoint("TOPLEFT", dialog, "TOPLEFT", 20, -38)
     nameLabel:SetText("Category Name:")
     
@@ -442,7 +442,7 @@ function UI:CreateNewCategoryDialog()
     self.newCategoryNameEditBox = nameEditBox
     
     -- Scope label (moved up, compact spacing from edit box, on same line as dropdown)
-    local scopeLabel = dialog:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    local scopeLabel = (_G.FluxThemeText or dialog.CreateFontString)(dialog, nil, "ARTWORK", "GameFontNormal")
     scopeLabel:SetPoint("TOPLEFT", nameEditBox, "BOTTOMLEFT", 0, -6)  -- Moved up (was -8)
     scopeLabel:SetText("Scope:")
     

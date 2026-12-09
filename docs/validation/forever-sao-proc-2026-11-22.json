@@ -1,0 +1,162 @@
+{
+  "change": "FOREVER-SAO-PROC-20261122",
+  "checkpoint": {
+    "externalPath": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\22\\01a20449-eb6c-7c23-8659-3a6ad147c180\\forever-proc-glow-before-20261122T172747Z\\checkpoint.json",
+    "main": "920d0d8c4fb203673190bf532b38d744084f2534",
+    "bundleSHA256": "6d271173abdbe196c1d2dcdacedb80ba6dc1f83af4f4e5edd518accafc0e8a89",
+    "verifiedSources": 25,
+    "settingsMetadataEntries": 7
+  },
+  "client": {
+    "name": "Forever",
+    "build": "1.60.1.71037",
+    "interface": 16001,
+    "blizzardSource": "734f065329cff4992835b01a84f210a297db91b6",
+    "verifiedHostWindow": true
+  },
+  "spellActivationOverlay": {
+    "version": "3.0.0",
+    "packageSource": "ea2748a760a71251b07c8a445559fa5da92ef6ad",
+    "inspectedFilesSHA256": {
+      "SpellActivationOverlay.toc": "b626e4fd331d2f06048758b311bfc1ed2e3d74637e77859f86b8dc51ed38d8a6",
+      "classes/mage.lua": "6a044b2dbe36378129fb7b276327b505f070e4be156550663334bf378536e6b3",
+      "classes/rogue.lua": "a337dd7e0672da89360cd0c5767f2053f0f77267ae92248d02d2c048c9aafffe",
+      "classes/warlock.lua": "589188db4f3ef259c62a3a68ba3e114254a772306a9cab31d8fc0b359de41e31",
+      "components/auracontainer.lua": "576bc98703074fc3b1aec6c908cf55751dec161f6d20cfda6f1087f3ff4f7b55",
+      "components/display.lua": "557271bfd11e9361f5fa9903d45e346440f2fab3049d06c4c9f2fdaf4769c1ed",
+      "variables/aurastacks.lua": "c61fbf13f0779f0fc93d50ad0698dd7ef7bf75ff0b0ecf66ccea0bbbb4fae085",
+      "options/defaults.lua": "89039ec49e86a7116297def441969ea4f77cb68f16cac0ff5d449cbed6170e84",
+      "classes/paladin.lua": "5dab66496140e2c7340956e811e817a4591c4f9a3141c3a6fc7fde0e5d8f8c77",
+      "classes/priest.lua": "9a44885e29ceefb9d4ec9e61c86b3dda03370c0a31c6eadc86fb77603f3b6110"
+    }
+  },
+  "fluxRuntime": {
+    "Core/ButtonFX/Glow.lua": {
+      "beforeSHA256": "d4be8ec4e8fc1ae26236dc58dfa4a53b87599e1ffbb4fbb77c145b7e7c5b4a57",
+      "candidateSHA256": "2b60f61edb599ee9d87d4495fae608e8a0e6918aac3f82812c953f6e894213bf",
+      "matchingClients": [
+        "_retail_",
+        "_forever_",
+        "_classic_",
+        "_classic_era_",
+        "_anniversary_"
+      ]
+    },
+    "Bars/Effects.lua": {
+      "beforeSHA256": "8b785f4763eaf31fa3ff773c5c9c91732c4fee652fa0edc6fc1440dc25f2816e",
+      "candidateSHA256": "4f840992ba8ada9f111b9ea3f4d978a7a1a4518d90edcadda236a7cff8dcefd6",
+      "matchingClients": [
+        "_retail_",
+        "_forever_",
+        "_classic_",
+        "_classic_era_",
+        "_anniversary_"
+      ]
+    },
+    "Bars/BadgeHost.lua": {
+      "beforeSHA256": "4e44eb4814ae247b15b33a2cb2d5b6f1f0ddec44920cc504f3cfd21be4b90124",
+      "candidateSHA256": "cad1990a0d05e3dd772710104b0d94b573b61d9b28176248a409e8feca3057ee",
+      "matchingClients": [
+        "_retail_",
+        "_forever_",
+        "_classic_",
+        "_classic_era_",
+        "_anniversary_"
+      ]
+    },
+    "ExtraButtonSystem/Engine/Paint.lua": {
+      "beforeSHA256": "e8e7931e380b3d7629408aff57b60ebbbc632286076de65b6d7d8abc0c91fee2",
+      "candidateSHA256": "ef47a6185644d71778bf952d9ad743c979ca138c402f985c0621a27e7d58c0f0",
+      "matchingClients": [
+        "_retail_",
+        "_forever_",
+        "_classic_",
+        "_classic_era_",
+        "_anniversary_"
+      ]
+    },
+    "ExtraButtonSystem/Engine/Badge.lua": {
+      "beforeSHA256": "dbd7bb7cb19b1416e88b53ada8b79dc99636851e12503a3fc105744b29853ae7",
+      "candidateSHA256": "f123356fb42a1b75df492663776b8501a5ee141dcc28caa8d643dc29c4ee03d4",
+      "matchingClients": [
+        "_retail_",
+        "_forever_",
+        "_classic_",
+        "_classic_era_",
+        "_anniversary_"
+      ]
+    }
+  },
+  "desktop": {
+    "iceLanceReplay": {
+      "evidence": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\22\\01a20449-eb6c-7c23-8659-3a6ad147c180\\forever-proc-glow-before-20261122T172747Z\\ice-lance-paired-replay.txt",
+      "baselineSlots": 0,
+      "candidateAuraSlots": [
+        400670,
+        5276
+      ],
+      "pairedSamples": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\22\\01a20449-eb6c-7c23-8659-3a6ad147c180\\forever-proc-glow-before-20261122T172747Z\\ice-lance-paired-replays.json",
+      "baselineSlotSamples": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "candidateSlotSamples": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "targetedChecks": {
+      "forever_sao_glow": 146,
+      "forever_sao_face_paging": 14,
+      "forever_sao_badge_preparation": 35,
+      "forever_sao_auracontainer": 12,
+      "forever_sao_combat_signal": 20,
+      "forever_sao_immediate_bars": 7,
+      "ebs_glow_startup": 241,
+      "badge_page_owners": 494
+    },
+    "syntax": "Five changed runtime files passed Lua 5.1 and 5.4 syntax and WoW upvalue checks. 402 prototypes, maximum 26.",
+    "runtimes": [
+      "Lua 5.1.5",
+      "Lua 5.4.6"
+    ],
+    "checksPerRuntime": 969,
+    "focusedEvidence": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\22\\01a20449-eb6c-7c23-8659-3a6ad147c180\\forever-proc-glow-before-20261122T172747Z\\focused-validation.json",
+    "testSHA256": {
+      "tests/forever_sao_glow.lua": "50c632a2c2aee723ccb421d7f98beec736361f7c4be2467bd2d4db8070cd49ec",
+      "tests/forever_sao_face_paging.lua": "5facf23d1fa66a177a5788d9a00bc586ec1972e387b65a06447615e20ffbea04",
+      "tests/forever_sao_badge_preparation.lua": "798c57be3d305d701c24da9a3b436cb12fa22c5d3bfc078bc7bd85736ece1cf0",
+      "tests/forever_sao_auracontainer.lua": "555c11a2b8deae931d4b7f7b3b13d1127daab5a35302f6a607065286fe15774c",
+      "tests/forever_sao_combat_signal.lua": "439461509ccc11a7530f0a047b40b6ff591b70bb59b17cf9383166537685b295",
+      "tests/forever_sao_immediate_bars.lua": "5821ef66ba8424caf44ac0ca3976cfac250abbcffcbb7cc13085f6cf9e47ea33",
+      "tests/ebs_glow_startup.lua": "cf5d1a61786e96bf2c4c0f12eaca27a43502de71391b50955f3aa34c90ae2e5a",
+      "tests/badge_page_owners.lua": "bac77f36c06d53e716103c21ad2f73fd3c0965b50f125be409f490ba6d164aba"
+    },
+    "wholeWorkspace": {
+      "lua": "Lua 5.4.6  Copyright (C) 1994-2023 Lua.org, PUC-Rio",
+      "syntaxFiles": 1275,
+      "syntaxFailures": 0,
+      "passed": 562,
+      "failed": 17,
+      "matchingBaselineFailures": 17,
+      "report": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\22\\01a20449-eb6c-7c23-8659-3a6ad147c180\\forever-proc-glow-before-20261122T172747Z\\candidate-validation.json",
+      "baselineReplay": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\22\\01a20449-eb6c-7c23-8659-3a6ad147c180\\forever-proc-glow-before-20261122T172747Z\\full-suite-baseline-replay.json",
+      "normalization": "Windows path separators and shifted lines in the concurrent Restock file"
+    }
+  },
+  "native": {
+    "status": "Pending",
+    "checks": [
+      "Reload and trigger procs during combat",
+      "Clear each aura and stack threshold",
+      "Observe dual-trigger overlap on the same button",
+      "Verify native taint and frame timing"
+    ]
+  }
+}

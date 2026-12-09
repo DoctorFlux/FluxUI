@@ -13,13 +13,16 @@ local function source(path)
 end
 local function fixture(branch, change)
     change = change or FLUX_IDLE_MUTATION
-    local f = { now = 1, frames = {}, timers = {}, probes = 0, callbacks = 0,
+    local f = { now = 1, frames = {}, timers = {}, probes = 0, callbacks = 0, clockReads = 0,
         class = "-", scheduled = 0, native = 0, unitQueries = 0, parses = 0 }
     local env = setmetatable({}, { __index = _G }); env._G = env
     local flux = { Bars = {}, EBS = { buttons = {} }, Client = { isForever = branch == "forever", isCamelot = branch == "forever" },
         Cap = { hasRestrictedClosures = branch ~= "forever" } }
     f.flux, f.env = flux, env
-    env.GetTime = function() return f.now end
+    env.GetTime = function()
+        f.clockReads = f.clockReads + 1
+        return f.now
+    end
     env.InCombatLockdown = function() return f.combat end
     env.CreateFrame = function(_, name)
         local frame = { name = name, shown = true, scripts = {}, attributes = {}, events = {} }
@@ -108,6 +111,7 @@ local function fixture(branch, change)
 end
 
 local baseline = arg[1] == "--baseline"
+local watchdogBaseline = arg[1] == "--watchdog-baseline" or FLUX_IDLE_WATCHDOG_BASELINE
 local function replace(value, old, replacement)
     local at = assert(value:find(old, 1, true), "mutation anchor missing: " .. old)
     return value:sub(1, at - 1) .. replacement .. value:sub(at + #old)
@@ -148,6 +152,17 @@ for _, branch in ipairs({ "live", "classic_era", "classic_anniversary", "classic
         check(f.callbacks - callbacks == 240 and f.probes - probes >= 14 and f.probes - probes <= 15,
             branch .. " existing active watch cadence retained")
         check(f.scheduled == scheduled, branch .. " stable active reaction does not retranslate")
+        local clockReads = f.clockReads
+        callbacks, probes = f.callbacks, f.probes
+        f.idle(10, 144)
+        local steadyClocks = f.clockReads - clockReads
+        local steadyCallbacks = f.callbacks - callbacks
+        local steadyProbes = f.probes - probes
+        print(branch .. " stable mouseover / 10s at 144 fps: " .. steadyClocks .. " clock reads, "
+            .. steadyCallbacks .. " callbacks, " .. steadyProbes .. " reaction probes")
+        check(steadyClocks == (watchdogBaseline and 1440 or 0), branch .. " expired quiet window clock reads")
+        check(steadyCallbacks == 1440 and steadyProbes >= 130 and steadyProbes <= 132
+            and f.scheduled == scheduled, branch .. " frame/probe cadence and schedule while holding a mouseover")
         f.class = "f"
         f.idle(0.1, 240)
         check(f.scheduled == scheduled + 1, branch .. " live reaction changes still translate")
@@ -163,7 +178,9 @@ for _, branch in ipairs({ "live", "classic_era", "classic_anniversary", "classic
         check(f.callbacks == callbacks and f.probes == probes, branch .. " remains asleep after missing leave")
         f.class = "e"
         PF.NoteMouseoverEvent()
+        probes = f.probes
         for _ = 1, 60 do f.step(0.005); PF.NoteMouseoverEvent() end
+        check(f.probes == probes, branch .. " new events renew the poll quiet window")
         check(f.scheduled == scheduled + 3, branch .. " hop storm keeps trailing debounce")
         f.idle(0.3, 240)
         check(f.scheduled == scheduled + 4 and f.flux.Ticker.Count() == 1,
@@ -171,6 +188,15 @@ for _, branch in ipairs({ "live", "classic_era", "classic_anniversary", "classic
         f.body = "/cast Heal"
         PF.InvalidateIndex(); PF.RebuildIndex()
         check(f.flux.Ticker.Count() == 0, branch .. " removal of last mouseover macro disarms")
+        PF.NoteMouseoverEvent()
+        f.body = "/cast [@mouseover] Heal"
+        PF.InvalidateIndex(); PF.RebuildIndex()
+        probes = f.probes
+        f.idle(0.1, 240)
+        check(f.flux.Ticker.Count() == 1 and f.probes == probes,
+            branch .. " event before the macro is indexed still starts a poll quiet window")
+        f.body = "/cast Heal"
+        PF.InvalidateIndex(); PF.RebuildIndex()
         f.body = "/cast [@mouseover] Heal"
         PF.InvalidateIndex(); PF.NoteMouseoverEvent()
         f.idle(0.3, 240)
@@ -316,6 +342,7 @@ if not baseline then
     if arg[1] ~= "--mutant" then
         for _, mutation in ipairs(mutations) do
             local scope = setmetatable({ FLUX_IDLE_MUTATION = mutation[3],
+                FLUX_IDLE_WATCHDOG_BASELINE = watchdogBaseline,
                 arg = { [0] = arg[0], "--mutant" }, print = function() end }, { __index = _G })
             scope._G = scope
             local ok, err = pcall(assert(load(source("tests/idle_bars.lua"), "@idle mutation", "t", scope)))

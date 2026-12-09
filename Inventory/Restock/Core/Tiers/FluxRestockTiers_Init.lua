@@ -120,9 +120,14 @@ function P.GetSavedTier(kind)
     if not store then
         return 0
     end
+    local isPotion = kind == "healPotion" or kind == "manaPotion"
+    local best = isPotion and P.Best()
+    local persist = best and best.Persist
+    if persist and persist.ExcludeHybridPotionRef then
+        persist.ExcludeHybridPotionRef(kind)
+    end
     local value = tonumber(store[fields.saved]) or 0
-    if (kind == "healPotion" or kind == "manaPotion") and store[fields.saved .. "Basis"] ~= "minimum" then
-        local best = P.Best()
+    if isPotion and store[fields.saved .. "Basis"] ~= "minimum" then
         local ref = best and best.GetBestRef and best.GetBestRef(kind)
         if ref and ref.restoreBasis == "minimum" then
             if value > 0 then value = P.RoundTier(ref.effective); store[fields.saved] = value end
@@ -139,6 +144,23 @@ function P.SetSavedTier(kind, value)
     end
     store[fields.saved] = P.RoundTier(value)
     if kind == "healPotion" or kind == "manaPotion" then store[fields.saved .. "Basis"] = "minimum" end
+end
+
+function Tiers.DiscardSavedHybridPotionTier(kind, ref, cls)
+    local store, fields = P.KindStore(kind)
+    if not store then return end
+    local saved = tonumber(store[fields.saved]) or 0
+    local minimum = kind == "manaPotion" and cls.mana or cls.health
+    local maximum = kind == "manaPotion" and cls.manaMax or cls.healthMax
+    if saved > 0 and (saved == P.RoundTier(ref.effective) or saved == P.RoundTier(minimum)
+        or (store[fields.saved .. "Basis"] ~= "minimum" and saved == P.RoundTier(maximum))) then
+        P.SetSavedTier(kind, 0)
+    end
+    if P.RefreshBankRestockAvailability then
+        P.RefreshBankRestockAvailability()
+    elseif Tiers.InvalidateTierQueryCache then
+        Tiers.InvalidateTierQueryCache()
+    end
 end
 
 -- Lightweight caches

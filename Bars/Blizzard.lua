@@ -74,6 +74,16 @@ local function InLockdown()
 	return Flux.Combat and Flux.Combat.InLockdown and Flux.Combat.InLockdown()
 end
 
+local function IsRetailPostDF()
+	local C = Flux.Client
+	return C and C.isRetail and C.isPostDF and true or false
+end
+
+local function PreservesStockCollectors()
+	local C = Flux.Client
+	return IsRetailPostDF() or (C and (C.isCamelot or C.isForever))
+end
+
 local function CanReplaceBar(name)
 	if Bars.secureReady == false then return false end
 	if name == "PetActionBar" or name == "PetActionBarFrame" or name == "ActionBarParent" then
@@ -105,13 +115,10 @@ local function SilenceStockGridEvents(bar)
 	end
 end
 
--- Alpha-hidden bars still receive bag-pickup grid events: SetShowGrid calls
--- UpdateVisibility -> Edit Mode -> RightManagedFrameContainer:SetSize in combat.
--- Flux has its own grid listeners. Detach only the stock bars' configured grid
--- pair before neutralizing them; retain all native controller/paging events.
--- This is independent of SilenceUnusedBar's one-time visibility-event flag so
--- MainActionBar, aliases, late frames and re-registered events are covered too.
+-- Modern bars retain native grid events. Their keyboard presentation stays
+-- transparent. Legacy clients keep Flux's own grid listeners.
 local function SuppressStockGridEvents()
+	if PreservesStockCollectors() then return end
 	if InLockdown() then
 		if Flux.Combat and Flux.Combat.Defer then
 			Flux.Combat.Defer("bars.stockgrid", SuppressStockGridEvents)
@@ -178,50 +185,113 @@ local function KillMouse(frame)
 	end
 end
 
-local function KillPagerMouse(bar)
-	local pager = bar and bar.ActionBarPageNumber
-	if not pager then
+local function DeferStockSuppression()
+	if not InLockdown() then return false end
+	-- The native controller still updates these bars when a pet appears in combat.
+	-- The alpha set before combat survives its visibility changes.
+	if Flux.Combat.Defer then
+		Flux.Combat.Defer("bars.leftover", Blizzard.Reassert)
+	end
+	return true
+end
+
+local stockPresentationHandler
+local DISABLE_STOCK_MOUSE = [[
+    local target = self:GetFrameRef("target")
+    if target then target:EnableMouse(false) end
+]]
+local DIM_STOCK_BAR = [[
+    local target = self:GetFrameRef("target")
+    if target then target:SetAlpha(0) end
+]]
+local MUTE_STOCK_BAR = [[
+    local target = self:GetFrameRef("target")
+    if target then
+        local clicks = target:IsMouseClickEnabled()
+        local motion = target:IsMouseMotionEnabled()
+        if clicks == true or motion == true then
+            target:EnableMouse(false)
+            clicks = target:IsMouseClickEnabled()
+            motion = target:IsMouseMotionEnabled()
+        end
+        if clicks == false and motion == false then target:SetAlpha(0) end
+    end
+]]
+
+local function ApplyStockPresentation(frame, snippet)
+	local restricted = Flux.Restricted
+	if not (restricted and restricted.ExecutePaging and restricted.PagingWorks and restricted.PagingWorks()) then return end
+	if not stockPresentationHandler then
+		local ok, handler = pcall(CreateFrame, "Frame", nil, UIParent, "SecureHandlerBaseTemplate")
+		if not (ok and handler and handler.SetFrameRef and handler.Execute) then return end
+		stockPresentationHandler = handler
+	end
+	-- Use the restricted handle's captured widget methods. Blizzard retains
+	-- its layout and collector methods and event registrations.
+	if pcall(stockPresentationHandler.SetFrameRef, stockPresentationHandler, "target", frame) then
+		return restricted.ExecutePaging(stockPresentationHandler, snippet)
+	end
+end
+
+local function DisableSharedStockMouse(frame)
+	if type(frame) ~= "table" or not (frame.IsMouseClickEnabled and frame.IsMouseMotionEnabled) or InLockdown() then return end
+	if frame.IsForbidden and frame:IsForbidden() then return end
+	local clicks, motion = frame:IsMouseClickEnabled(), frame:IsMouseMotionEnabled()
+	if (not issecretvalue or not issecretvalue(clicks)) and clicks == true
+		or (not issecretvalue or not issecretvalue(motion)) and motion == true then
+		ApplyStockPresentation(frame, DISABLE_STOCK_MOUSE)
+	end
+end
+
+local function DimStockBar(frame, quiet)
+	if type(frame) ~= "table" or not frame.SetAlpha or InLockdown() then return end
+	if frame.IsForbidden and frame:IsForbidden() then return end
+	local modern = PreservesStockCollectors()
+	if frame.GetAlpha then
+		local ok, alpha = pcall(frame.GetAlpha, frame)
+		local S = Flux.Secrets
+		local secret = (S and S.IsSecretValue) or issecretvalue
+		local access = (S and S.CanAccessValue) or canaccessvalue
+		if ok and not (secret and secret(alpha)) and (not access or access(alpha))
+			and type(alpha) == "number" and alpha <= 0 then
+			if modern and not quiet then DisableSharedStockMouse(frame) end
+			return
+		end
+	end
+	if modern then
+		-- The stock keyboard bar sits above Flux's click surfaces. Only dim
+		-- a mouse-enabled frame once the native widget reports input is off.
+		if frame.IsMouseClickEnabled and frame.IsMouseMotionEnabled then
+			ApplyStockPresentation(frame, MUTE_STOCK_BAR)
+		elseif not (frame.IsMouseEnabled or frame.IsMouseClickEnabled or frame.IsMouseMotionEnabled) then
+			ApplyStockPresentation(frame, DIM_STOCK_BAR)
+		end
 		return
 	end
-	KillMouse(pager)
-	KillMouse(pager.UpButton)
-	KillMouse(pager.DownButton)
+	frame:SetAlpha(0)
+end
+
+local function KillPagerMouse(bar)
+	local pager = bar and bar.ActionBarPageNumber
+	if not pager then return end
+	local mute = PreservesStockCollectors() and DisableSharedStockMouse or KillMouse
+	mute(pager)
+	mute(pager.UpButton)
+	mute(pager.DownButton)
 	if type(pager.GetNumChildren) == "function" then
 		local n = pager:GetNumChildren() or 0
 		for i = 1, n do
-			KillMouse(select(i, pager:GetChildren()))
+			local child = select(i, pager:GetChildren())
+			if child ~= pager.UpButton and child ~= pager.DownButton then mute(child) end
 		end
 	end
 end
 
-local function IsRetailPostDF()
-	local C = Flux.Client
-	return C and C.isRetail and C.isPostDF and true or false
-end
-
-local function SharesGamepadCollector()
-	local C = Flux.Client
-	return C and (C.isCamelot or C.isForever) and true or false
-end
-
--- Post-DF MainActionBar is enableMouse=true at frameLevel 50. EnableMouse on
--- that frame taints ActionBarController_ResetToDefault → SetAttribute. Empty the
--- hit rect and pass clicks through instead so Flux (MEDIUM level 5) receives them.
-local function PassThroughClicks(frame)
-	if not IsRetailPostDF() or InLockdown() then
-		return
-	end
-	if type(frame) ~= "table" then
-		return
-	end
-	if frame.SetPropagateMouseClicks then
-		pcall(frame.SetPropagateMouseClicks, frame, true)
-	end
-	if frame.SetPropagateMouseMotion then
-		pcall(frame.SetPropagateMouseMotion, frame, true)
-	end
-	if frame.SetHitRectInsets then
-		pcall(frame.SetHitRectInsets, frame, 10000, 10000, 10000, 10000)
+local function DisableSharedMainBarMouse()
+	for i = 1, Bars.NUM_NATIVE do
+		local button = Blizzard.GetActionButton(i)
+		DisableSharedStockMouse(button)
+		DisableSharedStockMouse(button and button.container or _G["MainActionBarButtonContainer" .. i])
 	end
 end
 
@@ -230,6 +300,10 @@ end
 local function NeutralizeEditModeSelection(bar)
 	local sel = bar and bar.Selection
 	if type(sel) ~= "table" then
+		return
+	end
+	if PreservesStockCollectors() then
+		DimStockBar(sel)
 		return
 	end
 	HideTexture(sel)
@@ -251,8 +325,7 @@ local function NeutralizeDividerPool(pool)
 		return
 	end
 	for divider in iter, state, first do
-		HideTexture(divider)
-		KillMouse(divider)
+		DisableSharedStockMouse(divider)
 	end
 end
 
@@ -272,12 +345,7 @@ local function NeutralizeStockFx(btn)
 		return
 	end
 	for i = 1, #STOCK_FX do
-		local key = STOCK_FX[i]
-		-- The cast animation inherits the bar alpha. On Forever its OnHide
-		-- updates cooldowns, which must stay on the native execution path.
-		if key ~= "SpellCastAnimFrame" or not SharesGamepadCollector() then
-			HideTexture(btn[key])
-		end
+		HideTexture(btn[STOCK_FX[i]])
 	end
 end
 
@@ -344,7 +412,7 @@ end
 -- Never unpark StanceBar / PossessActionBar: HideUnusedBars would put them
 -- back on UIParent and the stock stance bar would flash on every leftover.
 local function UnparkIfNeeded(frame)
-	if InLockdown() then
+	if PreservesStockCollectors() or InLockdown() then
 		return
 	end
 	if IsControllerUpdateBar(frame) then
@@ -397,6 +465,8 @@ local function SilenceUnusedBar(bar)
 	if IsControllerUpdateBar(bar) then
 		return
 	end
+	-- The native keyboard pet bar also forwards visibility to gamepad.
+	if PreservesStockCollectors() then return end
 	bar._fluxUnusedSilenced = true
 	if bar.UnregisterEvent then
 		for i = 1, #UNUSED_VISIBILITY_EVENTS do
@@ -413,9 +483,7 @@ local function ParkUnusedBar(bar)
 		return
 	end
 	SilenceUnusedBar(bar)
-	if bar.SetAlpha then
-		bar:SetAlpha(0)
-	end
+	DimStockBar(bar)
 end
 
 local function AlphaUnusedBars()
@@ -619,26 +687,36 @@ local function HideStockPossessBars()
 end
 
 local function NeutralizePostDFBarChrome(bar)
-	if not IsRetailPostDF() or type(bar) ~= "table" then
+	if not PreservesStockCollectors() or type(bar) ~= "table" then
 		return
 	end
 	NeutralizeEditModeSelection(bar)
 	if IsControllerUpdateBar(bar) then
 		return
 	end
-	KillMouse(bar.EndCaps)
-	KillMouse(bar.VehicleLeaveButton)
+	local endCaps = bar.EndCaps
+	if endCaps then
+		-- Forever's end caps are Edit Mode systems. Hiding them would run
+		-- OnSystemHide; their selections need their own opacity.
+		DisableSharedStockMouse(endCaps)
+		DisableSharedStockMouse(endCaps.LeftEndCap)
+		DisableSharedStockMouse(endCaps.RightEndCap)
+		NeutralizeEditModeSelection(endCaps.LeftEndCap)
+		NeutralizeEditModeSelection(endCaps.RightEndCap)
+	end
+	DisableSharedStockMouse(bar.VehicleLeaveButton)
 	NeutralizeDividerPool(bar.HorizontalDividersPool)
 	NeutralizeDividerPool(bar.VerticalDividersPool)
 	local buttons = bar.actionButtons
 	if type(buttons) ~= "table" then
 		return
 	end
+	if bar == _G.MainActionBar or bar == _G.MainMenuBar then return end
 	for i = 1, #buttons do
 		local btn = buttons[i]
 		if btn then
-			KillMouse(btn.container)
-			NeutralizeStockFx(btn)
+			DisableSharedStockMouse(btn)
+			DisableSharedStockMouse(btn.container)
 		end
 	end
 end
@@ -658,24 +736,9 @@ local leftoverQueued = false
 local function ApplyLeftoverNow()
 	leftoverQueued = false
 	if Bars.secureReady == false then return end
+	if DeferStockSuppression() then return end
 	if FluxEditModeBusy and FluxEditModeBusy() then
 		FluxAfterEditMode(ApplyLeftoverNow, "bars.leftover")
-		return
-	end
-	SuppressStockGridEvents()
-	for i = 1, #MAIN_BARS do
-		local bar = _G[MAIN_BARS[i]]
-		if type(bar) == "table" and bar.SetAlpha then
-			bar:SetAlpha(0)
-		end
-	end
-	AlphaUnusedBars()
-	HideStockStanceBars()
-	HideStockPossessBars()
-	if InLockdown() then
-		if Flux.Combat and Flux.Combat.Defer then
-			Flux.Combat.Defer("bars.leftover", Blizzard.KillLeftoverMouse)
-		end
 		return
 	end
 	Blizzard.KillLeftoverMouse()
@@ -722,7 +785,7 @@ local function WatchLeftoverEvents()
 		leftoverWatch:RegisterEvent(STOCK_STANCE_LEFTOVER_EVENTS[i])
 	end
 	leftoverWatch:RegisterEvent("ADDON_LOADED")
-	if IsRetailPostDF() then
+	if PreservesStockCollectors() then
 		pcall(leftoverWatch.RegisterEvent, leftoverWatch, "ACTIONBAR_SHOW_BOTTOMLEFT")
 		if EventRegistry and EventRegistry.RegisterCallback then
 			EventRegistry:RegisterCallback("EditMode.Exit", Blizzard.QueueLeftoverMouse)
@@ -738,13 +801,13 @@ local function NeutralizeMainBar(bar)
 	if type(bar) ~= "table" then
 		return
 	end
-	if bar.SetAlpha then
-		bar:SetAlpha(0)
-	end
-	PassThroughClicks(bar)
+	DimStockBar(bar)
 	KillPagerMouse(bar)
-	NeutralizeEditModeSelection(bar)
-	NeutralizePostDFBarChrome(bar)
+	if PreservesStockCollectors() then
+		NeutralizePostDFBarChrome(bar)
+	else
+		NeutralizeEditModeSelection(bar)
+	end
 end
 
 -- Flux hosts own the clicks; leftover ActionButton1-12 only need to stop
@@ -762,11 +825,6 @@ end
 -- pure Blizzard code on an alpha-0 button cannot taint anything.
 local function SilenceStockButton(btn)
 	if type(btn) ~= "table" then
-		return
-	end
-	-- Gamepad buttons share ActionBarButtonEventsFrame. Niling stock buttons
-	-- taints that list and blocks UseAction on mouse and gamepad clicks.
-	if SharesGamepadCollector() then
 		return
 	end
 	local collector = _G.ActionBarButtonEventsFrame
@@ -818,14 +876,20 @@ local function NeutralizeStockButton(btn)
 	NeutralizeStockFx(btn)
 end
 
-local function NeutralizeUnusedBar(bar)
-	ParkUnusedBar(bar)
-end
-
 function Blizzard.HideStockButtons()
 	if Bars.secureReady == false then return end
+	if DeferStockSuppression() then return end
 	if FluxEditModeBusy and FluxEditModeBusy() then
 		FluxAfterEditMode(Blizzard.HideStockButtons)
+		return
+	end
+	if PreservesStockCollectors() then
+		-- These buttons inherit the bar's alpha. Blizzard still dispatches slot,
+		-- cooldown and cast updates to them while the keyboard bar is invisible.
+		for i = 1, #MAIN_BARS do
+			DimStockBar(_G[MAIN_BARS[i]])
+		end
+		DisableSharedMainBarMouse()
 		return
 	end
 	for i = 1, Bars.NUM_NATIVE do
@@ -838,6 +902,7 @@ end
 
 function Blizzard.KillLeftoverMouse()
 	if Bars.secureReady == false then return end
+	if DeferStockSuppression() then return end
 	if FluxEditModeBusy and FluxEditModeBusy() then
 		FluxAfterEditMode(Blizzard.KillLeftoverMouse)
 		return
@@ -846,33 +911,32 @@ function Blizzard.KillLeftoverMouse()
 	for i = 1, #MAIN_BARS do
 		NeutralizeMainBar(_G[MAIN_BARS[i]])
 	end
-	KillPagerMouse(_G.MainActionBar)
-	KillPagerMouse(_G.MainMenuBar)
-	-- Drop leftover ActionButton1-12, Possess/MultiBar, AND Flux hosts off
-	-- the collector before any EnableMouse. OverrideActionBarButtonN stay on
-	-- it (Blizzard vehicle UI). EnableMouse on a button still in frames taints
-	-- the pairs(OnEvent) loop. Sweep writes frames: OOC only.
-	for i = 1, Bars.NUM_NATIVE do
-		SilenceStockButton(Blizzard.GetActionButton(i))
-	end
-	SilenceProtectedLeftovers()
-	if not SharesGamepadCollector() and not InLockdown() and Flux.Action and Flux.Action.SweepFluxFromCollectors then
-		Flux.Action.SweepFluxFromCollectors()
-	end
-	for i = 1, Bars.NUM_NATIVE do
-		-- EnableMouse on a button that stays in frames taints the collector OnEvent.
-		if not SharesGamepadCollector() then
+	if PreservesStockCollectors() then
+		DisableSharedMainBarMouse()
+	else
+		-- Legacy swaps detach the leftovers before changing mouse behavior.
+		-- Blizzard's OverrideActionBar stays registered for vehicle input.
+		for i = 1, Bars.NUM_NATIVE do
+			SilenceStockButton(Blizzard.GetActionButton(i))
+		end
+		SilenceProtectedLeftovers()
+		if Flux.Action and Flux.Action.SweepFluxFromCollectors then
+			Flux.Action.SweepFluxFromCollectors()
+		end
+		for i = 1, Bars.NUM_NATIVE do
 			KillMouse(Blizzard.GetActionButton(i))
+			KillMouse(_G["MainActionBarButtonContainer" .. i])
 		end
-		KillMouse(_G["MainActionBarButtonContainer" .. i])
 	end
+	AlphaUnusedBars()
 	for i = 1, #MULTI_BARS do
-		if CanReplaceBar(MULTI_BARS[i]) then
-			NeutralizeUnusedBar(_G[MULTI_BARS[i]])
-			NeutralizePostDFBarChrome(_G[MULTI_BARS[i]])
-		end
+		if CanReplaceBar(MULTI_BARS[i]) then NeutralizePostDFBarChrome(_G[MULTI_BARS[i]]) end
 	end
-	KillMouse(_G.MainMenuBarVehicleLeaveButton)
+	if PreservesStockCollectors() then
+		DisableSharedStockMouse(_G.MainMenuBarVehicleLeaveButton)
+	else
+		KillMouse(_G.MainMenuBarVehicleLeaveButton)
+	end
 	NeutralizeIconIntro()
 	HideStockStanceBars()
 	HideStockPossessBars()
@@ -882,22 +946,20 @@ function Blizzard.HideUnusedBars()
 	-- Do not take native input away until all replacement surfaces and their
 	-- paging/input setup completed. Failed or combat-blocked startup keeps it.
 	if Bars.secureReady == false then return end
+	if DeferStockSuppression() then return end
 	if FluxEditModeBusy and FluxEditModeBusy() then
 		FluxAfterEditMode(Blizzard.HideUnusedBars)
 		return
 	end
 	SuppressStockGridEvents()
-	if not InLockdown() then
-		for i = 1, #MULTI_BARS do
-			if CanReplaceBar(MULTI_BARS[i]) then UnparkIfNeeded(_G[MULTI_BARS[i]]) end
-		end
+	for i = 1, #MULTI_BARS do
+		if CanReplaceBar(MULTI_BARS[i]) then UnparkIfNeeded(_G[MULTI_BARS[i]]) end
 	end
 	Blizzard.KillLeftoverMouse()
-	if InLockdown() then
-		return
+	if not PreservesStockCollectors() then
+		StripMainBarArt()
+		Blizzard.HideStockButtons()
 	end
-	StripMainBarArt()
-	Blizzard.HideStockButtons()
 end
 
 -- ---------------------------------------------------------------------------
@@ -1108,34 +1170,24 @@ end
 --- sweep, secure stance suppression, and art pass used by a real layout.
 function Blizzard.QuietGrid()
 	if Bars.secureReady == false then return end
+	if DeferStockSuppression() then return end
 	if FluxEditModeBusy and FluxEditModeBusy() then
 		FluxAfterEditMode(Blizzard.QuietGrid)
 		return
 	end
-	local function Dim(frame)
-		if type(frame) ~= "table" or not frame.SetAlpha then return end
-		if frame.IsForbidden and frame:IsForbidden() then return end
-		if frame.GetAlpha then
-			local ok, alpha = pcall(frame.GetAlpha, frame)
-			local S = Flux.Secrets
-			local secret = (S and S.IsSecretValue) or issecretvalue
-			local access = (S and S.CanAccessValue) or canaccessvalue
-			if ok and not (secret and secret(alpha)) and (not access or access(alpha))
-				and type(alpha) == "number" and alpha <= 0 then return end
+	if PreservesStockCollectors() then
+		for i = 1, #MAIN_BARS do DimStockBar(_G[MAIN_BARS[i]], true) end
+	else
+		for i = 1, Bars.NUM_NATIVE do
+			DimStockBar(Blizzard.GetActionButton(i))
+			DimStockBar(_G["MainActionBarButtonContainer" .. i])
 		end
-		-- Selected native chrome is owned suppression intent. An unreadable
-		-- value cannot veto that intent; public zero still avoids repeat writes.
-		frame:SetAlpha(0)
-	end
-	for i = 1, Bars.NUM_NATIVE do
-		Dim(Blizzard.GetActionButton(i))
-		Dim(_G["MainActionBarButtonContainer" .. i])
 	end
 	for i = 1, #MULTI_BARS do
 		local bar = _G[MULTI_BARS[i]]
 		if CanReplaceBar(MULTI_BARS[i]) and bar ~= _G.StanceBar and bar ~= _G.PossessActionBar
 			and bar ~= _G.StanceBarFrame and bar ~= _G.PossessBarFrame then
-			Dim(bar)
+			DimStockBar(bar, true)
 		end
 	end
 end

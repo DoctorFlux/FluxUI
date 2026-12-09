@@ -774,6 +774,7 @@ function Tiers.RequestRecompute(opts)
 
         Tiers.RememberOwnedTiers()
         local changed = Tiers.RecomputeInferior(nil, {
+            skipRemember = true,
             silent = doScope ~= "structure",
             bagsOnly = doBagsOnly,
         })

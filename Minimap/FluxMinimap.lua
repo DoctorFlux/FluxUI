@@ -500,10 +500,16 @@ end
 
 -- Read current native state every pass. Unknown/private/missing getters keep
 -- the original setter path; no cached public position outlives this call.
-local function MinimapNativeValue(frame, method, ...)
+local function MinimapNativeValue(frame, method, index)
     local getter = frame[method]
     if (issecretvalue and issecretvalue(getter)) or type(getter) ~= "function" then return false end
-    local ok, a, b, c, d, e = pcall(getter, frame, ...)
+    if index == nil then
+        local ok, value = pcall(getter, frame)
+        if not ok or (issecretvalue and issecretvalue(value)) then return false end
+        return true, value
+    end
+    -- GetPoint supplies a complete anchor. Each of its five values may be private.
+    local ok, a, b, c, d, e = pcall(getter, frame, index)
     if not ok or (issecretvalue and (issecretvalue(a) or issecretvalue(b)
         or issecretvalue(c) or issecretvalue(d) or issecretvalue(e))) then return false end
     return true, a, b, c, d, e
@@ -546,28 +552,30 @@ local function MinimapSetPoint(frame, point, relative, relativePoint, x, y)
     frame:SetPoint(point, relative, relativePoint, x, y)
 end
 
-function FluxMinimap:CleanupBlizzardFrames()
-    -- Comprehensive list of frames to hide across all versions
-    local framesToHide = {
-        "MinimapBorder",
-        "MinimapBorderTop",
-        "MinimapZoomIn",
-        "MinimapZoomOut",
-        "MinimapNorthTag",
-        "MinimapZoneTextButton",
-        "MiniMapWorldMapButton", -- Classic
-        -- "MiniMapTracking",       -- Keeping Tracking
-        "GameTimeFrame",         -- Calendar opens from the Flux clock instead
-        "TimeManagerClockButton", -- Retail Clock
-        "MinimapBackdrop",       -- Common in Classic/TBC
-        "MinimapCompassTexture",
-        "MiniMapVoiceChatFrame",
-        "QueueStatusMinimapButtonBorder",
-        "MiniMapMailBorder",
-        "MinimapToggleButton",
-        "HybridMinimapToggleButton",
-    }
+local framesToHide = {
+    "MinimapBorder",
+    "MinimapBorderTop",
+    "MinimapZoomIn",
+    "MinimapZoomOut",
+    "MinimapNorthTag",
+    "MinimapZoneTextButton",
+    "MiniMapWorldMapButton", -- Classic
+    "GameTimeFrame", -- The Flux clock opens the calendar.
+    "TimeManagerClockButton",
+    "MinimapBackdrop",
+    "MinimapCompassTexture",
+    "MiniMapVoiceChatFrame",
+    "QueueStatusMinimapButtonBorder",
+    "MiniMapMailBorder",
+    "MinimapToggleButton",
+    "HybridMinimapToggleButton",
+}
 
+local function HideMinimapDecorationOnShow(frame)
+    frame:Hide()
+end
+
+function FluxMinimap:CleanupBlizzardFrames()
     for _, name in pairs(framesToHide) do
         local frame = _G[name]
         if frame then
@@ -577,7 +585,7 @@ function FluxMinimap:CleanupBlizzardFrames()
             if not frame.fluxHooked then
                  frame.fluxHooked = true
                  if frame.HookScript then
-                     frame:HookScript("OnShow", function(self) self:Hide() end)
+                     frame:HookScript("OnShow", HideMinimapDecorationOnShow)
                  end
             end
         end
@@ -590,7 +598,7 @@ function FluxMinimap:CleanupBlizzardFrames()
         if not Minimap.ZoomIn.fluxHooked then
             Minimap.ZoomIn.fluxHooked = true
             if Minimap.ZoomIn.HookScript then
-                Minimap.ZoomIn:HookScript("OnShow", function(self) self:Hide() end)
+                Minimap.ZoomIn:HookScript("OnShow", HideMinimapDecorationOnShow)
             end
         end
     end
@@ -601,7 +609,7 @@ function FluxMinimap:CleanupBlizzardFrames()
         if not Minimap.ZoomOut.fluxHooked then
             Minimap.ZoomOut.fluxHooked = true
             if Minimap.ZoomOut.HookScript then
-                Minimap.ZoomOut:HookScript("OnShow", function(self) self:Hide() end)
+                Minimap.ZoomOut:HookScript("OnShow", HideMinimapDecorationOnShow)
             end
         end
     end
@@ -687,6 +695,36 @@ function FluxMinimap:EnforcePosition()
     self:PositionIndicators()
 end
 
+
+-- Helper to Safely Set Point, bypassing Edit Mode hooks if possible
+-- This avoids "fighting" with Edit Mode and prevents infinite loops/flickering
+local function SafeSetPoint(frame, point, relativeTo, relativePoint, x, y)
+    if not frame then return end
+
+    -- Retail/Edit Mode uses Mixins that override SetPoint.
+    -- 'SetPointBase' is usually the original C function.
+    if frame.SetPointBase then
+        frame:SetPointBase(point, relativeTo, relativePoint, x, y)
+    else
+        frame:SetPoint(point, relativeTo, relativePoint, x, y)
+    end
+end
+
+local mailIndicator
+
+local function RefreshMailIndicator(frame)
+    local hasOrdinaryMail = _G.FluxLogistics_HasUnreadOrdinaryMail
+    if HasNewMail and HasNewMail() and (type(hasOrdinaryMail) ~= "function" or hasOrdinaryMail() ~= false) then
+        frame:Show()
+        if frame.MailIcon then frame.MailIcon:Show() end
+    else
+        frame:Hide()
+    end
+end
+
+function FluxUI_RefreshMailIndicator()
+    if mailIndicator then RefreshMailIndicator(mailIndicator) end
+end
 
 function FluxMinimap:PositionIndicators()
     -- Combat protection: Skip protected function calls during combat
@@ -834,6 +872,7 @@ function FluxMinimap:PositionIndicators()
         mailFrame.MailIcon = mailIcon
     end
 
+    mailIndicator = mailFrame
     if mailFrame then
         MinimapSetParent(mailFrame, Minimap, true)
         -- Align the bottoms so taller mail art stays inside the map's border.
@@ -887,30 +926,13 @@ function FluxMinimap:PositionIndicators()
 
             mailFrame:SetScript("OnEvent", function(self, event, ...)
                 if event == "UPDATE_PENDING_MAIL" or event == "PLAYER_ENTERING_WORLD" then
-                    if HasNewMail and HasNewMail() then
-                        self:Show()
-                        -- Make sure the mail icon texture is visible
-                        if self.MailIcon then
-                            self.MailIcon:Show()
-                        end
-                    else
-                        self:Hide()
-                    end
+                    RefreshMailIndicator(self)
                     -- Update layout when mail status changes
                     FluxMinimap:PositionIndicators()
                 end
             end)
 
-            -- Initial check
-            if HasNewMail and HasNewMail() then
-                mailFrame:Show()
-                -- Make sure the mail icon texture is visible
-                if mailFrame.MailIcon then
-                    mailFrame.MailIcon:Show()
-                end
-            else
-                mailFrame:Hide()
-            end
+            RefreshMailIndicator(mailFrame)
 
             mailFrame.fluxMailRegistered = true
         end
@@ -930,19 +952,6 @@ function FluxMinimap:PositionIndicators()
 
     -- 4. Shared positioning helper for the objective tracker.
     
-    -- Helper to Safely Set Point, bypassing Edit Mode hooks if possible
-    -- This avoids "fighting" with Edit Mode and prevents infinite loops/flickering
-    local function SafeSetPoint(frame, point, relativeTo, relativePoint, x, y)
-        if not frame then return end
-        
-        -- Retail/Edit Mode uses Mixins that override SetPoint.
-        -- 'SetPointBase' is usually the original C function.
-        if frame.SetPointBase then
-            frame:SetPointBase(point, relativeTo, relativePoint, x, y)
-        else
-            frame:SetPoint(point, relativeTo, relativePoint, x, y)
-        end
-    end
     FluxMinimap.SafeSetPoint = SafeSetPoint -- Export for use elsewhere
 
     -- 5. Expansion Landing Page
@@ -1841,7 +1850,8 @@ local function TruncateFontStringToWidth(fs, text, maxWidth)
         fs:SetText("")
         return "", true
     end
-    local n = (utf8 and utf8.len and utf8.len(text)) or (strlenutf8 and strlenutf8(text)) or #text
+    local ascii = not text:find("[%z\128-\255]")
+    local n = ascii and #text or (utf8 and utf8.len and utf8.len(text)) or (strlenutf8 and strlenutf8(text)) or #text
     if not n or n == 0 then
         fs:SetText(ellipsis)
         return ellipsis, true
@@ -1850,7 +1860,7 @@ local function TruncateFontStringToWidth(fs, text, maxWidth)
     local best = ellipsis
     while lo <= hi do
         local mid = math.floor((lo + hi) / 2)
-        local prefix = utf8Prefix(text, mid)
+        local prefix = ascii and text:sub(1, mid) or utf8Prefix(text, mid)
         local candidate = prefix .. ellipsis
         fs:SetText(candidate)
         if fs:GetStringWidth() <= maxWidth then
@@ -1897,7 +1907,7 @@ function FluxMinimap:CreateInfoBar()
     zoneScrollClip:SetWidth(100)
     
     -- Zone Text (width set in ApplyInfoBarZoneTextFit; explicit column avoids wrap/overflow)
-    local zoneText = zoneScrollClip:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local zoneText = (_G.FluxThemeText or zoneScrollClip.CreateFontString)(zoneScrollClip, nil, "OVERLAY", "GameFontNormal")
     zoneText:SetPoint("TOPLEFT", zoneScrollClip, "TOPLEFT", 0, 0)
     zoneText:SetPoint("BOTTOMLEFT", zoneScrollClip, "BOTTOMLEFT", 0, 0)
     zoneText:SetWidth(1)
@@ -1914,7 +1924,7 @@ function FluxMinimap:CreateInfoBar()
     end)
     
     -- Clock Text
-    local timeText = textParent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    local timeText = (_G.FluxThemeText or textParent.CreateFontString)(textParent, nil, "OVERLAY", "GameFontHighlight")
     timeText:SetPoint("RIGHT", infoBar, "RIGHT", -8, 0)
     timeText:SetJustifyH("RIGHT")
     timeText:SetTextColor(1, 0.82, 0) -- Gold/Yellow
@@ -1937,9 +1947,6 @@ function FluxMinimap:CreateInfoBar()
     zoneHit:SetFrameLevel(math.min(zl + 25, 65535))
     zoneHit:SetPoint("TOPLEFT", infoBar, "TOPLEFT", 0, 0)
     zoneHit:SetPoint("BOTTOMRIGHT", infoBar, "BOTTOMRIGHT", -60, 0)
-    local zoneHitTex = zoneHit:CreateTexture(nil, "BACKGROUND")
-    zoneHitTex:SetAllPoints()
-    zoneHitTex:SetColorTexture(0, 0, 0, 0)
     zoneHit:EnableMouse(true)
     zoneHit:SetScript("OnEnter", function()
         FluxMinimap:OnInfoBarZoneHitEnter()
@@ -2576,12 +2583,10 @@ function FluxMinimap:RefreshEmbeddedLayout()
     local size = self:CalculateEmbeddedMapSize(width, height, inset)
     local changed = math.abs(Minimap:GetWidth() - size) > 0.1
     Minimap:SetSize(size, size)
-    Minimap:ClearAllPoints()
-    Minimap:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, -24 + inset)
+    MinimapSetPoint(Minimap, "TOPRIGHT", parent, "TOPRIGHT", 0, -24 + inset)
     if self.InfoBar then
         self.InfoBar:SetWidth(size)
-        self.InfoBar:ClearAllPoints()
-        self.InfoBar:SetPoint("BOTTOMRIGHT", Minimap, "TOPRIGHT", 0, -inset)
+        MinimapSetPoint(self.InfoBar, "BOTTOMRIGHT", Minimap, "TOPRIGHT", 0, -inset)
         if self.RefreshInfoBarZoneFit then self:RefreshInfoBarZoneFit() end
     end
     if FluxMinimapButtons and FluxMinimapButtons.RefreshLayout then

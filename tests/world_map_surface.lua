@@ -433,6 +433,105 @@ do
 end
 
 do
+    local function NativeRestoreStack(operation, ownerFolder, mapFolder, templateFolder)
+        local owner = "Interface/AddOns/Blizzard_WorldMap/" .. ownerFolder .. "QuestLogOwnerMixin.lua"
+        local map = "Interface/AddOns/Blizzard_WorldMap/" .. mapFolder .. "Blizzard_WorldMap.lua"
+        local template = "Interface/AddOns/Blizzard_SharedXML/" .. templateFolder .. "SharedUIPanelTemplates.lua"
+        local panel = "[C]: in function 'ShowUIPanel'"
+        return table.concat({
+            "[C]: in function 'pcall'",
+            "[Interface/AddOns/_FluxUI/Battlezonemap/FluxBattlefieldWorldMap.lua]:340: in function <...:339>",
+            panel,
+            "[" .. owner .. "]:115: in function 'SetDisplayState'",
+            "[" .. owner .. "]:84: in function 'HandleUserAction" .. operation .. "Self'",
+            "[" .. map .. "]:115: in function '" .. operation:lower() .. "dCallback'",
+            "[" .. template .. "]:728: in function '" .. operation .. "'",
+            "[" .. map .. "]:396: in function <...rface/AddOns/Blizzard_WorldMap/" .. mapFolder .. "Blizzard_WorldMap.lua:369>",
+            "[C]: ?", "[C]: ?", "[C]: ?",
+            "[C]: in function 'SetUIVisibility'",
+            "[string \"local s=...\"]:1: in function <[string \"local s=...\"]:1>",
+        }, "\n"), panel
+    end
+
+    local stockMin, panel = NativeRestoreStack("Minimize", "", "", "Mainline/")
+    local stockMax = NativeRestoreStack("Maximize", "", "", "Mainline/")
+    local stockMists = NativeRestoreStack("Maximize", "Wrath/", "Cata/", "Classic/")
+    local directDuringRestore = panel .. "\n[Interface/AddOns/MapObserver.lua]:12: in function 'OnShow'\n" .. stockMin
+    local worldMapInput = stockMin:gsub("in function <[^\n]+:369>", "in function 'ToggleFullMap'", 1)
+    local otherCEvent = stockMin:gsub("SetUIVisibility", "SetInWorldUIVisibility", 1)
+    local wrappedDisplay = stockMin:gsub("':?\n(%[Interface/AddOns/Blizzard_WorldMap/QuestLogOwnerMixin%.lua%]:84)",
+        "'\n[Interface/AddOns/MapObserver.lua]:18: in function 'HandleUserActionMinimizeSelf'\n%1", 1)
+    check(wrappedDisplay ~= stockMin, "wrapped test inserts a third-party caller into the immediate chain")
+    local legacy = stockMin:gsub("QuestLogOwnerMixin%.lua", "Vanilla/Blizzard_WorldMap.lua")
+
+    local function Replay(client, label, stack, expectedEmbed, options)
+        options = options or {}
+        local env, s = Runtime(client)
+        local world = s.world
+        local nativeShow = env.ShowUIPanel
+        env.ShowUIPanel = function(frame)
+            if not frame:IsShown() then return nativeShow(frame) end
+            s.nativeShows = s.nativeShows + 1
+        end
+        if options.missing then
+            env.debugstack = false
+        elseif options.failure then
+            env.debugstack = function() error("unavailable debug output") end
+        else
+            env.debugstack = function() return stack end
+        end
+        if options.secret then env.issecretvalue = function(value) return value == stack end end
+        if options.denied then env.canaccessvalue = function(value) return value ~= stack end end
+
+        local armed
+        world:SetScript("OnShow", function()
+            if armed then
+                env.ShowUIPanel(world)
+                if options.duplicate then env.ShowUIPanel(world) end
+                if options.direct then
+                    stack = directDuringRestore
+                    env.ShowUIPanel(world)
+                end
+            end
+        end)
+        s.bridge:Activate(s.battlefield); s:Flush()
+        check(s.bridge:IsEmbedded(), label .. " starts with the original surface embedded")
+        local viewport, baselineShows = world:GetParent(), s.nativeShows
+        armed = true
+        if options.combat then s.combat = true end
+        env.UIParent:Hide(); s:Flush()
+        check(world:IsShown() and not world:IsVisible(), label .. " native root keeps its local shown state")
+        env.UIParent:Show()
+        armed = false
+        s:Flush()
+        if options.combat then
+            check(s.bridge:IsEmbedded() and world:GetParent() == viewport, label .. " keeps protected ownership during lockdown")
+            s.combat = false
+            s:Event("PLAYER_REGEN_ENABLED")
+        end
+        check(s.bridge:IsEmbedded() == expectedEmbed and world:IsVisible(), label .. " retains requested map presentation")
+        check(world:GetParent() == (expectedEmbed and viewport or env.UIParent), label .. " retains the expected native root parent")
+        local requests = 1 + (options.duplicate and 1 or 0) + (options.direct and 1 or 0)
+        check(s.nativeShows - baselineShows == requests + (expectedEmbed and 0 or 1), label .. " performs only expected native panel handoffs")
+    end
+
+    Replay("forever", "Forever duplicate inherited restore", stockMin, true, { duplicate = true })
+    Replay("forever", "Forever native restore in lockdown", stockMin, true, { combat = true })
+    Replay("retail", "Retail maximized inherited restore", stockMax, true)
+    Replay("classic", "Mists inherited restore", stockMists, true)
+    Replay("forever", "explicit observer during an inherited restore", stockMin, false, { direct = true, duplicate = true })
+    Replay("forever", "gamepad full-map action", worldMapInput, false)
+    Replay("forever", "other native visibility operation", otherCEvent, false)
+    Replay("forever", "wrapped display-state call", wrappedDisplay, false)
+    Replay("era", "ordinary Era request", legacy, false)
+    Replay("anniversary", "ordinary Anniversary request", legacy, false)
+    Replay("forever", "stack unavailable", stockMin, false, { missing = true })
+    Replay("forever", "stack raises", stockMin, false, { failure = true })
+    Replay("forever", "stack secret", stockMin, false, { secret = true })
+    Replay("forever", "stack inaccessible", stockMin, false, { denied = true })
+end
+
+do
     local _, s = Runtime("forever")
     s.combat = true
     s.bridge:Activate(s.battlefield); s:Flush()

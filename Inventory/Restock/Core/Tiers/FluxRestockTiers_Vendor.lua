@@ -86,12 +86,17 @@ function Tiers.GetVendorTierStatus(kind, merchantIndex)
     return status
 end
 
-function Tiers.AppendTierReferenceLines(tooltip, kind)
+function Tiers.AppendTierReferenceLines(tooltip, kind, preset)
     if not tooltip or not P.KIND_FIELDS[kind] then
         return
     end
-    local ref = Tiers.GetCachedTooltipReferenceTier(kind)
-    if ref > 0 then
+    local ref, owned
+    if preset and Tiers.GetPresetTooltipTiers then
+        ref, owned = Tiers.GetPresetTooltipTiers(kind)
+    else
+        ref = Tiers.GetCachedTooltipReferenceTier(kind)
+    end
+    if (ref or 0) > 0 then
         local axis = (kind == "water" or kind == "manaPotion") and "mana" or "health"
         tooltip:AddLine(
             string.format("Current tier: restores ~%d %s.", P.RoundTier(ref), axis),
@@ -100,7 +105,9 @@ function Tiers.AppendTierReferenceLines(tooltip, kind)
     end
     local target = Tiers.GetTarget and Tiers.GetTarget(kind) or 0
     if target and target > 0 then
-        local owned = select(1, Tiers.GetBagOwnedTier(kind)) or 0
+        if owned == nil then
+            owned = Tiers.GetBagOwnedTier(kind)
+        end
         tooltip:AddLine(
             string.format("Restock target: %d (owned best ~%d).", target, P.RoundTier(owned)),
             0.5, 0.7, 0.5, true

@@ -1,0 +1,200 @@
+{
+  "changeId": "BORDER-STYLE-CACHE-20261122",
+  "capturedAtUTC": "2026-11-22T19:09:36.511314+00:00",
+  "head": "920d0d8c4fb203673190bf532b38d744084f2534",
+  "checkpoint": {
+    "createdUTC": "2026-11-22T19:04:22.5049521Z",
+    "head": "920d0d8c4fb203673190bf532b38d744084f2534",
+    "branch": "main",
+    "history": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\22\\01a20449-eb6c-7c23-8659-3a6ad147c180\\forever-sao-freeze-before-20261122T174935Z\\main-history.bundle",
+    "historySha256": "8480750a88b66db83d931c139766eb201911d0727c61e8503d68549666223fd8",
+    "settingsCounts": {
+      "_retail_": 2,
+      "_forever_": 3,
+      "_classic_": 2,
+      "_classic_era_": 4,
+      "_anniversary_": 10
+    },
+    "files": {
+      "Core/BorderJunctions.lua": "5e19f3cb84d44429c82e4b25f8898440d903e76291ebdb0956b29988353a694f",
+      "FluxBorder.lua": "377a20977c271f5064c10126aaa8555d2563cbf92a3ecc307fcc7c707aefbeec",
+      "UnitFrames/FluxUnitFrames_Shared.lua": "b02ad882483b9594200593534a1ee9b84f1641571de3948204d2479281637a48",
+      "tests/border_shadow_material.lua": "5662d2f2db09419c2e8a5fd16d5ce567eabcb26273297134fd6171f30d582ea5",
+      "tests/border_strip_envelope.lua": "7afe935b4405c2e7dcd2c1e2df35a0b77e84563fe7b714de04f10a4ae8dd8af9",
+      "tests/border_locality.lua": "29f10e45527865c03939101afb7694097fc8876564e54ebb986ad87964ccf530"
+    }
+  },
+  "paths": {
+    "Core/BorderJunctions.lua": "1a6415cb62f1d4c710c2f6e1c24beb14d7e94907b6c0451cfe9aef3130d72dbd",
+    "tests/border_shadow_material.lua": "2c8a9be987cdc155dc589e74f432a255c012d6461fc6f2fa9e19011b69fa1863",
+    "tests/border_locality.lua": "131782e3ae491ff8fba5f06ba464950083e3af2ca0b51bc96c2faf7d7001a60b"
+  },
+  "installedRendererSha256": {
+    "_retail_": "1a6415cb62f1d4c710c2f6e1c24beb14d7e94907b6c0451cfe9aef3130d72dbd",
+    "_forever_": "1a6415cb62f1d4c710c2f6e1c24beb14d7e94907b6c0451cfe9aef3130d72dbd",
+    "_classic_": "1a6415cb62f1d4c710c2f6e1c24beb14d7e94907b6c0451cfe9aef3130d72dbd",
+    "_classic_era_": "1a6415cb62f1d4c710c2f6e1c24beb14d7e94907b6c0451cfe9aef3130d72dbd",
+    "_anniversary_": "1a6415cb62f1d4c710c2f6e1c24beb14d7e94907b6c0451cfe9aef3130d72dbd"
+  },
+  "replay": {
+    "scope": "Matched player, strip and mixed HUD fixtures with all style transitions at 0.75, 1 and 1.25 scale.",
+    "results": {
+      "before": {
+        "transitions": 84,
+        "staleAtImmediateRepaint": 84,
+        "staleAfterCommit": 36,
+        "type2WithBlockArt": 36,
+        "maxStaleAfterCommit": 261.0
+      },
+      "after": {
+        "transitions": 84,
+        "staleAtImmediateRepaint": 0,
+        "staleAfterCommit": 0,
+        "type2WithBlockArt": 0,
+        "maxStaleAfterCommit": 0.0
+      }
+    },
+    "firstFailure": "Native field and setter cache diverge during immediate material repaint."
+  },
+  "desktop": {
+    "passed": 15,
+    "failed": 1,
+    "results": [
+      {
+        "path": "tests/border_shadow_material.lua",
+        "exitCode": 0,
+        "output": "Shadow material support: 131327 PASS; exact TGA support; natural/tint parity; trusted handles; live support and style switches; synchronized visible material and UV cache; offline only",
+        "scope": "BORDER-STYLE-CACHE-20261122",
+        "observedAtUTC": "2026-11-22T19:09:36.511314+00:00"
+      },
+      {
+        "path": "tests/border_types.lua",
+        "exitCode": 0,
+        "output": "Border types: 826 checks PASS; atlas/legacy/partial families; native pixels/controller pending",
+        "scope": "BORDER-STYLE-CACHE-20261122",
+        "observedAtUTC": "2026-11-22T19:09:36.511314+00:00"
+      },
+      {
+        "path": "tests/border_junction_shadows.lua",
+        "exitCode": 0,
+        "output": "border junction shadows: 799158 checks PASS; 84 scenes, 395368 source-footprint samples; actual factory/Core/TGA; native testing deferred",
+        "scope": "BORDER-STYLE-CACHE-20261122",
+        "observedAtUTC": "2026-11-22T19:09:36.511314+00:00"
+      },
+      {
+        "path": "tests/castbar_border_junctions.lua",
+        "exitCode": 0,
+        "output": "PASS tradeskill cast themes: 455 checks; native rendering/input/taint pending\r\nCast border junctions: 29173 checks PASS; three styles and a simulated new profile; scales .75..3/headers20,25,36/both alignments; continuous rim and divider; rounded outside caps; static cast visibility/color including combat. Native pixels/taint/FPS pending",
+        "scope": "BORDER-STYLE-CACHE-20261122",
+        "observedAtUTC": "2026-11-22T19:09:36.511314+00:00"
+      },
+      {
+        "path": "tests/border_strip_envelope.lua",
+        "exitCode": 0,
+        "output": "Strip/envelope border: 7757 checks PASS; 144 strip scenes; 30 side/window dock scenes; 1080 one-source crest samples; static warm checks; native pixels/FPS/taint pending",
+        "scope": "BORDER-STYLE-CACHE-20261122",
+        "observedAtUTC": "2026-11-22T19:09:36.511314+00:00"
+      },
+      {
+        "path": "tests/strip_drag_button_chrome.lua",
+        "exitCode": 0,
+        "output": "STRIP_PARKED_CHROME retail first=5/5 steps=60 sizes=0/0 writes=0/0\r\nSTRIP_PARKED_CHROME forever first=5/5 steps=60 sizes=0/0 writes=0/0\r\nSTRIP_PARKED_CHROME classic first=5/5 steps=60 sizes=0/0 writes=0/0\r\nSTRIP_BUTTON_CHROME|retail|1|sizing=57/5|writes=3135/275\r\nSTRIP_BUTTON_CHROME|retail|2|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|retail|3|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|retail|4|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|forever|1|sizing=57/5|writes=3135/275\r\nSTRIP_BUTTON_CHROME|forever|2|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|forever|3|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|forever|4|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|classic|1|sizing=57/5|writes=3192/280\r\nSTRIP_BUTTON_CHROME|classic|2|sizing=57/0|writes=3192/0\r\nSTRIP_BUTTON_CHROME|classic|3|sizing=57/0|writes=3192/0\r\nSTRIP_BUTTON_CHROME|classic|4|sizing=57/0|writes=3192/0\r\nStrip button chrome: exact layout, visible art, squeeze, native repair and accent controls pass.",
+        "scope": "BORDER-STYLE-CACHE-20261122",
+        "observedAtUTC": "2026-11-22T19:09:36.511314+00:00"
+      },
+      {
+        "path": "tests/border_regional_draw_work.lua",
+        "exitCode": 0,
+        "output": "REGIONAL_DRAW style=1 scale=0.75 reused=28 setters=1680 participantStrata=104 participantLevel=104\r\nREGIONAL_DRAW style=1 scale=1.00 reused=16 setters=1803 participantStrata=104 participantLevel=104\r\nREGIONAL_DRAW style=1 scale=1.25 reused=16 setters=1575 participantStrata=104 participantLevel=104\r\nREGIONAL_DRAW style=2 scale=0.75 reused=28 setters=2598 participantStrata=104 participantLevel=104\r\nREGIONAL_DRAW style=2 scale=1.00 reused=16 setters=2793 participantStrata=104 participantLevel=104\r\nREGIONAL_DRAW style=2 scale=1.25 reused=16 setters=2655 participantStrata=104 participantLevel=104\r\nRegional sprite reuse: 162766 checks PASS;canonical art/retained indexes/native paint/context epochs/global budgets;native GPU/CPU/taint pending",
+        "scope": "BORDER-STYLE-CACHE-20261122",
+        "observedAtUTC": "2026-11-22T19:09:36.511314+00:00"
+      },
+      {
+        "path": "tests/border_draw_reuse.lua",
+        "exitCode": 0,
+        "output": "DRAW_REUSE_WORK style=1 fields=1354 warmCalls=726 warmHits=726 warmReuses=56 moveCalls=1128 moveReuses=54 moveMisses=2 claimed=1188 mesh=334513276 beforeMesh=215315591\r\nDRAW_REUSE_WORK style=2 fields=1354 warmCalls=726 warmHits=726 warmReuses=56 moveCalls=1128 moveReuses=54 moveMisses=2 claimed=1188 mesh=822842411 beforeMesh=997882298\r\nborder draw reuse: 17596 checks passed",
+        "scope": "BORDER-STYLE-CACHE-20261122",
+        "observedAtUTC": "2026-11-22T19:09:36.511314+00:00"
+      },
+      {
+        "path": "tests/border_fallback_plan_cache.lua",
+        "exitCode": 1,
+        "output": "C:\\Users\\mario\\AppData\\Local\\Programs\\Lua\\bin\\lua.exe: fallback-cache-fixture:91: fallback-cache-core:6549: too many local variables (limit is 200) in main function near '='\r\nstack traceback:\r\n\t[C]: in function 'assert'\r\n\tfallback-cache-fixture:91: in function <fallback-cache-fixture:5>\r\n\ttests/border_fallback_plan_cache.lua:101: in main chunk\r\n\t[C]: in ?",
+        "scope": "BORDER-STYLE-CACHE-20261122",
+        "observedAtUTC": "2026-11-22T19:09:36.511314+00:00"
+      },
+      {
+        "path": "tests/border_owner_visibility.lua",
+        "exitCode": 0,
+        "output": "Border owner visibility: 2641 checks PASS; own source/host hide and public alpha-zero; whole/partial overlap; both styles/scales; one source per interval; zero solves/reads/allocations including combat; native pixels/taint pending",
+        "scope": "BORDER-STYLE-CACHE-20261122",
+        "observedAtUTC": "2026-11-22T19:09:36.511314+00:00"
+      },
+      {
+        "path": "tests/border_unit_contours.lua",
+        "exitCode": 0,
+        "output": "Unit contour borders: 933 checks PASS; both styles/scales; rounded source caps; filled aura turns; top-middle T; target/focus/party/pet/ToT hide/fade/show; static recolor; native combat/pixels pending",
+        "scope": "BORDER-STYLE-CACHE-20261122",
+        "observedAtUTC": "2026-11-22T19:09:36.511314+00:00"
+      },
+      {
+        "path": "tests/border_authored_unit_layout.lua",
+        "exitCode": 0,
+        "output": "Authored unit layout: 1218 checks PASS; both border types/seven units/three scales;16visibility/availability transitions zero root-rect reads/rebuilds/resources;real point/size changes;private/foreign guards. Native pending.",
+        "scope": "BORDER-STYLE-CACHE-20261122",
+        "observedAtUTC": "2026-11-22T19:09:36.511314+00:00"
+      },
+      {
+        "path": "tests/border_combat_transitions.lua",
+        "exitCode": 0,
+        "output": "Border combat transitions: 20 checks PASS; actual clean10exits0reads/solves/full requests/resources; pending native geometry/material/UV/style retained once; unchanged dirty preflight; coalesced wakes; no native FPS/taint claim",
+        "scope": "BORDER-STYLE-CACHE-20261122",
+        "observedAtUTC": "2026-11-22T19:09:36.511314+00:00"
+      },
+      {
+        "path": "tests/border_native_unit_rgb.lua",
+        "exitCode": 0,
+        "output": "Native unit RGB: 600 checks PASS; cold/warm, combat, fallbacks, real reflow, native-only opaque channels; no native taint/FPS claim",
+        "scope": "BORDER-STYLE-CACHE-20261122",
+        "observedAtUTC": "2026-11-22T19:09:36.511314+00:00"
+      },
+      {
+        "path": "tests/border_locality.lua",
+        "exitCode": 0,
+        "output": "Regional render style=1 scale=0.75 retained=34 updated=4 rectReads=2/26\r\nRegional render style=1 scale=1.00 retained=46 updated=4 rectReads=2/26\r\nRegional render style=1 scale=1.25 retained=60 updated=4 rectReads=2/26\r\nRegional render style=2 scale=0.75 retained=34 updated=4 rectReads=2/26\r\nRegional render style=2 scale=1.00 retained=46 updated=4 rectReads=2/26\r\nRegional render style=2 scale=1.25 retained=60 updated=4 rectReads=2/26\r\nActual-source regional border checks: 236743 passed; native GPU/FPS/combat acceptance pending.",
+        "scope": "BORDER-STYLE-CACHE-20261122",
+        "observedAtUTC": "2026-11-22T19:09:36.511314+00:00"
+      },
+      {
+        "path": "tests/border_lua_upvalues.lua",
+        "exitCode": 0,
+        "output": "Border Lua upvalues: 168 functions PASS; maximum=52, conservative desktop limit60 including_ENV; native reload still required",
+        "scope": "BORDER-STYLE-CACHE-20261122",
+        "observedAtUTC": "2026-11-22T19:09:36.511314+00:00"
+      }
+    ],
+    "baselineFailure": "The existing fallback-plan test exceeds the Lua local limit in its instrumented source. The archived renderer reproduces the failure.",
+    "syntaxRechecked": [
+      "AddonOptions/FluxOptionsActionBars_Bar.lua",
+      "AddonOptions/FluxOptionsDefaults.lua",
+      "Bars/BadgeHost.lua",
+      "Bars/Blizzard.lua",
+      "Bars/Hosts.lua",
+      "Bars/Layout.lua",
+      "Bars/Strip.lua",
+      "Core/BorderJunctions.lua",
+      "ExtraButtonSystem/Engine/Badge.lua",
+      "ExtraButtonSystem/Engine/Style.lua",
+      "FluxDefaultSettings.lua",
+      "tests/bars_strip_layout_work.lua",
+      "tests/border_locality.lua",
+      "tests/border_shadow_material.lua",
+      "tests/button_shapes_straight_shelf_badges.lua",
+      "tests/button_shapes_straight_shelf_live_layout.lua",
+      "tests/straight_shelf_chrome.lua"
+    ],
+    "rollbackFixture": "Expire the victim's material cache before injecting a native write failure."
+  },
+  "nativeResult": "Pending",
+  "nativeScope": "Native appearance and combat checks remain pending."
+}

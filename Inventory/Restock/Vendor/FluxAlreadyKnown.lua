@@ -442,6 +442,23 @@ end
 		return ok and not (issecretvalue and issecretvalue(shown)) and shown == false
 	end
 
+	local merchantSettingsGetter = AK.GetSettings
+	local merchantRestockGetter = FluxRestockSettings and FluxRestockSettings.Get
+	local function MerchantTint(shade)
+		local db = GetDB()
+		-- A native painter can synchronously change the settings before the next painter runs.
+		-- Reuse only the built-in plain settings table within this one RGB tuple.
+		local sameStore = merchantRestockGetter and AK.GetSettings == merchantSettingsGetter
+			and FluxRestockSettings and FluxRestockSettings.Get == merchantRestockGetter
+			and type(db) == "table" and not (issecretvalue and issecretvalue(db)) and getmetatable(db) == nil
+		if shade then
+			if sameStore then return shade * db.r, shade * db.g, shade * db.b end
+			return shade * db.r, shade * GetDB().g, shade * GetDB().b
+		end
+		if sameStore then return db.r, db.g, db.b end
+		return db.r, GetDB().g, GetDB().b
+	end
+
 	local function _hookMerchant() -- Most of this found from FrameXML/MerchantFrame.lua
 		if not AK.ShouldRun() then return end
 		-- A deferred update can run after the merchant has closed. Unknown or
@@ -455,10 +472,10 @@ end
 			local itemLink = GetMerchantItemLink(index)
 
 			if itemLink and _checkIfKnown(itemLink) then
-				SetItemButtonNameFrameVertexColor(merchantButton, GetDB().r, GetDB().g, GetDB().b)
-				SetItemButtonSlotVertexColor(merchantButton, GetDB().r, GetDB().g, GetDB().b)
-				SetItemButtonTextureVertexColor(itemButton, 0.9*GetDB().r, 0.9*GetDB().g, 0.9*GetDB().b)
-				SetItemButtonNormalTextureVertexColor(itemButton, 0.9*GetDB().r, 0.9*GetDB().g, 0.9*GetDB().b)
+				SetItemButtonNameFrameVertexColor(merchantButton, MerchantTint())
+				SetItemButtonSlotVertexColor(merchantButton, MerchantTint())
+				SetItemButtonTextureVertexColor(itemButton, MerchantTint(0.9))
+				SetItemButtonNormalTextureVertexColor(itemButton, MerchantTint(0.9))
 
 				_G["MerchantItem"..i.."ItemButtonIconTexture"]:SetDesaturated((GetDB().monochrome))
 			else

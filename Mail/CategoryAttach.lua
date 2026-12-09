@@ -64,17 +64,17 @@ local function SetRecipient(key, value)
 	if value == "" then RecipientDB()[key] = nil else RecipientDB()[key] = value end
 end
 
-local function FreeSendSlots(firstOnly)
+local function FreeSendSlots(firstOnly, occupiedSlot)
 	if not HasSendMailItem then return 0 end
-	local free = 0
+	local free, firstFree = 0, nil
 	for i = 1, (ATTACHMENTS_MAX_SEND or 12) do
-		if not HasSendMailItem(i) then
+		if i ~= occupiedSlot and not HasSendMailItem(i) then
 			free = free + 1
-			-- The per-slot gate needs current availability, not a full recount.
-			if firstOnly then return free end
+			firstFree = firstFree or i
+			if firstOnly then break end
 		end
 	end
-	return free
+	return free, firstFree
 end
 
 function Mail.AttachCategory(classID, subClassID)
@@ -85,13 +85,19 @@ function Mail.AttachCategory(classID, subClassID)
 	local recipient = RecipientDB()[key]
 	if recipient and SendMailNameEditBox then SendMailNameEditBox:SetText(recipient) end
 	local added = 0
-	local limit = FreeSendSlots()
+	local limit, freeSlot = FreeSendSlots()
 	local maxBag = (Flux.Client and (Flux.Client.isRetail or Flux.Client.isCamelot)) and 5 or (NUM_BAG_SLOTS or 4)
 	for bag = 0, maxBag do
 		if Mail.GetSetting("QuickAttach", "EnableBag" .. bag) ~= false then
 			local slots = Flux.Container.GetNumSlots and Flux.Container.GetNumSlots(bag) or 0
 			for slot = 1, slots do
-				if added >= limit or FreeSendSlots(true) == 0 then return added end
+				if added >= limit then return added end
+				-- The known slot is only a hint. Recheck it and search again if it fills.
+				if not freeSlot or not HasSendMailItem or HasSendMailItem(freeSlot) then
+					local free
+					free, freeSlot = FreeSendSlots(true, freeSlot)
+					if free == 0 then return added end
+				end
 				local info = Flux.Container.GetItemInfo and Flux.Container.GetItemInfo(bag, slot)
 				if info and info.itemID and not info.isLocked and not info.isBound then
 					local _, _, _, _, _, _, _, _, _, _, _, itemClass, itemSubclass, bindType = Flux.Item.GetInfo(info.itemID)

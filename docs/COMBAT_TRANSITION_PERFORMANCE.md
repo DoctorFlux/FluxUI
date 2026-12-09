@@ -1,5 +1,40 @@
 # Combat entry and exit performance
 
+## 22 November combat-exit audit
+
+The current `COMBAT-EXIT-WORK-20261122` candidate covers an audit of the addon
+loaded through `_FluxUI.toc` and its XML includes. The static union contains
+608 Lua files, with 96 containing a combat-exit reference and 29 additional
+reachable files containing a deferred-work reference. The inventory records
+source paths, owner, game-type filters, and whether each source uses raw frame
+events, shared events, or deferred work. [Exact sources and replay results](validation/combat-exit-work-2026-11-22.json).
+
+| Source | Work removed or recovery repaired | Remaining live check |
+| --- | --- | --- |
+| Border junctions and unit HUD | Authored Block and Block-tint borders use the existing regional renderer. In a matched 12-owner scenario, each small deferred move went from 14 native rectangle reads to three across three exits per material. The established full path still handles foreign or unsupported geometry and old styles retain their existing admission. | Test a clean exit, tint-only exit and actual geometry change. Confirm seams and core, pet, target and focus borders plus the historical large rebuild. |
+| Action strip, stance, and binding press hooks | The registered strip watcher owns the combat-exit gamepad and stance update. A modeled burst of eight locked requests reduced release from two full stance layouts to one. Late strip hooks still retry until all columns are attached. | Check a gamepad change during combat, stance layout, and keyboard, mouse and controller routes. |
+| Minimap auras and vehicle exit | Native docked auras and the vehicle exit button skip updates only when their current anchor matches. Ten clean exits per minimap model wrote zero anchors instead of 40 native clears and sets. Thirty stable vehicle exits reduced clears and sets from 60 to zero. Changed, extra and opaque anchor data still take the repair path. | Check unchanged anchors, a changed layout and a vehicle or taxi transition. |
+| Raid and nameplates | The raid queue skips an empty drain. The HoT learner reuses matching public description parses while reading fresh descriptions. Disabled nameplate quest overlays skip per-plate visibility reads after bulk cleanup. | Check raid pending layout, current HoT metadata, plate tint, secure and countdown auras, and late enabled quest data. |
+| Consumables, mail, and auction | Consumable action owners keep the shared inventory score cache between button callbacks. The existing inventory owner clears it once on combat exit, down from eight clear calls in 20 models. A closed mailbox skips its extra auction follow-up refresh and worker wake. An open mailbox still wakes its own work. | Measure the delayed full consumable scan, stable item-attribute recovery, open-mail resumption, and the active Auction Restock readiness path. |
+| Shared recovery and diagnostics | An early exit notification uses one next-frame retry if lockdown still blocks the named queue. A second combat entry keeps the work pending. Empty flushes skip new work tables. `/fluxperf regen` capture timers and spans stay with their owning sample. | Verify delivery, pending-work drain, and spike attribution on the affected client. |
+
+Other exit work includes native UI suppression and driver resumption, unit and
+raid aura refresh, usable and checked action state, pet and vehicle recovery,
+control bindings, stat refresh, minimap indicators, map POIs and meter controls.
+Many run only when a relevant feature, frame or pending request is active.
+Nameplate refresh and retry paths handle values that become readable after the
+event. Auction searches and purchases have their own transaction events. The
+current evidence leaves the cost of these paths and of Blizzard or other addons
+open. The earlier Forever capture attributed a 105.5655 ms callback to border
+junctions and a 14.6901 ms callback to action usability. Its 815 ms frame gap
+remains unattributed, and the capture predates this candidate.
+
+Native acceptance is pending. The foreground was left alone. Edits were made
+in the Retail checkout. A read-only comparison found all changed runtime
+files also present on disk in the separate Forever and Classic progression
+installs. The observed Forever 71037 session still needs loaded-source and
+combat timing verification. [Client acceptance](CLIENT_VALIDATION.md#combat-exit-work).
+
 <!-- RANK-CACHE-BUILD-COST-R65-20261117 -->
 17 November R65 adds optional-watch attribution for existing rank-cache builds,
 following CF64's14.6901ms usability-listener observation. It does not establish

@@ -29,9 +29,10 @@ local function many(count)
     return inbox
 end
 
-local function boot()
+local function boot(nativeTimer)
     local e = setmetatable({}, {__index = _G}); e._G = e
-    local h = {now = 0, cost = 0, nativeCost = 0, frames = {}, events = {}, hooks = {}, inbox = {}, pubs = 0}
+    local h = {now = 0, cost = 0, nativeCost = 0, frames = {}, events = {}, hooks = {}, inbox = {}, pubs = 0,
+        frameUpdates = 0, timerWakeups = 0}
     local inv = {Builtin = {}, snapshots = {mail = {byIndex = {}, counts = {}, generation = 0}}}
     local function emptyStats()
         return {capture = 0, normalized = 0, formats = 0, joinedChars = 0, cleared = 0,
@@ -41,6 +42,15 @@ local function boot()
     e.UnitName = function() return "Main" end
     e.GetNormalizedRealmName = function() return "Realm" end
     e.GetTime = function() return h.now end
+    if nativeTimer then
+        e.C_Timer = {NewTimer = function(delay, fn)
+            check(not h.timer, "at most one inbox wake-up")
+            local timer = {at = h.now + delay, fn = fn}
+            function timer:Cancel() if h.timer == self then h.timer = nil end end
+            h.timer = timer
+            return timer
+        end}
+    end
     e.time = function() return 1000 end
     e.debugprofilestop = function() return h.cost end
     e.ATTACHMENTS_MAX_RECEIVE = 16
@@ -115,11 +125,23 @@ local function boot()
                 if kind == "normalized" then self.frameNormalized = self.frameNormalized + 1 end
             end
         end, "l")
-        for _, f in ipairs(self.frames) do if f.scripts.OnUpdate then active = true; f.scripts.OnUpdate(f, .02) end end
+        local timer = self.timer
+        if timer and self.now >= timer.at then
+            self.timer = nil
+            self.timerWakeups = self.timerWakeups + 1
+            timer.fn()
+        end
+        for _, f in ipairs(self.frames) do
+            if f.scripts.OnUpdate then
+                active = true
+                self.frameUpdates = self.frameUpdates + 1
+                f.scripts.OnUpdate(f, .02)
+            end
+        end
         debug.sethook()
         self.stats.maxNormalized = math.max(self.stats.maxNormalized, self.frameNormalized)
         self.stats.maxReads = math.max(self.stats.maxReads, self.frameReads)
-        return active
+        return active or self.timer ~= nil
     end
     function h:drain()
         for _ = 1, 10000 do if not self:tick() then return end end
@@ -231,6 +253,44 @@ for _, getter in ipairs({"num", "header", "item"}) do
     end
  end
 end
+local native = boot(true)
+native.frameUpdates, native.timerWakeups = 0, 0
+native.inbox = {mail({item(910, 3)})}
+native:event("MAIL_INBOX_UPDATE")
+for i = 1, 28 do native:tick(); native:event("MAIL_INBOX_UPDATE") end
+local quietFrames = native.frameUpdates
+check(quietFrames == 0 and native.pubs == 1, "native inbox quiet wait keeps OnUpdate detached")
+for i = 1, 3 do native:tick() end
+check(native.pubs == 2 and native.inv.snapshots.mail.counts[910] == 3,
+    "inbox quiet window honors the 0.6s maximum delay and publishes once")
+check(native.frameUpdates == 1 and native.timerWakeups <= 5, "only active inbox scan runs on a frame")
+local quietWakeups = native.timerWakeups
+
+native.inbox = {{items = {}, expected = 1, days = 29, money = 0}}
+native:event("MAIL_INBOX_UPDATE")
+for i = 1, 8 do native:tick() end
+local retry = native.timer
+local before = native.frameUpdates
+check(retry and retry.at - native.now > .45, "incomplete inbox retains a half-second retry")
+for i = 1, 5 do native:tick() end
+quietFrames = quietFrames + native.frameUpdates - before
+check(native.frameUpdates == before, "waiting for missing attachment data adds no OnUpdate")
+native.inbox = {mail({item(911, 4)})}
+native:event("MAIL_INBOX_UPDATE")
+if retry then retry.fn() end
+for i = 1, 8 do native:tick() end
+check(native.pubs == 3 and native.inv.snapshots.mail.counts[911] == 4,
+    "fresh inbox event brings the retry forward and canceled callback has no effect")
+
+native.inbox = {mail({item(912, 5)})}
+native:event("MAIL_INBOX_UPDATE"); native:event("MAIL_CLOSED"); native:drain()
+check(native.pubs == 4 and native.inv.snapshots.mail.counts[912] == 5,
+    "closing still saves the final native inbox snapshot")
+native:event("MAIL_SHOW")
+native.store.SetUsesSyndicator(true); native:drain()
+check(native.pubs == 4 and not native.timer,
+    "provider handoff retires the pending inbox wake-up")
+print(string.format("inbox quiet waits: %d OnUpdates, %d timer wakes through the burst deadline", quietFrames, quietWakeups))
 print(string.format("builtin mail publication: %d checks, %d failures; arrival normalized=%d peak=%d fingerprint fields=%d; unchanged capture=%d normalized=%d fingerprint fields=%d; one-change normalized=%d cleared=%d; money-only cleared=%d",
     checks, failures, arrival.normalized, arrival.maxNormalized, arrival.formats,
     unchanged.capture, unchanged.normalized, unchanged.formats, changed.normalized, changed.cleared, money.cleared))

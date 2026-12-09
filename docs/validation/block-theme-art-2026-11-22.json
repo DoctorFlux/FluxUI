@@ -1,0 +1,255 @@
+{
+  "changeId": "BLOCK-ART-20261122",
+  "capturedAtUTC": "2026-11-22T18:33:46.829041+00:00",
+  "head": "920d0d8c4fb203673190bf532b38d744084f2534",
+  "checkpoint": {
+    "createdUTC": "2026-11-22T18:27:56.8853129Z",
+    "head": "920d0d8c4fb203673190bf532b38d744084f2534",
+    "branch": "main",
+    "history": "C:\\Users\\mario\\.codex\\visualizations\\2026\\11\\22\\01a20449-eb6c-7c23-8659-3a6ad147c180\\forever-sao-freeze-before-20261122T174935Z\\main-history.bundle",
+    "historySha256": "8480750a88b66db83d931c139766eb201911d0727c61e8503d68549666223fd8",
+    "settingsCounts": {
+      "_retail_": 2,
+      "_forever_": 3,
+      "_classic_": 2,
+      "_classic_era_": 4,
+      "_anniversary_": 10
+    },
+    "files": {
+      "tools/build_voxel_art.py": "f38f3554549ccb98c62cafebd0db28d7a2420838499e6472e0331c0a3e462f27",
+      "FluxBorder.lua": "504de4f6fa2b54e22d9b7d18de22860381fb02924c946ca8fbce8e1165797c8a",
+      "Texture/borders/README.md": "02a47c441137ae3b02983b6db3c81a4d8bc18616591daf24fb061c405dad9da8",
+      "tests/border_types.lua": "1ec4446706574357f2b53951169b5ef0e089a146fc6738784564154f99855f70",
+      "Texture/borders/Voxel.tga": "f2d02aac43d4f074450fef82aacfb6b1415e8651574d611ad951450b373bbd96",
+      "Texture/borders/VoxelTint.tga": "0a8e217087ce5249ea5cceb70408cea0a654c25abdd841fac54d217cf51118ed",
+      "Texture/borders/Preview3.tga": "57a51783bf5d80b8601601636e2faa15bdbf77ed837b6e492044cc2f8a4370f0",
+      "Texture/borders/Preview3Tint.tga": "c3fd3cf788c0fe0bcb0e6e0477d133a1c75afe724a1d3d41fc6316c3e6376ab9",
+      "Texture/borders/VoxelSlot.tga": "d2da3652ee31f9f5b3a37847ee466f0ea2c3ccccd56a0db4afea9421fa37d155",
+      "Texture/borders/VoxelPlate.tga": "9944cb6fc7ec1970b9088d092a5fa6d91770fefa5b32bda79626d6651861d463",
+      "Texture/borders/VoxelPressed.tga": "b9797b86c14a33f8829d1ae3951825d450fa3aef80e6fdd2e02d52b9a1889a2c",
+      "Texture/borders/VoxelHover.tga": "e5371105fcc00eae12224eca7277fa2ca64ccb0b1b68f3069d55b63669f5cd99"
+    }
+  },
+  "paths": {
+    "tools/build_voxel_art.py": "52e7e9db80328e5269453b83f3463d6ae573660f85e75dfe4521902db5105e16",
+    "FluxBorder.lua": "377a20977c271f5064c10126aaa8555d2563cbf92a3ecc307fcc7c707aefbeec",
+    "Texture/borders/Voxel.tga": "5de50d14c34f44746825e69b9516b3b4064467008c12355aa261304825b26089",
+    "Texture/borders/VoxelTint.tga": "313d719ad4a42e0147b497d0912217dd7dba20c315bafee425b10d0ec2e8b377",
+    "Texture/borders/Preview3.tga": "49e8210453a87f59bd98bfc5889bee083b6f53c13cf7486ee0d136b3d4e95e72",
+    "Texture/borders/Preview3Tint.tga": "660d8fc1707b78230f78a32af73b51c14d5cff90e32078f6abe615609abbf61d",
+    "Texture/borders/VoxelSlot.tga": "244b4fda537539425309830f8041a6b625998fcba045acfe10ac51249453c41b",
+    "Texture/borders/VoxelPlate.tga": "a0dbaf6fbd7158dbb0053a3ab41fbfaba96836807924243c942bb60c074b6710",
+    "Texture/borders/VoxelPressed.tga": "58802f03a6c62fee8542d6f228f10c0893a8fe0d011d5fc8a0ec52fc02886ce2",
+    "Texture/borders/VoxelHover.tga": "4e1910609b53321877af44f8ddd097b4bc4f39209b37d0c79e6ef0522c814a31"
+  },
+  "references": {
+    "java": {
+      "version": "1.20.2",
+      "method": "Read and visually inspected the installed archive sprites in memory.",
+      "archiveEntriesUnderAssetsMinecraftTexturesGui": {
+        "container/inventory.png": "c2f850076ad7ebd7a1b27d017fe5f66ac388f54de374de988cb79f86b1d59a65",
+        "sprites/container/slot.png": "623e083f6471d0329a3c5802568f5bb538b3bcca88c0bc24eaae6557da7d5b13",
+        "sprites/hud/hotbar.png": "57aad603aafc75cea079d8db04b3029c1b1b5501eb0799971ccaf858876f52a7",
+        "sprites/hud/hotbar_selection.png": "8c1e1cd977cce0c3a2aaf04036af4904426dafd1a6f4db9665b0d8be1468e80a"
+      }
+    },
+    "bedrock": {
+      "source": "https://github.com/Mojang/bedrock-samples/tree/main/resource_pack/textures/ui",
+      "blobIds": {
+        "hotbar_0.png": "42b6b8b2f210c7a22a31cc33b46c073d71d404c6",
+        "selected_hotbar_slot.png": "5afb5ae2aa769a8ad9c5d7a7df673a329c0d6fb2",
+        "background_panel.png": "24f7b4828b23831368a45387ed1bc9c05aad2969"
+      }
+    },
+    "productionArtwork": "All eight Type 3 files are original generated FluxUI artwork."
+  },
+  "installed": {
+    "retail": {
+      "filesMatching": 9,
+      "build": "12.1.5.70961"
+    },
+    "forever": {
+      "filesMatching": 9,
+      "build": "1.60.1.71037"
+    },
+    "classic": {
+      "filesMatching": 9,
+      "build": "5.5.4.70631"
+    },
+    "classic_era": {
+      "filesMatching": 9,
+      "build": "1.15.9.70576"
+    },
+    "anniversary": {
+      "filesMatching": 9,
+      "build": "2.5.6.70577"
+    }
+  },
+  "art": {
+    "assets": {
+      "Voxel.tga": {
+        "width": 256,
+        "height": 256,
+        "sha256": "5de50d14c34f44746825e69b9516b3b4064467008c12355aa261304825b26089",
+        "alphaMatchesPrevious": true
+      },
+      "VoxelTint.tga": {
+        "width": 256,
+        "height": 256,
+        "sha256": "313d719ad4a42e0147b497d0912217dd7dba20c315bafee425b10d0ec2e8b377",
+        "alphaMatchesPrevious": true
+      },
+      "Preview3.tga": {
+        "width": 256,
+        "height": 64,
+        "sha256": "49e8210453a87f59bd98bfc5889bee083b6f53c13cf7486ee0d136b3d4e95e72"
+      },
+      "Preview3Tint.tga": {
+        "width": 256,
+        "height": 64,
+        "sha256": "660d8fc1707b78230f78a32af73b51c14d5cff90e32078f6abe615609abbf61d"
+      },
+      "VoxelSlot.tga": {
+        "width": 64,
+        "height": 64,
+        "sha256": "244b4fda537539425309830f8041a6b625998fcba045acfe10ac51249453c41b"
+      },
+      "VoxelPlate.tga": {
+        "width": 64,
+        "height": 64,
+        "sha256": "a0dbaf6fbd7158dbb0053a3ab41fbfaba96836807924243c942bb60c074b6710"
+      },
+      "VoxelPressed.tga": {
+        "width": 64,
+        "height": 64,
+        "sha256": "58802f03a6c62fee8542d6f228f10c0893a8fe0d011d5fc8a0ec52fc02886ce2"
+      },
+      "VoxelHover.tga": {
+        "width": 64,
+        "height": 64,
+        "sha256": "4e1910609b53321877af44f8ddd097b4bc4f39209b37d0c79e6ef0522c814a31"
+      }
+    },
+    "deterministic": true,
+    "accentAlphaMatches": true,
+    "flatPlate": true,
+    "directionalBevel": true,
+    "transparentIconArea": true,
+    "neutralPressedRim": true
+  },
+  "desktop": {
+    "passed": 14,
+    "failed": 0,
+    "results": [
+      {
+        "path": "tests/block_theme.lua",
+        "exitCode": 0,
+        "output": "Block typography: late setters, native template fonts, reversible styles and CJK fallback passed",
+        "scope": "BLOCK-ART-20261122",
+        "observedAtUTC": "2026-11-22T18:33:46.829041+00:00"
+      },
+      {
+        "path": "tests/border_types.lua",
+        "exitCode": 0,
+        "output": "Border types: 826 checks PASS; atlas/legacy/partial families; native pixels/controller pending",
+        "scope": "BLOCK-ART-20261122",
+        "observedAtUTC": "2026-11-22T18:33:46.829041+00:00"
+      },
+      {
+        "path": "tests/border_dropdown.lua",
+        "exitCode": 0,
+        "output": "Border dropdown: 6 checks PASS; native font/render/controller acceptance pending",
+        "scope": "BLOCK-ART-20261122",
+        "observedAtUTC": "2026-11-22T18:33:46.829041+00:00"
+      },
+      {
+        "path": "tests/border_junction_shadows.lua",
+        "exitCode": 0,
+        "output": "border junction shadows: 799158 checks PASS; 84 scenes, 395368 source-footprint samples; actual factory/Core/TGA; native testing deferred",
+        "scope": "BLOCK-ART-20261122",
+        "observedAtUTC": "2026-11-22T18:33:46.829041+00:00"
+      },
+      {
+        "path": "tests/castbar_border_junctions.lua",
+        "exitCode": 0,
+        "output": "PASS tradeskill cast themes: 455 checks; native rendering/input/taint pending\r\nCast border junctions: 29173 checks PASS; three styles and a simulated new profile; scales .75..3/headers20,25,36/both alignments; continuous rim and divider; rounded outside caps; static cast visibility/color including combat. Native pixels/taint/FPS pending",
+        "scope": "BLOCK-ART-20261122",
+        "observedAtUTC": "2026-11-22T18:33:46.829041+00:00"
+      },
+      {
+        "path": "tests/strip_drag_button_chrome.lua",
+        "exitCode": 0,
+        "output": "STRIP_PARKED_CHROME retail first=5/5 steps=60 sizes=0/0 writes=0/0\r\nSTRIP_PARKED_CHROME forever first=5/5 steps=60 sizes=0/0 writes=0/0\r\nSTRIP_PARKED_CHROME classic first=5/5 steps=60 sizes=0/0 writes=0/0\r\nSTRIP_BUTTON_CHROME|retail|1|sizing=57/5|writes=3135/275\r\nSTRIP_BUTTON_CHROME|retail|2|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|retail|3|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|retail|4|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|forever|1|sizing=57/5|writes=3135/275\r\nSTRIP_BUTTON_CHROME|forever|2|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|forever|3|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|forever|4|sizing=57/0|writes=3135/0\r\nSTRIP_BUTTON_CHROME|classic|1|sizing=57/5|writes=3192/280\r\nSTRIP_BUTTON_CHROME|classic|2|sizing=57/0|writes=3192/0\r\nSTRIP_BUTTON_CHROME|classic|3|sizing=57/0|writes=3192/0\r\nSTRIP_BUTTON_CHROME|classic|4|sizing=57/0|writes=3192/0\r\nStrip button chrome: exact layout, visible art, squeeze, native repair and accent controls pass.",
+        "scope": "BLOCK-ART-20261122",
+        "observedAtUTC": "2026-11-22T18:33:46.829041+00:00"
+      },
+      {
+        "path": "tests/border_strip_envelope.lua",
+        "exitCode": 0,
+        "output": "Strip/envelope border: 7757 checks PASS; 144 strip scenes; 30 side/window dock scenes; 1080 one-source crest samples; static warm checks; native pixels/FPS/taint pending",
+        "scope": "BLOCK-ART-20261122",
+        "observedAtUTC": "2026-11-22T18:33:46.829041+00:00"
+      },
+      {
+        "path": "tests/border_optional_unit_parts.lua",
+        "exitCode": 0,
+        "output": "UNIT_FALLBACK checks=272 samples=177498 baselineMissing=3108 candidateMissing=0 worstMissingAlpha=1\r\nCACHE_GUARDS style1 PASS; warm/current/moved/static/profile/unknown/cap guard\r\nCACHE_GUARDS style2 PASS; warm/current/moved/static/profile/unknown/cap guard\r\nUnit fallback cache/profile guards: 334 checks PASS; actual source producer/factory/Core, no native acceptance claim\r\nFOREIGN_PROFILE style1 samples138 doubled86 overdraw67 regions14 inactive10 unchanged\r\nFOREIGN_PROFILE style2 samples60 doubled54 overdraw54 regions20 inactive10 unchanged\r\nOptional unit parts: 357 checks PASS; actual factory/Core/TGA, four Ts+X, exact hidden RGBA, active mesh parity, partial/own parallel backups, eligibility, current generation, budgets; native validation pending",
+        "scope": "BLOCK-ART-20261122",
+        "observedAtUTC": "2026-11-22T18:33:46.829041+00:00"
+      },
+      {
+        "path": "tests/focus_target_colors.lua",
+        "exitCode": 0,
+        "output": "Focus target colors: 29560 checks; five client models; focused-unit class/NPC/opaque colors; combat restoration and all accents; native pixels pending",
+        "scope": "BLOCK-ART-20261122",
+        "observedAtUTC": "2026-11-22T18:33:46.829041+00:00"
+      },
+      {
+        "path": "tests/tot_npc_secret_colors.lua",
+        "exitCode": 0,
+        "output": "ToT NPC/restricted colors: 288 checks PASS /12 scenes; default NPC material/all accents, opaque name/class/reaction native sinks; no native taint/pixels/FPS claim",
+        "scope": "BLOCK-ART-20261122",
+        "observedAtUTC": "2026-11-22T18:33:46.829041+00:00"
+      },
+      {
+        "path": "tests/border_combat_transitions.lua",
+        "exitCode": 0,
+        "output": "Border combat transitions: 20 checks PASS; actual clean10exits0reads/solves/full requests/resources; pending native geometry/material/UV/style retained once; unchanged dirty preflight; coalesced wakes; no native FPS/taint claim",
+        "scope": "BLOCK-ART-20261122",
+        "observedAtUTC": "2026-11-22T18:33:46.829041+00:00"
+      },
+      {
+        "path": "tests/border_native_unit_rgb.lua",
+        "exitCode": 0,
+        "output": "Native unit RGB: 600 checks PASS; cold/warm, combat, fallbacks, real reflow, native-only opaque channels; no native taint/FPS claim",
+        "scope": "BLOCK-ART-20261122",
+        "observedAtUTC": "2026-11-22T18:33:46.829041+00:00"
+      },
+      {
+        "path": "tests/minimap_side_border.lua",
+        "exitCode": 0,
+        "output": "Minimap side border: 2985 checks;actual FluxBorder/arrow layers;5 client models;30 art/scale cases;7 harmful controls PASS",
+        "scope": "BLOCK-ART-20261122",
+        "observedAtUTC": "2026-11-22T18:33:46.829041+00:00"
+      },
+      {
+        "path": "tests/border_lua_upvalues.lua",
+        "exitCode": 0,
+        "output": "Border Lua upvalues: 168 functions PASS; maximum=52, conservative desktop limit60 including_ENV; native reload still required",
+        "scope": "BLOCK-ART-20261122",
+        "observedAtUTC": "2026-11-22T18:33:46.829041+00:00"
+      }
+    ],
+    "syntaxRechecked": [
+      "Bars/_tmp_barsmoke.lua",
+      "Core/ButtonFX/Glow.lua",
+      "FluxBorder.lua",
+      "tests/border_types.lua",
+      "tests/ebs_glow_startup.lua",
+      "tests/forever_sao_auracontainer.lua",
+      "tests/forever_sao_glow.lua"
+    ]
+  },
+  "nativeResult": "Pending",
+  "nativeScope": "Native appearance, scale, input and combat checks remain pending."
+}

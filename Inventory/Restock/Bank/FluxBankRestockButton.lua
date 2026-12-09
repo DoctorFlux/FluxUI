@@ -442,8 +442,6 @@ local function EnsureButton()
     end)
 
     local policy = _G.Flux and _G.Flux.RestockPolicy
-    local logistics = policy and policy.CreateActions(btn, "bank")
-    if logistics then logistics:SetPoint("LEFT", btn, "RIGHT", 6, 0) end
     if policy and policy.Subscribe then
         policy.Subscribe("FluxBankRestockButton.queue", function()
             if btn:IsShown() then Button.Refresh() end
@@ -797,7 +795,7 @@ function Button.AttachToBaganatorBank(bankView)
     btn:SetSize(36, 36)
     btn:SetScale(1)
     if not footerLabel then
-        footerLabel = btn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        footerLabel = (_G.FluxThemeText or btn.CreateFontString)(btn, nil, "OVERLAY", "GameFontNormal")
         footerLabel:SetPoint("RIGHT", btn, "LEFT", -10, 0)
         footerLabel:SetText("Bank Restock")
     end

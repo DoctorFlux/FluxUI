@@ -295,7 +295,7 @@ local function BuildSlotButton(parent, slotIndex, onDataChanged)
     btn.Icon:SetPoint("CENTER")
     btn.Icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
 
-    btn.Text = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    btn.Text = (_G.FluxThemeText or btn.CreateFontString)(btn, nil, "OVERLAY", "GameFontHighlightSmall")
     btn.Text:SetPoint("BOTTOM", btn, "BOTTOM", 0, 2)
     btn.Text:Hide()
 

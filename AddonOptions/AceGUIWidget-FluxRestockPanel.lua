@@ -629,6 +629,10 @@ local function LayoutGrid(box, slots, cols)
 end
 
 local function GetTierBankCount(tierKind)
+    local T = _G.FluxRestockTiers
+    if T and T.GetPresetBankCountForKind then
+        return T.GetPresetBankCountForKind(tierKind) or 0
+    end
     if tierKind == "food" or tierKind == "water" then
         local FFWR = _G.FluxVendorFoodWaterRestock
         if FFWR and FFWR.CountBankForRestockKind then
@@ -646,7 +650,6 @@ local function GetTierBankCount(tierKind)
             end
         end
     end
-    local T = _G.FluxRestockTiers
     if T and T.GetBankCountForKind then
         return T.GetBankCountForKind(tierKind) or 0
     end
@@ -1080,17 +1083,24 @@ local function ShowCellTooltip(cell, entry, itemId)
     AppendSpellReagentTooltipLines(cell, itemId)
 end
 
+local tierTooltipRevision = 0
+
 local function AppendTierReferenceLinesDeferred(owner, tierKind)
-    if not tierKind or not GameTooltip then
-        return
-    end
+    tierTooltipRevision = tierTooltipRevision + 1
+    local revision = tierTooltipRevision
     local function append()
-        if owner and GameTooltip.GetOwner and GameTooltip:GetOwner() ~= owner then
+        if revision ~= tierTooltipRevision or not GameTooltip:IsShown()
+            or (GameTooltip.GetOwner and GameTooltip:GetOwner() ~= owner) then
             return
         end
-        local FJ = _G.FluxVendorJunk
-        if FJ and FJ.AppendTierReferenceRestoreLines then
-            FJ.AppendTierReferenceRestoreLines(GameTooltip, tierKind)
+        local Tiers = _G.FluxRestockTiers
+        if Tiers and Tiers.AppendTierReferenceLines then
+            Tiers.AppendTierReferenceLines(GameTooltip, tierKind, true)
+        else
+            local FJ = _G.FluxVendorJunk
+            if FJ and FJ.AppendTierReferenceRestoreLines then
+                FJ.AppendTierReferenceRestoreLines(GameTooltip, tierKind)
+            end
         end
         GameTooltip:Show()
     end
@@ -1106,6 +1116,7 @@ local function ShowTierCellTooltip(cell, entry, tierKind)
         return
     end
     GameTooltip:SetOwner(cell, "ANCHOR_RIGHT")
+    GameTooltip:ClearLines()
     GameTooltip:SetText(entry.name or tierKind or "Restock", 1, 1, 1)
     if tierKind == "food" or tierKind == "water" then
         GameTooltip:AddLine(
@@ -1337,7 +1348,7 @@ end
 
 local function CreatePersistentSection(content, title, hint, dropKind)
     local section = { cells = {}, hintText = hint or "" }
-    section.header = content:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    section.header = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontNormalSmall")
     section.header:SetText(title)
     section.header:SetTextColor(1, 0.82, 0)
 
@@ -1352,7 +1363,7 @@ local function CreatePersistentSection(content, title, hint, dropKind)
     if dropKind then
         BindDropBoxHandlers(section.box, dropKind)
     end
-    section.box._hint = section.box:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    section.box._hint = (_G.FluxThemeText or section.box.CreateFontString)(section.box, nil, "OVERLAY", "GameFontDisableSmall")
     section.box._hint:SetPoint("CENTER")
     section.box._hint:SetJustifyH("CENTER")
     section.box._hint:SetText(hint or "")
@@ -1442,7 +1453,7 @@ local function EnsureConsumablesPresetControls(section, content)
     if section.presetDropdown then
         return
     end
-    section.presetLabel = content:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    section.presetLabel = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontNormalSmall")
     section.presetLabel:SetText("Preset:")
     section.presetLabel:SetTextColor(0.85, 0.85, 0.85)
 
@@ -1493,7 +1504,7 @@ local function EnsureConsumablesPresetControls(section, content)
     end)
     section.delBtn = delBtn
 
-    section.thresholdLabel = content:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    section.thresholdLabel = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontNormalSmall")
     section.thresholdLabel:SetText("Refresh threshold:")
     section.thresholdLabel:SetTextColor(0.85, 0.85, 0.85)
 
@@ -1519,11 +1530,11 @@ local function EnsureConsumablesPresetControls(section, content)
         end
     end)
 
-    section.thresholdMinutesLabel = content:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    section.thresholdMinutesLabel = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontNormalSmall")
     section.thresholdMinutesLabel:SetText("min")
     section.thresholdMinutesLabel:SetTextColor(0.85, 0.85, 0.85)
 
-    section.thresholdSeparator = content:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    section.thresholdSeparator = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontNormalSmall")
     section.thresholdSeparator:SetText(":")
     section.thresholdSeparator:SetTextColor(0.85, 0.85, 0.85)
 
@@ -1549,7 +1560,7 @@ local function EnsureConsumablesPresetControls(section, content)
         end
     end)
 
-    section.thresholdSecondsLabel = content:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    section.thresholdSecondsLabel = (_G.FluxThemeText or content.CreateFontString)(content, nil, "OVERLAY", "GameFontNormalSmall")
     section.thresholdSecondsLabel:SetText("sec")
     section.thresholdSecondsLabel:SetTextColor(0.85, 0.85, 0.85)
 
@@ -1697,7 +1708,7 @@ local function CreateJunkListCell(parent, itemID, listKind, widget, section)
     icon:SetPoint("TOP", btn, "TOP", 0, -2)
     icon:SetTexture(iconTex)
     icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    local label = btn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local label = (_G.FluxThemeText or btn.CreateFontString)(btn, nil, "OVERLAY", "GameFontNormalSmall")
     label:SetPoint("BOTTOM", btn, "BOTTOM", 0, 1)
     label:SetText(GetJunkListBadge(itemID, listKind))
     btn._itemId = itemID
@@ -2695,6 +2706,13 @@ function _G.FluxRestockPanel_RefreshCellData(ctx)
 
     if activeWidget and activeWidget._fluxSections then
         RelayoutPanelSections(activeWidget)
+    end
+    if GameTooltip and GameTooltip.GetOwner and GameTooltip:IsShown() then
+        local owner = GameTooltip:GetOwner()
+        local tierKind = owner and owner._tierKind
+        if tierKind and cellsByTierKind[tierKind] == owner then
+            ShowTierCellTooltip(owner, owner._entry, tierKind)
+        end
     end
 end
 

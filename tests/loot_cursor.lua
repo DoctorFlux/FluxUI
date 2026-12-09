@@ -1,5 +1,6 @@
 -- Desktop event model for cursor alerts and optional fast pickup.
 local now, external, quality = 10, true, 2
+local clockReads = 0
 local cursorX, cursorY = 600, 500
 local slots, frames, texts, pickups = {}, {}, {}, {}
 assert(loadfile("AddonOptions/FluxOptionsDefaults.lua"))("_FluxUI", {})
@@ -49,7 +50,10 @@ end
 
 CreateFrame = Frame
 UIParent = Frame()
-GetTime = function() return now end
+GetTime = function()
+    clockReads = clockReads + 1
+    return now
+end
 GetCursorPosition = function() return cursorX, cursorY end
 GetNumLootItems = function() return #slots end
 GetLootSlotLink = function(slot) return slots[slot] and slots[slot].link end
@@ -66,9 +70,11 @@ LOOT_ITEM_SELF_MULTIPLE = "You receive loot: %s x%d."
 LOOT_ITEM_CREATED_SELF = "You |4make:makes;: %s."
 LOOT_ITEM_PUSHED_SELF = "You receive item: %s."
 LOOT_ITEM_BONUS_ROLL_SELF = "Bonus loot: %s."
+LOOT_ITEM_BONUS_ROLL_SELF_MULTIPLE = "Bonus stack: %1$d x %2$s."
 YOU_LOOT_MONEY = "You loot %s."
 YOU_LOOT_MONEY_GUILD = "Guild %1$s receives %2$s."
 LOOT_MONEY_SPLIT = "Your share of loot is %s."
+LOOT_MONEY_SPLIT_MOD = "Your party %1$s reports %2$s and pays out %3$s."
 GOLD_AMOUNT = "%d |4Gold:Golds;"
 SILVER_AMOUNT = "%d Silver"
 COPPER_AMOUNT = "%d Copper"
@@ -99,7 +105,7 @@ local ns = { Flux = { Item = {
     end,
     GetIcon = function() return "ore-icon" end,
 } } }
-assert(loadfile("Other/FluxLoot.lua"))("_FluxUI", ns)
+assert(loadfile(arg[1] or "Other/FluxLoot.lua"))("_FluxUI", ns)
 local anchor, events, loader = frames[2], frames[3], frames[4]
 loader.scripts.OnEvent(loader, "ADDON_LOADED", "_FluxUI")
 assert(loadfile("AddonOptions/FluxOptionsLoot.lua"))("_FluxUI", ns)
@@ -140,6 +146,19 @@ local function MoneyRow(value, icon)
 end
 
 local link = "|Hitem:123:0|h[Copper Ore]|h"
+local unrelatedLoot = "Group member receives loot: " .. link .. " x2."
+collectgarbage("collect")
+collectgarbage("stop")
+local before = collectgarbage("count")
+for _ = 1, 2000 do
+    Fire("CHAT_MSG_LOOT", unrelatedLoot)
+    Fire("CHAT_MSG_MONEY", "You spent 1 Gold.")
+end
+local heapBytes = (collectgarbage("count") - before) * 1024
+collectgarbage("restart")
+assert(#texts == 0, "unrelated group loot and spending do not display alerts")
+assert(heapBytes < 128 * 1024, "unrelated chat must not allocate a capture table per pattern")
+
 slots = { { link = link, count = 2 }, { link = link, count = 2 } }
 Fire("LOOT_READY")
 Fire("LOOT_SLOT_CLEARED", 1)
@@ -194,6 +213,8 @@ Fire("CHAT_MSG_LOOT", "You receive loot: " .. link .. ".")
 assert(CountText("Copper Ore") == 0, "crafted, pushed and outside-window gains are excluded")
 Fire("CHAT_MSG_LOOT", "Bonus loot: " .. link .. ".")
 assert(CountText("Copper Ore") == 1, "bonus roll remains loot outside a window")
+Fire("CHAT_MSG_LOOT", "Bonus stack: 4 x " .. link .. ".")
+assert(CountText("Copper Ore x4") == 1, "localized count can precede the loot link")
 local coinArt = "|TInterface\\MoneyFrame\\UI-"
 Fire("CHAT_MSG_MONEY", "You loot 99 Copper.")
 MoneyRow("99" .. coinArt .. "CopperIcon:0:0:2:0|t", "Copper")
@@ -207,6 +228,8 @@ Fire("CHAT_MSG_MONEY", "You loot 2 Golds.")
 MoneyRow("2" .. coinArt .. "GoldIcon:0:0:2:0|t", "Gold")
 Fire("CHAT_MSG_MONEY", "Guild Example receives 3 Golds.")
 MoneyRow("3" .. coinArt .. "GoldIcon:0:0:2:0|t", "Gold")
+Fire("CHAT_MSG_MONEY", "Your party Example reports victory and pays out 4 Golds.")
+MoneyRow("4" .. coinArt .. "GoldIcon:0:0:2:0|t", "Gold")
 Fire("CHAT_MSG_MONEY", "Your share of loot is 1 Gold, 2 Silver, 3 Copper.")
 MoneyRow("1" .. coinArt .. "GoldIcon:0:0:2:0|t 2" .. coinArt .. "SilverIcon:0:0:2:0|t 3" .. coinArt .. "CopperIcon:0:0:2:0|t", "Gold")
 Fire("CHAT_MSG_MONEY", "You spent 1 Gold.")
@@ -260,7 +283,10 @@ assert(CountText("Late Ore A") == 1, "extra chat line is not another pickup")
 now, cursorX, cursorY = 50, 400, 500
 local lateC = "|Hitem:1003:0|h[Late Ore C]|h"
 slots = { { link = lateC, count = 1 } }
-Fire("LOOT_READY"); Fire("LOOT_SLOT_CLEARED", 1); Fire("LOOT_CLOSED")
+Fire("LOOT_READY"); Fire("LOOT_SLOT_CLEARED", 1)
+local beforeClose = clockReads
+Fire("LOOT_CLOSED")
+assert(clockReads - beforeClose == 1, "closing a loot window uses one clock read with active claims")
 assert(CountText("Late Ore C") == 1)
 now = 60
 Fire("CHAT_MSG_LOOT", "You receive loot: " .. lateC .. ".")

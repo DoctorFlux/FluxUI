@@ -46,7 +46,7 @@ local fluxCCPCopyFrameTopBar = CreateFrame("Frame", "FluxCCPCopyFrameTopBar", fl
 fluxCCPCopyFrameTopBar:SetPoint("TOP", -8, 22)
 fluxCCPCopyFrameTopBar:SetWidth(100)
 fluxCCPCopyFrameTopBar:SetHeight(18)
-fluxCCPCopyFrameTopBar.fs = fluxCCPCopyFrameTopBar:CreateFontString("FluxCCPCopyFrameTopBarFS", "OVERLAY", "NumberFont_Shadow_Tiny")
+fluxCCPCopyFrameTopBar.fs = (_G.FluxThemeText or fluxCCPCopyFrameTopBar.CreateFontString)(fluxCCPCopyFrameTopBar, "FluxCCPCopyFrameTopBarFS", "OVERLAY", "NumberFont_Shadow_Tiny")
 fluxCCPCopyFrameTopBar.fs:SetText("Chat Copy Paste")
 fluxCCPCopyFrameTopBar.fs:SetPoint("CENTER", 0, 0)
 fluxCCPCopyFrameTopBar:SetMovable(true)
@@ -144,16 +144,18 @@ function FluxCCP.openFluxCCPCopyFrame(window, url)
             if not isSecret then
                 local colorCode = false
                 currentMsg = FluxCCP.removeChatJunk(currentMsg)
-                if strmatch(currentMsg, "k:(%d+):(%d+):BN_WHISPER:") then
+                if string.find(currentMsg, ":BN_WHISPER:", 1, true) then
                     local presenceID = strmatch(currentMsg, "k:(%d+):%d+:BN_WHISPER:")
-                    currentMsg = FluxCCP.createBnetString(presenceID, currentMsg)
+                    if presenceID then
+                        currentMsg = FluxCCP.createBnetString(presenceID, currentMsg)
+                    end
                 end
                 if r and g and b and chatTypeID then
                     colorCode = RGBToColorCode(r, g, b)
                     currentMsg = gsub(currentMsg, "|r", "|r" .. colorCode)
                     currentMsg = colorCode .. currentMsg
                 end
-                if strmatch(currentMsg, "Guild Message of the Day: ") then
+                if string.find(currentMsg, "Guild Message of the Day: ", 1, true) then
                     currentMsg = RGBTableToColorCode(ChatTypeInfo.GUILD) .. currentMsg
                 end
                 if i == 1 then
@@ -201,6 +203,13 @@ end
 function FluxCCP.removeChatJunk(currentMsg)
     if not currentMsg then
         return ""
+    end
+    -- Most transcript lines lack the literal prefixes used by these patterns.
+    if type(currentMsg) == "string" and not string.find(currentMsg, "|4", 1, true) then
+        if string.find(currentMsg, "|T", 1, true) then
+            currentMsg = gsub(currentMsg, "|T.-|t", "")
+        end
+        return currentMsg
     end
     local chatNumber = strmatch(currentMsg, "(%d+) |4year:years;")
     if chatNumber then
@@ -819,15 +828,33 @@ function FluxCCP.PlaceColumnButtons()
     end
     holder:Show()
     local stackFrom = holder
+    local socialName = FluxCCP.SocialChatButtonName()
+    local placeSecureRow = socialName == "QuickJoinToastButton" and durBtn and not durBtn._fluxChatOptHidden
+    local bottomOffset = 0
     local function Stack(btn, gap)
         if not btn or btn._fluxChatOptHidden then
             return
         end
+        local relative = stackFrom == holder and "TOP" or "BOTTOM"
+        local offset = stackFrom == holder and 0 or gap
+        local target = stackFrom
+        if placeSecureRow then
+            -- The secure Character opener protects its anchor chain. Position
+            -- that row at the same height from the holder so Blizzard can
+            -- still reanchor Quick Join through its own chat alert container.
+            local scale = ColumnScreenNum(btn:GetEffectiveScale()) or 1
+            bottomOffset = bottomOffset + offset * scale
+            if btn == durBtn then
+                target, relative, offset = holder, "TOP", bottomOffset / scale
+                placeSecureRow = false
+            else
+                bottomOffset = bottomOffset - (ColumnScreenNum(btn:GetHeight()) or 0) * scale
+            end
+        end
         btn:ClearAllPoints()
-        btn:SetPoint("TOP", stackFrom, stackFrom == holder and "TOP" or "BOTTOM", 0, stackFrom == holder and 0 or gap)
+        btn:SetPoint("TOP", target, relative, 0, offset)
         stackFrom = btn
     end
-    local socialName = FluxCCP.SocialChatButtonName()
     Stack(socialName and _G[socialName], 0)
     if _G.ChatFrameChannelButton and ChatFrameChannelButton:GetParent() == holder then
         Stack(ChatFrameChannelButton, 0)
@@ -911,7 +938,7 @@ function FluxCCP:InstallColumnButtons()
     end
 
     local function AddCount(btn)
-        local fs = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        local fs = (_G.FluxThemeText or btn.CreateFontString)(btn, nil, "OVERLAY", "GameFontHighlightSmall")
         fs:SetPoint("TOP", btn, "BOTTOM", 0, 2)
         fs:SetTextColor(1, 1, 1, 1)
         return fs
@@ -1126,16 +1153,8 @@ if ns.Flux and ns.Flux.AfterLogin then
 end
 
 local function hasEscapes(msg)
-    if msg then
-        local escapes = {
-            ["|T.-|t"] = "",
-            ["|H.-|h(.-)|h"] = "%1",
-        }
-        for k in pairs(escapes) do
-            if strmatch(msg, k) then
-                return true
-            end
-        end
+    if msg and (strmatch(msg, "|T.-|t") or strmatch(msg, "|H.-|h(.-)|h")) then
+        return true
     end
 end
 
@@ -1151,16 +1170,19 @@ end
 
 local urlPattern = "[%w_.~!*:@&+$/?%%#-]-%w[-.%w]*%w%.%a%a+:?%d*/?"
 local function parseMsg(msg)
-    local ignored = {}
+    local ignored, matched
     for word in string.gmatch(msg, "%S+") do
-        local match = string.match(word, urlPattern)
-        if match and not hasEscapes(word) and not ignored[word] then
-            local escaped = string.gsub(word, "([%(%)%%%+%-%*%?%[%^%$])", "%%%1")
-            msg = string.gsub(msg, escaped, urlColorCode .. "(|HfluxccpCustomLink:url|h" .. word .. "|h)|r")
-            ignored[word] = true
+        if not (ignored and ignored[word]) and string.find(word, ".", 1, true) and strmatch(word, urlPattern) then
+            matched = true
+            if not hasEscapes(word) then
+                local escaped = string.gsub(word, "([%(%)%%%+%-%*%?%[%^%$])", "%%%1")
+                msg = string.gsub(msg, escaped, urlColorCode .. "(|HfluxccpCustomLink:url|h" .. word .. "|h)|r")
+                ignored = ignored or {}
+                ignored[word] = true
+            end
         end
     end
-    return msg
+    return msg, matched
 end
 
 function FluxCCP.fluxccpChatWebLinks(self, event, msg, author, ...)
@@ -1172,6 +1194,10 @@ function FluxCCP.fluxccpChatWebLinks(self, event, msg, author, ...)
         return
     end
     if not msg or msg == "" then
+        return
+    end
+    -- Every URL pattern match contains a literal period.
+    if not string.find(msg, ".", 1, true) then
         return
     end
     -- Flux perf T3.4: chat filters run on every incoming line. The vast majority
@@ -1193,12 +1219,16 @@ function FluxCCP.fluxccpChatWebLinks(self, event, msg, author, ...)
             or string.find(msg, ".gg",  1, true)) then
         return
     end
-    -- Final authoritative check, identical to before.
-    if not strmatch(msg, urlPattern) then
+    -- A URL match includes a word character, a period, and two letters.
+    if not string.find(msg, "%w%.%a%a") then
         return
     end
-    msg = parseMsg(msg)
-    return false, msg, author, ...
+    -- The URL pattern cannot cross whitespace. Let the word scan also
+    -- decide whether the filter should return a chat tuple.
+    local parsed, matched = parseMsg(msg)
+    if matched then
+        return false, parsed, author, ...
+    end
 end
 
 ChatFrame_AddMessageEventFilter("CHAT_MSG_CHANNEL", FluxCCP.fluxccpChatWebLinks)

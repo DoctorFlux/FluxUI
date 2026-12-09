@@ -1,5 +1,17 @@
 # Action bars
 
+4 December. The modern stock keyboard bars keep their native visibility and
+layout callbacks. FluxUI mutes their presentation through restricted frame
+methods outside combat, including the independent selection frames on Forever's
+EndCaps. The pooled Forever spell flyout keeps native focus and pickup.
+[Client checks](CLIENT_VALIDATION.md#combat-action-bar-taint-on-4-december).
+
+1 December. In Classic progression, Era and Anniversary, a bound key uses the
+action selected by the secure main row when Shift or Ctrl puts a minirow action
+there. The visible action button still handles the key so Blizzard's flyout and
+the configured press or release timing work through their usual paths.
+[Client checks](CLIENT_VALIDATION.md#classic-action-bar-modifier-key-presses).
+
 22 November. Blizzard page 2 previously put the same native slots on
 columns 1–7 and 13–19. On page 2, Flux keeps base slots 1–7 in the
 first seven columns and uses slots 20–24 in columns 8–12. Fixed columns

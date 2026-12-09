@@ -951,10 +951,22 @@ function Action.RebindAssistant()
 	end
 end
 
+local function IsMacroAction(btn)
+	return btn.ActionType == "macro" or btn.ActionType == "macrotext"
+end
+
+local function InvalidateMacroIndex()
+	local PF = Flux.Bars and Flux.Bars.ProgramFace
+	if PF and PF.InvalidateIndex then
+		PF.InvalidateIndex()
+	end
+end
+
 function Action.ClearEnv(btn)
 	if not btn then
 		return
 	end
+	local wasMacro = IsMacroAction(btn)
 	Action.ClearAssistant(btn)
 	btn._fluxUtilityGetEntry = nil
 	btn.ActionType = nil
@@ -990,6 +1002,9 @@ function Action.ClearEnv(btn)
 	btn._outOfRange = nil
 	btn._lastUsable = nil
 	btn._lastNoMana = nil
+	if wasMacro then
+		InvalidateMacroIndex()
+	end
 	if EBS.Paint and EBS.Paint.ClearCache then
 		EBS.Paint.ClearCache(btn)
 	end
@@ -2232,8 +2247,8 @@ local function PullProbeFlags()
 end
 
 local function NeedDisplayTicker()
-	-- Event-driven for flyable/indoors. Keep a probe only while a state that
-	-- can still change is active (mounted/flying/swimming) or a display flush is queued.
+	-- Flyable and indoors are event-driven. The other samples are retained
+	-- only while a macro needs them.
 	return displayDirty > 0
 		or lastFlying
 		or lastMounted
@@ -2316,23 +2331,23 @@ local function OnMacroDisplayTick(elapsed)
 	end
 end
 
+local function SyncProbeSample(needed, previous, query)
+	if not needed then
+		return nil
+	end
+	if previous == nil then
+		return query and query() or false
+	end
+	return previous
+end
+
 function Action.SyncMacroProbes()
 	PullProbeFlags()
-	if lastFlying == nil then
-		lastFlying = (needFlying and IsFlying and IsFlying()) or false
-	end
-	if lastMounted == nil then
-		lastMounted = (needMounted and IsMounted and IsMounted()) or false
-	end
-	if lastSwimming == nil then
-		lastSwimming = (needSwimming and IsSwimming and IsSwimming()) or false
-	end
-	if lastFlyable == nil then
-		lastFlyable = (needFlyable and IsFlyableArea and IsFlyableArea()) or false
-	end
-	if lastIndoors == nil then
-		lastIndoors = (needIndoors and IsIndoors and IsIndoors()) or false
-	end
+	lastFlying = SyncProbeSample(needFlying, lastFlying, IsFlying)
+	lastMounted = SyncProbeSample(needMounted, lastMounted, IsMounted)
+	lastSwimming = SyncProbeSample(needSwimming, lastSwimming, IsSwimming)
+	lastFlyable = SyncProbeSample(needFlyable, lastFlyable, IsFlyableArea)
+	lastIndoors = SyncProbeSample(needIndoors, lastIndoors, IsIndoors)
 	local PF = Flux.Bars and Flux.Bars.ProgramFace
 	if PF and PF.ArmMouseoverPoll then
 		PF.ArmMouseoverPoll()
@@ -2345,6 +2360,7 @@ function Action.SyncMacroProbes()
 		end
 	elseif (not need) and displayArmed then
 		displayArmed = false
+		displayProbeAccum = 0
 		if Flux.Ticker and Flux.Ticker.Remove then
 			Flux.Ticker.Remove(DISPLAY_KEY)
 		end
@@ -2468,6 +2484,9 @@ function Action.RefreshMacroBindings()
 				local name, _, body = MacroInfoAt(idx)
 				btn.MacroName = name or btn.MacroName
 				btn.MacroBody = body or btn.MacroBody
+				if btn.MacroBody ~= oldBody then
+					InvalidateMacroIndex()
+				end
 				btn.ShowTooltip = HasShowTooltip(btn.MacroBody)
 				if idx ~= oldIndex then
 					WriteAttributes(btn)
@@ -2580,6 +2599,7 @@ function Action.SetAction(btn, actionType, actionValue)
 			btn.WIcon:SetVertexColor(1, 1, 1, 1)
 		end
 	end
+	local wasMacro = IsMacroAction(btn)
 	if not FillEnv(btn, actionType, actionValue) then
 		Action.Clear(btn)
 		return
@@ -2589,19 +2609,19 @@ function Action.SetAction(btn, actionType, actionValue)
 	if EBS.Style and EBS.Style.Apply then
 		EBS.Style.Apply(btn, btn.categoryScope)
 	end
-	if btn.ActionType == "macro" or btn.ActionType == "macrotext" then
+	if IsMacroAction(btn) then
 		Action.TranslateMacro(btn)
+		InvalidateMacroIndex()
 		Action.RequestMacroDisplay()
-		local PF = Flux.Bars and Flux.Bars.ProgramFace
-		if PF and PF.InvalidateIndex then
-			PF.InvalidateIndex()
-		end
 	else
 		if EBS.Range and EBS.Range.RefreshButton then
 			EBS.Range.RefreshButton(btn)
 		end
 		if EBS.Paint and EBS.Paint.Update then
 			EBS.Paint.Update(btn)
+		end
+		if wasMacro then
+			Action.SyncMacroProbes()
 		end
 	end
 	if EBS.Range and EBS.Range.Sync then
@@ -3065,6 +3085,11 @@ end
 
 local function WireSpellFlyout()
 	local sf = _G.SpellFlyout
+	-- Pooled Blizzard flyouts handle pickup themselves and have no named popup
+	-- buttons for the legacy drag adapter. Their show/hide also drives gamepad focus.
+	if sf and sf.buttonPool and sf.buttons and not _G.SpellFlyoutPopupButton1 then
+		return
+	end
 	if sf and not sf._fluxFlyoutPopupWired then
 		sf._fluxFlyoutPopupWired = true
 		sf:HookScript("OnShow", function()

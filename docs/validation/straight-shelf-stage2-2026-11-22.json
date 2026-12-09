@@ -1,0 +1,231 @@
+{
+  "change": "BUTTON-SHAPES-STRAIGHT-SHELF-STAGE2-20261122",
+  "captured_utc": "2026-11-22T22:19:36.810351+00:00",
+  "checkout": "Existing Retail _FluxUI folder on main",
+  "main": "920d0d8c4fb203673190bf532b38d744084f2534",
+  "checkpoint": {
+    "path": "C:/Users/mario/.codex/visualizations/2026/11/22/01a20455-9121-7241-8cc9-f80e38d0b7d5/straight-shelf-stage2-before-20261122T215641Z/checkpoint.json",
+    "source_files": 3477,
+    "source_sha256": "e18479957dbaa146aa4f68e6a8e4cb1f33177412b3cc2edf87aaa7a1f11bce06",
+    "history_sha256": "6e26127b9c34948471a12213e058e6b46dde5c19e5e2c75df95506ebdd34d326",
+    "history_verified": true,
+    "settings_metadata_counts": {
+      "_retail_": 6,
+      "_forever_": 8,
+      "_classic_era_": 13,
+      "_anniversary_": 24,
+      "_classic_": 5
+    },
+    "settings_metadata_matches_at_close": {
+      "_retail_": 6,
+      "_forever_": 4,
+      "_classic_era_": 13,
+      "_anniversary_": 24,
+      "_classic_": 5
+    },
+    "settings_contents_copied": false
+  },
+  "runtime_sources": {
+    "AddonOptions/FluxOptionsActionBars_Bar.lua": {
+      "before_sha256": "18fc50f9f26fde00a6b75f68cb0f4d2d84ce0d8c1c8211e03339130512dec29e",
+      "candidate_sha256": "1f041ab00b76e8e6fefb46fdd41d2d8cc57adabb3b871de7644a0d91383f2863"
+    },
+    "Bars/BadgeHost.lua": {
+      "before_sha256": "d50c637102f40e4d72144b64c0cc36df902040d4a1830073ae24461851c925e3",
+      "candidate_sha256": "9718058687755bd4f82521a6edd4cbc97bd8cfb0254974f2f1a4b083592eb9c0"
+    },
+    "Bars/Blizzard.lua": {
+      "before_sha256": "ef9f74d38b602b2357b57673ce503eb518ce55b47fc6262d6497890bd3597f5a",
+      "candidate_sha256": "74c209f15618bb22457a7b0e65f9ebadabc17e205033ab50c0e04d457f8321d5"
+    },
+    "Bars/Flyout.lua": {
+      "before_sha256": "ec356dd044dda3722cd7c2b6536ac73d9b733441806a71e0d1da66ddaa6edb14",
+      "candidate_sha256": "6335e724a20df8dc522f701b4c37044614d7c0ab5b4ce38b195e00577e29e4d0"
+    },
+    "Bars/Hosts.lua": {
+      "before_sha256": "192fc7bd1aa3e984bd7fed98a95f90ea08696c3d60fc82a20336926fd54877b2",
+      "candidate_sha256": "34d19546e40f24f35b164bdb8003a06493d1f9f451763249f77932a14b9b29fd"
+    },
+    "Bars/Layout.lua": {
+      "before_sha256": "d22087768655e19e12b79019d1b045d3b7bdf5e7ac131dabcdc2501f5e549ff3",
+      "candidate_sha256": "b42c642176cba151571450f46fd707fce1bb4471fb59ac42fa259c61a01f53f9"
+    },
+    "Bars/Paint.lua": {
+      "before_sha256": "d30b8c025a1da87c6b3b177ec68a9e496df433ebda7dc5160350d8ace88ae64f",
+      "candidate_sha256": "b5fe2f9b5f3a0a754e0ef874de552d4bff794d9ab6e1728c23a6bd616e429e76"
+    },
+    "Bars/Strip.lua": {
+      "before_sha256": "8113ff28cdeedec85e89660f362588554e04d9c815f0f1c9c19d53c5ead2c6be",
+      "candidate_sha256": "e2b24920c3debffd55a2062dab6c8d6fb9300a31448a0a0c5ace43f69a35233f"
+    },
+    "Core/ButtonFX/Charges.lua": {
+      "before_sha256": "004502522b4e4d1c692dff1293ee0a77daae5778446e047867565455e2ace134",
+      "candidate_sha256": "c74e67ca35e1a0684eb9ec57476be5536c94e442c606f59ee6715d86c930f62d"
+    },
+    "Core/ButtonFX/Flash.lua": {
+      "before_sha256": "6f8a64cddc732c0b7a4459744c8ee507dcf0b2b15c6b4ad7bf8624abe9c277a4",
+      "candidate_sha256": "4c22a5b95ec2953d77a115034c45a54614f9958ae45e1e550e762d9ba373af7b"
+    },
+    "Core/ButtonFX/Glow.lua": {
+      "before_sha256": "72ce65582c870cc747281d1f71e0b76427d87cac3c7ebe4b779f299227f3cc05",
+      "candidate_sha256": "3f4c2c78eff5fc62e126febdf5dd146440299608bfaa867aa7152eecc1605f17"
+    },
+    "Core/ButtonFX/Overlay.lua": {
+      "before_sha256": "dd918d614df76084f2b6d6b2cf35c8f083b99529b654337a8a77b51b480c4901",
+      "candidate_sha256": "3275a147af5b3eadf399391553469bc965dd2838250f00e33e202e42eb651e74"
+    },
+    "ExtraButtonSystem/Engine/Badge.lua": {
+      "before_sha256": "9b666474b975ec2e7e85384bd1e192218341f5ced49c6a36597d7af1989dcccb",
+      "candidate_sha256": "89e0d7a3d4eb5e8fcf15458650b655736bbc97e1c75f5a8213626b1d28edc10b"
+    },
+    "ExtraButtonSystem/Engine/Paint.lua": {
+      "before_sha256": "9b5241e6890a18e13b98d8bc95f77a5995050f6b0b90084e363035c615aca3c4",
+      "candidate_sha256": "48e2fcab365e18694c9493fad8c1fd8822f58c46f070dee0188fdcdd13035336"
+    }
+  },
+  "fixture_sources": {
+    "tests/assisted_highlight_work.lua": {
+      "before_sha256": "0cc94ad4adb3638558f75b3fa67486c11e9be074aea70bdf3b40090cc5d9a75a",
+      "candidate_sha256": "53fdf271a7d52c12774489113f9dfe924d8595ddf663ddcdd71c3cc1035d6fb8"
+    },
+    "tests/button_shapes_straight_shelf_badges.lua": {
+      "before_sha256": "99bc825e899fa15d2b1735802499eb26b483a6c14dbb978a3b18b76d53f3d31d",
+      "candidate_sha256": "8438059f5aa87c7f45dcc930a0535b81847df871609e6ba151abd1935a5a49ca"
+    },
+    "tests/button_shapes_straight_shelf_fx.lua": {
+      "before_sha256": null,
+      "candidate_sha256": "826e06403700da845a704f20b5cfeb25b94b03fc8c19252adfa6a7bad5bccf43"
+    },
+    "tests/button_shapes_straight_shelf_live_layout.lua": {
+      "before_sha256": "6dc62f7c3fb43de870b07d08735151fd4b7cd9a03e42f63d9127544146ee61b0",
+      "candidate_sha256": "29ba45f0f2c01ae59926408f9d259b26e98fee465c553f3baa86e1c050230ef0"
+    },
+    "tests/straight_shelf_chrome.lua": {
+      "before_sha256": "30e83f7f820d73c1bcb058907381108c4041458ea86202b6236b974865f2563e",
+      "candidate_sha256": "7c3452e71ca24d6550471123cd8cefd5f5d8d2d1542f8adc7064a918ca1d5fcd"
+    },
+    "tests/straight_shelf_cooldowns.lua": {
+      "before_sha256": null,
+      "candidate_sha256": "3b378e6609d90dccf3c69aa2ef5de08307085c4d800d7939f6d97f6f430ccc87"
+    }
+  },
+  "preserved": {
+    "toc_sha256": "b8f4b321d659be6dda9701204acff1a9535e2a6dbfb52703e63b30e511033147",
+    "settings_defaults_and_scope": "Stage 1 opt-in remains off by default in both scopes. No new setting or migration.",
+    "toc_defaults_and_binding_secure_source_paths_checked": 47,
+    "byte_for_byte_matches": 46,
+    "concurrent_source_changes_outside_stage_2": {
+      "Binding/Core/PushPress.lua": {
+        "before_sha256": "3a44b4aa463282849efe4cc3306929a6f98135ec35a2296c3794cbdb1922c627",
+        "candidate_sha256": "10427e38301c1393e0516304704feb7829d55573f7ec7f3aa37f80aeee793435"
+      }
+    },
+    "binding_source_edits_by_stage_2": false,
+    "saved_variables_or_binding_cache_writes_by_stage_2": false
+  },
+  "desktop": {
+    "lua": "5.4.6",
+    "run_each": "lua tests/<name>.lua",
+    "focused_passed": 46,
+    "focused_passed_suites": {
+      "layout": [
+        "button_shapes_straight_shelf_live_layout",
+        "bars_strip_layout_work",
+        "strip_drag_button_chrome",
+        "strip_grid_packing",
+        "strip_panel_settle",
+        "strip_drag_hover_edges",
+        "rapid_strip_drops",
+        "strip_border_spacing",
+        "border_strip_envelope",
+        "border_strip_poses",
+        "border_cap_junctions"
+      ],
+      "routes": [
+        "button_shapes_straight_shelf",
+        "bars_contract_regression",
+        "bars_modifier_matrix",
+        "bars_modifier_visuals",
+        "bars_native_click_route",
+        "bars_explicit_modifier_keys",
+        "bars_hotkey_range",
+        "bars_refresh_regression",
+        "bars_startup_retry",
+        "binding_hover_modifier_routes",
+        "default_flux_grid_bindings",
+        "possession_layout"
+      ],
+      "layers": [
+        "button_shapes_straight_shelf_badges",
+        "straight_shelf_chrome",
+        "straight_shelf_cooldowns",
+        "button_shapes_straight_shelf_fx",
+        "assisted_highlight_work",
+        "badge_page_owners",
+        "badge_cooldown_secrets",
+        "block_theme",
+        "ebs_glow_startup",
+        "ebs_proc_refresh",
+        "forever_sao_badge_preparation",
+        "forever_sao_face_paging",
+        "forever_sao_glow",
+        "forever_sao_combat_signal",
+        "forever_sao_auracontainer",
+        "forever_badge_combat_row_swap",
+        "buttonfx_paint_recovery",
+        "utility_modifier_vfx",
+        "cast_slot_pass_lifecycle",
+        "trinket_squeeze_geometry_work"
+      ],
+      "options": [
+        "options_navigation",
+        "options_rework",
+        "mouseover_native"
+      ]
+    },
+    "layer_and_layout_assertions": {
+      "assisted_highlight_work": 1428,
+      "button_shapes_straight_shelf_badges": 248,
+      "button_shapes_straight_shelf_fx": 62,
+      "button_shapes_straight_shelf_live_layout": 864,
+      "straight_shelf_chrome": 120,
+      "straight_shelf_cooldowns": 56
+    },
+    "focused_layer_and_layout_repeated_on": "Lua 5.1 via Lupa 2.8 with an offline loader shim",
+    "syntax_passes_each_lua_version": 20,
+    "stock_layout_comparison": "8 matching scenarios across 57 modeled hosts. Exact geometry, slot mappings and selected write counts.",
+    "held_cursor_drag": {
+      "cycles_per_candidate": 30,
+      "replay": "C:/Users/mario/.codex/visualizations/2026/11/22/01a20455-9121-7241-8cc9-f80e38d0b7d5/straight-shelf-stage2-before-20261122T215641Z/stage2-layout-replay/compare.lua",
+      "run": "From the addon root, run lua compare.lua Layout.lua Strip.lua with absolute paths to the saved replay and its two baseline files.",
+      "baseline": {
+        "SetSize": 1140,
+        "SetScale": 300,
+        "ClearAllPoints": 1380,
+        "SetPoint": 1380,
+        "secure_mapping_writes": 5940,
+        "layout_settlements": 60
+      },
+      "stage_2": {
+        "SetSize": 420,
+        "SetScale": 0,
+        "ClearAllPoints": 540,
+        "SetPoint": 540,
+        "secure_mapping_writes": 5940,
+        "layout_settlements": 60
+      },
+      "layer_reuse": "The production layout fixture verifies parked mini targets and hidden columns retain prepared fitted layers after drag leave."
+    }
+  },
+  "native": {
+    "status": "Standalone native probes skipped at user direction. Native visuals, cooldown engine pixels, hardware input, combat taint and runtime timing remain pending.",
+    "client_reloaded": false,
+    "native_performance_measured": false,
+    "other_client_installations_updated": false,
+    "retail_client_installation": {
+      "version": "12.1.5",
+      "build": 70961,
+      "ui_source_sha": "ab5cb850a3f65e742959e379c4689353a2f4549f"
+    }
+  }
+}

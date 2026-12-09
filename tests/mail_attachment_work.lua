@@ -9,7 +9,7 @@ local function fixture(family,provider,kind)
  local frames,actions,outgoing={},{},{}
  local cursor=false;local reads=0;local infoReads=0;local metadataReads=0;local combat=kind=='combat'
  local n=kind=='all-match'and 32 or 200
- if kind=='one-free'then for i=1,11 do outgoing[i]=true end end
+ if kind=='one-free'or kind=='last-free-no-match'or kind=='last-free-moves'then for i=1,11 do outgoing[i]=true end end
  if kind=='full'then for i=1,12 do outgoing[i]=true end end
  if kind=='holes'then for i=2,12,2 do outgoing[i]=true end end
  if kind=='cursor'then cursor=true end
@@ -39,6 +39,7 @@ local function fixture(family,provider,kind)
  c.GetItemInfo=function(bag,slot)
   infoReads=infoReads+1
   if kind=='fills-during-info'and infoReads==1 then for i=1,12 do outgoing[i]=true end end
+  if kind=='last-free-moves'and infoReads==1 then outgoing[12]=true;outgoing[3]=nil end
   return{itemID=slot,isLocked=kind=='locked'or slot%17==0,isBound=kind=='bound'}
  end
  ns.Flux.Item.GetInfo=function(id)
@@ -53,7 +54,7 @@ local function fixture(family,provider,kind)
  assert(loadfile(quick,'t',e))('_FluxUI',ns)
  for _,f in ipairs(frames)do if f.events.MAIL_SHOW then f.OnEvent(f,'MAIL_SHOW')end end
  assert(loadfile(category,'t',e))('_FluxUI',ns)
- if kind=='no-match'then ns.Flux.Item.GetInfo=function()metadataReads=metadataReads+1;return nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,0,0,0 end end
+ if kind=='no-match'or kind=='last-free-no-match'then ns.Flux.Item.GetInfo=function()metadataReads=metadataReads+1;return nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,0,0,0 end end
  local added=mail.AttachCategory(7,5)
  check(type(added)=='number'and added>=0 and added<=12,family..' bounded return')
  check(not cursor or kind=='cursor',family..' cursor cleanup')
@@ -63,6 +64,13 @@ local function fixture(family,provider,kind)
  end
  if kind=='all-match'then check(added==12 and#actions==12,family..' native slots cap')end
  if kind=='one-free'then check(added==1 and#actions==1,family..' last native slot')end
+ if kind=='last-free-no-match'then
+  check(added==0 and infoReads==200,family..' late free slot still permits all bag reads')
+  check(baseline or reads<=212,family..' one live availability read per slot with an occupied prefix')
+ end
+ if kind=='last-free-moves'then
+  check(added==1 and#actions==1 and actions[1]=='0:41'and outgoing[3],family..' a newly free earlier slot is found')
+ end
  if kind=='holes'then check(added==6 and#actions==6,family..' sparse native slots')end
  if kind=='full'or kind=='hidden'or kind=='disabled'or kind=='cursor'or kind=='no-api'then check(added==0 and infoReads==0,family..' early stop')end
  if kind=='combat'or kind=='bound'or kind=='locked'or kind=='bind-on-pickup'or kind=='fills-during-info'then check(added==0 and#actions==0,family..' no unsafe pickup')end
@@ -74,7 +82,7 @@ local function fixture(family,provider,kind)
  local trace=family..'/'..provider..'/'..kind..'='..added..';info='..infoReads..';metadata='..metadataReads..';actions='..table.concat(actions,',')..';out='..table.concat(pattern)
  return reads,trace
 end
-local kinds={'no-match','all-match','one-free','holes','full','hidden','disabled','cursor','no-api','combat','bound','locked','bind-on-pickup','fills-during-info','attach-fails','pickup-fails','mixed'}
+local kinds={'no-match','all-match','one-free','last-free-no-match','last-free-moves','holes','full','hidden','disabled','cursor','no-api','combat','bound','locked','bind-on-pickup','fills-during-info','attach-fails','pickup-fails','mixed'}
 for _,family in ipairs({'retail','forever','mists','era','anniversary'})do
  for _,provider in ipairs({'builtin','syndicator'})do
   for _,kind in ipairs(kinds)do

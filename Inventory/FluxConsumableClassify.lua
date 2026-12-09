@@ -397,6 +397,27 @@ do
     end
 end
 
+local function HasSharedPotionRestore(line)
+    local effect = line:match("%f[%a]restores?%s+(.+)")
+    if not effect then return false end
+    effect = effect:gsub("^both%s+", ""):gsub("^up%s+to%s+", "")
+    local amount, resources = effect:match("^(%d[%d,%.]*)%s*(.*)")
+    if not amount then return false end
+    local maximum = SanitizeTooltipNumber(amount) or 0
+    for _, separator in ipairs(POTION_RANGE_SEPARATORS) do
+        local upper, remainder = effect:match("^%d[%d,%.]*" .. separator .. "(%d[%d,%.]*)%s*(.*)")
+        if upper then
+            maximum = math.max(maximum, SanitizeTooltipNumber(upper) or 0)
+            resources = remainder
+            break
+        end
+    end
+    if maximum <= 0 then return false end
+    resources = resources:gsub("^%%%s*", ""):gsub("^of%s+your%s+", ""):gsub("^of%s+", ""):gsub("^maximum%s+", "")
+    return resources:find("^mana%s+and%s+health%f[%A]") ~= nil
+        or resources:find("^health%s+and%s+mana%f[%A]") ~= nil
+end
+
 local function PotionMinimum(text, unit, axis, pool)
     local maximum = axis.effective or 0
     if maximum <= 0 then return 0 end
@@ -857,9 +878,16 @@ function C.ParseFoodWaterRestore(text, itemLink, itemName)
     -- Only percentage axes use resource pools. Flat axes and their potion
     -- floors are independent of pools; keep percentage reads live and ordered.
     local maxH, maxM = 0, 0
+    local isPotion = subclassID == SUBCLASS_POTION or LooksLikePotion(name, text, subclassID)
+    local hasSharedPotionRestore = false
+    local potionManaPercent
     if text:find("%", 1, true) then
         maxH, maxM = GetMaxHealth(), GetMaxMana()
+        -- Retain a potion's mana effect even on a character without a mana pool.
+        if isPotion and maxM <= 0 then potionManaPercent = NewAxis() end
     end
+    local manaPercentAxis = potionManaPercent or manaAxis
+    local manaPercentPool = potionManaPercent and 1 or maxM
     ParseFlatComboExplicit(text, healthAxis, manaAxis)
     ParseGenericFlatAmounts(text, healthAxis, manaAxis)
     -- Absorb "N to N … damage" must not become potion health.
@@ -872,15 +900,18 @@ function C.ParseFoodWaterRestore(text, itemLink, itemName)
         -- impossible matches after locale normalization; retry data stays live.
         local hasHealth = line:find("health", 1, true)
         local hasMana = line:find("mana", 1, true)
+        if isPotion and not hasSharedPotionRestore and hasHealth and hasMana then
+            hasSharedPotionRestore = HasSharedPotionRestore(line)
+        end
         if line:find("%", 1, true) then
             if hasHealth and hasMana then
-                ParseLineComboPercent(line, maxH, maxM, healthAxis, manaAxis)
+                ParseLineComboPercent(line, maxH, manaPercentPool, healthAxis, manaPercentAxis)
             end
             if hasHealth then
                 ParseLinePercentAxis(line, HEALTH_PATTERNS, maxH, healthAxis)
             end
             if hasMana then
-                ParseLinePercentAxis(line, MANA_PATTERNS, maxM, manaAxis)
+                ParseLinePercentAxis(line, MANA_PATTERNS, manaPercentPool, manaPercentAxis)
             end
         end
         if hasHealth then
@@ -902,7 +933,7 @@ function C.ParseFoodWaterRestore(text, itemLink, itemName)
     local isFoodWater = not exclude and IsFoodWaterTooltip(text, name, subclassID)
 
     local minimumH, minimumM = healthAxis.effective or 0, manaAxis.effective or 0
-    local isPotion = subclassID == SUBCLASS_POTION or LooksLikePotion(name, text, subclassID)
+    local hasManaRestore = minimumM > 0 or (potionManaPercent and potionManaPercent.percent > 0)
     if isPotion then
         minimumH = PotionMinimum(text, "health", healthAxis, maxH)
         minimumM = PotionMinimum(text, "mana", manaAxis, maxM)
@@ -914,6 +945,8 @@ function C.ParseFoodWaterRestore(text, itemLink, itemName)
         minimumH = minimumH,
         minimumM = minimumM,
         isPotion = isPotion and true or false,
+        isHybridRestore = isPotion and (hasSharedPotionRestore
+            or (healthAxis.effective > 0 and hasManaRestore == true)),
         health = healthAxis,
         mana = manaAxis,
         isFoodWater = isFoodWater,
@@ -936,7 +969,9 @@ local MAX_PENDING_RETRIES = 4
 
 local NON_RESTORING_ITEM_SPELLS = {
     [2633] = 3592, -- Jungle Remedy: Cure Ailments
+    [3387] = 3169, -- Limited Invulnerability Potion: physical immunity
     [3703] = 11008, -- Southshore Stout: Standard Alcohol
+    [3823] = 3680, -- Lesser Invisibility Potion: Lesser Invisibility
     [5634] = 6615, -- Free Action Potion: Free Action
     [5997] = 673, -- Elixir of Minor Defense: armor
     [6051] = 7245, -- Holy Protection Potion: holy damage absorption
@@ -1009,6 +1044,26 @@ function C.ForceReject(itemID)
     pendingRetries[itemID] = nil
 end
 
+local function HasRestoreAxis(axis)
+    if type(axis) == "table" then
+        return SafeNum(axis.effective) > 0 or SafeNum(axis.percent) > 0
+    end
+    return SafeNum(axis) > 0
+end
+
+function C.IsHybridRestorePotion(record)
+    if type(record) ~= "table" then return false end
+    if record.isHybridRestore == true then return true end
+    if record.kind ~= "healPotion" and record.kind ~= "manaPotion" and record.isPotion ~= true then
+        return SafeNum(record.healPotion) > 0 and SafeNum(record.manaPotion) > 0
+    end
+    local heals = HasRestoreAxis(record.health) or HasRestoreAxis(record.healthMax)
+        or HasRestoreAxis(record.healthAxis) or HasRestoreAxis(record.effectiveH)
+    local restoresMana = HasRestoreAxis(record.mana) or HasRestoreAxis(record.manaMax)
+        or HasRestoreAxis(record.manaAxis) or HasRestoreAxis(record.effectiveM)
+    return heals and restoresMana
+end
+
 local function FinishPotion(parsed, isPercent, conjured, kind, health, mana, effective, namedOnly)
     local upperH, upperM = health, mana
     if not namedOnly then
@@ -1023,6 +1078,8 @@ local function FinishPotion(parsed, isPercent, conjured, kind, health, mana, eff
     return {
         kind = kind, health = health, mana = mana, effective = effective,
         healthMax = upperH, manaMax = upperM,
+        isHybridRestore = not namedOnly and (parsed.isHybridRestore == true
+            or ((upperH > 0 or HasRestoreAxis(parsed.health)) and (upperM > 0 or HasRestoreAxis(parsed.mana)))),
         restoreMin = not namedOnly and effective or nil,
         restoreMax = not namedOnly and (kind == "manaPotion" and upperM or upperH) or nil,
         restoreBasis = not namedOnly and "minimum" or nil,
@@ -1267,6 +1324,7 @@ function C.Classify(itemID, itemLink, tooltipText, itemName)
                 effectiveM = restore.mana or 0,
                 minimumH = restore.minimumH,
                 minimumM = restore.minimumM,
+                isHybridRestore = restore.isHybridRestore,
                 health = restore.healthAxis or restore.health or 0,
                 mana = restore.manaAxis or restore.mana or 0,
                 isFoodWater = restore.isFoodWater == true,
@@ -1326,10 +1384,20 @@ function C.Classify(itemID, itemLink, tooltipText, itemName)
     -- stuck the food button until /reload. Food & Drink subclass still retries even
     -- when the current snippet is not yet sit-and-drink (restore line loads later).
     local loaded = not IC or not IC.IsLoaded or IC.IsLoaded(itemID)
-    if loaded and parsedReady and IsKnownNonRestoringItem(itemID, text) then
-        classifyCache[itemID] = false
-        pendingRetries[itemID] = nil
-        return nil
+    if loaded and parsedReady then
+        -- Complete buff food is deliberately outside the ordinary restore
+        -- selector. Require both a restore result and the explicit buff text
+        -- before closing the retry; a partial tooltip can arrive later.
+        local excludedWellFed = IC and IC.IsLoaded and st and st.classID == ITEM_CLASS_CONSUMABLE
+            and parsed.isFoodWater == true and parsed.isWellFed == true
+            and not parsed.isPotion and not parsed.isBandage and not parsed.isConjured
+            and text:find("become well fed and gain", 1, true)
+            and (SafeNum(parsed.effectiveH) > 0 or SafeNum(parsed.effectiveM) > 0)
+        if excludedWellFed or IsKnownNonRestoringItem(itemID, text) then
+            classifyCache[itemID] = false
+            pendingRetries[itemID] = nil
+            return nil
+        end
     end
     local subclassID = st and (st.subClassID or st.subclassID)
     local lname = (itemName or ""):lower()
@@ -1460,7 +1528,7 @@ function C.ResolveCombatTierAxes(itemID, itemLink)
     elseif cls.kind == "bandage" then
         bandage = cls.health or 0
     end
-    return heal, mana, bandage
+    return heal, mana, bandage, C.IsHybridRestorePotion(cls)
 end
 
 -- Soft shims for FluxItemClass (legacy global names).

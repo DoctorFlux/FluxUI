@@ -5,6 +5,7 @@ local callbacks, requests, rebuilds, starts = {}, 0, 0, 0
 local ready = false
 local inv = {
     Syndicator = {}, Containers = { NewItemSetLog = function() return {} end },
+    snapshots = { mail = {} },
     Request = function() requests = requests + 1 end,
     HasWarband = function() return false end,
     Store = { SetUsesSyndicator = function(value) env.usesSyndicator = value end },

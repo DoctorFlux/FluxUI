@@ -1,0 +1,83 @@
+{
+  "change": "FOREVER-ACTION-COLLECTOR-20261124",
+  "captured_at_utc": "2026-11-23T23:45:27.881993+00:00",
+  "head": "920d0d8c4fb203673190bf532b38d744084f2534",
+  "checkpoint": {
+    "id": "forever-action-collector-before-20261123T233808Z",
+    "source_files": 3493,
+    "source_sha256": "e796993c4a21f1a74679592d3c57ba8409b57b907462861b6d18f55668cd9e67",
+    "history_sha256": "8480750a88b66db83d931c139766eb201911d0727c61e8503d68549666223fd8",
+    "settings_counts": {
+      "_retail_": 15,
+      "_forever_": 10
+    }
+  },
+  "forever": {
+    "build": "1.60.1.71037",
+    "interface": 16001,
+    "source_commit": "734f065329cff4992835b01a84f210a297db91b6",
+    "source_blobs": {
+      "shared_action_button": "ade2b56a266cc44f7b727c77818fa237fab585d5",
+      "shared_action_bar": "a050a15160b7032ca1e82a93475494b3094662e3",
+      "restricted_frames": "058dbd2cf0e547867865c0e117df0e11b5fe13ad"
+    },
+    "reported_protected_slot_writes": "00:35:41 local. ActionButton6 pressAndHoldAction and stock button/container visibility.",
+    "reported_cooldown_error": "00:36:30 local, native shared collector.",
+    "log_window_local": "00:35:20–00:36:30",
+    "logged_cooldown_failures": {
+      "gamepad_direct": 2098,
+      "shared_cooldown": 140,
+      "shared_slot_update": 5,
+      "native_cast_completion": 5
+    },
+    "host_window_verified": true,
+    "installed_runtime_hashes_match": true,
+    "loaded_candidate_and_native_acceptance": "Pending after normal reload."
+  },
+  "source_sha256": {
+    "Bars/Blizzard.lua": {
+      "before": "8ae9c4e7ca9e0cc0b6c1879ae6590b64877c98ef5f3bfee9e14e6ed142426746",
+      "after": "925370b3c1321418dd756534809176522f3489f4d118f024e1335d2c770fa9b5"
+    },
+    "Core/ButtonFX/Glow.lua": {
+      "before": "72ce65582c870cc747281d1f71e0b76427d87cac3c7ebe4b779f299227f3cc05",
+      "after": "8eb3fd79b6399b115d46607445402d8ef39ed78270d5891f2a51ac34af236e92"
+    },
+    "tests/bars_edit_mode.lua": {
+      "before": "ec345972758cbe2e194a5eb5e65cc11efb9512396162be121412e1369b6061a8",
+      "after": "9e681f41839c691cdb752530db338240a8817af45c952ff4e03a338ce0d90f4e"
+    },
+    "tests/forever_sao_glow.lua": {
+      "before": "85d1c76d52ee5bd4e4f37a0d82a3c86bb4c410341b0f8a34ed218ee7d8ea7a20",
+      "after": "318a768e701845e6622e26b120fa984c359b7511f17a0b5d5aa2dfacf90210b7"
+    },
+    "Bars/_tmp_barsmoke.lua": {
+      "before": "fbb7644c24709a94c627c3baac0d5d865e2d81bff86f6f0e78471343bd3dad91",
+      "after": "4103c8657a1e9fa59a9c6ae9db3ff0cafb0591167a735767fd3943438565e013"
+    }
+  },
+  "desktop": {
+    "focused_lua54": {
+      "bars_edit_mode": "Bars Edit Mode: 100 checks; five client models; negative control passed",
+      "bars_startup_retry": "bars startup retry: 745 checks passed",
+      "bars_refresh_regression": "bars refresh: 17599 checks passed; 19 production mutations rejected",
+      "bars_contract_regression": "bars contract regression: 469 production checks across five clients; 13 mutations rejected",
+      "bars_native_click_route": "Native bar click route: 864 checks PASS; full native OnClick/handlers from ../__AddonsForRef/wow-ui-source-forever/Interface/AddOns/Blizzard_FrameXML/SecureTemplates.lua; C frame/hardware arbitration and actual casts remain unverified",
+      "possession_layout": "possession layout: 100 checks passed; Retail/Forever native controller, stance, Edit Mode and LayoutFrame; original policy rejected",
+      "input_diagnostics": "Input diagnostics: read-only capture, secrets, false/protected states, restricted reads, click routing, logging mode, bounded callback passed",
+      "badge_cooldown_secrets": "Badge cooldown secrets: 80 checks passed (desktop boundary only)",
+      "forever_sao_glow": "Forever SAO glow: 110 checks passed",
+      "forever_sao_face_paging": "Forever SAO face paging: 14 checks passed",
+      "forever_sao_badge_preparation": "Forever SAO badge preparation: 35 checks passed",
+      "forever_sao_auracontainer": "Forever SAO AuraContainer: 32 checks passed"
+    },
+    "lua51_action_bar_checks": 100,
+    "lua51_glow_checks": 110,
+    "lua51_runtime_upvalue_max": 20,
+    "syntax_lua51_and_lua54_files_each": 5,
+    "checkpoint_stock_fixture_negative_control": "Fails shared slot and cooldown assertion. Candidate applies 1 modeled attribute update, 4 visibility updates and 4 cooldown updates.",
+    "checkpoint_glow_negative_control": "Fails first ownership assertion. Candidate preserves duplicate show, overlapping buttons and hide after slot changes.",
+    "shared_stock_mouse_model": "Five initial restricted writes to root, two buttons and two containers. Zero repeat writes or locked writes. One reassert after combat for a reenabled button.",
+    "broad_bars_smoke": "Three pre-existing source-contract failures in NamePlates and consumable cache."
+  }
+}

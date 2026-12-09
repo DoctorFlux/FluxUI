@@ -95,6 +95,41 @@ for _,fps in ipairs({60,144,240})do
     metric("spellbook"..fps,{onUpdates=s.updates,polls=polls,shows=shows,hides=hides,refreshes=refreshes,trace=trace})
 end
 
+if not measure then
+    local e, s = env(), clockFixture()
+    local recovered, sibling = nil, nil
+    local flux = {Safecall=pcall}
+    e.CreateFrame = s.frame
+    e.geterrorhandler = function()
+        return function()
+            flux.Timer.Defer(function() recovered = s.step end)
+        end
+    end
+    loadSource("Core/Engine/Timer.lua", e, {Flux=flux})
+    flux.Timer.Defer(function() error("transient timer failure") end)
+    flux.Timer.Defer(function() sibling = s.step end)
+    s.advance(0.12)
+    check(sibling == 1 and recovered == nil, "old timer siblings run before newly deferred recovery")
+    s.advance(0.12)
+    check(recovered == 2 and not flux.Timer.HasPendingPolyfill(), "timer recovery runs on the next frame and disarms")
+
+    local ticks = {}
+    flux.Timer.NewTicker(0.05, function() ticks[#ticks + 1] = s.step end, 3)
+    for _ = 1, 3 do s.advance(0.12) end
+    check(table.concat(ticks, ",") == "3,4,5", "a slow frame consumes at most one fallback ticker iteration")
+    check(not flux.Timer.HasPendingPolyfill(), "the finite fallback ticker disarms after its last iteration")
+
+    loadSource("Core/Engine/Scheduler.lua", e, {Flux=flux})
+    local completed = 0
+    local function complete() completed = completed + 1 end
+    for request = 1, 24 do flux.Scheduler.Request("inventory", request, complete) end
+    for batch = 1, 3 do
+        s.advance(0.12)
+        check(completed == 8 * batch, "timer fallback retains the inventory scheduler's per-frame budget")
+    end
+    check(not flux.Timer.HasPendingPolyfill(), "the completed inventory drain disarms the timer")
+end
+
 -- Real Timer.lua capability/fallback selection, including one throwing
 -- observer. The old frame script must keep recovering on later frames.
 for _,timerMode in ipairs({"none","after-only","native-ticker"})do

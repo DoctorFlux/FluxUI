@@ -21,9 +21,157 @@ local function Complete(st, legacy, unit, total)
     else st.emit("COMMODITY_PRICE_UPDATED", unit, total); st.emit("COMMODITY_PURCHASE_SUCCEEDED") end
     st.drain()
 end
+local function ClickTarget(A, st, row)
+    st.press({ enabled = true, Fire = function()
+        if A.BuyRestockTarget then A.BuyRestockTarget(row) end
+    end })
+end
+local function Targets(legacy, provider)
+    local A, st, env = fixture(legacy, provider)
+    st.entries = {
+        { itemID = 100, name = "A First", target = 2 },
+        { itemID = 101, name = "B Chosen", target = 3 },
+        { itemID = 102, name = "C Covered", target = 1 },
+    }
+    st.bags[101], st.bags[102] = 1, 1
+    st.books = { [100] = Book(legacy, 100, 2, 7), [101] = Book(legacy, 101, 2, 3) }
+    return A, st, env
+end
 for _, client in ipairs({ "Retail", "Forever", "MoP", "Era", "Anniversary" }) do
     local legacy = client == "Era" or client == "Anniversary"
     for _, provider in ipairs({ "absent", "ready" }) do
+        do
+            local A, st = Targets(legacy, provider)
+            st.emit("AUCTION_HOUSE_SHOW"); A.Toggle()
+            local before = A.search
+            check(before and before.itemID == 100, "opening has an owned ordinary Buy Next search")
+            local row = A.FindRow(101)
+            ClickTarget(A, st, A.FindRow(102))
+            check(A.search == before and Purchases(st) == 0, "a covered target cannot replace the current search")
+            ClickTarget(A, st, row)
+            if legacy then
+                check(A.search == before, "legacy waits for the unkeyed ordinary result")
+                st.drain()
+                ClickTarget(A, st, row)
+            else
+                st.emit("COMMODITY_SEARCH_RESULTS_UPDATED", 100)
+                check(A.search and A.search.itemID == 101 and not A.offer,
+                    "the old keyed modern reply cannot replay the previous row")
+            end
+            check(A.search and A.search.itemID == 101 and not A.queue and not A.restockRequested
+                and (st.calls.quote or 0) == 0 and Purchases(st) == 0,
+                "cold target selection prepares only its own item and drops the ordinary continuation")
+            local exactSearch = A.search
+            ClickTarget(A, st, row)
+            check(A.search == exactSearch, "repeated target presses share the same incomplete search")
+            st.drain()
+            check(A.offer and A.offer.itemID == 101 and A.offer.quantity == 2 and Purchases(st) == 0,
+                "the exact result waits for a new gesture")
+            ClickTarget(A, st, row)
+            if legacy then
+                check(A.transaction and A.transaction.itemID == 101 and st.calls.buyStack == 1,
+                    "the warm exact classic press buys only the chosen live stack")
+            else
+                check(A.intent and A.intent.itemID == 101 and A.intent.quantity == 2
+                    and st.calls.quote == 1 and Purchases(st) == 0,
+                    "the warm exact commodity press reserves one quote intent for the chosen item")
+            end
+            ClickTarget(A, st, A.FindRow(100))
+            check((legacy and A.transaction and A.transaction.itemID == 101)
+                or (not legacy and A.ownsQuote and A.intent.itemID == 101 and st.calls.quote == 1),
+                "another cell cannot replace an owned quote or transaction")
+            Complete(st, legacy, 3, 6)
+            check(Purchases(st) == 1 and A.Settings().pending[101].units == 2
+                and not A.Settings().pending[100] and A.offer and A.offer.itemID == 100,
+                "the exact receipt credits only its item before normal read-only preparation resumes")
+        end
+
+        do
+            local A, st = Targets(legacy, provider)
+            st.books[101].offers = {}
+            Open(A, st)
+            local oldQueries = st.searchedIDs[100]
+            ClickTarget(A, st, A.FindRow(101))
+            st.drain()
+            st.emit("BAG_UPDATE_DELAYED"); st.drain()
+            check(A.status == "noOffer" and not A.offer and not A.queue and not A.restockRequested
+                and st.searchedIDs[100] == oldQueries and Purchases(st) == 0,
+                "an empty exact result cannot fall forward on market or inventory events")
+        end
+
+        do
+            local A, st, env = Targets(legacy, provider)
+            if not legacy then
+                st.books[101] = { commodity = false,
+                    offers = { { itemID = 101, quantity = 2, buyoutAmount = 3, auctionID = 7001,
+                        itemKey = env.C_AuctionHouse.MakeItemKey(101), itemLink = "item:101" } } }
+            end
+            Open(A, st)
+            local row = A.FindRow(101)
+            ClickTarget(A, st, row); st.drain()
+            st.offers = { { itemID = 100, quantity = 2, total = 6 } }
+            ClickTarget(A, st, row)
+            check(A.search and A.search.itemID == 101 and Purchases(st) == 0,
+                "a changed native listing cannot buy the other item or restart the ordinary queue")
+            st.drain()
+            ClickTarget(A, st, row)
+            if not legacy then
+                check(A.transaction and A.transaction.itemID == 101 and A.transaction.quantity == 1
+                    and st.calls.buyItem == 1, "a modern exact noncommodity press submits one actual listing")
+            end
+        end
+
+        if not legacy then
+            local A, st = Targets(false, provider)
+            Open(A, st)
+            local oldQueries, row = st.searchedIDs[100], A.FindRow(101)
+            ClickTarget(A, st, row); st.drain()
+            ClickTarget(A, st, row)
+            st.emit("COMMODITY_PRICE_UNAVAILABLE"); st.drain()
+            check(A.status == "noOffer" and not A.offer and not A.intent and not A.restockRequested
+                and st.searchedIDs[100] == oldQueries and Purchases(st) == 0,
+                "a rejected exact commodity quote cannot move on to another item")
+        end
+
+        do
+            local A, st, env = Targets(legacy, provider)
+            Open(A, st)
+            local material = A.FindRow(101)
+            material.craftParents = { [103] = 2, [104] = 2 }
+            local rows = { [101] = material, [103] = { itemID = 103 }, [104] = { itemID = 104 } }
+            A.FindRow = function(itemID) return rows[itemID] end
+            A.UpdateUI = function() end
+            A.craftPlans = { [103] = { at = env.GetTime() - 31 }, [104] = { at = env.GetTime() - 31 } }
+            local refreshed = {}
+            A.PurchaseLimit = function() return refreshed[103] and refreshed[104] and math.huge or 0 end
+            A.StartCraftPricing = function(parent, _, onDone)
+                refreshed[parent.itemID] = (refreshed[parent.itemID] or 0) + 1
+                A.craftPlans[parent.itemID].at = env.GetTime()
+                onDone()
+                return true
+            end
+            ClickTarget(A, st, material)
+            check(refreshed[103] == 1 and refreshed[104] == 1 and A.search and A.search.itemID == 101
+                and Purchases(st) == 0, "distinct aged parents can resolve a derived zero cap once each in the same action")
+
+            A.Invalidate("changed")
+            A.craftPlans[103].at, A.craftPlans[104].at = env.GetTime() - 31, env.GetTime()
+            local unresolved = 0
+            A.StartCraftPricing = function(_, _, onDone)
+                unresolved = unresolved + 1
+                onDone()
+                return true
+            end
+            ClickTarget(A, st, material)
+            check(unresolved == 1 and A.status == "craftBudget" and not A.search and Purchases(st) == 0,
+                "a parent intent that did not refresh cannot loop or buy an item")
+
+            A.PriceLimit = function() return 0 end
+            ClickTarget(A, st, material)
+            check(unresolved == 1 and A.status == "overCap" and not A.search and Purchases(st) == 0,
+                "an explicit zero user cap prevents repricing or buying")
+        end
+
         for _, excess in ipairs({ false, true }) do
             profiles = profiles + 1
             local A, st, env, saved, external = fixture(legacy, provider)
@@ -68,6 +216,35 @@ for _, client in ipairs({ "Retail", "Forever", "MoP", "Era", "Anniversary" }) do
                 "exactly two required cloth remain buyable after potion receipt")
             check(st.inventory.Mail.GetCount(200) == 0 and #saved.mail == (provider == "ready" and 0 or 1),
                 "unmatched item completion cannot add cloth to either incoming ledger")
+            local startCraftPricing, oldReprice = A.StartCraftPricing, nil
+            A.StartCraftPricing = function(parent, force, onDone)
+                check(parent.itemID == 101 and force, "an aged material uses its existing parent pricing owner")
+                oldReprice = onDone
+                return true
+            end
+            A.craftPlans[101].at = env.GetTime() - 31
+            ClickTarget(A, st, material)
+            check(oldReprice and not A.offer and not A.restockRequested and Purchases(st) == 1,
+                "an aged exact material requests repricing without spending or resuming the queue")
+            ClickTarget(A, st, A.FindRow(300))
+            local replacement = A.search
+            oldReprice()
+            check(replacement and replacement.itemID == 300 and A.search == replacement,
+                "the obsolete parent callback cannot replace the newer exact search")
+            A.StartCraftPricing = startCraftPricing
+            st.drain()
+            ClickTarget(A, st, material); st.drain()
+            check(A.offer and A.offer.itemID == 200 and A.offer.quantity == 2 and not A.restockRequested
+                and env.GetTime() - A.craftPlans[101].at < 30 and Purchases(st) == 1,
+                "real parent repricing returns read-only to the originally clicked material")
+            if not legacy then
+                ClickTarget(A, st, material)
+                A.craftPlans[101].at = env.GetTime() - 31
+                st.emit("COMMODITY_PRICE_UPDATED", 10, 20); st.drain()
+                check(A.status == "craftBudget" and not A.offer and Purchases(st) == 1,
+                    "an exact quote cannot spend after its parent budget expires")
+                ClickTarget(A, st, material); st.drain()
+            end
             st.press()
             if not legacy then
                 check(st.last.name == "quote" and st.last.args[1] == 200 and st.last.args[2] == 2,

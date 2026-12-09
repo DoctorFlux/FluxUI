@@ -1,4 +1,4 @@
-local sourcePath = assert(arg[1], "pass the installed, baseline, or candidate ConsumablesConfig.lua")
+local sourcePath = arg[1] or "ExtraButtonSystem/NonCombatGrid/Buttons/ConsumablesConfig.lua"
 local export = setmetatable({FLUX_AH_SOURCES_FIXTURE_EXPORT = true}, {__index = _G})
 local boot = assert(loadfile("tests/auction_restock_sources.lua", "t", export))()
 local _, st, env, loadOwner = boot(false, true, false)

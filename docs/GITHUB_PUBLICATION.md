@@ -1,5 +1,21 @@
 # GitHub publication - 29 October 2026
 
+## 9 December 2026 - Retail working snapshot
+
+The current Retail `_FluxUI` checkout is the source for this publication to
+`DoctorFlux/FluxUI` main. GitHub main and local main shared the parent
+`920d0d8c4fb203673190bf532b38d744084f2534` before the snapshot. The installed
+`.git` pointer resolves to `F:/WoW-Addon-Git/_FluxUI.git`. The external Git
+directory and its publication hooks are used from the existing checkout.
+
+The external `FluxUI-publication-2026-12-09-u62a3mnt` checkpoint contains a
+verified history bundle, index and source archive of 3,547 files. Source archive
+SHA-256 `cd43376f83f715a96db7923eb28c75a5af755966f6f80241c0ebfcb28af3b47c`.
+Two non-empty Retail addon settings files were observed on disk. Private
+settings, four loose planning notes and generated `luac.out` stay local.
+The installed TOC resolves all 562 file references. Consult the existing client
+and performance ledgers for the scope of native acceptance.
+
 1 November passive trinket tint publication: payload
 `01391dd4780e684339915b521604e955e729e008` was pushed to main and
 read back from the remote ref. Unrelated local chat/durability edits stayed

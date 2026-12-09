@@ -6,6 +6,7 @@ local UF = ns.UnitFrames
 local API = ns.API
 local Border = ns.Border
 local CastThemes = ns.CastBarThemes
+local CastTrades = ns.CastBarTradeskills
 
 local function IsOptionsPartyFrame(frame)
     return frame and frame._fluxPartyMember and frame._fluxPartyPreview and frame._fluxPreviewLayerParent ~= nil
@@ -906,8 +907,7 @@ local function GetProfessionIconForSpell(spellName, spellID)
     return nil
 end
 
--- Public spell metadata supplies recipe icons even when UnitCastingInfo has no
--- texture. Restricted identities are never used for an icon/recipe query.
+-- Public spell metadata supplies a fallback when UnitCastingInfo has no texture.
 local function GetCastFallbackIcon(spellName, spellID)
     if not IsSecretValue(spellID) and type(spellID) == "number" and spellID > 0 then
         local icon
@@ -2010,6 +2010,13 @@ local function SetCastBarIcon(self, texture)
     return IsSecretValue(result) or result ~= false
 end
 
+local function PaintCraftOutputIcon(self, spellID, eventSpellID)
+    local output = CastTrades.GetOutputIcon(spellID, eventSpellID)
+    if not output then return false end
+    local ok, result = pcall(SetCastBarIcon, self, output)
+    return ok and result == true
+end
+
 local function PaintCastStartLabel(self, unit, accessibleText, name, text, isChannel)
     local tName = nil
     local tUnit = nil
@@ -2231,10 +2238,20 @@ local function CastStart(self, unit, isChannel, castGUID, eventSpellID)
     self.spellID = spellID
     UpdateCastBarColor(self, unit)
 
-    -- Handle icon like Forever HandleCastStart: Icon:SetTexture(texture).
     if self.Icon then
         local painted = false
-        if not IsPlaceholderIcon(texture) then
+        if unit == "player" and CastTrades then
+            if tradeCast then
+                painted = PaintCraftOutputIcon(self, spellID, eventSpellID)
+                if not painted and self._fluxCraftRecipeID then
+                    painted = PaintCraftOutputIcon(self, self._fluxCraftRecipeID)
+                end
+            else
+                self._fluxCraftRecipeID = nil
+            end
+            self._fluxCraftOutputPainted = painted
+        end
+        if not painted and not IsPlaceholderIcon(texture) then
             local ok, result = pcall(SetCastBarIcon, self, texture)
             painted = ok and result == true
         end
@@ -2594,7 +2611,8 @@ local function OnUpdate(self, elapsed)
             end
         end
 
-        if remainingTime ~= nil and not IsSecretValue(remainingTime) then
+        local remainingIsSecret = remainingTime ~= nil and IsSecretValue(remainingTime)
+        if remainingTime ~= nil and not remainingIsSecret then
             local rem = tonumber(remainingTime)
             if rem then
                 if self.channeling then
@@ -2617,7 +2635,7 @@ local function OnUpdate(self, elapsed)
         end
         if self.Time and _updateTimeText then
             PaintCastBarRemainingTime(self, remainingTime, self._fluxUsedTimerDuration
-                and (IsSecretValue(remainingTime) or type(remainingTime) == "number")
+                and (remainingIsSecret or type(remainingTime) == "number")
                 and timerRevision or nil)
         end
 
@@ -2653,7 +2671,7 @@ local function OnUpdate(self, elapsed)
             end
         end
 
-        if remainingTime ~= nil and not IsSecretValue(remainingTime) and remainingTime <= 0
+        if remainingTime ~= nil and not remainingIsSecret and remainingTime <= 0
             and not self.beingInterrupted and not self.holdTime and not self.fadeOut then
             CastStop(self, false)
         end
@@ -2929,7 +2947,7 @@ function CB.CreateCastBar(frame, unit)
     local castFont = (unit == "focus" and not frame._fluxCompactFocus) and 8 or 12 -- focus: ~30% smaller than 12
 
     -- Text (Spell name - match unit frame font styling)
-    local spellText = textHolder:CreateFontString(nil, "OVERLAY")
+    local spellText = (_G.FluxThemeText or textHolder.CreateFontString)(textHolder, nil, "OVERLAY")
     spellText:SetFont("Fonts\\FRIZQT__.TTF", castFont, "OUTLINE") -- Match unit frame font
     spellText:SetPoint("LEFT", textHolder, "LEFT", CastBarSpellTextLeftPad(castBar), 0)
     spellText:SetJustifyH("LEFT")
@@ -2938,7 +2956,7 @@ function CB.CreateCastBar(frame, unit)
     castBar.Text = spellText
 
     -- Time (Remaining time - match unit frame font styling)
-    local timeText = textHolder:CreateFontString(nil, "OVERLAY")
+    local timeText = (_G.FluxThemeText or textHolder.CreateFontString)(textHolder, nil, "OVERLAY")
     timeText:SetFont("Fonts\\FRIZQT__.TTF", castFont, "OUTLINE") -- Match unit frame font
     timeText:SetPoint("RIGHT", textHolder, "RIGHT", -4, 0)
     timeText:SetJustifyH("RIGHT")
@@ -3085,6 +3103,11 @@ function CB.CreateCastBar(frame, unit)
 
         if unit == "player" then
             pcall(function() castBar:RegisterEvent("UNIT_SPELLCAST_SENT") end)
+            if CastTrades and C_TradeSkillUI and C_TradeSkillUI.GetRecipeOutputItemData then
+                pcall(castBar.RegisterEvent, castBar, "TRADE_SKILL_CRAFT_BEGIN")
+                pcall(castBar.RegisterEvent, castBar, "UPDATE_TRADESKILL_CAST_STOPPED")
+                pcall(castBar.RegisterEvent, castBar, "TRADE_SKILL_CLOSE")
+            end
         end
     end
 
@@ -3092,6 +3115,19 @@ function CB.CreateCastBar(frame, unit)
 
     local function handleCastBarUnitEvent(self, event, ...)
         if self._fluxPetCastDisabled then return end
+        if event == "TRADE_SKILL_CRAFT_BEGIN" then
+            local recipeID = ns.CastBarSchools.Plain(...)
+            self._fluxCraftRecipeID = recipeID
+            -- The profession event can arrive on either side of SPELLCAST_START.
+            if recipeID and self.casting and self:IsShown() and self._fluxTradeCast and not self._fluxCraftOutputPainted then
+                self._fluxCraftOutputPainted = PaintCraftOutputIcon(self, recipeID)
+                if self._fluxCraftOutputPainted and self.IconFrame then self.IconFrame:Show() end
+            end
+            return
+        elseif event == "UPDATE_TRADESKILL_CAST_STOPPED" or event == "TRADE_SKILL_CLOSE" then
+            self._fluxCraftRecipeID = nil
+            return
+        end
         local unitID = ...
         if not EventUnitMatchesRegistered(unitID, unit) then return end
 
@@ -3158,6 +3194,7 @@ function CB.CreateCastBar(frame, unit)
                 return
             end
 
+            self._fluxCraftRecipeID = nil
             HandleInterrupt(self, event == "UNIT_SPELLCAST_FAILED", arg3)
             return
         end
@@ -3268,10 +3305,7 @@ function CB.CreateCastBar(frame, unit)
         if deferUnitCastEvents then
             local nargs = select("#", ...)
             if nargs > 0 then
-                local buf = {}
-                for i = 1, nargs do
-                    buf[i] = select(i, ...)
-                end
+                local buf = { ... }
                 FluxCastBar_DeferEvent(function()
                     if not self:GetParent() then
                         return

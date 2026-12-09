@@ -11,7 +11,7 @@ local function loadenv(text,name,mode,env)
 end
 local unpackValues=table.unpack or unpack
 local source=read(os.getenv("FLUX_TRINKET_SQUEEZE_SOURCE") or "ExtraButtonSystem/TrinketMenu/FluxTrinketMenu.lua")
-local manager=read("ExtraButtonSystem/TrinketMenu/FluxTrinketMenuManager.lua")
+local manager=read(os.getenv("FLUX_TRINKET_MANAGER_SOURCE") or "ExtraButtonSystem/TrinketMenu/FluxTrinketMenuManager.lua")
 local notifier=read("FluxDefaultSettings.lua")
 local na=notifier:find("-- Squeeze callback bodies are shared across notifications.",1,true)
     or assert(notifier:find("function FluxUILayoutSqueeze.NotifyLayoutDependents()",1,true))
@@ -150,6 +150,8 @@ for _,shape in ipairs({"modern","legacy"})do
     check((s.calls.countdown or 0)==(shape=="legacy"and 4 or 0),"all legacy cooldown sizing calls remain")
     s:reset();for _=1,10 do s:notify()end
     corrected(s.geometry==0,"unchanged native squeeze geometry requires no native writes")
+    corrected(not s.writes["ScaleHost:ClearAllPoints"] and not s.writes["ScaleHost:SetPoint"],
+        "ordinary resize retains the native anchor when the point already matches")
     check(s.calls.squeeze==20 and s.calls.border==20 and s.calls.arrowLayers==20 and s.calls.configureArrow==40,
         "warm source invocation, border, arrow and layer cadence unchanged")
     check(s.writes["Slot0:SetClipsChildren"]==20 and s.writes["Slot1:SetClipsChildren"]==20,"clipping setter intentionally remains unconditional")
@@ -223,6 +225,45 @@ for _,shape in ipairs({"modern","legacy"})do
     s.locked=true;s:reset();s:notify(true)
     check(s.calls.defer==1 and s.geometry==0 and not s.calls.squeeze,"relatives stay outside combat")
  end
+end
+
+do
+    local s=fixture("modern",false)
+    local env,host=s.env,s.tm.ScaleHost
+    env.FluxActionStrip:Hide()
+    local sensing=s.widget("Sensing")
+    local combat=s.widget("CombatGrid")
+    local noncombat=s.widget("NonCombatGrid")
+    local window=s.widget("Window")
+    env.FluxActionStripSensing=sensing
+    env.FluxCombatManager.Grid.Frame=combat
+    env.FluxNonCombatAPI.DefaultGrid.Frame=noncombat
+    env.FluxWindowFrame={GetFrame=function()return window end}
+    env.FluxExtraButtonSystem_GetActionStripBottomOffset=function()return 13 end
+    local function expect(point,target,relativePoint,x,y)
+        s:notify()
+        local p,t,r,ox,oy=host:GetPoint(1)
+        check(p==point and t==target and r==relativePoint and ox==x and oy==y and #host.points==1,
+            "a changed native anchor target retains its placement and priority")
+        s:reset();s:notify()
+        corrected(not s.writes["ScaleHost:ClearAllPoints"],"stable fallback anchor retains its native point")
+    end
+    expect("BOTTOMLEFT",sensing,"BOTTOMRIGHT",0,50);sensing:Hide()
+    expect("BOTTOMLEFT",combat,"BOTTOMRIGHT",8,0);combat:Hide()
+    expect("BOTTOMLEFT",noncombat,"BOTTOMRIGHT",8,0);noncombat:Hide()
+    expect("BOTTOMRIGHT",window,"BOTTOMLEFT",-4,0)
+    env.FluxWindowFrame.GetFrame=function()end
+    s:notify();check(#host.points==0,"an unavailable window clears the former anchor")
+    env.FluxWindowFrame=nil
+    expect("BOTTOM",env.UIParent,"BOTTOM",200,13)
+    local getter=host.GetPoint
+    host.GetPoint=function()return "BOTTOM",env.UIParent,"BOTTOM",s.secret,13 end
+    s:reset();s:notify()
+    check(s.writes["ScaleHost:ClearAllPoints"]==1 and s.writes["ScaleHost:SetPoint"]==1,
+        "unreadable offsets keep the conservative native anchor update")
+    host.GetPoint=getter
+    host.points={{"BOTTOM",env.UIParent,"BOTTOM",200,13},{"LEFT",window,"LEFT",0,0}}
+    s:notify();check(#host.points==1,"an additional native point is removed")
 end
 
 -- Unknown getters preserve the original setters, including all anchor writes.

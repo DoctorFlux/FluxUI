@@ -120,23 +120,85 @@ local function MergeRecomputeOpts(into, incoming)
     return into
 end
 
-function Best._notifyListeners()
+local listenerTable = Best._listeners
+local ownedListeners = {}
+local ownedBestReads
+local listenerPersist = Best.Persist
+local listenerReadRef = listenerPersist and listenerPersist.GetRef
+local listenerNormalize = listenerPersist and listenerPersist.NormalizePotion
+
+local function NotifyListeners()
     for key, fn in pairs(Best._listeners) do
         if type(fn) == "function" then
             pcall(fn, Best._generation, Best._runtime)
         end
     end
 end
+Best._notifyListeners = NotifyListeners
 
-function Best.RegisterListener(key, fn)
+local function RegisterListener(key, fn)
     if type(key) ~= "string" or type(fn) ~= "function" then
         return
     end
+    ownedListeners[key] = nil
     Best._listeners[key] = fn
 end
+Best.RegisterListener = RegisterListener
 
-function Best.UnregisterListener(key)
+local function UnregisterListener(key)
     Best._listeners[key] = nil
+    ownedListeners[key] = nil
+end
+Best.UnregisterListener = UnregisterListener
+
+local function ListenerOwnersMatch()
+    return _G.FluxConsumableBest == Best and getmetatable(Best) == nil
+        and Best._listeners == listenerTable and type(listenerTable) == "table" and getmetatable(listenerTable) == nil
+        and Best._notifyListeners == NotifyListeners and Best.RegisterListener == RegisterListener
+        and Best.UnregisterListener == UnregisterListener
+        and Best.GetBest == ownedBestReads.getBest and Best.GetBestRef == ownedBestReads.getBestRef
+        and Best.GetLadder == ownedBestReads.getLadder and Best.GetAllBest == ownedBestReads.getAllBest
+        and Best.RequestRecompute == ownedBestReads.requestRecompute and Best.Persist == listenerPersist
+        and (not listenerPersist or (getmetatable(listenerPersist) == nil
+            and listenerPersist.GetRef == listenerReadRef and listenerPersist.NormalizePotion == listenerNormalize))
+end
+
+local function AllListenersOwned()
+    for key, fn in pairs(listenerTable) do
+        local owner = ownedListeners[key]
+        if not owner or owner.callback ~= fn then return false end
+    end
+    return true
+end
+
+if type(ns) == "table" then
+    function ns.RegisterOwnedConsumableListener(key, fn, wantsPendingRead)
+        if type(key) ~= "string" or type(fn) ~= "function" then return end
+        if not ListenerOwnersMatch() or (wantsPendingRead ~= nil and type(wantsPendingRead) ~= "function") then
+            if Best.RegisterListener then Best.RegisterListener(key, fn) end
+            return
+        end
+        RegisterListener(key, fn)
+        ownedListeners[key] = { callback = fn, wantsPendingRead = wantsPendingRead }
+    end
+
+    -- An unrecognized listener may mutate the shared publication. Keep the
+    -- entire normal notification order unless every listener is still owned.
+    function ns.GetOwnedConsumablePendingDemand()
+        if not ListenerOwnersMatch() or not AllListenersOwned() then return end
+        local pendingRead = false
+        for key in pairs(listenerTable) do
+            local owner = ownedListeners[key]
+            if not owner then return end
+            local wantsPendingRead = owner.wantsPendingRead
+            if wantsPendingRead then
+                local ok, want = pcall(wantsPendingRead)
+                if not ok or (issecretvalue and issecretvalue(want)) or type(want) ~= "boolean" then return end
+                if want then pendingRead = true end
+            end
+        end
+        if ListenerOwnersMatch() and AllListenersOwned() then return pendingRead end
+    end
 end
 
 function Best.RequestRecompute(opts)
@@ -384,6 +446,17 @@ function Best.FindStacks(kindOrItemID)
     return {}
 end
 
+local carriedSnapshot = type(ns) == "table" and rawget(ns, "InventoryCarriedSnapshotQuery")
+local carriedOwner, carriedFacade, carriedCount
+if type(carriedSnapshot) == "table" then
+    local query = rawget(carriedSnapshot, "query")
+    if type(query) == "function" then
+        carriedOwner = rawget(carriedSnapshot, "owner")
+        carriedFacade = rawget(carriedSnapshot, "facade")
+        carriedCount = query
+    end
+end
+
 local function OnInventoryPulse(info)
     local Flux = _G.Flux
     local api = Flux and Flux.Inventory
@@ -415,7 +488,15 @@ local function OnInventoryPulse(info)
                 if id and (rec.source == "owned" or not rec.source) then
                     local n = 0
                     if api and api.GetCount then
-                        n = api.GetCount(id, { bags = true, bank = false, warband = false }) or 0
+                        local getCount = api.GetCount
+                        local count
+                        if api == carriedOwner and getCount == carriedFacade and carriedCount then
+                            count = carriedCount(id)
+                        end
+                        if count == nil then
+                            count = getCount(id, { bags = true, bank = false, warband = false })
+                        end
+                        n = count or 0
                     end
                     if n <= 0 then
                         need = true
@@ -591,8 +672,11 @@ function Best.Init()
     f:RegisterEvent("PLAYER_LEVEL_UP")
     f:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
     f:RegisterEvent("SKILL_LINES_CHANGED")
-    f:RegisterEvent("UNIT_MAXHEALTH")
-    f:RegisterEvent("UNIT_MAXPOWER")
+    for _, event in ipairs({ "UNIT_MAXHEALTH", "UNIT_MAXPOWER" }) do
+        if not f.RegisterUnitEvent or not pcall(f.RegisterUnitEvent, f, event, "player") then
+            f:RegisterEvent(event)
+        end
+    end
     f:SetScript("OnEvent", function(_, event, arg1, arg2)
         if event == "PLAYER_SPECIALIZATION_CHANGED" then
             local sharedEvents = _G.Flux and _G.Flux.Events
@@ -692,6 +776,14 @@ function Best.Init()
         end)
     end
 end
+
+ownedBestReads = {
+    getBest = Best.GetBest,
+    getBestRef = Best.GetBestRef,
+    getLadder = Best.GetLadder,
+    getAllBest = Best.GetAllBest,
+    requestRecompute = Best.RequestRecompute,
+}
 
 -- Auto-init after files load.
 if C_Timer and C_Timer.After then

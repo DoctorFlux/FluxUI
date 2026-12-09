@@ -220,6 +220,38 @@ local function within(buttons, left, bottom, right, top, why)
     end
 end
 
+do
+    local resize = boot({minimapExtraLayout = {sideEnabled = true, count = 15}})
+    local grid = resize.env.FluxMinimapButtonsContainer
+    local widget = assert(resize.widgets[1]).Widget
+    local slot = widget:GetParent()
+    local expected = physical(widget)
+    local expectedScale = widget:GetScale()
+    local geometryWrites = 0
+    for _, frame in ipairs({grid, slot, widget}) do
+        for _, name in ipairs({"SetParent", "SetSize", "SetScale", "ClearAllPoints", "SetPoint"}) do
+            local original = frame[name]
+            frame[name] = function(self, ...)
+                geometryWrites = geometryWrites + 1
+                return original(self, ...)
+            end
+        end
+    end
+    resize:event("DISPLAY_SIZE_CHANGED")
+    resize:event("UI_SCALE_CHANGED")
+    check(geometryWrites == 0, "settled resize skips unchanged root and slot geometry writes")
+    slot:SetSize(1, 2)
+    slot:SetPoint("RIGHT", grid, "LEFT", 10, 0)
+    widget:SetScale(expectedScale / 2)
+    resize:event("DISPLAY_SIZE_CHANGED")
+    check(slot:GetNumPoints() == 1, "resize repairs a shifted slot with an extra anchor")
+    near(widget:GetScale(), expectedScale, "resize restores widget scale")
+    local restored = physical(widget)
+    near(restored.left, expected.left, "resize restores widget horizontal position")
+    near(restored.top, expected.top, "resize restores widget vertical position")
+    near(restored.width, expected.width, "resize restores widget width")
+end
+
 local t = boot({unrelated = {keep = true}, minimapExtraButtons = {
     [1] = {dataType = "spell", data = 123}, [15] = {dataType = "item", data = 456},
     [60] = {dataType = "macro", data = 1, macroName = "Saved Macro", macroBody = "/say preserved"},
@@ -586,6 +618,67 @@ for _, start in ipairs({"below", "top"}) do
     check(#scoped:visible()==0,"closed embedded tab hides when deferred layout safely applies")
     scoped.api:OnEmbedStateChanged(true)
     check(#scoped:visible()==15 and not next(scoped.drivers),"reopening embedded tab does not rearm combat hiding")
+end
+
+do
+    local baseline = os.getenv("FLUX_MINIMAP_EXTRA_MEASURE_BASELINE") == "1"
+    local hover = boot({minimapExtraLayout = {sideEnabled = true, sideVisibility = "mouseover", count = 120}})
+    local env = hover.env
+    env.UIParent:SetScale(.8)
+    hover.api:RefreshLayout()
+    local root = env.FluxMinimapButtonsContainer
+    local slot = hover.widgets[1].SlotFrame
+    local popup = env.CreateFrame("Frame", nil, slot)
+    local arrow = env.CreateFrame("Frame", nil, slot)
+    popup:SetSize(20, 20); popup:SetPoint("BOTTOMLEFT", env.UIParent, "BOTTOMLEFT", 100, 100)
+    arrow:SetSize(20, 20); arrow:SetPoint("BOTTOMLEFT", env.UIParent, "BOTTOMLEFT", 150, 150)
+    local flyout, popupReads, arrowReads, rootRects, rootBounds = env.Flux.EBS.Flyout, 0, 0, 0, 0
+    flyout.GetPopup = function(widget)
+        popupReads = popupReads + 1
+        if widget == hover.widgets[1].Widget then return popup end
+    end
+    flyout.GetArrow = function(widget)
+        arrowReads = arrowReads + 1
+        if widget == hover.widgets[1].Widget then return arrow end
+    end
+    local nativeRect = root.GetRect
+    root.GetRect = function(self) rootRects = rootRects + 1; return nativeRect(self) end
+    for _, method in ipairs({ "GetLeft", "GetRight", "GetTop", "GetBottom" }) do
+        local readBound = root[method]
+        root[method] = function(self) rootBounds = rootBounds + 1; return readBound(self) end
+    end
+    local function pointAt(frame)
+        local bounds = physical(frame)
+        hover.cursorX = (bounds.left + bounds.right) / 2
+        hover.cursorY = (bounds.bottom + bounds.top) / 2
+        hover:tick()
+    end
+    for _ = 1, 600 do hover:tick() end
+    print(("minimap hidden ticks=600 slots=120 rootRects=%d rootBounds=%d popupReads=%d arrowReads=%d")
+        :format(rootRects, rootBounds, popupReads, arrowReads))
+    if baseline then
+        check(not root:IsShown() and rootBounds == 2400 and popupReads == 72000 and arrowReads == 72000,
+            "baseline visits every descendant while the root is hidden")
+    else
+        check(not root:IsShown() and rootRects == 600 and rootBounds == 0 and popupReads == 0 and arrowReads == 0,
+            "hidden 120-slot side strip samples one rectangle and skips all descendant lookups per tick")
+    end
+    popupReads, arrowReads = 0, 0
+    pointAt(root)
+    check(root:IsShown() and popupReads == 0 and arrowReads == 0, "scaled root hover opens the grid without a flyout scan")
+    pointAt(popup)
+    check(root:IsShown() and popupReads > 0 and popup:IsVisible(), "moving over an open popup keeps the grid interactive")
+    popup:Hide()
+    pointAt(arrow)
+    check(root:IsShown() and arrowReads > 0 and arrow:IsVisible(), "moving over an open arrow keeps the grid interactive")
+    hover.cursorX, hover.cursorY = 0, 0
+    hover:tick()
+    check(not root:IsShown() and not arrow:IsVisible(), "leaving all hit regions hides inherited flyout input")
+    popupReads, arrowReads = 0, 0
+    for _ = 1, 10 do hover:tick() end
+    if not baseline then
+        check(popupReads == 0 and arrowReads == 0, "hidden grid does not keep scanning flyouts after a hover cycle")
+    end
 end
 
 print("minimap extra layout: " .. checks .. " checks PASS (runtime geometry, saved actions, reuse, deferred combat writes and state-driver model; native acceptance pending)")

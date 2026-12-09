@@ -843,6 +843,7 @@ local moPollName = nil
 local moPollArmed = false
 local moPollAccum = 0
 local lastUmuAt = 0
+local moPollQuietPending = false
 local moDueAt = 0
 
 local function DisarmMouseoverPoll()
@@ -904,6 +905,7 @@ end
 
 function ProgramFace.NoteMouseoverEvent()
 	lastUmuAt = GetTime and GetTime() or 0
+	moPollQuietPending = lastUmuAt > 0
 	-- Do not RebuildIndex on the hop event. A clean index already knows
 	-- whether any body has user [@mouseover]; a dirty index waits for
 	-- the trailing parse.
@@ -958,10 +960,13 @@ function ProgramFace.ArmMouseoverPoll()
 		-- UMU already parsed during a sweep. This poll only covers leave-to-empty
 		-- frames the client sometimes skips; it must not run UnitName 60+ times
 		-- a second while the cursor is moving.
-		local now = GetTime and GetTime() or 0
-		if lastUmuAt > 0 and (now - lastUmuAt) < MOUSEOVER_COALESCE then
-			moPollAccum = 0
-			return
+		if moPollQuietPending then
+			local now = GetTime and GetTime() or 0
+			if (now - lastUmuAt) < MOUSEOVER_COALESCE then
+				moPollAccum = 0
+				return
+			end
+			moPollQuietPending = false
 		end
 		moPollAccum = moPollAccum + (elapsed or 0)
 		if moPollAccum < MO_POLL_INTERVAL then

@@ -15,6 +15,7 @@ local HEADER_HEIGHT = Skin.HEADER_HEIGHT
 local NATIVE_SCROLL_TOP_OFFSET = 2 -- Native ScrollBox TOPLEFT is Header.BOTTOMLEFT y=-2.
 local fontStyles = setmetatable({}, { __mode = "k" })
 local chrome = setmetatable({}, { __mode = "k" })
+local paneBorders = setmetatable({}, { __mode = "k" })
 local nativeWindows = setmetatable({}, { __mode = "k" })
 local ownedPanes = setmetatable({}, { __mode = "k" })
 local panelPainted = setmetatable({}, { __mode = "k" })
@@ -44,6 +45,22 @@ end
 
 local function Scale(value)
     return PublicNumber(value) and value > 0 and value < math.huge and value or 1
+end
+
+-- Return the pixel size and reference origin in the same units as the grid.
+function Skin:GetGridPixelCoordinates(reference)
+    if not (reference and reference.GetEffectiveScale and reference.GetLeft and reference.GetTop
+        and PixelUtil and PixelUtil.GetPixelToUIUnitFactor) then return end
+    local scale, pixel = reference:GetEffectiveScale(), PixelUtil.GetPixelToUIUnitFactor()
+    local left, top = reference:GetLeft(), reference:GetTop()
+    if not (PublicNumber(left) and math.abs(left) < math.huge and PublicNumber(top) and math.abs(top) < math.huge
+        and PublicNumber(scale) and scale > 0 and scale < math.huge
+        and PublicNumber(pixel) and pixel > 0 and pixel < math.huge) then return end
+    return pixel / scale, left, top
+end
+
+function Skin:SnapGridOffset(offset, pixel, origin)
+    return math.floor((origin + offset) / pixel + .5) * pixel - origin
 end
 
 local function ThemeColor()
@@ -139,6 +156,7 @@ end
 
 -- Details' WoW Interface atlas includes transparent padding. Keep its source
 -- density and body-relative anchors; shrinking a 128-unit region crushes the art.
+local HEADER_LEFT_PAD, HEADER_RIGHT_PAD = 107, 96
 local PIECES = {
     {"headerLeft", "OVERLAY", {.44921875, .5732421875, .08203125, .2060546875}, 128, 128},
     {"headerConnector", "BACKGROUND", {.58837890625, .5947265625, .08203125, .2060546875}, 8, 128},
@@ -153,6 +171,103 @@ local PIECES = {
 
 local function InCombat()
     return InCombatLockdown and InCombatLockdown() or false
+end
+
+local function EnsureThemeHook()
+    if themeHooked or not (FluxBorder and FluxBorder.RefreshAppearanceDependents and hooksecurefunc) then return end
+    themeHooked = true
+    hooksecurefunc(FluxBorder, "RefreshAppearanceDependents", function() Skin:RefreshTheme() end)
+end
+
+local function RefreshPaneShape(state)
+    local border = state.border
+    if not (border and FluxBorder.LayoutMeterPane and (state.inGrid or state.shaped)) then return end
+    local style = FluxBorder:GetBorderType()
+    if not state.shapeDirty and state.shapeStyle == style then return end
+    if InCombat() then
+        local combat = _G.Flux and _G.Flux.Combat
+        if combat and combat.Defer then combat.Defer("meter.border.shape", function() Skin:RefreshTheme() end) end
+        return
+    end
+    FluxBorder:LayoutMeterPane(border, state.keepHeader, state.hasLeft, state.hasRight, state.gapAbove, state.hasBelow,
+        state.perimeterInset, state.topInset)
+    state.shaped, state.shapeDirty, state.shapeStyle = state.inGrid, nil, style
+end
+
+-- The frame for the shared border belongs to Flux even when its content does not.
+function Skin:ApplyPaneBorder(frame, scale, topSpace, parent, keepHeader)
+    if not frame or not (FluxBorder and FluxBorder.ApplyTo) then return false end
+    scale, topSpace, parent = Scale(scale), topSpace or 0, parent or frame
+    keepHeader = keepHeader == true
+    local inCombat = InCombat()
+    local state = paneBorders[frame]
+    if not state then
+        if inCombat then return false end
+        local host = CreateFrame("Frame", nil, parent)
+        host:EnableMouse(false)
+        state = {host = host, parent = parent}
+        paneBorders[frame] = state
+    end
+    local host = state.host
+    if not inCombat then
+        if state.parent ~= parent then
+            host:SetParent(parent)
+            state.parent = parent
+        end
+        if state.scale ~= scale or state.topSpace ~= topSpace then
+            -- Compensate meter scale so the stroke has the same weight as the Flux window.
+            host:SetScale(1 / scale)
+            host:ClearAllPoints()
+            host:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, topSpace)
+            host:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
+            state.scale, state.topSpace = scale, topSpace
+        end
+        if not state.border then
+            local border = FluxBorder:ApplyTo(host)
+            if not border then return false end
+            border._FluxBorderOwnLayer = true
+            border:EnableMouse(false)
+            state.border = border
+        end
+    end
+    if not state.border then return false end
+    if state.keepHeader ~= keepHeader then
+        -- Leave the corner anchors in place for the side rails beneath the title plate.
+        for _, key in ipairs({"TL", "Top", "TR"}) do
+            local piece = state.border[key]
+            if piece then
+                if keepHeader then piece:Hide() else piece:Show() end
+            end
+        end
+        state.keepHeader = keepHeader
+        state.shapeDirty = true
+    end
+    RefreshPaneShape(state)
+    EnsureThemeHook()
+    if not host:IsShown() then host:Show() end
+    return true
+end
+
+function Skin:SetPaneNeighbors(frame, hasLeft, hasRight, gapAbove, hasBelow, perimeterInset, topInset)
+    local state = paneBorders[frame]
+    if not state then return end
+    if not state.inGrid or state.hasLeft ~= hasLeft or state.hasRight ~= hasRight
+        or state.gapAbove ~= gapAbove or state.hasBelow ~= hasBelow
+        or state.perimeterInset ~= perimeterInset or state.topInset ~= topInset then
+        state.inGrid, state.shapeDirty = true, true
+        state.hasLeft, state.hasRight, state.gapAbove, state.hasBelow = hasLeft, hasRight, gapAbove, hasBelow
+        state.perimeterInset, state.topInset = perimeterInset, topInset
+    end
+    RefreshPaneShape(state)
+end
+
+function Skin:HidePaneBorder(frame)
+    local state = paneBorders[frame]
+    if not state then return end
+    state.host:Hide()
+    state.inGrid, state.shapeDirty = nil, true
+    state.hasLeft, state.hasRight, state.gapAbove, state.hasBelow = nil, nil, nil, nil
+    state.perimeterInset, state.topInset = nil, nil
 end
 
 local function FiniteNumber(value)
@@ -198,33 +313,53 @@ local function StyleNativeHeader(frame, state, scale, suppress)
 end
 
 local function LayoutChrome(frame, state, scale, hasHeader)
-    if state.scale == scale and state.hasHeader == hasHeader then return end
-    state.scale, state.hasHeader = scale, hasHeader
+    local trimHeader = state.sharedBorder and hasHeader
+    if state.scale == scale and state.hasHeader == hasHeader and state.trimHeader == trimHeader then return end
+    state.scale, state.hasHeader, state.trimHeader = scale, hasHeader, trimHeader
     local u, p = 1 / scale, state.parts
     if #p == 0 then return end
     for _, part in ipairs(p) do part:ClearAllPoints() end
     if state.details then
-        for i, spec in ipairs(PIECES) do
-            if spec[4] then p[i]:SetWidth(spec[4] * u) end
-            if spec[5] then p[i]:SetHeight(spec[5] * u) end
+        for i = 1, #p do
+            local spec = PIECES[i]
+            local width, height = spec[4], spec[5]
+            local l, r, t, b = unpack(spec[3])
+            if trimHeader and i <= 4 then
+                -- Crop the artwork and UV by the same amount to keep the original density.
+                if i == 1 then
+                    l = l + (r - l) * HEADER_LEFT_PAD / width
+                    width = width - HEADER_LEFT_PAD
+                elseif i == 3 then
+                    r = r - (r - l) * HEADER_RIGHT_PAD / width
+                    width = width - HEADER_RIGHT_PAD
+                end
+                t = b - (b - t) * HEADER_HEIGHT / height
+                height = HEADER_HEIGHT
+            end
+            p[i]:SetTexCoord(l, r, t, b)
+            if width then p[i]:SetWidth(width * u) end
+            if height then p[i]:SetHeight(height * u) end
         end
         local top = hasHeader and -HEADER_HEIGHT * u or 0
-        p[1]:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", -107 * u, top)
+        p[1]:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", trimHeader and 0 or -HEADER_LEFT_PAD * u, top)
         p[2]:SetPoint("BOTTOMLEFT", p[1], "BOTTOMRIGHT", 0, 0)
-        p[3]:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", 96 * u, top)
+        p[3]:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", trimHeader and 0 or HEADER_RIGHT_PAD * u, top)
         p[4]:SetPoint("LEFT", p[2], "RIGHT", 0, 0); p[4]:SetPoint("RIGHT", p[3], "LEFT", 0, 0)
-        p[5]:SetPoint("TOPLEFT", frame, "TOPLEFT", -56 * u, top)
-        p[5]:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", -56 * u, 0)
-        p[6]:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 56 * u, top)
-        p[6]:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 56 * u, 0)
-        p[7]:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, -56 * u)
-        p[7]:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -u, -56 * u)
-        p[8]:SetPoint("TOPRIGHT", frame, "BOTTOMLEFT", 16 * u, 14 * u)
-        p[9]:SetPoint("TOPLEFT", frame, "BOTTOMRIGHT", -16 * u, 14 * u)
+        if p[5] then
+            p[5]:SetPoint("TOPLEFT", frame, "TOPLEFT", -56 * u, top)
+            p[5]:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", -56 * u, 0)
+            p[6]:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 56 * u, top)
+            p[6]:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 56 * u, 0)
+            p[7]:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, -56 * u)
+            p[7]:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -u, -56 * u)
+            p[8]:SetPoint("TOPRIGHT", frame, "BOTTOMLEFT", 16 * u, 14 * u)
+            p[9]:SetPoint("TOPLEFT", frame, "BOTTOMRIGHT", -16 * u, 14 * u)
+        end
     else
         local points = {{"TOPLEFT", "TOPRIGHT"}, {"BOTTOMLEFT", "BOTTOMRIGHT"},
             {"TOPLEFT", "BOTTOMLEFT"}, {"TOPRIGHT", "BOTTOMRIGHT"}}
-        for i, anchors in ipairs(points) do
+        for i = 1, #p do
+            local anchors = points[i]
             p[i]:SetPoint(anchors[1], frame, anchors[1], 0, 0)
             p[i]:SetPoint(anchors[2], frame, anchors[2], 0, 0)
             if i < 3 then p[i]:SetHeight(2 * u) else p[i]:SetWidth(2 * u) end
@@ -233,43 +368,52 @@ local function LayoutChrome(frame, state, scale, hasHeader)
 end
 
 local function EnsureChrome(frame, scale, owned)
+    local paintOwner = not owned and frame.MinimizeContainer or frame
+    local hasHeader = owned or frame.Header ~= nil
+    local shared = Skin:ApplyPaneBorder(frame, scale, 0, paintOwner, hasHeader)
     local state = chrome[frame]
     if not state then
-        state = {parts = {}}
-        local paintOwner = not owned and frame.MinimizeContainer or frame
-        if paintOwner and paintOwner.CreateTexture then
+        state = {parts = {}, owned = owned}
+        if paintOwner and paintOwner.CreateTexture and (not assetsChecked or not shared or hasHeader) then
             local first = paintOwner:CreateTexture(nil, "OVERLAY")
             ResolveAssets(first)
             state.details = atlasPath ~= nil
-            state.parts[1] = first
             local count = state.details and #PIECES or 4
-            for i = 1, count do
-                local spec = state.details and PIECES[i]
-                local layer = spec and spec[2] or "BORDER"
-                -- Native inline Background is BACKGROUND0; its header art needs
-                -- a distinct higher layer. Owned/source Details roles stay intact.
-                if paintOwner ~= frame and layer == "BACKGROUND" then layer = "BORDER" end
-                local part = state.parts[i] or paintOwner:CreateTexture(nil, layer, nil, 0)
-                state.parts[i] = part
-                if part.SetDrawLayer then part:SetDrawLayer(layer, 0) end
-                part:SetTexture(state.details and atlasPath or BAR_TEXTURE)
-                if spec then part:SetTexCoord(unpack(spec[3])) end
+            if shared then count = hasHeader and (state.details and 4 or owned and 1 or 0) or 0 end
+            if count == 0 then first:Hide()
+            else
+                state.parts[1] = first
+                for i = 1, count do
+                    local spec = state.details and PIECES[i]
+                    local layer = spec and spec[2] or "BORDER"
+                    if paintOwner ~= frame and layer == "BACKGROUND" then layer = "BORDER" end
+                    local part = state.parts[i] or paintOwner:CreateTexture(nil, layer, nil, 0)
+                    state.parts[i] = part
+                    if part.SetDrawLayer then part:SetDrawLayer(layer, 0) end
+                    part:SetTexture(state.details and atlasPath or BAR_TEXTURE)
+                end
             end
         end
         chrome[frame] = state
     end
-    LayoutChrome(frame, state, scale, owned or frame.Header ~= nil)
+    state.sharedBorder = shared
+    LayoutChrome(frame, state, scale, hasHeader)
     StyleNativeHeader(frame, state, scale, state.details)
     return state
 end
 
 local function TintChrome(frame, state)
-    local r, g, b = ThemeColor()
-    if state.r ~= r or state.g ~= g or state.b ~= b then
-        for _, part in ipairs(state.parts) do part:SetVertexColor(r, g, b, 1) end
-        state.r, state.g, state.b = r, g, b
+    if #state.parts > 0 then
+        local r, g, b = ThemeColor()
+        if state.r ~= r or state.g ~= g or state.b ~= b then
+            for _, part in ipairs(state.parts) do part:SetVertexColor(r, g, b, 1) end
+            state.r, state.g, state.b = r, g, b
+        end
+        for i, part in ipairs(state.parts) do
+            local header = state.hasHeader and (state.details and i <= 4 or state.owned and i == 1)
+            if header or not state.sharedBorder then part:Show() else part:Hide() end
+        end
     end
-    for _, part in ipairs(state.parts) do part:Show() end
     if state.background then state.background:Show() end
     local background = state.background or (frame.GetBackground and frame:GetBackground() or frame.Background)
     if background then
@@ -300,7 +444,6 @@ local function RestoreTitle(state)
         state.titleApplying = false
     end
     state.titleFont, state.titlePoints, state.titleOriginalWidth = nil, nil, nil
-    state.titleScale, state.titleWidth, state.titleHeader = nil, nil, nil
     return true
 end
 
@@ -354,6 +497,8 @@ end
 
 local AlignTitle, FitHeaderControls
 local HEADER_BUTTONS = {"CloseButton", "SettingsDropdown", "SessionDropdown"}
+local HEADER_ART_FIELDS = {"Background", "Icon", "Arrow", "Text", "SessionName"}
+local HEADER_ART_GETTERS = {"GetNormalTexture", "GetPushedTexture", "GetHighlightTexture"}
 
 local function SaveHeaderGeometry(state, object)
     if not (object and object.GetWidth and object.GetHeight and object.SetSize) then return end
@@ -374,19 +519,20 @@ local function HeaderPointMatches(object, index, point, relative, relativePoint,
     return p == point and r == relative and rp == relativePoint and px == x and py == y
 end
 
+local function SaveHeaderButton(state, button)
+    if not SaveHeaderGeometry(state,button) then return end
+    for _, field in ipairs(HEADER_ART_FIELDS) do
+        SaveHeaderGeometry(state,button[field])
+    end
+    for _, method in ipairs(HEADER_ART_GETTERS) do
+        if button[method] then SaveHeaderGeometry(state,button[method](button)) end
+    end
+end
+
 local function SaveHeaderControls(frame, state)
     if not frame.Header or InCombat() then return end
-    local function save(button)
-        if not SaveHeaderGeometry(state,button) then return end
-        for _, field in ipairs({"Background","Icon","Arrow","Text","SessionName"}) do
-            SaveHeaderGeometry(state,button[field])
-        end
-        for _, method in ipairs({"GetNormalTexture","GetPushedTexture","GetHighlightTexture"}) do
-            if button[method] then SaveHeaderGeometry(state,button[method](button)) end
-        end
-    end
-    for _, name in ipairs(HEADER_BUTTONS) do save(frame[name]) end
-    save(frame.DamageMeterTypeDropdown)
+    for _, name in ipairs(HEADER_BUTTONS) do SaveHeaderButton(state,frame[name]) end
+    SaveHeaderButton(state,frame.DamageMeterTypeDropdown)
     SaveHeaderGeometry(state,frame.MinimizeButton)
 end
 
@@ -453,6 +599,8 @@ FitHeaderControls = function(frame, state, scale)
     state.headerAtlasHooks, state.headerButtonHooks = state.headerAtlasHooks or {}, state.headerButtonHooks or {}
     local u, right = 1 / scale, 2 / scale
     local height = 12 * u
+    local rightInset = right
+    local rightControlsFitted = frame.SessionDropdown ~= nil
     local function art(object, button, width, small)
         if not object then return end
         local insetX, insetY = 0, 0
@@ -471,16 +619,21 @@ FitHeaderControls = function(frame, state, scale)
         local button = frame[name]
         local saved = SaveHeaderGeometry(state,button)
         if saved then
-            local shown = not button.IsShown or PlainTrue(button:IsShown())
+            local shown = not button.IsShown or button:IsShown()
             local width = name == "SessionDropdown" and math.max(height,saved.width) or height
             FitHeaderObject(state,button,frame,width,height,"TOPRIGHT","TOPRIGHT",-right,-u)
-            if shown then right = right + width + u end
+            if (issecretvalue and issecretvalue(shown)) or type(shown) ~= "boolean" then
+                rightControlsFitted = false
+            elseif shown then
+                rightInset = right + width
+                right = rightInset + u
+            end
             art(button.Background,button,width)
             art(button.Icon,button,width)
             art(button.Arrow,button,width,true)
             art(button.Text,button,width)
             art(button.SessionName,button,width)
-            for _, method in ipairs({"GetNormalTexture","GetPushedTexture","GetHighlightTexture"}) do
+            for _, method in ipairs(HEADER_ART_GETTERS) do
                 if button[method] then art(button[method](button),button,width) end
             end
             if button.HookScript and not state.headerButtonHooks[button] then
@@ -491,13 +644,16 @@ FitHeaderControls = function(frame, state, scale)
                     hooksecurefunc(button,"SetWidth",state.repairHeaderControls)
                 end
             end
+        elseif button then
+            rightControlsFitted = false
         end
     end
+    state.headerRightInset = rightControlsFitted and rightInset or nil
     local kind = frame.DamageMeterTypeDropdown
     state.headerControlsFitted = FitHeaderObject(state,kind,frame,height,height,"TOPLEFT","TOPLEFT",2*u,-u)
     if state.headerControlsFitted then
         art(kind.Arrow,kind,height,true)
-        for _, method in ipairs({"GetNormalTexture","GetPushedTexture","GetHighlightTexture"}) do
+        for _, method in ipairs(HEADER_ART_GETTERS) do
             if kind[method] then art(kind[method](kind),kind,height) end
         end
     end
@@ -527,7 +683,7 @@ local function RestoreHeaderControls(state)
         if state.minimizeShown then state.minimizeButton:Show() else state.minimizeButton:Hide() end
         state.minimizeButton,state.minimizeShown,state.minimizeVisibilitySaved = nil,nil,nil
     end
-    state.headerGeometry, state.headerControlsFitted = nil, nil
+    state.headerGeometry, state.headerControlsFitted, state.headerRightInset = nil, nil, nil
     state.headerControlsPending = false
     state.headerControlsApplying = false
 end
@@ -536,7 +692,7 @@ AlignTitle = function(frame, state, scale)
     if InCombat() then state.headerControlsPending = true; return end
     local text = frame.GetDamageMeterTypeName and frame:GetDamageMeterTypeName()
     if not (text and frame.Header and text.GetNumPoints and text.GetPoint and text.GetWidth
-        and text.SetWidth and text.ClearAllPoints and text.SetPoint and frame.GetLeft and frame.GetEffectiveScale) then return end
+        and text.SetWidth and text.ClearAllPoints and text.SetPoint) then return end
     if frame.HookScript and not state.titleHooked then
         state.titleHooked = true
         local function align()
@@ -569,16 +725,35 @@ AlignTitle = function(frame, state, scale)
     for _, point in ipairs(points) do
         if point[1] == "RIGHT" and point[3] == "LEFT" then right = point end
     end
-    local relative = right and right[2]
-    if not (relative and relative.GetLeft and relative.GetEffectiveScale) then return end
-    local left, frameScale = frame:GetLeft(), frame:GetEffectiveScale()
-    local rightLeft, rightScale = relative:GetLeft(), relative:GetEffectiveScale()
-    if not FiniteNumber(left) or not FiniteNumber(rightLeft) or not FiniteNumber(frameScale)
-        or not FiniteNumber(rightScale) or frameScale <= 0 or rightScale <= 0 then return end
-    local width = (rightLeft * rightScale - left * frameScale) / frameScale + right[4] - 5 / scale
-    if not FiniteNumber(width) or width <= 0 then return end
+    if not right then return end
+
+    local x, y = 5 / scale, -(HEADER_HEIGHT - 1) / scale
+    local width
+    if state.headerRightInset and frame.GetWidth then
+        -- Packed controls already use the pane's coordinate space. A hidden or
+        -- recently reanchored pane need not have valid screen coordinates yet.
+        local paneWidth = frame:GetWidth()
+        if issecretvalue and issecretvalue(paneWidth) then return end
+        if FiniteNumber(paneWidth) and paneWidth > 0 then
+            width = math.max(1 / scale, paneWidth - state.headerRightInset + right[4] - x)
+        end
+    else
+        local relative = right[2]
+        if frame.GetLeft and frame.GetEffectiveScale and relative.GetLeft and relative.GetEffectiveScale then
+            local left, frameScale = frame:GetLeft(), frame:GetEffectiveScale()
+            local rightLeft, rightScale = relative:GetLeft(), relative:GetEffectiveScale()
+            if issecretvalue and (issecretvalue(left) or issecretvalue(rightLeft)
+                or issecretvalue(frameScale) or issecretvalue(rightScale)) then return end
+            if FiniteNumber(left) and FiniteNumber(rightLeft) and FiniteNumber(frameScale)
+                and FiniteNumber(rightScale) and frameScale > 0 and rightScale > 0 then
+                width = (rightLeft * rightScale - left * frameScale) / frameScale + right[4] - x
+            end
+        end
+    end
+    if not FiniteNumber(width) or width <= 0 then width = nil end
+    state.titleFont, state.titlePoints, state.titleOriginalWidth = text, points, originalWidth
     local timer = state.timerTracked and state.timerFont
-    if timer and timer.GetWidth and timer.SetWidth then
+    if width and timer and timer.GetWidth and timer.SetWidth then
         if not state.timerPoints then
             local saved, controlPoints = PublicPoints(timer), PublicPoints(frame.DamageMeterTypeDropdown)
             local timerWidth = timer:GetWidth()
@@ -611,22 +786,18 @@ AlignTitle = function(frame, state, scale)
             end
         end
     end
-    state.titleFont, state.titlePoints, state.titleOriginalWidth = text, points, originalWidth
-    -- Native layout can reset the region while our cached dimensions stay the
-    -- same. Check the actual anchor/width before treating the title as fitted.
+    -- Fit the position even when the width cannot be determined on this pass.
     local pointCount = text:GetNumPoints()
-    if state.titleScale == scale and state.titleWidth == width and state.titleHeader == frame.Header
-        and FiniteNumber(pointCount) and pointCount == 1 and HeaderPointMatches(text, 1, "BOTTOMLEFT", frame, "TOPLEFT",
-            5 / scale, -(HEADER_HEIGHT - 1) / scale) then
-        local currentWidth = text:GetWidth()
-        if FiniteNumber(currentWidth) and currentWidth == width then return end
-    end
-    state.titleScale, state.titleWidth, state.titleHeader = scale, width, frame.Header
+    local anchored = FiniteNumber(pointCount) and pointCount == 1
+        and HeaderPointMatches(text, 1, "BOTTOMLEFT", frame, "TOPLEFT", x, y)
+    local currentWidth = width and text:GetWidth()
+    local resize = width and (not FiniteNumber(currentWidth) or currentWidth ~= width)
+    if anchored and not resize then return end
     state.titleApplying = true
-    text:ClearAllPoints()
-    text:SetWidth(width)
+    if not anchored then text:ClearAllPoints() end
+    if width and (resize or not anchored) then text:SetWidth(width) end
     -- One vertical anchor prevents the native RIGHT point from recentering text.
-    text:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", 5 / scale, -(HEADER_HEIGHT - 1) / scale)
+    if not anchored then text:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", x, y) end
     state.titleApplying = false
 end
 
@@ -696,13 +867,6 @@ end
 local function RestoreMenu(state)
     for _, item in ipairs(state.menuRegions or {}) do item.region:SetAlpha(item.alpha) end
     state.menuRegions, state.menuControls, state.menuVisible = nil, nil, nil
-end
-
-local function EnsureThemeHook()
-    if themeHooked or not (FluxBorder and FluxBorder.RefreshAppearanceDependents and hooksecurefunc) then return end
-    themeHooked = true
-    -- One shared appearance hook; no native entry hooks, frame events or timers.
-    hooksecurefunc(FluxBorder, "RefreshAppearanceDependents", function() Skin:RefreshTheme() end)
 end
 
 local function ConsiderTimer(window, state, native, winner, winnerTop, winnerLeft, donor, donorTop, donorLeft)
@@ -839,7 +1003,7 @@ function Skin:ApplyToOwnedPane(frame, title, scale, timerEnabled)
     TintChrome(frame, state)
     local text = frame.Title or frame.HeaderTitle
     if not text and frame.CreateFontString then
-        text = frame:CreateFontString(nil, "OVERLAY")
+        text = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY")
         text:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", 5 / scale, -(HEADER_HEIGHT - 1) / scale)
         frame.HeaderTitle = text
     end
@@ -851,7 +1015,7 @@ function Skin:ApplyToOwnedPane(frame, title, scale, timerEnabled)
     state.ownedTimer = timerEnabled == true
     if state.ownedTimer then
         if not state.ownedTimerFont and frame.CreateFontString then
-            state.ownedTimerFont = frame:CreateFontString(nil, "OVERLAY")
+            state.ownedTimerFont = (_G.FluxThemeText or frame.CreateFontString)(frame, nil, "OVERLAY")
             StyleTitle(state.ownedTimerFont, 12 / scale)
             state.ownedTimerFont:SetText("")
             timerOrder = timerOrder + 1; state.timerOrder = timerOrder
@@ -891,10 +1055,14 @@ end
 function Skin:RefreshTheme()
     for frame in pairs(nativeWindows) do TintChrome(frame, chrome[frame]) end
     for frame in pairs(ownedPanes) do TintChrome(frame, chrome[frame]) end
+    for _, state in pairs(paneBorders) do
+        if state.host:IsShown() then RefreshPaneShape(state) end
+    end
 end
 
 function Skin:ReleaseWindow(window)
     if not window then return end
+    self:HidePaneBorder(window)
     nativeWindows[window], ownedPanes[window] = nil, nil
     local state = chrome[window]
     if state then

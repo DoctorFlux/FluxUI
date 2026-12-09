@@ -98,6 +98,11 @@ local function Valid(data, constants)
 		and type(constants.AllBankIndexes) == "table" and type(constants.AllWarbandIndexes) == "table"
 end
 
+local function RecordKinds()
+	if Inv.HasWarband and Inv.HasWarband() then return { "Characters", "Guilds", "Warband" } end
+	return { "Characters", "Guilds" }
+end
+
 -- Import once after an external-provider session, before live tables are bound.
 -- Subsequent standalone reloads retain their own changes and the frozen ancestor.
 function Sync.Restore(db)
@@ -105,9 +110,17 @@ function Sync.Restore(db)
 	prepared[db] = true
 	local state = db.SyndicatorSync
 	if not (state and state.Version == 1 and state.active and Valid(state.data, state.constants)) then return end
-	for _, kind in ipairs({ "Characters", "Guilds", "Warband" }) do
+	for _, kind in ipairs(RecordKinds()) do
 		local records = {}
 		for name, record in pairs(state.data[kind]) do records[name] = Normalize(record, state.constants, kind) end
+		if kind == "Characters" and state.deferredCharacters and Inv.Ledger then
+			local keys = Inv.Ledger.IndexGoldCharacters(records, true)
+			for name in pairs(state.deferredCharacters) do
+				local record = db.Characters[name]
+				local id = record and Inv.Ledger.GetCharacterIdentity(name, record.details)
+				if id and not keys[id] then records[name] = record end
+			end
+		end
 		db[kind] = records
 	end
 	db.Pending = { Characters = {}, Guilds = {}, Warband = true }
@@ -315,18 +328,45 @@ function Sync.Bind(db, data, constants, currentName)
 	if state and state.Version ~= 1 then return false end
 	local baseline = state and state.Version == 1 and Valid(state.data, state.constants) and state.data
 	local characters, warbands = {}, {}
-	for _, kind in ipairs({ "Characters", "Guilds", "Warband" }) do
-		for name, localRecord in pairs(db[kind] or {}) do
+	local Ledger = Inv.Ledger
+	local localKeys, aliases, providerKeys, baselineKeys, deferredCharacters
+	if Ledger then
+		localKeys, aliases = Ledger.IndexGoldCharacters(db.Characters, false)
+		providerKeys = Ledger.IndexGoldCharacters(data.Characters, true, currentName)
+		baselineKeys = baseline and Ledger.IndexGoldCharacters(baseline.Characters, true)
+		deferredCharacters = {}
+	end
+	for _, kind in ipairs(RecordKinds()) do
+		for localName, localRecord in pairs(db[kind] or {}) do
+			local name, baseName, ruleset = localName, localName, nil
+			if kind == "Characters" and Ledger then
+				local id = Ledger.GetCharacterIdentity(localName, localRecord.details)
+				if id and (localKeys[id] ~= localName or aliases[id] ~= nil) then
+					name = nil
+				elseif id then
+					baseName = baselineKeys and baselineKeys[id] or localName
+					name = providerKeys[id]
+					if not name and not (baseline and baseline.Characters[baseName]) then
+						name, ruleset = Ledger.GetProviderExportKey(localName, localRecord)
+						if not name then deferredCharacters[localName] = true end
+					end
+				end
+			end
 			local record = data[kind][name]
-			local base = baseline and baseline[kind][name]
+			local base = baseline and baseline[kind][baseName]
 			local oldConstants = baseline and state.constants or constants
 			-- A missing formerly-known remote entity was deleted: never resurrect it.
-			if record or not base then
+			if name and (record or not base) then
 				if not record then
 					record = { details = Copy(localRecord.details or {}), money = 0 }
 					if kind == "Characters" then
 						for _, field in ipairs({ "bags", "bank", "bankTabs", "containerInfo", "equipped", "mail", "void", "auctions", "currencies", "currencyByHeader" }) do record[field] = {} end
 						if type(record.details.class) ~= "number" then record.details.class = nil end
+						if ruleset then
+							record.details.character = name:sub(1, -#ruleset - 2)
+							record.details.realm, record.details.realmNormalized = ruleset, ruleset
+						end
+						record.details.goldRuleset = nil
 					end
 					data[kind][name] = record
 					-- Missing entities have no known data; merge into a blank ancestor.
@@ -335,14 +375,15 @@ function Sync.Bind(db, data, constants, currentName)
 					MarkSummary(kind, name)
 					if kind == "Characters" then characters[name] = true elseif kind == "Warband" then warbands[name] = true end
 				end
-				local sizes = state and state.capacities and state.capacities[kind == "Warband" and currentName or name]
+				local sizes = state and state.capacities and state.capacities[kind == "Warband" and currentName or localName]
 				if Merge(record, localRecord, base, constants, oldConstants, kind, name, currentName, sizes) then
 					if kind == "Characters" then characters[name] = true elseif kind == "Warband" then warbands[name] = true end
 				end
 			end
 		end
 	end
-	db.SyndicatorSync = { Version = 1, data = data, constants = {
+	db.SyndicatorSync = { Version = 1, data = data,
+		deferredCharacters = deferredCharacters and next(deferredCharacters) and deferredCharacters or nil, constants = {
 		AllBagIndexes = Copy(constants.AllBagIndexes), AllBankIndexes = Copy(constants.AllBankIndexes),
 		AllWarbandIndexes = Copy(constants.AllWarbandIndexes), CharacterBankTabsActive = constants.CharacterBankTabsActive,
 		EquippedInventorySlotOffset = constants.EquippedInventorySlotOffset,

@@ -5,7 +5,8 @@ local function read(path)
 end
 local source = read("Inventory/Restock/Core/Tiers/FluxRestockTiers_Match.lua")
 local old = read("tests/fixtures/tier_owned_before.txt")
-local first = assert(source:find('function Tiers.GetBagOwnedTier(kind)', 1, true))
+local first = assert(source:find('local function GetBagOwnedTier(', 1, true)
+    or source:find('function Tiers.GetBagOwnedTier(kind)', 1, true))
 local last = assert(source:find('--- Reference restore bar', first, true))
 local before = source:sub(1, first - 1) .. old .. source:sub(last)
 local checks = 0

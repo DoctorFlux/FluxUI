@@ -154,14 +154,22 @@ replacement:GetScript("OnEvent")(replacement, "MIRROR_TIMER_START")
 check(e.metrics.positions == 1, "replacement mirror frame is hooked")
 print((baseline and "BASELINE " or "") .. "Mirror repositions after 3 lifecycle events: show=" .. showPositions .. ", event=" .. eventPositions)
 
-local function WindowFixture()
+local function WindowFixture(backend)
     local w = Fixture()
     w.ready = false
-    w.FluxMeterLayout = { GetMeterBackend = function() return "Details" end, Init = function() end }
+    w.FluxMeterLayout = { GetMeterBackend = function() return backend or "Details" end, Init = function() end }
     w.FluxDetails = {
         IsDetailsUIReady = function() return w.ready end,
         Embed = function() assert(not w.combat, "meter Embed attempted during combat"); w.metrics.embeds = w.metrics.embeds + 1; return true end,
         Hide = function() end,
+        RefreshEmbeddedLayout = function() w.metrics.detailsRefreshes = (w.metrics.detailsRefreshes or 0) + 1 end,
+    }
+    w.FluxBlizzardMeter = {
+        IsEmbedded = function() return false end,
+        IsMeterReady = function() return w.ready end,
+        Embed = function() assert(not w.combat, "native meter Embed attempted during combat"); w.metrics.embeds = w.metrics.embeds + 1; return true end,
+        Hide = function() end,
+        RefreshEmbeddedLayout = function() w.metrics.nativeRefreshes = (w.metrics.nativeRefreshes or 0) + 1 end,
     }
     w.FluxExtraButtons = { UI = {
         AttachTo = function(self, parent)
@@ -205,6 +213,65 @@ check(ok, "combat beginning during initialization suspends structural retry: " .
 combat.combat = false
 combat.Fire("PLAYER_REGEN_ENABLED"); combat.Fire("PLAYER_REGEN_ENABLED")
 check(combat.metrics.embeds == 1, "combat-end retry runs exactly once")
+
+local function Layer(strata, level)
+    local object = {strata = strata, level = level, writes = 0}
+    function object:GetFrameStrata() return self.strata end
+    function object:GetFrameLevel() return self.level end
+    function object:SetFrameStrata(value) self.strata = value; self.writes = self.writes + 1 end
+    function object:SetFrameLevel(value) self.level = value; self.writes = self.writes + 1 end
+    return object
+end
+
+local perimeter = WindowFixture("Blizzard")
+local shell = perimeter.FluxWindowFrame
+local border, nativeRoot = Layer("MEDIUM", 12), Layer("HIGH", 30)
+shell:GetFrame().FluxBorderFrame = border
+check(type(shell.SetMeterPerimeterLayer) == "function", "Flux Window provides a meter perimeter layer owner")
+if shell.SetMeterPerimeterLayer then
+    shell:SetMeterPerimeterLayer(nativeRoot)
+    check(border.strata == "HIGH" and border.level == 46 and nativeRoot.writes == 0,
+        "the perimeter lifts above the opaque native root without changing its strata or level")
+    local writes = border.writes
+    for _ = 1, 10 do shell:SetMeterPerimeterLayer(nativeRoot) end
+    check(border.writes == writes, "repeated meter geometry preserves the settled perimeter layer")
+    nativeRoot.strata, nativeRoot.level = "BACKGROUND", 3
+    shell:SetMeterPerimeterLayer(nativeRoot)
+    check(border.strata == "MEDIUM" and border.level == 19,
+        "a low-strata native root cannot lower the perimeter beneath its normal stratum")
+    shell:SetMeterPerimeterLayer()
+    check(border.strata == "MEDIUM" and border.level == 12, "meter exit restores the original perimeter stratum and level")
+    writes = border.writes
+    shell:SetMeterPerimeterLayer()
+    check(border.writes == writes, "repeated meter exit stays idle after restoring the perimeter")
+end
+
+for _, backend in ipairs({"Blizzard", "Details"}) do
+    local scale = WindowFixture(backend)
+    scale.ready = true
+    scale.Advance(1)
+    scale.FluxWindowFrame:SwitchToTab("Meter")
+    local metric = backend == "Blizzard" and "nativeRefreshes" or "detailsRefreshes"
+    local otherMetric = backend == "Blizzard" and "detailsRefreshes" or "nativeRefreshes"
+    for _ = 1, 5 do
+        scale.Fire("UI_SCALE_CHANGED")
+        scale.Fire("DISPLAY_SIZE_CHANGED")
+    end
+    scale.Advance(0)
+    check(scale.metrics[metric] == 1 and not scale.metrics[otherMetric],
+        backend .. " receives one active geometry pass for a burst of UI scale and display events")
+    scale.combat = true
+    scale.Fire("UI_SCALE_CHANGED"); scale.Fire("DISPLAY_SIZE_CHANGED"); scale.Advance(0)
+    check(scale.metrics[metric] == 1, backend .. " defers the scale refresh during combat")
+    scale.combat = false
+    scale.Fire("PLAYER_REGEN_ENABLED"); scale.Fire("PLAYER_REGEN_ENABLED")
+    check(scale.metrics[metric] == 2, backend .. " applies the deferred scale refresh once on combat exit")
+    scale.Fire("DISPLAY_SIZE_CHANGED")
+    scale.FluxWindowFrame:SwitchToTab("Buttons")
+    scale.Fire("UI_SCALE_CHANGED")
+    scale.Advance(0)
+    check(scale.metrics[metric] == 2, backend .. " cancels queued scale work on tab exit and ignores hidden scale events")
+end
 
 local native = Fixture()
 native.Load("Battlezonemap/FluxBlizzardMeter.lua")
@@ -297,6 +364,116 @@ meterLayout.FluxMeterLayout.ScheduleReembed(); active = "Buttons"; meterLayout.A
 check(meterLayout.metrics.embeds == 1, "delayed editor refresh cannot resurface Meter after tab change")
 active = "Meter"; meterLayout.FluxMeterLayout.ScheduleReembed(); meterLayout.FluxMeterLayout.CancelPendingWork(); meterLayout.Advance(0.2)
 check(meterLayout.metrics.embeds == 1, "tab hide cancels editor's delayed layout")
+
+local function ReadSource(path)
+    local file = assert(io.open(path, "rb"))
+    local text = file:read("*a")
+    file:close()
+    return text
+end
+
+local function LoadSource(text, env, namespace)
+    local chunk
+    if _VERSION == "Lua 5.1" then chunk = assert(loadstring(text)); setfenv(chunk, env)
+    else chunk = assert(load(text, "@live meter editor", "t", env)) end
+    return chunk("_FluxUI", namespace or {})
+end
+
+local editorSource = ReadSource("Battlezonemap/FluxMeterLayout.lua")
+local dragEnd = assert(editorSource:find("    local function EndSplitterDrag()", 1, true))
+local dragEndBoundary = assert(editorSource:find("    local function BeginSplitterDrag(", dragEnd, true))
+local editorReplay = editorSource .. "\nreturn PushLiveGeometry, FlushLiveGeometry, function(f)\n"
+    .. editorSource:sub(dragEnd, dragEndBoundary - 1) .. "\nend"
+
+for _, blizzard in ipairs({false, true}) do
+    local live, activeTab = Fixture(), "Meter"
+    local queue, syncs, embeds = {}, {}, {}
+    local refreshes = 0
+    local label = blizzard and "Blizzard" or "Details"
+    live.FluxWindowFrame = {
+        GetActiveTab = function() return activeTab end,
+        GetFrame = function() return {Content = live.UIParent} end,
+    }
+    local backend = {
+        ApplyRequestedTypes = function() return true end,
+        SyncGeometryFromLayout = function(_, layout) syncs[#syncs + 1] = layout.topRowFrac end,
+        RefreshEmbeddedLayout = function() refreshes = refreshes + 1 end,
+        Embed = function(_, _, layout) embeds[#embeds + 1] = layout.topRowFrac end,
+    }
+    if blizzard then
+        live.C_DamageMeter = {IsDamageMeterAvailable = function() return true end}
+        live.DamageMeter = {GetPrimarySessionWindow = function() end}
+        live.FluxBlizzardMeter = backend
+    else
+        live.Details, live.FluxDetails = {}, backend
+        live.IsAddOnLoaded = function(name) return name == "Details" end
+    end
+    local push, finish, installHide = LoadSource(editorReplay, live, {Flux = {Combat = {Defer = function(key, callback)
+        queue[key] = callback
+    end}}})
+    local layout = live.FluxMeterLayout
+    layout.Init()
+    layout.SetTopRowFrac(.51); push()
+    layout.SetTopRowFrac(.62); push()
+    check(live.PendingTimers() == 1, label .. " splitter movement keeps one coalesced timer")
+    finish(); live.Advance(.1)
+    check(#syncs == 1 and syncs[1] == .62 and refreshes == 0 and #embeds == 0,
+        label .. " release applies the latest geometry once without re-embedding")
+
+    live.combat = true
+    layout.SetTopRowFrac(.54); push()
+    layout.SetTopRowFrac(.71); push(); finish()
+    check(#syncs == 1 and live.PendingTimers() == 0 and queue["meterlayout.geometry"],
+        label .. " combat retains one named geometry job without a timer")
+    live.combat = false
+    if queue["meterlayout.geometry"] then queue["meterlayout.geometry"]() end
+    check(#syncs == 2 and syncs[2] == .71, label .. " combat exit applies the latest active drag")
+
+    local editor = live.CreateFrame("Frame")
+    editor.colHandles = {top = {}, bottom = {}}
+    editor._dragging, editor._dragRow, editor._dragSplit, editor._dragLayout = "col", "top", 1, {}
+    editor:SetScript("OnUpdate", function() end)
+    installHide(editor)
+    layout.SetTopRowFrac(.55); push(); activeTab = "Map"
+    if editor:GetScript("OnHide") then editor:GetScript("OnHide")(editor) end
+    live.Advance(.1)
+    check(not editor._dragging and not editor._dragLayout and not editor:GetScript("OnUpdate") and #syncs == 2,
+        label .. " hiding the editor ends the drag and skips an inactive Meter update")
+
+    activeTab, live.combat = "Meter", true
+    layout.SetTopRowFrac(.55); push(); layout.CancelPendingWork()
+    activeTab, live.combat = "Map", false
+    if queue["meterlayout.geometry"] then queue["meterlayout.geometry"]() end
+    check(#syncs == 2, label .. " a cancelled combat drag cannot update the hidden Meter")
+
+    activeTab, live.combat = "Meter", true
+    layout.SetTopRowFrac(.57); layout.CommitUserLayout()
+    layout.SetTopRowFrac(.59); layout.CommitUserLayout()
+    live.Advance(.2)
+    check(#embeds == 0 and queue["meterlayout.reembed"], label .. " live structure edits wait until combat ends")
+    live.combat = false
+    if queue["meterlayout.reembed"] then queue["meterlayout.reembed"]() end
+    check(#embeds == 1 and embeds[1] == .59, label .. " combat exit embeds only the latest structure and geometry")
+
+    check(layout.SetTopColCount(2) and layout.SetColFracs("top", {.3, .7})
+        and not layout.SetTopColCount(2) and not layout.SetColFracs("top", {.3, .7})
+        and layout.GetWorkingLayout().topColFracs[1] == .3,
+        label .. " pressing the current column count preserves the live split")
+end
+
+local detailsHide = Fixture()
+detailsHide.Details = {tabela_instancias = {}}
+detailsHide.wipe = function(tbl) for key in pairs(tbl) do tbl[key] = nil end end
+local mountForHide = LoadSource(ReadSource("Battlezonemap/FluxDetails.lua")
+    .. "\nreturn function(frame) embeddedParentFrame, isEmbedded = frame, true end", detailsHide)
+local host = detailsHide.CreateFrame("Frame")
+local timer = detailsHide.C_Timer.NewTimer(1, function() error("stale Details resize ran after hide") end)
+host.__fluxDetailsSizeLayoutTimer = {generation = 1, timer = timer}
+mountForHide(host)
+local hidden = pcall(detailsHide.FluxDetails.Hide, detailsHide.FluxDetails)
+check(hidden and timer.cancelled and host.__fluxDetailsSizeLayoutTimer == nil,
+    "Details hide cancels the underlying resize handle and detaches the operation")
+if hidden then detailsHide.Advance(1) end
 
 local ability = Fixture()
 local abilitySpec
