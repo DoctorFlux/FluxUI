@@ -1,5 +1,11 @@
 # Work log
 
+## 11 December 2026 - Retail snapshot publication
+
+Prepared all current addon updates for the existing GitHub main branch.
+Verified the external Git directory and the recovery checkpoint for the 33
+updated Lua files. [Publication record](GITHUB_PUBLICATION.md#11-december-2026---retail-working-snapshot)
+
 ## 9 December 2026 - Retail snapshot publication
 
 Prepared the current local addon snapshot for an ordinary push to GitHub main.

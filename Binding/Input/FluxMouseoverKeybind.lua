@@ -162,8 +162,8 @@ local MAX_HOVERCAST_WRAP_DEPTH = 4
 local MAX_HOVERCAST_WRAP_CHILDREN = 80
 
 local MODIFIER_COMBOS = {
-    "", "shift-", "ctrl-", "alt-",
-    "shift-ctrl-", "shift-alt-", "ctrl-alt-", "shift-ctrl-alt-",
+    "", "alt-", "ctrl-", "shift-",
+    "alt-ctrl-", "alt-shift-", "ctrl-shift-", "alt-ctrl-shift-",
 }
 
 -- Edit Mode clients remap BUTTON3/4/5 at the engine level via C_ClickBindings.
@@ -192,7 +192,7 @@ local function ParseKeybind(keybind)
     local baseKey = current
 
     -- Normalize modifier order to match WoW's SecureButton_GetModifierPrefix:
-    -- shift- then ctrl- then alt-   (always this order regardless of keybind string)
+    -- alt- then ctrl- then shift- (strict Blizzard SecureTemplates.lua order)
     local hasShift, hasCtrl, hasAlt = false, false, false
     for _, p in ipairs(parts) do
         local low = string.lower(p)
@@ -201,9 +201,9 @@ local function ParseKeybind(keybind)
         elseif low == "alt" then hasAlt = true end
     end
     local modPrefix = ""
-    if hasShift then modPrefix = modPrefix .. "shift-" end
-    if hasCtrl  then modPrefix = modPrefix .. "ctrl-" end
     if hasAlt   then modPrefix = modPrefix .. "alt-" end
+    if hasCtrl  then modPrefix = modPrefix .. "ctrl-" end
+    if hasShift then modPrefix = modPrefix .. "shift-" end
 
     return modPrefix, baseKey
 end
@@ -1076,14 +1076,14 @@ local function CreateHeader()
             local key     = wheelKeys[i]
             local btnName = wheelBtnNames[i]
             if key and btnName then
-                self:SetBindingClick(true, key, btnName, "Keybind")
+                self:SetBindingClick(true, key, btnName, "KeyBind")
             end
         end
         for i = 1, table.maxn(buttonBindKeys) do
             local key     = buttonBindKeys[i]
             local btnName = buttonBtnNames[i]
             if key and btnName then
-                local vbtn = buttonVirtualBtns[i] or "Keybind"
+                local vbtn = buttonVirtualBtns[i] or "KeyBind"
                 self:SetBindingClick(true, key, btnName, vbtn)
             end
         end

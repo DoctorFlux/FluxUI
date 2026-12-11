@@ -325,15 +325,17 @@ local function ApplyExtraScripts(self)
 	end)
 	widget:SetScript("PostClick", function(w, _, down)
 		if WrapClicks() and w._hasCursorItem and not down then
-			if w._fluxUtilityDropPrefix ~= nil then
-				local prefix = w._fluxUtilityDropPrefix
-				w:SetAttribute(prefix .. "type1", w._fluxUtilityDropType)
-				w:SetAttribute(prefix .. "typerelease1", w._fluxUtilityDropRelease)
-				w._fluxUtilityDropPrefix, w._fluxUtilityDropType, w._fluxUtilityDropRelease = nil, nil, nil
-			end
-			if w._backupType then
-				w:SetAttribute("type", w._backupType)
-				w:SetAttribute("typerelease", w._backupTypeRelease or w._backupType)
+			if not (InCombatLockdown and InCombatLockdown()) then
+				if w._fluxUtilityDropPrefix ~= nil then
+					local prefix = w._fluxUtilityDropPrefix
+					w:SetAttribute(prefix .. "type1", w._fluxUtilityDropType)
+					w:SetAttribute(prefix .. "typerelease1", w._fluxUtilityDropRelease)
+					w._fluxUtilityDropPrefix, w._fluxUtilityDropType, w._fluxUtilityDropRelease = nil, nil, nil
+				end
+				if w._backupType then
+					w:SetAttribute("type", w._backupType)
+					w:SetAttribute("typerelease", w._backupTypeRelease or w._backupType)
+				end
 			end
 			w._backupType = nil
 			w._backupTypeRelease = nil

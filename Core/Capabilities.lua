@@ -516,16 +516,6 @@ local function ComputeFocusUnitCapability()
 	local clearFocus = rawget(_G, "ClearFocus")
 	local canAssignFocus = (type(focusUnit) == "function") or (type(setFocusLegacy) == "function")
 	local has = focusFrame and canAssignFocus and type(clearFocus) == "function"
-	if has then
-		local test = CreateFrame("Frame")
-		local ok = pcall(function()
-			test:RegisterUnitEvent("UNIT_HEALTH", "focus")
-		end)
-		test:UnregisterAllEvents()
-		if not ok then
-			has = true
-		end
-	end
 	return has and true or false
 end
 

@@ -188,13 +188,13 @@ local function InstallPaperDollItemLevelDecimalHook()
 			return
 		end
 		local _, avgEquipped = GetAverageItemLevel()
-		if type(avgEquipped) ~= "number" then
+		if (issecretvalue and issecretvalue(avgEquipped)) or type(avgEquipped) ~= "number" then
 			return
 		end
 		local minIlvl = 0
 		if C_PaperDollInfo and C_PaperDollInfo.GetMinItemLevel then
 			local ok, m = pcall(C_PaperDollInfo.GetMinItemLevel)
-			if ok and type(m) == "number" then
+			if ok and not (issecretvalue and issecretvalue(m)) and type(m) == "number" then
 				minIlvl = m
 			end
 		end

@@ -160,46 +160,14 @@ local function ResolveMaxStack(itemID, entry)
         end
     end
 
-    local inv = Inv()
-    if inv then
-        local function scanBags(bagIDs)
-            if not bagIDs then return nil end
-            for _, bag in ipairs(bagIDs) do
-                local slots = inv.GetContainerNumSlots(bag)
-                for slot = 1, slots do
-                    local info = inv.GetContainerItemInfo(bag, slot)
-                    if info and info.itemID == itemID then
-                        local ic = IC()
-                        local live = ic and ic.GetStackSize(itemID)
-                        if live and live > 0 then
-                            return live
-                        end
-                    end
-                end
-            end
-            return nil
-        end
-        local live = scanBags(inv.GetBagContainerIDs and inv.GetBagContainerIDs())
-        if live and live > 0 then
-            return live
-        end
-        local bank = Bank()
-        if bank and bank.GetContainerIDs then
-            live = scanBags(bank.GetContainerIDs())
-            if live and live > 0 then
-                return live
-            end
-        end
-    end
-
-    if entry and tonumber(entry.maxStack) and entry.maxStack > 0 then
-        return entry.maxStack
-    end
-
     local ic = IC()
     local fromIc = ic and ic.GetStackSize(itemID)
     if fromIc and fromIc > 0 then
         return fromIc
+    end
+
+    if entry and tonumber(entry.maxStack) and entry.maxStack > 0 then
+        return entry.maxStack
     end
 
     return 1

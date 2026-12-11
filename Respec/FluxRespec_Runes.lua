@@ -60,6 +60,12 @@ end
 
 local function RunReplaceEnchantAutoAcceptPulse(seconds)
     Runes._autoConfirmReplace = true
+    if ClickBlizzardReplaceEnchantPopup() then
+        if not (Runes.HasActiveQueue and Runes.HasActiveQueue()) then
+            Runes._autoConfirmReplace = false
+        end
+        return
+    end
     if not pulseFrameEnchant then
         pulseFrameEnchant = CreateFrame("Frame")
     end
@@ -67,12 +73,13 @@ local function RunReplaceEnchantAutoAcceptPulse(seconds)
     local maxT = seconds or 3
     pulseFrameEnchant:SetScript("OnUpdate", function(self, dt)
         t = t + (dt or 0)
-        ClickBlizzardReplaceEnchantPopup()
-        if t >= maxT then
+        if ClickBlizzardReplaceEnchantPopup() or t >= maxT then
             self:SetScript("OnUpdate", nil)
+            if not (Runes.HasActiveQueue and Runes.HasActiveQueue()) then
+                Runes._autoConfirmReplace = false
+            end
         end
     end)
-    ClickBlizzardReplaceEnchantPopup()
 end
 
 -- -----------------------------------------------------------------------------

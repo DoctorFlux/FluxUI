@@ -428,18 +428,29 @@ end
 -- Mouseover coalescing
 -- ---------------------------------------------------------------------------
 
+local function SafeBool(val)
+	local S = Flux.Secrets
+	if S and S.SafeBooleanTest then
+		return S.SafeBooleanTest(val, false)
+	end
+	if issecretvalue and issecretvalue(val) then
+		return false
+	end
+	return val and true or false
+end
+
 function Range.UnitReactionClass(unit)
 	unit = unit or "target"
 	if not UnitExistsSafe(unit) then
 		return "-"
 	end
-	if UnitIsDead and UnitIsDead(unit) then
+	if UnitIsDead and SafeBool(UnitIsDead(unit)) then
 		return "d"
 	end
-	if UnitCanAttack and UnitCanAttack("player", unit) then
+	if UnitCanAttack and SafeBool(UnitCanAttack("player", unit)) then
 		return "e"
 	end
-	if UnitCanAssist and UnitCanAssist("player", unit) then
+	if UnitCanAssist and SafeBool(UnitCanAssist("player", unit)) then
 		return "f"
 	end
 	return "o"
@@ -488,11 +499,7 @@ function Range.Start()
 	end
 	Ev.Register("PLAYER_TARGET_CHANGED", function()
 		InvalidateProbes("target")
-		local class = Range.TargetReactionClass()
-		if class == lastTargetReaction then
-			return
-		end
-		lastTargetReaction = class
+		lastTargetReaction = Range.TargetReactionClass()
 		Range.Invalidate()
 	end)
 	Ev.Register("PLAYER_FOCUS_CHANGED", function()

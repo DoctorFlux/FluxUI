@@ -128,6 +128,7 @@ function Sync.Restore(db)
 	for name in pairs(db.Guilds) do db.Pending.Guilds[name] = true end
 	db.Summaries = { Characters = { ByRealm = {} }, Guilds = { ByRealm = {} }, Warband = { Summary = {}, Pending = true } }
 	state.active = false
+	state.data = nil
 	state.capacities = {}
 end
 

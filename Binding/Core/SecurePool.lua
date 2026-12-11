@@ -63,6 +63,7 @@ function Pool.Acquire(name)
         return cachedBtn
     end
 
+    if InCombatLockdown() then return nil end
     local btn = CreateNamedButton(name)
     if not btn then return nil end
     btn:SetSize(1, 1)
@@ -84,7 +85,7 @@ end
 --- Binding override SABs must not use this: typerelease would double-cast
 --- on key-up after the down already ran type=macro.
 function Pool.ArmMacroDelegate(btn)
-    if not btn or not btn.SetAttribute then
+    if not btn or not btn.SetAttribute or InCombatLockdown() then
         return false
     end
     if btn.IsForbidden then

@@ -276,7 +276,7 @@ function WindowMover.IsBlacklisted(name)
 	if BLACKLIST[name] then
 		return true
 	end
-	if type(name) == "string" and name:find("^Flux", 1, true) then
+	if type(name) == "string" and name:sub(1, 4) == "Flux" then
 		return true
 	end
 	return false

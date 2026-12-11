@@ -205,11 +205,16 @@ local function ApplyAuraDuration(cooldown, unit, durationObject)
         local ok, visible = pcall(cooldown.IsVisible, cooldown)
         if ok and not IsSecretValue(visible) and visible == false then return end
         local timer
-        timer = C_Timer.NewTicker(0.01, function()
+        local attempts = 0
+        timer = C_Timer.NewTicker(0.05, function()
+            attempts = attempts + 1
             if cooldown.updateTimer == timer and cooldown._fluxAuraDurationUnit then
                 ApplyAuraDuration(cooldown, cooldown._fluxAuraDurationUnit)
             end
-        end)
+            if attempts >= 20 and cooldown.updateTimer == timer then
+                cooldown.updateTimer = nil
+            end
+        end, 20)
         cooldown.updateTimer = timer
     end
 end

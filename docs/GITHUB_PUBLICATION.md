@@ -1,5 +1,20 @@
 # GitHub publication - 29 October 2026
 
+## 11 December 2026 - Retail working snapshot
+
+The current Retail checkout supplies 33 updated Lua files for GitHub main,
+including action bars, bindings, inventory, integrations and unit frames.
+The parent is `2b0adc588e27cfefbb8611437633092182729663`. The installed
+`.git` pointer still resolves to `F:/WoW-Addon-Git/_FluxUI.git`.
+
+The external `FluxUI-publication-2026-12-11-_yuv33bi` checkpoint contains
+the updated source, a verified history bundle and the original index. The
+changed-source archive SHA-256 is
+`1ee4ace8fd23931f67d6ee1ab3b4e94f7e8c5594cae54a244e32f1bcfee103c5`.
+Two non-empty Retail addon settings files were observed on disk. The loose
+planning notes and generated `luac.out` remain local. Native launch and
+client behavior remain pending for this snapshot.
+
 ## 9 December 2026 - Retail working snapshot
 
 The current Retail `_FluxUI` checkout is the source for this publication to

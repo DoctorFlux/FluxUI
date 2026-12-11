@@ -5,18 +5,32 @@
 local addonName, ns = ...
 
 -- Tabs have their own fade targets; ScrollingMessageFrame:SetFading only
--- controls message text. Use Blizzard's normal targets so idle, hover and
--- newly created tabs all stay visible without replacing any native handler.
-CHAT_FRAME_TAB_SELECTED_MOUSEOVER_ALPHA = 1
-CHAT_FRAME_TAB_SELECTED_NOMOUSE_ALPHA = 1
-CHAT_FRAME_TAB_NORMAL_MOUSEOVER_ALPHA = 1
-CHAT_FRAME_TAB_NORMAL_NOMOUSE_ALPHA = 1
+-- controls message text. Keep tabs visible via a post-hook instead of
+-- overwriting Blizzard's global CHAT_FRAME_TAB_* constants (avoids global taint).
+local function PinChatTabAlpha(chatFrame)
+    if not chatFrame or not chatFrame.GetName then return end
+    local name = chatFrame:GetName()
+    local tab = name and _G[name .. "Tab"]
+    if not tab then return end
+    if UIFrameFadeRemoveFrame then
+        pcall(UIFrameFadeRemoveFrame, tab)
+    end
+    if tab.SetAlpha then
+        tab:SetAlpha(1)
+    end
+end
+
+if hooksecurefunc and FCFTab_UpdateAlpha then
+    hooksecurefunc("FCFTab_UpdateAlpha", PinChatTabAlpha)
+end
 
 local function RefreshChatTabVisibility()
-    if not FCFTab_UpdateAlpha then return end
     local function Refresh(name)
         local chat = _G[name]
-        if chat and _G[name .. "Tab"] then FCFTab_UpdateAlpha(chat) end
+        if chat and _G[name .. "Tab"] then
+            if FCFTab_UpdateAlpha then FCFTab_UpdateAlpha(chat) end
+            PinChatTabAlpha(chat)
+        end
     end
     if CHAT_FRAMES then
         for _, name in pairs(CHAT_FRAMES) do Refresh(name) end
@@ -197,9 +211,16 @@ local function ReorderDockGeneralGlobalCombat(globalFrame)
     end
 
     if InCombatLockdown() then
-        C_Timer.After(0.5, function()
-            ReorderDockGeneralGlobalCombat(globalFrame)
-        end)
+        local Combat = ns.Flux and ns.Flux.Combat
+        if Combat and Combat.Defer then
+            Combat.Defer("chat.reorderDock", function()
+                ReorderDockGeneralGlobalCombat(globalFrame)
+            end)
+        else
+            C_Timer.After(0.5, function()
+                ReorderDockGeneralGlobalCombat(globalFrame)
+            end)
+        end
         return
     end
 

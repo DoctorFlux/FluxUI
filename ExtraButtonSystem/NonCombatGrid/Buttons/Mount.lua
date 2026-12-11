@@ -27,9 +27,11 @@ Module.MODE_VENDOR = "VendorMount"
 
 -- Vendor mount IDs (for detection)
 local VENDOR_MOUNT_IDS = {
-    -- Trader's Gilded Brutosaur (BFA)
-    [460] = "Trader's Gilded Brutosaur",
-    -- Grand Expedition Yak (MoP)  
+    -- Trader's Gilded Brutosaur (20th Anniversary)
+    [2265] = "Trader's Gilded Brutosaur",
+    -- Mighty Caravan Brutosaur (BFA)
+    [1039] = "Mighty Caravan Brutosaur",
+    -- Grand Expedition Yak (MoP)
     [460] = "Grand Expedition Yak",
     -- Traveler's Tundra Mammoth (WotLK)
     [284] = "Traveler's Tundra Mammoth",
@@ -39,6 +41,7 @@ local VENDOR_MOUNT_IDS = {
 -- Vendor mount names (for lookup)
 local VENDOR_MOUNT_NAMES = {
     "Trader's Gilded Brutosaur",
+    "Mighty Caravan Brutosaur",
     "Grand Expedition Yak",
     "Traveler's Tundra Mammoth",
 }

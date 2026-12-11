@@ -217,14 +217,20 @@ end
 
 local function SetRangeAlpha(frame, target, alpha)
     target:SetAlpha(alpha)
-    for _, mirror in pairs(frame._fluxRangeMirrors or {}) do mirror:SetAlpha(alpha) end
+    local mirrors = frame._fluxRangeMirrors
+    if mirrors then
+        for _, mirror in pairs(mirrors) do mirror:SetAlpha(alpha) end
+    end
 end
 
 local function SetRangeAlphaFromBoolean(frame, target, value, inAlpha, outAlpha)
     target:SetAlphaFromBoolean(value, inAlpha, outAlpha)
-    for _, mirror in pairs(frame._fluxRangeMirrors or {}) do
-        if mirror.SetAlphaFromBoolean then mirror:SetAlphaFromBoolean(value, inAlpha, outAlpha)
-        elseif not IsSecretValue(value) then mirror:SetAlpha(value and inAlpha or outAlpha) end
+    local mirrors = frame._fluxRangeMirrors
+    if mirrors then
+        for _, mirror in pairs(mirrors) do
+            if mirror.SetAlphaFromBoolean then mirror:SetAlphaFromBoolean(value, inAlpha, outAlpha)
+            elseif not IsSecretValue(value) then mirror:SetAlpha(value and inAlpha or outAlpha) end
+        end
     end
 end
 
@@ -236,8 +242,8 @@ function FluxRaidCompat.ApplyRangeAlpha(frame, sampledUnit, sampledConnection)
     end
     local target = frame._fluxContent or frame
     local opt = frame.optionTable
-    local visuals = rawget(_G, "FluxRaidVisuals") or {}
-    local base = visuals.FRAME_BASE_ALPHA or 1
+    local visuals = rawget(_G, "FluxRaidVisuals")
+    local base = (visuals and visuals.FRAME_BASE_ALPHA) or 1
     if not opt or not opt.fadeOutOfRange then SetRangeAlpha(frame, target, base); return end
     local unit = frame.displayedUnit or frame.unit
     local sampled = sampledUnit ~= nil and not IsSecretValue(unit) and unit == sampledUnit

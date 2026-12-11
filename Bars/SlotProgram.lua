@@ -128,7 +128,7 @@ local function SyncSurfaceFace(host, body)
 	end
 end
 
-local function WriteHostProgram(host, slot, text, mode)
+local function WriteHostProgram(host, slot, text, mode, preResolvedClicker, clickerPreResolved)
 	local widget = host and host.widget
 	if not widget or not widget.SetAttribute then
 		return
@@ -149,13 +149,18 @@ local function WriteHostProgram(host, slot, text, mode)
 	if text and text ~= "" then
 		widget:SetAttribute(key, text)
 		if mode == "hidden" then
-			widget:SetAttribute(clickKey, EnsureClicker(slot, text))
+			local clicker = clickerPreResolved and preResolvedClicker or EnsureClicker(slot, text)
+			widget:SetAttribute(clickKey, clicker)
 		else
-			RetireClicker(slot)
+			if not clickerPreResolved then
+				RetireClicker(slot)
+			end
 			widget:SetAttribute(clickKey, nil)
 		end
 	else
-		RetireClicker(slot)
+		if not clickerPreResolved then
+			RetireClicker(slot)
+		end
 		widget:SetAttribute(key, nil)
 		widget:SetAttribute(clickKey, nil)
 	end
@@ -315,8 +320,16 @@ local function WriteAllHosts(slot, text, mode)
 	if not Bars.ForEachHost then
 		return
 	end
+	local clicker = nil
+	if not InLockdown() then
+		if text and text ~= "" and mode == "hidden" then
+			clicker = EnsureClicker(slot, text)
+		else
+			RetireClicker(slot)
+		end
+	end
 	Bars.ForEachHost(function(host)
-		WriteHostProgram(host, slot, text, mode)
+		WriteHostProgram(host, slot, text, mode, clicker, true)
 		local live = Bars.Hosts and Bars.Hosts.LiveSlot and Bars.Hosts.LiveSlot(host)
 		if live == slot then
 			ApplyLiveType(host)
@@ -473,11 +486,19 @@ function SlotProgram.SetHover(slot, text)
 end
 
 function SlotProgram.ApplyHoverMap(map, clearMissing)
-	map = map or {}
+	local norm = {}
+	if map then
+		for slot, text in pairs(map) do
+			local nslot = tonumber(slot)
+			if nslot then
+				norm[nslot] = text
+			end
+		end
+	end
 	if clearMissing then
 		for slot in pairs(hoverPrograms) do
-			if map[slot] == nil then
-				map[slot] = false
+			if norm[slot] == nil then
+				norm[slot] = false
 			end
 		end
 	end
@@ -488,18 +509,15 @@ function SlotProgram.ApplyHoverMap(map, clearMissing)
 		end
 	end
 	local function run()
-		for slot, text in pairs(map) do
-			SlotProgram.SetHover(slot, text)
-			local nslot = tonumber(slot)
-			if nslot then
-				WriteAllHosts(nslot, programs[nslot], programModes[nslot])
-			end
+		for nslot, text in pairs(norm) do
+			SlotProgram.SetHover(nslot, text)
+			WriteAllHosts(nslot, programs[nslot], programModes[nslot])
 		end
 		peek()
 	end
 	if InLockdown() then
-		for slot, text in pairs(map) do
-			SlotProgram.SetHover(slot, text)
+		for nslot, text in pairs(norm) do
+			SlotProgram.SetHover(nslot, text)
 		end
 		if Flux.Combat and Flux.Combat.Defer then
 			Flux.Combat.Defer("bars.slotprogram.hover", run)

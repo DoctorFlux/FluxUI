@@ -1565,10 +1565,13 @@ local function tickWithdrawWait()
             finishSession("withdraw_uncertain")
             return
         end
+        local ctx = Ctx()
         for _, w in ipairs(state.withdraw or {}) do
             if not w.acked then
                 w.acked = true
-                creditTask(w.task, w.need, w.creditQty)
+                if not (ctx and ctx.SourceAcked) or ctx.SourceAcked(w.fromBag, w.fromSlot, 0) then
+                    creditTask(w.task, w.need, w.creditQty)
+                end
             end
         end
         if hasPendingWithdrawMoves() then
@@ -1598,7 +1601,14 @@ local function onUpdate()
     end
     local bank = Bank()
     if not bank or not bank.IsLive or not bank.IsLive() then
+        local ctx = Ctx()
+        if ctx then
+            ctx.ClearCursor()
+        end
         finishSession("bank_close")
+        return
+    end
+    if InCombatLockdown and InCombatLockdown() then
         return
     end
 

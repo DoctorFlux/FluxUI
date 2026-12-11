@@ -716,9 +716,9 @@ end
 --- Player cast/channel spell id + name (9th/8th returns match FluxCastBar).
 local function GetPlayerCastOrChannelSpellIDAndName()
     local n, _, _, _, _, _, _, _, sid = UnitCastingInfo("player")
-    if n then return sid, n end
+    if n ~= nil then return sid, n end
     n, _, _, _, _, _, _, sid = UnitChannelInfo("player")
-    if n then return sid, n end
+    if n ~= nil then return sid, n end
     return nil, nil
 end
 

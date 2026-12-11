@@ -83,12 +83,12 @@ local function ForwardPaperDollTooltip(button)
 end
 
 local function ForwardPaperDollTooltipHide(button)
-    if button and button.UpdateTooltip then
-        button:UpdateTooltip()
-    elseif _G.PaperDollItemSlotButton_OnLeave then
+    if _G.PaperDollItemSlotButton_OnLeave then
         _G.PaperDollItemSlotButton_OnLeave(button)
     elseif GameTooltip_Hide then
         GameTooltip_Hide()
+    elseif GameTooltip then
+        GameTooltip:Hide()
     end
 end
 

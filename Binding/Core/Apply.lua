@@ -2119,6 +2119,9 @@ local function RelocatePlaceIds(dirtyList)
 end
 
 local function RunOccupancyApply(slotSet)
+    if DB and DB.IsOverrideActive and DB.IsOverrideActive() then
+        return
+    end
     if InCombatLockdown() then
         combatPending = true
         return
@@ -2216,6 +2219,9 @@ end
 
 local function RunApplyBody()
     applyScheduled = false
+    if DB and DB.IsOverrideActive and DB.IsOverrideActive() then
+        return
+    end
     if InCombatLockdown() then
         combatPending = true
         return

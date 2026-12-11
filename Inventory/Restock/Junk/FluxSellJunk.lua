@@ -226,16 +226,25 @@ function SJ.RunBatch(mode)
                         remaining = remaining + 1
                     end
                 elseif knownNoValue and filters.destroy ~= false and destroyed == 0 and mode ~= "inferiorOnly" then
-                    inv.PickupContainerItem(bag, slot)
-                    if DeleteCursorItem then
+                    if not (InCombatLockdown and InCombatLockdown()) and DeleteCursorItem then
+                        inv.PickupContainerItem(bag, slot)
                         DeleteCursorItem()
+                        if CursorHasItem and CursorHasItem() then
+                            if ClearCursor then
+                                ClearCursor()
+                            end
+                            remaining = remaining + 1
+                        else
+                            sellState.removedItemIDs[itemID] = true
+                            destroyed = destroyed + 1
+                            if fj and fj.RemoveJunkSlotFromWorklist then
+                                fj.RemoveJunkSlotFromWorklist(bag, slot, mode)
+                            end
+                            inv.NotifyAutomationPulse(0.4)
+                        end
+                    else
+                        remaining = remaining + 1
                     end
-                    sellState.removedItemIDs[itemID] = true
-                    destroyed = destroyed + 1
-                    if fj and fj.RemoveJunkSlotFromWorklist then
-                        fj.RemoveJunkSlotFromWorklist(bag, slot, mode)
-                    end
-                    inv.NotifyAutomationPulse(0.4)
                 else
                     remaining = remaining + 1
                 end
@@ -527,9 +536,9 @@ function SJ.TryRepair(personalOnly)
     local canGuildRepair = CanGuildBankRepair and CanGuildBankRepair()
     local guildAffordable = false
     if canGuildRepair then
-        local guildBankMoney = GetGuildBankWithdrawMoney and GetGuildBankWithdrawMoney() or 0
-        local guildBankLimit = GetGuildBankMoney and GetGuildBankMoney() or 0
-        guildAffordable = guildBankMoney >= repairCost or guildBankLimit == -1
+        local withdrawLimit = GetGuildBankWithdrawMoney and GetGuildBankWithdrawMoney() or 0
+        local guildBankMoney = GetGuildBankMoney and GetGuildBankMoney() or 0
+        guildAffordable = guildBankMoney >= repairCost and (withdrawLimit == -1 or withdrawLimit >= repairCost)
     end
     local personalAffordable = playerMoney >= repairCost
 

@@ -160,7 +160,7 @@ function Compat.SyncBaganatorBankLive()
         local tab = view.currentTab
         if view.liveBankActive
             or (tab and tab.isLive and not tab.isLocked)
-            or view.TransferButton then
+            or (view.TransferButton and view.TransferButton.IsShown and view.TransferButton:IsShown()) then
             live = true
         end
     end)

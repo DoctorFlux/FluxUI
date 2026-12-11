@@ -709,9 +709,10 @@ function S.IsDisenchantable(itemID)
             return
         end
 
-        if INVTYPE_BODY then
+        if INVTYPE_BODY or (Enum and Enum.InventoryType and Enum.InventoryType.IndexTabardType) then
             local invType = C_Item.GetItemInventoryTypeByID(itemID)
-            if invType == INVTYPE_BODY then
+            local tabardType = Enum and Enum.InventoryType and Enum.InventoryType.IndexTabardType
+            if (INVTYPE_BODY and invType == INVTYPE_BODY) or (tabardType and invType == tabardType) then
                 return
             end
         end

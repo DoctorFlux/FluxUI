@@ -268,7 +268,17 @@ function Item.CanCheckRange(unit)
 		return false
 	end
 	local ok, canAttack = pcall(UnitCanAttack, "player", unit)
-	return ok and canAttack and true or false
+	if not ok then
+		return false
+	end
+	local S = Flux.Secrets
+	if S and S.SafeBooleanTest then
+		return S.SafeBooleanTest(canAttack, false)
+	end
+	if issecretvalue and issecretvalue(canAttack) then
+		return false
+	end
+	return canAttack and true or false
 end
 
 function Item.IsInRange(itemId, unit)

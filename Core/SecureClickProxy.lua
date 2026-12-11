@@ -128,13 +128,27 @@ local function SetInside(entry, inside)
 	if not entry.pinned then HideProxy(entry) end
 end
 
-local function Poll()
+local PINNED_PLACE_INTERVAL = 0.10
+local pinnedElapsed = 0
+
+local function Poll(_, elapsed)
 	local any = false
+	local checkPinned = (elapsed == nil)
+	if not checkPinned then
+		pinnedElapsed = pinnedElapsed + elapsed
+		if pinnedElapsed >= PINNED_PLACE_INTERVAL then
+			pinnedElapsed = 0
+			checkPinned = true
+		end
+	end
 	for _, entry in pairs(entries) do
 		local button = entry.button
-		if entry.pinned and button and not InCombatLockdown()
-			and (not entry.owner:IsVisible() or not entry.owner:IsEnabled() or not Place(entry)) then
-			HideProxy(entry)
+		if entry.pinned and button and not InCombatLockdown() then
+			local owner = entry.owner
+			local disabled = owner.IsEnabled and not owner:IsEnabled()
+			if not owner:IsVisible() or disabled or (checkPinned and not Place(entry)) then
+				HideProxy(entry)
+			end
 		end
 		if button and button:IsShown() then
 			any = true
@@ -299,8 +313,9 @@ events:RegisterEvent("PLAYER_REGEN_ENABLED")
 events:SetScript("OnEvent", function()
 	for i = #pending, 1, -1 do
 		if InCombatLockdown() then return end
-		Build(pending[i])
-		pending[i] = nil
+		if Build(pending[i]) then
+			pending[i] = nil
+		end
 	end
 	for _, entry in pairs(entries) do
 		local button = entry.button

@@ -966,7 +966,7 @@ local function MakePopup(host)
 	end)
 	popup:SetScript("OnHide", function(self)
 		self:SetScript("OnUpdate", nil)
-		if self.ClearBindings and not (self._fluxVisibilityParent and Flyout.InLockdown()) then
+		if self.ClearBindings and not Flyout.InLockdown() then
 			pcall(self.ClearBindings, self)
 		end
 		if self.kids and not (self._fluxVisibilityParent and Flyout.InLockdown()) then

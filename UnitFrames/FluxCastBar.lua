@@ -485,51 +485,51 @@ if C_Texture and C_Texture.GetAtlasInfo then
     hasAtlasSupport = testAtlas ~= nil
 end
 
+local LEGACY_CASTBAR_TEXTURES = {
+    -- Standard casting bar textures
+    ["ui-castingbar-filling-standard"] = "Interface\\TargetingFrame\\UI-StatusBar",
+    ["ui-castingbar-pip"] = "Interface\\CastingBar\\UI-CastingBar-Spark",
+    ["ui-castingbar-pip-red"] = "Interface\\CastingBar\\UI-CastingBar-Spark",
+    ["ui-castingbar-empower-pip"] = "Interface\\CastingBar\\UI-CastingBar-Spark",
+    ["ui-castingbar-empower-cursor"] = "Interface\\CastingBar\\UI-CastingBar-Spark",
+    ["ui-castingbar-spark"] = "Interface\\CastingBar\\UI-CastingBar-Spark",
+    ["ui-castingbar-full-glow-standard"] = "Interface\\CastingBar\\UI-CastingBar-Full-Glow",
+    ["ui-castingbar-flash-standard"] = "Interface\\CastingBar\\UI-CastingBar-Flash",
+    ["ui-castingbar-full-standard"] = "Interface\\TargetingFrame\\UI-StatusBar",
+    ["ui-castingbar-interrupted"] = "Interface\\TargetingFrame\\UI-StatusBar",
+    ["ui-castingbar-background"] = "Interface\\TargetingFrame\\UI-StatusBar",
+
+    -- Channel textures (purple/lavender appearance for retail-like look)
+    ["ui-castingbar-filling-channel"] = "Interface\\TargetingFrame\\UI-StatusBar",
+    ["ui-castingbar-full-channel"] = "Interface\\TargetingFrame\\UI-StatusBar",
+    ["ui-castingbar-full-glow-channel"] = "Interface\\CastingBar\\UI-CastingBar-Full-Glow",
+
+    -- Uninterruptable textures
+    ["ui-castingbar-uninterruptable"] = "Interface\\TargetingFrame\\UI-StatusBar",
+
+    -- Empowered textures (fallback to standard)
+    ["ui-castingbar-filling-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
+    ["ui-castingbar-full-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
+    ["ui-castingbar-full-glow-empower"] = "Interface\\CastingBar\\UI-CastingBar-Full-Glow",
+
+    -- Empowered tier textures
+    ["ui-castingbar-tier1-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
+    ["ui-castingbar-tier2-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
+    ["ui-castingbar-tier3-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
+    ["ui-castingbar-tier4-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
+    ["ui-castingbar-disabled-tier1-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
+    ["ui-castingbar-disabled-tier2-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
+    ["ui-castingbar-disabled-tier3-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
+    ["ui-castingbar-disabled-tier4-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
+    ["ui-castingbar-glow-tier1-empower"] = "Interface\\CastingBar\\UI-CastingBar-Full-Glow",
+    ["ui-castingbar-glow-tier2-empower"] = "Interface\\CastingBar\\UI-CastingBar-Full-Glow",
+    ["ui-castingbar-glow-tier3-empower"] = "Interface\\CastingBar\\UI-CastingBar-Full-Glow",
+    ["ui-castingbar-glow-tier4-empower"] = "Interface\\CastingBar\\UI-CastingBar-Full-Glow",
+}
+
 local function SetAtlasLegacy(texture, atlasName)
     if isLegacyClient or not hasAtlasSupport then
-        -- Comprehensive fallback textures for pre-DF clients
-        local legacyTextures = {
-            -- Standard casting bar textures
-            ["ui-castingbar-filling-standard"] = "Interface\\TargetingFrame\\UI-StatusBar",
-            ["ui-castingbar-pip"] = "Interface\\CastingBar\\UI-CastingBar-Spark",
-            ["ui-castingbar-pip-red"] = "Interface\\CastingBar\\UI-CastingBar-Spark",
-            ["ui-castingbar-empower-pip"] = "Interface\\CastingBar\\UI-CastingBar-Spark",
-            ["ui-castingbar-empower-cursor"] = "Interface\\CastingBar\\UI-CastingBar-Spark",
-            ["ui-castingbar-spark"] = "Interface\\CastingBar\\UI-CastingBar-Spark",
-            ["ui-castingbar-full-glow-standard"] = "Interface\\CastingBar\\UI-CastingBar-Full-Glow",
-            ["ui-castingbar-flash-standard"] = "Interface\\CastingBar\\UI-CastingBar-Flash",
-            ["ui-castingbar-full-standard"] = "Interface\\TargetingFrame\\UI-StatusBar",
-            ["ui-castingbar-interrupted"] = "Interface\\TargetingFrame\\UI-StatusBar",
-            ["ui-castingbar-background"] = "Interface\\TargetingFrame\\UI-StatusBar",
-
-            -- Channel textures (purple/lavender appearance for retail-like look)
-            ["ui-castingbar-filling-channel"] = "Interface\\TargetingFrame\\UI-StatusBar",
-            ["ui-castingbar-full-channel"] = "Interface\\TargetingFrame\\UI-StatusBar",
-            ["ui-castingbar-full-glow-channel"] = "Interface\\CastingBar\\UI-CastingBar-Full-Glow",
-
-            -- Uninterruptable textures
-            ["ui-castingbar-uninterruptable"] = "Interface\\TargetingFrame\\UI-StatusBar",
-
-            -- Empowered textures (fallback to standard)
-            ["ui-castingbar-filling-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
-            ["ui-castingbar-full-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
-            ["ui-castingbar-full-glow-empower"] = "Interface\\CastingBar\\UI-CastingBar-Full-Glow",
-
-            -- Empowered tier textures
-            ["ui-castingbar-tier1-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
-            ["ui-castingbar-tier2-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
-            ["ui-castingbar-tier3-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
-            ["ui-castingbar-tier4-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
-            ["ui-castingbar-disabled-tier1-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
-            ["ui-castingbar-disabled-tier2-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
-            ["ui-castingbar-disabled-tier3-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
-            ["ui-castingbar-disabled-tier4-empower"] = "Interface\\TargetingFrame\\UI-StatusBar",
-            ["ui-castingbar-glow-tier1-empower"] = "Interface\\CastingBar\\UI-CastingBar-Full-Glow",
-            ["ui-castingbar-glow-tier2-empower"] = "Interface\\CastingBar\\UI-CastingBar-Full-Glow",
-            ["ui-castingbar-glow-tier3-empower"] = "Interface\\CastingBar\\UI-CastingBar-Full-Glow",
-            ["ui-castingbar-glow-tier4-empower"] = "Interface\\CastingBar\\UI-CastingBar-Full-Glow",
-        }
-        local path = legacyTextures[atlasName] or "Interface\\TargetingFrame\\UI-StatusBar"
+        local path = LEGACY_CASTBAR_TEXTURES[atlasName] or "Interface\\TargetingFrame\\UI-StatusBar"
         texture:SetTexture(path)
 
         -- Special handling for spark texture

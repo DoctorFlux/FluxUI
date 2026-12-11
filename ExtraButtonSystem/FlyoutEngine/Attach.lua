@@ -96,7 +96,7 @@ function Flyout.SetButtons(widget, buttons, opts)
 		if Flyout.Popup and Flyout.Popup.Layout then
 			Flyout.Popup.Layout(widget, rec.buttons, rec.opts)
 		end
-		if #list > 0 then
+		if #(rec.buttons or {}) > 0 then
 			if rec.opts and rec.opts.hideArrow then
 				if Flyout.Arrow and Flyout.Arrow.Hide then
 					Flyout.Arrow.Hide(widget)
@@ -114,7 +114,7 @@ function Flyout.SetButtons(widget, buttons, opts)
 		end
 	end
 	if Flyout.InLockdown() then
-		Flyout.Defer("flyout.setbuttons." .. tostring(widget), apply)
+		Flyout.Defer("flyout.state." .. tostring(widget), apply)
 		return
 	end
 	apply()
@@ -141,7 +141,7 @@ function Flyout.Clear(widget)
 		end
 	end
 	if Flyout.InLockdown() then
-		Flyout.Defer("flyout.clear." .. tostring(widget), apply)
+		Flyout.Defer("flyout.state." .. tostring(widget), apply)
 		return
 	end
 	apply()

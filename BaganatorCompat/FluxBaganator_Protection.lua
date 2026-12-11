@@ -244,38 +244,10 @@ function Compat.RequestBaganatorProtectionRefresh()
 end
 
 local function InstallSellCursorBlock()
-    if Compat._sellCursorBlockInstalled or type(_G.SellCursorItem) ~= "function" then
-        return
-    end
+    -- Intentionally do not overwrite _G.SellCursorItem: mutating Blizzard globals
+    -- taints merchant paths, and GetCursorInfo() for "item" does not return bag/slot.
+    -- Protection is handled via click/transfer hooks without global taint.
     Compat._sellCursorBlockInstalled = true
-
-    local origSellCursorItem = _G.SellCursorItem
-    _G.SellCursorItem = function(...)
-        local lock = GetGearSetLock()
-        if lock and lock.IsSlotProtected and GetCursorInfo then
-            local cursorType, _, _, _, bag, slot = GetCursorInfo()
-            bag = tonumber(bag)
-            slot = tonumber(slot)
-            if cursorType == "item" and bag and slot and lock.IsSlotProtected(bag, slot) then
-                local block = false
-                if lock.IsMerchantSellContext and lock.IsMerchantSellContext() then
-                    block = true
-                elseif lock.IsDisenchantContext and lock.IsDisenchantContext() then
-                    block = true
-                end
-                if block then
-                    if ClearCursor then
-                        ClearCursor()
-                    end
-                    if lock.NotifyBlocked then
-                        lock.NotifyBlocked()
-                    end
-                    return
-                end
-            end
-        end
-        return origSellCursorItem(...)
-    end
 end
 
 function Compat.FinalizeBaganatorIntegration()

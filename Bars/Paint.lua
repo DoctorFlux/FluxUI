@@ -515,6 +515,12 @@ function Paint.UpdateName(host)
 			return
 		end
 	end
+	if IsSecret(text) then
+		host._name = nil
+		fs:SetText(text)
+		fs:Show()
+		return
+	end
 	if host._name == text then
 		if text ~= "" then
 			fs:Show()

@@ -13,8 +13,12 @@ local watchedAddons = {
 }
 
 local function IsConsolePortLoaded()
+    local isLoaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
+    if not isLoaded then
+        return false
+    end
     for name in pairs(watchedAddons) do
-        if IsAddOnLoaded and IsAddOnLoaded(name) then
+        if isLoaded(name) then
             return true
         end
     end

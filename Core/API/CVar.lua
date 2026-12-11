@@ -20,23 +20,20 @@ local function IsBlocked(cvar)
 	if lower == "softtargetenemy"
 		or lower == "showenemycastbar"
 		or lower == "showtargetcastbar" then
-		if Client.isEra or Client.isAnniversary then
-			return false
+		if Client.isRetail then
+			return true
 		end
-		return true
+		return false
 	end
 
 	-- nameplate*: blocked here on post-DF for every caller. The Flux nameplate pack
 	-- writes through BlizzardSettings/Write.lua (out of combat, Settings closed).
 	-- Post-DF SetCVar fires NamePlateAurasMixin.UpdateAuraScale → RefreshAuras → Layout → GetScaledRect.
 	if string.sub(lower, 1, 9) == "nameplate" then
-		if Client.isEra or Client.isAnniversary then
-			return false
+		if Client.isRetail and Client.isPostDF then
+			return true
 		end
-		if Client.isRetail and Client.isPostDF == false then
-			return false
-		end
-		return true
+		return false
 	end
 
 	-- CUF raid/arena Options CVars: block on post-DF retail only.

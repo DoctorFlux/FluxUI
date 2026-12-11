@@ -447,17 +447,19 @@ elseif hooksecurefunc and SetPortraitTexture and not FluxMicroMenu._fluxPortrait
         if unit ~= "player" or not texture or texture._fluxIsMicroHighlight then
             return
         end
+        local charBtn = _G.CharacterMicroButton
+        if not charBtn then
+            return
+        end
         local btn = texture.GetParent and texture:GetParent()
-        if not btn then
+        if btn ~= charBtn then
             return
         end
         if btn._fluxPlayerPortrait and btn._fluxPortraitGlow and texture ~= btn._fluxPortraitGlow._tex then
             SyncDfIconHighlight(btn)
             return
         end
-        if btn.GetName and btn:GetName() == "CharacterMicroButton" then
-            ApplyCharacterPortraitMouseover(btn, texture)
-        end
+        ApplyCharacterPortraitMouseover(btn, texture)
     end)
 end
 
@@ -465,7 +467,7 @@ end
 function FluxMicroMenu:CreateMicroButton(globalName, iconTexture, tooltipTitle, bindingToken, clickHandler)
     if not _G[globalName] then
         -- 1. Create Frame with appropriate template support
-        local btn = CreateFrame("Button", globalName, UIParent, BackDropTemplateMixin and "BackdropTemplate" or nil)
+        local btn = CreateFrame("Button", globalName, UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
         
         -- 2. Apply Custom Styling based on Client Version
         -- Live/Forever HUD shell. Era and Anniversary stay on the classic 29×37 shell.
@@ -695,7 +697,7 @@ function FluxMicroMenu:CreateConfigPreviewMicroButton(parent, iconTexture)
     elseif type(iconTexture) == "number" then
         texPath = iconTexture
     end
-    local btn = CreateFrame("Button", nil, parent, BackDropTemplateMixin and "BackdropTemplate" or nil)
+    local btn = CreateFrame("Button", nil, parent, BackdropTemplateMixin and "BackdropTemplate" or nil)
 
     if UseDfHudMicroButtonShell() then
         btn:SetSize(32, 40)

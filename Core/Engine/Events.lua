@@ -257,7 +257,6 @@ function Events.RegisterUnit(eventName, unit, fn)
 	local f = CreateFrame("Frame")
 	local ok = pcall(f.RegisterUnitEvent, f, eventName, unit)
 	if not ok then
-		validated[eventName] = false
 		return false
 	end
 	f:SetScript("OnEvent", function(_, ev, ...)
@@ -297,9 +296,6 @@ function Events.SafeRegisterUnit(frame, eventName, ...)
 		return false
 	end
 	local ok = pcall(frame.RegisterUnitEvent, frame, eventName, ...)
-	if not ok then
-		validated[eventName] = false
-	end
 	return ok
 end
 
