@@ -2,6 +2,14 @@
 -- Desktop timings do not establish native FPS, serialization or secure-client safety.
 local source = arg[1] or "Inventory/Syndicator/Sync.lua"
 local checks, failures = 0, 0
+local function LoadFile(path, env)
+    if setfenv then return setfenv(assert(loadfile(path)), env) end
+    return assert(loadfile(path, "t", env))
+end
+local function LoadText(code, env)
+    if setfenv then return setfenv(assert(loadstring(code, "@syndicator-sync-control")), env) end
+    return assert(load(code, "@syndicator-sync-control", "t", env))
+end
 local function check(ok, message)
     checks = checks + 1
     if not ok then failures = failures + 1; print("FAIL " .. message) end
@@ -93,8 +101,8 @@ local function boot(db, remote, cons, current, moduleText)
         end, RegisterCallback = function()
             h.calls.callbacks = h.calls.callbacks + 1; error("sync registers a cache callback")
         end}}
-    if moduleText then assert(load(moduleText, "@syndicator-sync-control", "t", env))("_FluxUI", {Flux = flux})
-    else assert(loadfile(source, "t", env))("_FluxUI", {Flux = flux}) end
+    local chunk = moduleText and LoadText(moduleText, env) or LoadFile(source, env)
+    chunk("_FluxUI", {Flux = flux})
     h.sync, h.env, h.inv = assert(inv.Syndicator.Sync), env, inv
     h.flux = flux
     return h
@@ -131,6 +139,11 @@ for _, client in ipairs(clients) do
     check(#h.emissions == 0, label .. " continuous provider updates emit no synchronization notifications")
 
     -- Serialize the addon roots independently, as on separate sessions.
+    remote.Characters["Current-Realm"].bags[1][1].isBound = true
+    remote.Characters["Current-Realm"].bags[1][1].accountBound = false
+    remote.Characters["Current-Realm"].bags[2][1].isBound = true
+    remote.Characters["Alt-Realm"].bags[1][1].isBound = true
+    remote.Characters["Alt-Realm"].bags[1][1].accountBound = true
     local staleRemote = copy(remote)
     db = copy(db)
     h = boot(db, nil, cons)
@@ -140,6 +153,9 @@ for _, client in ipairs(clients) do
     check(cur and cur.bags[0] and count(cur.bags[0][1]) == 2, label .. " native bag keys hydrated")
     check(cur.bank[firstBank] and count(cur.bank[firstBank][1]) == 7, label .. " native bank keys hydrated")
     check(cur.equipped[0] and count(cur.equipped[0]) == 1, label .. " equipment offset hydrated")
+    check(cur.bags[0][1].isBound == true and cur.bags[0][1].accountBound == false
+        and alt.bags[0][1].isBound == true and alt.bags[0][1].accountBound == true,
+        label .. " handoff keeps the observed slot binding flags")
     check(count(alt.mail[1]) == 10000 and count(alt.void[1][1]) == 12,
         label .. " disabled provider retains latest alt mail and void")
     check(alt.mail[1].expirationTime == 90000 and alt.auctions[1].auctionID == 700
@@ -161,6 +177,8 @@ for _, client in ipairs(clients) do
 
     setCount(cur.bags[0][1], 20)
     setCount(cur.bags[1][1], 27)
+    cur.bags[0][1].isBound, cur.bags[0][1].accountBound = nil, nil
+    cur.bags[1][1].isBound = false
     setCount(cur.bank[firstBank][1], 21)
     setCount(cur.equipped[0], 2)
     cur.mail = {}
@@ -224,6 +242,11 @@ for _, client in ipairs(clients) do
         label .. " external root/entity/details references preserved")
     check(after.bags[1][1].itemCount == 20 and after.equipped[1].itemCount == 2,
         label .. " newer builtin bags/equipment restore stale provider")
+    check(after.bags[1][1].isBound == nil and after.bags[1][1].accountBound == nil
+        and after.bags[2][1].isBound == false,
+        label .. " a newer same-link observation replaces stale slot binding")
+    check(afterAlt.bags[1][1].isBound == true and afterAlt.bags[1][1].accountBound == true,
+        label .. " offline account-bound evidence survives a round trip")
     check(bankAfter[1].itemCount == 21 and afterAlt.bags[1][1].itemCount == 23,
         label .. " newer bank and offline alt bags restored")
     check(altFirst[1].itemCount == 24 and altSecond[1].itemCount == 35,
@@ -370,6 +393,34 @@ do
         "local guild quantity change preserves independently newer external tab name")
 end
 
+for _, tabbed in ipairs({false, true}) do
+    local cons = constants(tabbed, false)
+    local db, remote = localDB(), database(cons)
+    local record = remote.Characters["Alt-Realm"]
+    local bank = tabbed and record.bankTabs or record.bank
+    local sparse = {[3] = item(702, 8)}
+    bank[2] = tabbed and {slots = sparse} or sparse
+    local h = boot(db, remote, cons)
+    h.sync.Bind(db, remote, cons, "Current-Realm")
+    db = copy(db)
+    h = boot(db, nil, cons)
+    h.sync.Restore(db)
+    local sizes = db.SyndicatorSync.capacities["Alt-Realm"] or {}
+    check(sizes[0] == 4 and sizes[cons.AllBankIndexes[1]] == 4,
+        "standalone import retains dense offline bag and bank capacity in native IDs")
+    check(sizes[cons.AllBankIndexes[2]] == nil
+        and count(db.Characters["Alt-Realm"].bank[cons.AllBankIndexes[2]][3]) == 8,
+        "sparse offline bank retains stock while its capacity stays unknown")
+    remote = copy(remote)
+    record = remote.Characters["Alt-Realm"]
+    bank = tabbed and record.bankTabs[1].slots or record.bank[1]
+    bank[5] = {}
+    h = boot(db, remote, cons)
+    h.sync.Bind(db, remote, cons, "Current-Realm")
+    local rebound = tabbed and record.bankTabs[1].slots or record.bank[1]
+    check(#rebound == 5, "a later provider resize wins over the restored capacity")
+end
+
 -- Native bag IDs and void page numbers overlap numerically, but their
 -- capacities have different owners and must never affect each other.
 do
@@ -395,7 +446,7 @@ do
     h.sync.Bind(db, remote, cons, "Current-Realm")
     db, remote = copy(db), copy(remote)
     h = boot(db, remote, cons)
-    assert(loadfile("Inventory/Store.lua", "t", h.env))("_FluxUI", {Flux = h.flux})
+    LoadFile("Inventory/Store.lua", h.env)("_FluxUI", {Flux = h.flux})
     local store = h.inv.Store
     store.EnsureCurrentCharacter()
     check(count(store.GetCharacter('Current-Realm').bags[0][1]) == 2,
@@ -409,7 +460,7 @@ do
     provider.API.IsReady = function() return false end
     provider.API.GetCharacter = function(name) return remote.Characters[name] end
     provider.CallbackRegistry.RegisterCallback = function(_, key, fn) callbacks[key] = fn end
-    assert(loadfile("Inventory/Syndicator/Adapter.lua", "t", h.env))("_FluxUI", {Flux = h.flux})
+    LoadFile("Inventory/Syndicator/Adapter.lua", h.env)("_FluxUI", {Flux = h.flux})
     h.inv.Syndicator.RebuildAll = function()
         rebuildCount = remote.Characters['Current-Realm'].bags[1][1].itemCount
     end
@@ -453,6 +504,28 @@ do
     local ok = h.sync.Bind(db, remote, cons, "Current-Realm")
     check(ok == false and db.SyndicatorSync == unsupportedState and #h.emissions == 0,
         "unsupported owned metadata prevents destructive attachment and notifications")
+end
+
+do
+    local cons = constants(false, false)
+    local db, remote = localDB(), database(cons)
+    local alt = remote.Characters["Alt-Realm"]
+    alt.bags[1][1].isBound = true
+    local h = boot(db, remote, cons)
+    check(h.sync.Bind(db, remote, cons, "Current-Realm"), "attaches the existing live root")
+    h = boot(db, remote, cons)
+    h.sync.Restore(db)
+    local standalone = db.Characters["Alt-Realm"]
+    check(db.SyndicatorSync.data ~= remote and standalone.bags[0][1].isBound == true,
+        "detaching a shared provider root preserves its observed binding")
+    standalone.money = 0
+    standalone.bags[0][1].isBound = false
+    alt.money = 777
+    check(db.SyndicatorSync.data.Characters["Alt-Realm"].money == 345,
+        "a provider update cannot overwrite the comparison snapshot")
+    check(h.sync.Bind(db, remote, cons, "Current-Realm") and alt.money == 777
+        and alt.bags[1][1].isBound == false,
+        "independent provider gold wins while an uncontested binding update reconciles")
 end
 
 -- Negative controls prove that this regression rejects the old handoff-only

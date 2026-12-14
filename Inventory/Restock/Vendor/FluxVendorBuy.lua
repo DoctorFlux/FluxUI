@@ -54,7 +54,7 @@ local function MUI() return _G.FluxVendorAutoMerchantUI end
 local function SellJunk() return _G.FluxSellJunk end
 
 -- Midnight removed GetMerchantItemInfo. Classic/MoP still have the tuple API.
-local function GetMerchantSlotInfo(slotIndex)
+local function GetMerchantSlotInfo(slotIndex, preserveUnknownTerms)
     slotIndex = tonumber(slotIndex)
     if not slotIndex then
         return nil
@@ -70,7 +70,9 @@ local function GetMerchantSlotInfo(slotIndex)
     if type(info) ~= "table" then
         return nil
     end
-    return info.name, info.texture, info.price or 0, info.stackCount or 0,
+    local price, stackCount = info.price, info.stackCount
+    if not preserveUnknownTerms then price, stackCount = price or 0, stackCount or 0 end
+    return info.name, info.texture, price, stackCount,
         info.numAvailable or 0, info.isPurchasable, info.isUsable,
         info.hasExtendedCost, info.currencyID, info.spellID
 end
@@ -1207,6 +1209,110 @@ local function HasPendingBuyReceipts()
     return false
 end
 
+local function PublicInteger(value, minimum, maximum)
+    return not (issecretvalue and issecretvalue(value)) and type(value) == "number"
+        and value >= minimum and value <= (maximum or 2147483647) and value % 1 == 0
+end
+
+local function CurrentVendorGUID()
+    local guid = UnitGUID and UnitGUID("npc")
+    if not (issecretvalue and issecretvalue(guid)) and type(guid) == "string" and guid ~= "" then return guid end
+end
+
+local function OrdinaryPurchaseCopper(slot, quantity)
+    local maxCopper = 4503599627370495
+    local _, _, price, bundle, _, _, _, extended, currency, spell = GetMerchantSlotInfo(slot, true)
+    if issecretvalue and (issecretvalue(extended) or issecretvalue(currency) or issecretvalue(spell)) then return end
+    if extended ~= false or currency and currency ~= 0 or spell and spell ~= 0
+        or not PublicInteger(price, 0, maxCopper) or not PublicInteger(bundle, 1) then return end
+    if GetMerchantItemCostInfo and not PublicInteger(GetMerchantItemCostInfo(slot), 0, 0) then return end
+    if price > maxCopper / quantity then return end
+    local numerator = price * quantity
+    -- Store the live quote only when it specifies an exact whole-copper charge.
+    if numerator <= maxCopper and numerator % bundle == 0 then return numerator / bundle end
+end
+
+local function TrackOrdinaryPurchase(task, quantity)
+    local purchases = buyState.costReceipts
+    local claim = purchases and purchases[task.itemID]
+    local flux = _G.Flux
+    local ledger, transport = flux and flux.AcquisitionCosts, flux and flux.Disenchant
+    if not (ledger and transport and transport.GetMaterialReceiptCounts and transport.GetMaterialBatchReceiptCounts
+        and GetMerchantItemLink and GetServerTime) or InCombatLockdown and InCombatLockdown() then
+        if claim then claim.invalid = true end
+        return
+    end
+
+    local now, merchant, owner = GetTime(), CurrentVendorGUID(), ledger.GetCurrentOwner()
+    local variant = ledger.GetIdentity(GetMerchantItemLink(task.slot))
+    if claim and claim.deadline <= now then claim = nil end
+    if claim and (claim.invalid or claim.variant ~= variant or claim.merchant ~= merchant or claim.owner ~= owner
+        or claim.ledger ~= ledger or claim.transport ~= transport) then
+        claim.invalid = true
+        return
+    end
+    if not merchant or not owner or not variant or tonumber(variant:match("^item:(%d+)")) ~= task.itemID then return end
+    if not claim then
+        local all, exact = transport.GetMaterialReceiptCounts(task.itemID, variant)
+        if not PublicInteger(all, 0) or not PublicInteger(exact, 0) or exact > all then return end
+        claim = {itemID = task.itemID, variant = variant, merchant = merchant, owner = owner,
+            ledger = ledger, transport = transport, beforeAll = all, beforeExact = exact, quantity = 0, copper = 0}
+        if not purchases then
+            purchases = {}
+            buyState.costReceipts = purchases
+        end
+        purchases[task.itemID] = claim
+    end
+    local copper = OrdinaryPurchaseCopper(task.slot, quantity)
+    claim.quantity = claim.quantity + quantity
+    claim.copper = copper and claim.copper and claim.copper + copper or nil
+    claim.deadline = now + BUY_RECEIPT_WINDOW_SEC
+end
+
+local function SettleOrdinaryPurchases(closing)
+    local purchases = buyState.costReceipts
+    if not purchases then return end
+    local flux = _G.Flux
+    local ledger, transport = flux and flux.AcquisitionCosts, flux and flux.Disenchant
+    if not ledger or not transport or InCombatLockdown and InCombatLockdown() then
+        buyState.costReceipts = nil
+        return
+    end
+    local now, merchant, owner = GetTime(), CurrentVendorGUID(), ledger.GetCurrentOwner()
+    local ready = {}
+    for itemID, claim in pairs(purchases) do
+        local changedMerchant = claim.merchant ~= merchant and (merchant ~= nil or not closing)
+        if claim.invalid or claim.deadline <= now or changedMerchant or claim.owner ~= owner
+            or claim.ledger ~= ledger or claim.transport ~= transport then
+            purchases[itemID] = nil
+        else
+            ready[#ready + 1] = claim
+        end
+    end
+    local amounts = #ready > 0 and transport.GetMaterialBatchReceiptCounts(ready)
+    if amounts then
+        for _, claim in ipairs(ready) do
+            local counts = amounts[claim.itemID]
+            local exact = counts and counts.variants[claim.variant]
+            if exact then
+                local gained, exactGained = counts.all - claim.beforeAll, exact - claim.beforeExact
+                if gained ~= exactGained or gained < 0 or gained > claim.quantity then
+                    purchases[claim.itemID] = nil
+                elseif gained == claim.quantity then
+                    purchases[claim.itemID] = nil
+                    local id = ledger.NewTransactionID()
+                    if id then
+                        ledger.RecordAcquisition({id = id, owner = owner, identity = claim.variant, quantity = gained,
+                            copper = claim.copper, at = GetServerTime(), source = "vendor",
+                            market = "vendor:" .. claim.merchant, evidence = "carried-vendor-receipt", confirmed = true})
+                    end
+                end
+            end
+        end
+    end
+    if not next(purchases) then buyState.costReceipts = nil end
+end
+
 local function BuildBuyQueue(scope, passive)
     local index = FV.GetMerchantItemIndex(false)
     if not index or indexBuildPending then
@@ -1402,6 +1508,7 @@ local function RunBuyPass()
             else
                 if buyState.followupOnly then buyState.followupIssued = true end
                 TrackBuyReceipt(task.itemID, received)
+                TrackOrdinaryPurchase(task, received)
                 BuyMerchantItem(task.slot, buyQty)
                 -- Reserve finite stock across purchases sharing this index entry.
                 if task.meta.numAvailable and task.meta.numAvailable > 0 then
@@ -1611,12 +1718,15 @@ function FV.GetLogisticsOffer(itemID)
         or type(bundle) ~= "number" or bundle < 1 or bundle ~= math.floor(bundle)
         or type(stock) ~= "number" or stock == 0 then return nil end
     local location = "vendor:" .. vendor
+    local link = GetMerchantItemLink and GetMerchantItemLink(meta.slot)
+    if issecretvalue and issecretvalue(link) or type(link) ~= "string" then link = nil end
     return {
-        offerId = location .. ":" .. itemID, kind = "vendor", itemID = itemID, slot = meta.slot,
+        offerId = location .. ":" .. itemID, kind = "vendor", itemID = itemID, itemLink = link, slot = meta.slot,
         locationKey = location, marketContext = location, observedAt = GetTime and GetTime(),
         revision = table.concat({ location, meta.slot, price, bundle, stock }, "/"),
         qualified = true, unit = "item", bundleSize = bundle, bundlePrice = price,
         exactQuantity = FV.SupportsExactLogisticsVendorQuantity() or nil,
+        maxPurchaseUnits = meta.maxStack,
         availableUnits = stock >= 0 and stock or nil,
     }
 end
@@ -1631,7 +1741,8 @@ function FV.BuyForLogistics(offer, requested, validate)
     if not policy then return false end
     local current = FV.GetLogisticsOffer(offer.itemID)
     if not current or not current.exactQuantity or current.offerId ~= offer.offerId
-        or current.bundleSize ~= offer.bundleSize or current.bundlePrice ~= offer.bundlePrice then
+        or current.bundleSize ~= offer.bundleSize or current.bundlePrice ~= offer.bundlePrice
+        or current.itemLink ~= offer.itemLink then
         return false, policy.Text.changed
     end
     local meta = merchantIndex[offer.itemID]
@@ -1898,6 +2009,7 @@ local merchantUpdateDebounceGen = 0
 
 local function OnMerchantPulse()
     if not IsMerchantOpen() then return end
+    SettleOrdinaryPurchases()
     if buyState.pendingReceipts then
         HasPendingBuyReceipts()
     else
@@ -2050,6 +2162,7 @@ frame:SetScript("OnEvent", function(_, event, arg1, arg2)
     end
 
     if event == "MERCHANT_CLOSED" then
+        SettleOrdinaryPurchases(true)
         if vendorVisit then
             ObserveVendorSpend()
             frame:UnregisterEvent("PLAYER_MONEY")
@@ -2100,6 +2213,7 @@ frame:SetScript("OnEvent", function(_, event, arg1, arg2)
         buyState.pendingStart = nil
         buyState.pendingFollowup = nil
         ClearBuyReceipts()
+        buyState.costReceipts = nil
         buyState.autoStarting = nil
         buyState.craftMaterialsRequested = nil
         FV.InvalidateMerchantIndex()
@@ -2152,6 +2266,7 @@ frame:SetScript("OnEvent", function(_, event, arg1, arg2)
         local msg = tostring(arg2 or arg1 or "")
         if (buyState.active or buyState.awaitingNativePurchase) and (msg == ERR_INV_FULL or msg == ERR_ITEM_MAX_COUNT) then
             ClearBuyReceipts()
+            buyState.costReceipts = nil
             buyState.craftMaterialsRequested = nil
             if buyState.active then FinishBuySession() end
         end

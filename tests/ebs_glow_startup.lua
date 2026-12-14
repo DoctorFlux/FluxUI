@@ -134,6 +134,17 @@ local function fixture(profile)
 		function f:GetScript(key) return self.scripts[key] end
 		function f:GetEffectiveScale() return 1 end
 		f.EnableMouse, f.SetEditModePreviewEnabled = noop, noop
+		function f:CreateTexture()
+			return { SetAllPoints = noop, SetAtlas = noop, SetAlpha = noop }
+		end
+		function f:CreateAnimationGroup()
+			local group = animation()
+			group.SetLooping = noop
+			function group:CreateAnimation()
+				return setmetatable({}, { __index = function() return noop end })
+			end
+			return group
+		end
 		if template == "ActionButtonSpellAlertTemplate" then
 			env.writes.screenFrames = env.writes.screenFrames + 1
 			f.ProcLoop, f.ProcStartAnim = animation(), animation()

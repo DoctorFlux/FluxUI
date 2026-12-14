@@ -1,6 +1,6 @@
 -- Inventory/Builtin/Mail.lua — inbox while mailbox is open; outgoing to known alts.
 -- MAIL_INBOX_UPDATE is spammy (open, take, take-all). Scan once after it settles,
--- skip empty mails, and never call GetInboxItemLink on the hot path.
+-- skip empty mails, and read links only for items with a linked auction receipt.
 local addonName, ns = ...
 local Flux = ns.Flux
 local Inv = Flux.Inventory
@@ -17,8 +17,9 @@ local pendingFrame
 local lastByIndex, lastCount, lastCaptured
 local hasCompleted = false
 local predictedCounts
+local variantMail, variantItems
 local scanFrame
-local scan, scanAt, firstQueued
+local scan, scanAt, firstQueued, scanFromMailbox
 local scanTimer, timerAt
 local retryCount = 0
 local QUIET_TIME, MAX_WAIT = 0.15, 0.6
@@ -27,6 +28,10 @@ local NewTimer = C_Timer and C_Timer.NewTimer
 
 local MAIL_EXPIRY = 30 * 24 * 60 * 60
 local MAX_SEND = tonumber(_G.ATTACHMENTS_MAX_SEND) or 12
+
+local function MailTime()
+	return GetServerTime and GetServerTime() or time and time() or 0
+end
 
 local function MaxReceiveSlots()
 	local receive = tonumber(_G.ATTACHMENTS_MAX_RECEIVE)
@@ -42,7 +47,7 @@ local function MaxReceiveSlots()
 end
 
 local function NumericID(value)
-	local n = tonumber(value)
+	local n = (not issecretvalue or not issecretvalue(value)) and tonumber(value)
 	if n and n > 0 then
 		return n
 	end
@@ -71,7 +76,7 @@ local function CancelScanTimer()
 end
 
 local function DiscardProviderScan()
-	scan, scanAt, firstQueued = nil, nil, nil
+	scan, scanAt, firstQueued, scanFromMailbox = nil, nil, nil, nil
 	lastByIndex, lastCount, lastCaptured, hasCompleted = nil, nil, nil, false
 	retryCount = 0
 	CancelScanTimer()
@@ -143,6 +148,7 @@ local function ApplyList(job)
 	if char then
 		StoreMailList(char, job)
 		char.mailInboxObserved = observed or nil
+		if job.inboxComplete then char.mailInboxObservedAt = job.now end
 		Store.MarkPending(Store.GetCurrentCharacterName(), "all")
 	end
 	lastByIndex, lastCount, lastCaptured, hasCompleted = job.byIndex, #job.byIndex, job.list, true
@@ -171,7 +177,7 @@ end
 
 -- A confirmed receipt publishes incoming mail immediately, without opening or
 -- scanning the inbox, loading item data, or writing an external provider's table.
-function Mail.RecordAuctionDelivery(itemID, quantity, link)
+function Mail.RecordAuctionDelivery(itemID, quantity, link, commodity)
 	if Store.UsesSyndicator() then return false end
 	if issecretvalue and (issecretvalue(itemID) or issecretvalue(quantity)) then return false end
 	if type(itemID) ~= "number" or itemID <= 0 or itemID % 1 ~= 0
@@ -191,8 +197,9 @@ function Mail.RecordAuctionDelivery(itemID, quantity, link)
 			end
 		end
 	end
+	variantMail = nil
 	char.mail[#char.mail + 1] = { itemID = itemID, itemCount = quantity,
-		itemLink = link, expirationTime = (time and time() or 0) + MAIL_EXPIRY, auctionDelivery = true }
+		itemLink = link, expirationTime = MailTime() + MAIL_EXPIRY, auctionDelivery = true, auctionCommodity = commodity == true or nil }
 	predicted[itemID] = (predicted[itemID] or 0) + quantity
 	if snap then
 		snap.byIndex[#snap.byIndex + 1] = { itemID = itemID, count = quantity, link = link }
@@ -237,7 +244,7 @@ function Mail.RecordTrackedDelivery(recipient, itemID, quantity, reference)
 	end
 	char.mail[#char.mail + 1] = {
 		itemID = itemID, itemCount = quantity, networkReference = reference, networkSender = sender,
-		expirationTime = (time and time() or 0) + MAIL_EXPIRY,
+		expirationTime = MailTime() + MAIL_EXPIRY,
 	}
 	char.hasTrackedMail = true
 	NotifyTrackedChange(fullname)
@@ -287,7 +294,25 @@ local function ObserveTrackedDelivery(job, delivery)
 	job.changed = true
 end
 
--- GetInboxItem only. GetInboxItemLink hitchs the client on a full inbox.
+local function WatchedAuctionVariants()
+	if not GetInboxItemLink then return end
+	local char = Store.GetCurrentCharacter()
+	local mail = char and char.mail
+	if variantMail ~= mail then
+		variantMail, variantItems = mail, nil
+		for _, row in ipairs(mail or {}) do
+			local link = row.itemLink
+			if PositiveInteger(row.itemID) and (row.observeVariant or row.auctionDelivery
+				and (not issecretvalue or not issecretvalue(link))
+				and type(link) == "string" and link ~= "") then
+				variantItems = variantItems or {}
+				variantItems[row.itemID] = true
+			end
+		end
+	end
+	return variantItems
+end
+
 local function CaptureAttachment(into, mailIndex, attachIndex, expiration, job)
 	if not GetInboxItem then
 		return
@@ -298,8 +323,16 @@ local function CaptureAttachment(into, mailIndex, attachIndex, expiration, job)
 	if not itemID then
 		return
 	end
-	-- ID and quantity are sufficient for storage. Asking for item data here
-	-- caused auction mail to continually reload metadata and rescan the inbox.
+	-- The ordinary scan reads IDs only. For a watched purchase, use the
+	-- attachment's link as evidence instead of borrowing the receipt's variant.
+	local link, observeVariant
+	if job and job.variantItems and job.variantItems[itemID] then
+		observeVariant = true
+		link = GetInboxItemLink(mailIndex, attachIndex)
+		if not IsCurrentScan(job) then return nil, true end
+		if (issecretvalue and issecretvalue(link)) or type(link) ~= "string"
+			or tonumber(link:match("^item:(%d+)") or link:match("|Hitem:(%d+)")) ~= itemID then link = nil end
+	end
 	count = tonumber(count) or 1
 	local index = #into + 1
 	local previous = job and job.previousCaptured and index <= lastCount and job.previousCaptured[index]
@@ -307,7 +340,8 @@ local function CaptureAttachment(into, mailIndex, attachIndex, expiration, job)
 	-- reuse them while retaining fresh metadata when a later real change commits.
 	if previous and previous.itemID == itemID and previous.itemCount == count
 		and previous.iconTexture == texture and previous.quality == quality
-		and previous.expirationTime == expiration then
+		and previous.expirationTime == expiration and previous.itemLink == link
+		and previous.observeVariant == observeVariant then
 		into[#into + 1] = previous
 	else
 		into[#into + 1] = {
@@ -316,9 +350,11 @@ local function CaptureAttachment(into, mailIndex, attachIndex, expiration, job)
 			iconTexture = texture,
 			quality = quality,
 			expirationTime = expiration,
+			itemLink = link,
+			observeVariant = observeVariant,
 		}
 	end
-	return into[#into]
+	return into[#into], nil, observeVariant
 end
 
 function Mail.IsOpen()
@@ -340,19 +376,40 @@ local function StepScan(self)
 	if not scan then
 		scan = { list = {}, byIndex = {}, counts = {}, previous = lastByIndex, previousCaptured = lastCaptured,
 			changed = not hasCompleted, index = 1,
-			maxAttach = MaxReceiveSlots(), now = (time and time()) or 0 }
+			maxAttach = MaxReceiveSlots(), now = MailTime() }
 		firstQueued = nil
 		local job = scan
-		WatchTrackedDeliveries(job)
 		local n, total = GetInboxNumItems()
 		if not IsCurrentScan(job) then return end
-		if type(n) ~= "number" then
+		if type(n) ~= "number" or (issecretvalue and (issecretvalue(n) or issecretvalue(total))) then
 			self:SetScript("OnUpdate", nil)
 			scan = nil
 			return
 		end
+		local snap = Inv.snapshots.mail
+		local hasTotal = type(total) == "number"
+		local openingEmpty = scanFromMailbox and n == 0 and (not inboxReported or not hasTotal)
+			and snap and next(snap.counts)
+		if hasTotal and n < total or openingEmpty then
+			-- Incomplete coverage cannot replace the last observed contents of the whole inbox.
+			self:SetScript("OnUpdate", nil)
+			scan = nil
+			if snap and snap.observedSource == "builtin" then
+				snap.observedSource = nil
+				snap.generation = (snap.generation or 0) + 1
+				local char = Store.GetCurrentCharacter()
+				if char then
+					char.mailInboxObserved = nil
+					Store.MarkPending(Store.GetCurrentCharacterName(), "all")
+				end
+				Inv.Notify({ mail = true })
+			end
+			return
+		end
+		WatchTrackedDeliveries(job)
+		job.variantItems = WatchedAuctionVariants()
 		job.n = n
-		if mailboxOpen and inboxReported and type(total) == "number" then
+		if mailboxOpen and inboxReported and hasTotal then
 			job.inboxComplete = n == total
 		end
 	end
@@ -382,7 +439,9 @@ local function StepScan(self)
 				job.index = job.index + 1
 			end
 		else
-			local rec, interrupted = CaptureAttachment(job.list, job.index, job.attach, job.expiration, job)
+			if job.variantItems and calls == MAX_CALLS_PER_FRAME - 1 then break end
+			local rec, interrupted, readVariant = CaptureAttachment(job.list, job.index, job.attach, job.expiration, job)
+			if readVariant then calls = calls + 1 end
 			if interrupted then return end
 			if rec then
 				local delivery = job.delivery
@@ -392,11 +451,12 @@ local function StepScan(self)
 				job.captured = job.captured + 1
 				local index = #job.list
 				local old = job.previous and job.previous[index]
-				local matches = old and old.itemID == rec.itemID and old.count == rec.itemCount
+				local matches = old and old.itemID == rec.itemID and old.count == rec.itemCount and old.link == rec.itemLink
 				if not matches then job.changed = true end
 				local row = old
-				if not matches or old.link ~= nil then
-					row = { itemID = rec.itemID, count = rec.itemCount }
+				if not matches then
+					row = { itemID = rec.itemID, count = rec.itemCount, link = rec.itemLink,
+						observedVariant = rec.observeVariant }
 				end
 				job.byIndex[index] = row
 				job.counts[rec.itemID] = (job.counts[rec.itemID] or 0) + rec.itemCount
@@ -463,6 +523,7 @@ ArmInboxScan = function(force, retry)
 	-- An inbox event can shift every mail index. Discard an interrupted scan;
 	-- only a complete view from one event generation may become the snapshot.
 	scan = nil
+	scanFromMailbox = mailboxOpen
 	if not retry then retryCount = 0 end
 	ArmScan(now)
 end
@@ -487,16 +548,19 @@ local function CaptureSendAttachments()
 	if not GetSendMailItem then
 		return items
 	end
-	local expiration = (time and time() or 0) + MAIL_EXPIRY
+	local expiration = MailTime() + MAIL_EXPIRY
 	for index = 1, MAX_SEND do
 		local _, itemID, icon, count, quality = GetSendMailItem(index)
-		itemID = NumericID(itemID)
+		local link = GetSendMailItemLink and GetSendMailItemLink(index)
+		if (issecretvalue and issecretvalue(link)) or type(link) ~= "string" then link = nil end
+		itemID = NumericID(itemID) or link and tonumber(link:match("item:(%d+)"))
 		if itemID then
 			items[#items + 1] = {
 				itemID = itemID,
 				iconTexture = icon,
 				itemCount = tonumber(count) or 1,
 				quality = quality,
+				itemLink = link,
 				expirationTime = expiration,
 			}
 		end
@@ -604,7 +668,7 @@ function Mail.Start()
 			end
 			local items = {}
 			if MailHasAttachments(hasItem) then
-				local expiration = (time and time() or 0) + math.floor((tonumber(daysLeft) or 30) * 24 * 60 * 60)
+				local expiration = MailTime() + math.floor((tonumber(daysLeft) or 30) * 24 * 60 * 60)
 				local maxAttach = MaxReceiveSlots()
 				for attachIndex = 1, maxAttach do
 					CaptureAttachment(items, mailIndex, attachIndex, expiration)

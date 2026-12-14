@@ -49,19 +49,25 @@ local inbox = {
 	{ sender = "Auction House", subject = "Auction sold: Sword", money = 100, cod = 0, items = 0 },
 	{ sender = "Alt", subject = "Supplies", money = 0, cod = 0, items = 1 },
 }
-GetInboxNumItems = function() return #inbox, #inbox end
+local extraMail = 0
+GetInboxNumItems = function() return #inbox, #inbox + extraMail end
 GetInboxHeaderInfo = function(i)
 	local h = inbox[i]
 	return nil, nil, h.sender, h.subject, h.money, h.cod, 20, h.items, false, false, false, false, false
 end
 local calls = {}
-local ns = { Flux = { Mail = { ProcessSelected = function(mode, list, group)
-	calls[#calls + 1] = { mode = mode, list = list, group = group }
+local ns = { Flux = { Mail = { ProcessSelected = function(mode, list, group, page)
+	calls[#calls + 1] = { mode = mode, list = list, group = group, page = page }
 end } } }
 assert(loadfile("Mail/Settings.lua"))("_FluxUI", ns)
 assert(loadfile(arg[1] or "Mail/OpenAll.lua"))("_FluxUI", ns)
 local mail = ns.Flux.Mail
 check(mail.GetSetting("OpenSpeed") == 0, "opening speed defaults to zero")
+check(mail.GetSetting("SendMail", "UseMailStorage") == false, "alt delivery defaults to Normal Mail")
+mail.SetSetting("SendMail", "UseMailStorage", true)
+check(FluxMailDB.settings.SendMail.UseMailStorage == true and mail.GetSetting("SendMail", "UseMailStorage") == true,
+	"the explicit storage choice is stored in the mail profile")
+mail.SetSetting("SendMail", "UseMailStorage", false)
 check(mail.GetSetting("OpenAll", "KeepFreeSpace") == 2, "two free bag slots by default")
 mail.SetSetting("OpenSpeed", nil, 0.5)
 mail.SetSetting("OpenAll", "KeepFreeSpace", 5)
@@ -92,10 +98,12 @@ arrow.OnClick(arrow, "LeftButton", true)
 arrow.OnClick(arrow, "RightButton", false)
 check(#menuEntries == 0, "Open All arrow ignores the left press and right release")
 arrow.OnClick(arrow, "LeftButton", false)
-check(#menuEntries == 3 and menuEntries[1].text == "AH-related mail", "Open All arrow opens its filters on left release")
+check(#menuEntries == 4 and menuEntries[1].text == "AH-related mail" and menuEntries[4].text == "Collect only",
+	"Open All arrow opens its filters and one-time actions on left release")
 mail.OpenAll()
 check(#calls == 1 and #calls[1].list == 2 and calls[1].group == "OpenAll", "eligible mail selected for worker")
 check(calls[1].list[1].index == 3 and calls[1].list[2].index == 2, "descending index order")
+check(calls[1].page.overflow == false, "a complete inbox needs no overflow continuation")
 mail.SetSetting("OpenAll", "AHSuccess", false)
 mail.OpenAll()
 check(#calls[2].list == 1 and calls[2].list[1].index == 3, "auction filter applied")
@@ -176,6 +184,33 @@ Emit("MAIL_INBOX_UPDATE")
 check(not OpenAllMail:IsShown(), "an inbox update restores ownership if the native button was shown")
 mail.OnJobStateChanged(true, "OpenAll")
 check(FluxMailOpenAllButton:GetText() == "In Progress", "job start still updates the label")
+do
+	local phase, command = "running"
+	mail.GetOpenAllProgress = function() return phase, 1, 3 end
+	mail.ControlOpenAll = function(action)
+		command = action
+		phase = action == "resume" and "running" or action == "pause" and "paused" or nil
+		mail.OnJobStateChanged(phase ~= nil, "OpenAll")
+	end
+	local function openActions()
+		menuEntries = {}
+		arrow.OnClick(arrow, "LeftButton", false)
+		check(menuEntries[1].text == "1 / 3 loaded messages checked", "menu reports the checked rows")
+		return menuEntries[2]
+	end
+	local pause = openActions()
+	check(pause.text == "Pause Open All", "running menu offers Pause")
+	pause.func()
+	check(command == "pause" and FluxMailOpenAllButton:GetText() == "Paused", "pause has a distinct footer label")
+	local resume = openActions()
+	check(resume.text == "Resume Open All", "paused menu offers Resume")
+	resume.func()
+	check(command == "resume" and FluxMailOpenAllButton:GetText() == "In Progress", "resume restores the running state")
+	mail.OpenAll()
+	check(command == "cancel" and FluxMailOpenAllButton:GetText() == "Open All", "the primary button cancels the active job")
+	mail.GetOpenAllProgress, mail.ControlOpenAll = nil, nil
+	mail.OnJobStateChanged(true, "OpenAll")
+end
 before = FooterWrites()
 for _ = 1, 30 do Emit("MAIL_INBOX_UPDATE") end
 check(FooterWrites() == before, "an unchanged running label does not repaint")
@@ -208,4 +243,152 @@ check(mail.GetMailType("Prefix " .. subject) == "NonAHMail", "literal leading te
 check(mail.GetMailType(subject .. " later") == "NonAHMail", "literal ending text anchors the template")
 AUCTION_SOLD_MAIL_SUBJECT = previousTemplate
 check(mail.GetMailType("Auction sold: Sword") == "AHSuccess", "restoring a template uses its current value")
+do
+	local secret = {}
+	function issecretvalue(value) return value == secret end
+	inbox = {
+		{sender = "Alt", subject = secret, money = 0, cod = 0, items = 1},
+		{sender = "Alt", subject = "COD unavailable", money = 0, cod = secret, items = 1},
+		{sender = nil, subject = "Incomplete header", money = 0, cod = 0, items = 1},
+		{sender = "Alt", subject = "Ordinary mail", money = 0, cod = 0, items = 1},
+	}
+	local before, readCount = #calls, GetInboxNumItems
+	FluxLogistics_IsStorageMail = function(index) assert(index == 4); return false end
+	Emit("MAIL_SHOW")
+	GetInboxNumItems = function() return secret end
+	mail.OpenAll()
+	check(#calls == before, "Open All leaves the inbox untouched when the message count is unreadable")
+	GetInboxNumItems = readCount
+	mail.OpenAll()
+	check(#calls == before + 1 and #calls[#calls].list == 1 and calls[#calls].list[1].index == 4,
+		"Open All only selects the readable envelope even with shift held")
+	issecretvalue = nil
+end
+mail.SetSetting("Modules", "OpenAll", true)
+FluxLogistics_IsStorageMail = nil
+extraMail = 4
+mail.OpenAll()
+local page = calls[#calls].page
+check(page and page.shown == #inbox and page.removed == 0, "an overflow inbox captures a continuation")
+local previousClassifier = mail.IsStorageMail
+mail.IsStorageMail = function(_, subject) return subject == "Stored parcel" end
+inbox = {
+    {sender = "Alt", subject = "Loaded supplies", money = 0, cod = 0, items = 1},
+    {sender = "Alt", subject = "Stored parcel", money = 0, cod = 0, items = 1},
+    {sender = "Alt", subject = "C.O.D.", money = 0, cod = 50, items = 1},
+}
+local eligible = page.build(3)
+check(#eligible == 1 and eligible[1].index == 1, "newly visible mail reuses storage and C.O.D. filters")
+inbox[1].items = 0
+HasInboxItem = function(index, slot) return index == 1 and slot == 1 end
+eligible = page.build(3, {sender = "Alt", subject = "Loaded supplies"})
+check(#eligible == 1 and eligible[1].tookAttachment,
+	"resuming partial collection keeps the remaining slot when the header is already empty")
+mail.IsStorageMail = previousClassifier
+do
+	AUCTION_WON_MAIL_SUBJECT = "Auction won: %s"
+	AUCTION_REMOVED_MAIL_SUBJECT = "Auction cancelled: %s"
+	AUCTION_EXPIRED_MAIL_SUBJECT = "Auction expired: %s"
+	AUCTION_OUTBID_MAIL_SUBJECT = "Outbid on: %s"
+	inbox = {
+		{sender = "Alt", subject = "Mixed", money = 10, cod = 0, items = 1},
+		{sender = "Auction House", subject = "Proceeds invoice", money = 20, cod = 0, items = 1, invoice = "seller"},
+		{sender = "Auction House", subject = "Purchase invoice", money = 0, cod = 0, items = 1, invoice = "buyer"},
+		{sender = "Auction House", subject = "Auction cancelled: Sword", money = 0, cod = 0, items = 1},
+		{sender = "Auction House", subject = "Auction expired: Wool", money = 0, cod = 0, items = 1},
+		{sender = "Auction House", subject = "Outbid on: Linen", money = 30, cod = 0, items = 0},
+		{sender = "Alt", subject = "Stored", money = 20, cod = 0, items = 1, invoice = "buyer"},
+		{sender = "Alt", subject = "Auction won: COD", money = 0, cod = 50, items = 1},
+		{sender = "GM", subject = "Auction sold: GM", money = 100, cod = 0, items = 1, gm = true},
+		{sender = "Alt", subject = "Disenchant", money = 10, cod = 0, items = 1},
+	}
+	mail.IsStorageMail = function(_, subject) return subject == "Stored" end
+	mail.IsDisenchantShipment = function(subject) return subject == "Disenchant" end
+	GetInboxInvoiceInfo = function(index) return inbox[index].invoice end
+	menuEntries = {}
+	UIDROPDOWNMENU_MENU_VALUE = "OpenAllCollect"
+	FluxMailOpenAllDropdown.fill(FluxMailOpenAllDropdown, 2)
+	check(#menuEntries == 5 and menuEntries[5].text == "Expires within 3 days",
+		"Collect only offers the four content actions and expiring mail")
+	local expected = {{6, 2, 1}, {2}, {3}, {5, 4}}
+	for index, indices in ipairs(expected) do
+		local entry = menuEntries[index]
+		local before = #calls
+		entry.func()
+		local job = calls[#calls]
+		check(#calls == before + 1 and #job.list == #indices and job.group == "OpenAll",
+			entry.text .. " starts one scoped job and excludes protected mail")
+		check(job.page.contents == (index <= 2 and "money" or "items"), entry.text .. " constrains worker contents")
+		local rebuilt = job.page.build(#inbox)
+		for position, envelope in ipairs(indices) do
+			check(job.list[position].index == envelope and rebuilt[position].index == envelope,
+				entry.text .. " preserves scope after rebuilding")
+		end
+	end
+	check(mail.GetSetting("OpenAll", "AHSuccess") == false, "one-time actions leave saved Open All filters intact")
+	local secret = {}
+	issecretvalue = function(value) return value == secret end
+	local days = {3, 0.1, 3.01, 0, -1, secret, 1, 1, 1, 1}
+	GetInboxHeaderInfo = function(index)
+		local h = inbox[index]
+		return nil, nil, h.sender, h.subject, h.money, h.cod, days[index], h.items, nil, nil, nil, nil, h.gm
+	end
+	menuEntries[5].func()
+	local job = calls[#calls]
+	check(job.page.readExpiry and job.page.contents == nil and #job.list == 2
+		and job.list[1].index == 2 and job.list[2].index == 1,
+		"expiring collection includes both money and items through day three and excludes protected or unreadable mail")
+	days[2] = nil
+	check(not job.page.matches(2, {daysLeft = days[2]}) and #job.page.build(#inbox) == 1,
+		"an unavailable expiry is skipped both in a rebuilt list and before pickup")
+	days[3] = 2
+	local rebuilt = job.page.build(#inbox)
+	check(#rebuilt == 2 and rebuilt[1].index == 3, "newly expiring mail qualifies after a refresh")
+	inbox[1].money, inbox[1].items = 0, 0
+	local partial = job.page.build(#inbox, {sender = "Alt", subject = "Mixed"})
+	check(#partial == 2 and partial[2].tookAttachment, "expiring collection resumes after an early zero count")
+	issecretvalue = nil
+	local count = #calls
+	mail.GetJobGroup = function() return "Restock" end
+	menuEntries[1].func()
+	check(#calls == count, "a scoped collection leaves the active mail worker alone")
+	local trackedCalls = 0
+	mail.RegisterTrackedDeliveryCollector(function() trackedCalls = trackedCalls + 1; return true end)
+	menuEntries = {}
+	FluxMailOpenAllDropdown.fill(FluxMailOpenAllDropdown, 2)
+	check(#menuEntries == 6 and menuEntries[6].text == "Tracked logistics deliveries",
+		"the tracked delivery action appears when the companion registers")
+	local collectTracked = menuEntries[6].func
+	collectTracked()
+	check(trackedCalls == 0, "the tracked collection does not interrupt a Flux pickup")
+	mail.GetJobGroup = nil
+	FluxUI_IsInboxBatchActive = function() return true end
+	collectTracked()
+	check(trackedCalls == 0, "the tracked collection does not interrupt the native batch")
+	FluxUI_IsInboxBatchActive = nil
+	check(collectTracked() and trackedCalls == 1 and #calls == count,
+		"the menu dispatches only through the tracked delivery collector")
+	Emit("MAIL_CLOSED")
+	collectTracked()
+	check(trackedCalls == 1, "a stale menu action after closing the mailbox does not dispatch")
+end
+do
+	local external = true
+	mail.HasExternalMailboxOwner = function() return external end
+	for _, frame in ipairs(frames) do
+		if frame.events.MAIL_SHOW and frame.OnEvent then frame.OnEvent(frame, "MAIL_SHOW") end
+	end
+	local count = #calls
+	local tracked = 0
+	mail.RegisterTrackedDeliveryCollector(function() tracked = tracked + 1 end)
+	mail.OpenAll()
+	mail.CollectOpenAll("ordinary")
+	mail.CollectTrackedDeliveries()
+	check(#calls == count and tracked == 0 and not FluxMailOpenAllButton:IsShown() and OpenAllMail:IsShown(),
+		"an external owner suppresses Flux Open All and scoped collection without hiding the native control")
+	external = false
+	mail.RefreshOpenAllControls()
+	mail.CollectTrackedDeliveries()
+	check(tracked == 1 and FluxMailOpenAllButton:IsShown(), "releasing the external mailbox restores Flux controls")
+end
 print("Flux mail open all: " .. checks .. " checks passed")

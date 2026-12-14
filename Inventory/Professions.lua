@@ -283,6 +283,7 @@ local function EnsureDB()
 end
 
 local BuildCachedRecipeCatalogue, OwnedListAllCachedRecipes, RankObservedRecipes
+local storageProfessionIndex
 
 local function PlainModernAliasRecipe(recipe)
     if type(recipe) ~= "table" or getmetatable(recipe) ~= nil or recipe.legacy then return false end
@@ -494,6 +495,7 @@ local function StoreSkill(skillKey, payload, reuseNamedAlias)
         needsOpen = payload.needsOpen,
         unlearnedRecipeIDs = unlearned,
     }
+    storageProfessionIndex = nil
     local Craft = Inv.Craft
     if Craft and Craft.InvalidateCanCraftCache then
         Craft.InvalidateCanCraftCache()
@@ -1110,6 +1112,132 @@ function Prof.GetSkillInfo(skillKey)
     return LoadSkill(skillKey)
 end
 
+function Prof.ListObservedProfessionNames(characterKey)
+    local root = FluxInvDB and FluxInvDB.professions
+    local record = type(root) == "table" and root[characterKey]
+    local skills = type(record) == "table" and record.bySkillLine
+    local names, seen = {}, {}
+    for _, row in pairs(type(skills) == "table" and skills or {}) do
+        local name = type(row) == "table" and row.name
+        if not (issecretvalue and issecretvalue(name)) and type(name) == "string" and name ~= "" and not seen[name] then
+            seen[name] = true
+            names[#names + 1] = {name = name}
+        end
+    end
+    return names
+end
+
+local PRIMARY_SKILLS = {
+    [164] = {"Blacksmithing", "Trade_BlackSmithing"},
+    [165] = {"Leatherworking", "Trade_LeatherWorking"},
+    [171] = {"Alchemy", "Trade_Alchemy"},
+    [182] = {"Herbalism", "Trade_Herbalism"},
+    [186] = {"Mining", "Trade_Mining"},
+    [197] = {"Tailoring", "Trade_Tailoring"},
+    [202] = {"Engineering", "Trade_Engineering"},
+    [333] = {"Enchanting", "Trade_Engraving"},
+    [393] = {"Skinning", "INV_Misc_Pelt_Wolf_01"},
+    [755] = {"Jewelcrafting", "INV_Misc_Gem_01"},
+    [773] = {"Inscription", "INV_Inscription_Tradeskill01"},
+}
+local PRIMARY_ICONS = {}
+local STORAGE_SKILLS_BY_NAME = { ["First Aid"] = 129, Cooking = 185, Fishing = 356, Archaeology = 794 }
+for id, profession in pairs(PRIMARY_SKILLS) do
+    PRIMARY_ICONS[profession[1]] = "Interface/Icons/" .. profession[2]
+    STORAGE_SKILLS_BY_NAME[profession[1]] = id
+end
+
+local function RememberCharacterLevel(level)
+    if issecretvalue and issecretvalue(level) then return end
+    if level == nil and UnitLevel then level = UnitLevel("player") end
+    if not (issecretvalue and issecretvalue(level)) and type(level) == "number" and level > 0
+        and Prof.GetCharacterKey() then
+        EnsureDB().characterLevel = level
+    end
+end
+
+function Prof.FindObservedCharacterKey(name, realm)
+    if type(name) ~= "string" or type(realm) ~= "string" then return end
+    local records = FluxInvDB and FluxInvDB.professions
+    if type(records) ~= "table" then return end
+    local key = realm .. "-" .. name
+    if records[key] then return key end
+    if Flux.Client and Flux.Client.isForever then
+        key = realm .. "-" .. name:gsub("-", " ")
+        if records[key] then return key end
+    end
+end
+
+function Prof.GetObservedCharacterLevel(characterKey)
+    local root = FluxInvDB and FluxInvDB.professions
+    local record = type(root) == "table" and root[characterKey]
+    return record and record.characterLevel
+end
+
+local function RememberPrimaryProfessions(allowEmpty)
+    if not (GetProfessions and GetProfessionInfo and Prof.GetCharacterKey()) then return end
+    local available, first, second, third, fourth, fifth, sixth = pcall(GetProfessions)
+    if not available then return end
+    local names, icons = {}, {}
+    for index = 1, 2 do
+        local slot = index == 1 and first or index == 2 and second
+        if issecretvalue and issecretvalue(slot) then return end
+        if slot then
+            local readable, name, icon = pcall(GetProfessionInfo, slot)
+            if not readable or issecretvalue and issecretvalue(name) or type(name) ~= "string" or name == "" then return end
+            names[#names + 1] = name
+            if not (issecretvalue and issecretvalue(icon)) and
+                (type(icon) == "number" and icon > 0 or type(icon) == "string" and icon ~= "") then
+                icons[name] = icon
+            else
+                icons[name] = PRIMARY_ICONS[name]
+            end
+        end
+    end
+    local secondarySeen = false
+    if allowEmpty and #names == 0 then
+        for index = 1, 4 do
+            local slot = select(index, third, fourth, fifth, sixth)
+            if not (issecretvalue and issecretvalue(slot)) and type(slot) == "number" then secondarySeen = true; break end
+        end
+    end
+    if #names > 0 or secondarySeen then
+        local record = EnsureDB()
+        record.primaryProfessions, record.primaryProfessionIcons = names, icons
+    end
+    return names, icons
+end
+
+function Prof.ListPrimaryProfessions(characterKey)
+    if not characterKey then return end
+    if characterKey == Prof.GetCharacterKey() then
+        local live, icons = RememberPrimaryProfessions(false)
+        if live and #live > 0 then return live, icons end
+    end
+    local root = FluxInvDB and FluxInvDB.professions
+    local record = type(root) == "table" and root[characterKey]
+    if not record then return end
+    local names, icons = {}, {}
+    for key, row in pairs(record.bySkillLine or {}) do
+        local skill = PRIMARY_SKILLS[tonumber(key)]
+        local name = skill and type(row) == "table" and row.name
+        if not (issecretvalue and issecretvalue(name)) and type(name) == "string" and name ~= "" and not icons[name] then
+            icons[name] = PRIMARY_ICONS[skill[1]]
+            names[#names + 1] = name
+        end
+    end
+    if type(record.primaryProfessions) == "table" then
+        local saved = type(record.primaryProfessionIcons) == "table" and record.primaryProfessionIcons or {}
+        local observedIcons = {}
+        for _, name in ipairs(record.primaryProfessions) do
+            observedIcons[name] = saved[name] or icons[name] or PRIMARY_ICONS[name]
+        end
+        return record.primaryProfessions, observedIcons
+    end
+    table.sort(names)
+    if #names > 0 and #names <= 2 then return names, icons end
+end
+
 -- ---------------------------------------------------------------------------
 -- Tier A — profession UI open (authoritative)
 -- ---------------------------------------------------------------------------
@@ -1257,6 +1385,56 @@ function Prof.ListAllCachedRecipes(characterKey)
 end
 
 OwnedListAllCachedRecipes = Prof.ListAllCachedRecipes
+
+local function ObservedPositiveID(value)
+    if issecretvalue and issecretvalue(value) then return end
+    local id = tonumber(value)
+    if id and id > 0 and id < 2147483648 and id % 1 == 0 then return id end
+end
+
+-- Item associations come from the same learned catalogue as the craft viewer.
+-- A string key also supports legacy observations with only a profession name.
+function Prof.GetStorageProfessionIndex()
+    local records = FluxInvDB and FluxInvDB.professions
+    if type(records) ~= "table" then return end
+    if storageProfessionIndex and storageProfessionIndex.records == records then return storageProfessionIndex.items end
+
+    local items = {}
+    local function Associate(itemID, key, name)
+        itemID = ObservedPositiveID(itemID)
+        if not itemID then return end
+        local names = items[itemID]
+        if not names then names = {}; items[itemID] = names end
+        local previous = names[key]
+        if not previous or previous == key or name ~= key and name < previous then names[key] = name end
+    end
+
+    for _, record in pairs(records) do
+        if type(record) == "table" and type(record.bySkillLine) == "table" then
+            for _, recipe in ipairs(BuildCachedRecipeCatalogue(record)) do
+                local name = recipe.skillName
+                if (issecretvalue and issecretvalue(name)) or type(name) ~= "string" or name == "" then name = nil end
+                local skillID = ObservedPositiveID(recipe.skillLineID) or STORAGE_SKILLS_BY_NAME[name]
+                local key = skillID and tostring(skillID) or name
+                if key and recipe.learned == true then
+                    name = name or key
+                    Associate(recipe.outputItemID, key, name)
+                    for _, reagent in ipairs(recipe.reagents or {}) do Associate(reagent.itemID, key, name) end
+                    local data = recipe.craftingData
+                    if type(data) == "table" and data.complete == true then
+                        for _, itemID in ipairs(data.qualityItemIDs or {}) do Associate(itemID, key, name) end
+                        local schematic = data.schematic
+                        for _, slot in ipairs(schematic and schematic.reagentSlotSchematics or {}) do
+                            for _, reagent in ipairs(slot.reagents or {}) do Associate(reagent.itemID, key, name) end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    storageProfessionIndex = {records = records, items = items}
+    return items
+end
 
 local function RecipeProduces(recipe, itemID)
     local matches = recipe.outputItemID == itemID
@@ -2193,6 +2371,7 @@ end
 
 local eventFrame = CreateFrame("Frame")
 SafeRegisterEvent(eventFrame, "PLAYER_ENTERING_WORLD")
+SafeRegisterEvent(eventFrame, "PLAYER_LEVEL_UP")
 SafeRegisterEvent(eventFrame, "PLAYER_REGEN_DISABLED")
 SafeRegisterEvent(eventFrame, "TRADE_SKILL_SHOW")
 SafeRegisterEvent(eventFrame, "TRADE_SKILL_CLOSE")
@@ -2208,13 +2387,20 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1, arg2)
         return
     end
     if event == "SKILL_LINES_CHANGED" then
+        RememberPrimaryProfessions(true)
         ForgetSettledRecipeList()
         Prof.InvalidateSkillCaches()
         return
     end
     if event == "PLAYER_ENTERING_WORLD" then
+        RememberCharacterLevel()
+        RememberPrimaryProfessions(false)
         ForgetSettledRecipeList()
         Prof.ScheduleLoginScan()
+        return
+    end
+    if event == "PLAYER_LEVEL_UP" then
+        RememberCharacterLevel(arg1)
         return
     end
     if event == "PLAYER_REGEN_DISABLED" then

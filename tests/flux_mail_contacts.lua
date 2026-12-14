@@ -56,6 +56,39 @@ local ns = { Flux = { Inventory = {} } }
 assert(loadfile("Inventory/Store.lua"))("_FluxUI", ns)
 local store = ns.Flux.Inventory.Store
 store.GetCharacterFullName = function() return "Me-Realm" end
+do
+	local db = store.GetSyncDB()
+	local key = "Retired-Realm"
+	local record = { details = {character = "Retired", realmNormalized = "Realm", guid = "Player-1-00000001"} }
+	db.Characters[key], db.Pending.Characters[key] = record, 1
+	db.Summaries.Characters.ByRealm.Realm = {Retired = {items = 1}}
+	db.AcquisitionCosts = {keep = true}
+	check(not store.RemoveObservedCharacter(key, {}), "native deletion checks the reviewed provider row")
+	check(store.RemoveObservedCharacter(key, record), "native deletion removes the observed row")
+	check(not db.Characters[key] and not db.Pending.Characters[key]
+		and not db.Summaries.Characters.ByRealm.Realm.Retired and db.AcquisitionCosts.keep,
+		"native deletion clears inventory caches while retaining acquisition history")
+	local remote = {[key] = record}
+	local external = Syndicator
+	Syndicator = {API = {
+		GetCurrentCharacter = function() return "Me-Realm" end,
+		GetCharacter = function(which) return remote[which] end,
+	}}
+	store.SetUsesSyndicator(true)
+	check(not store.SupportsCharacterRemoval() and not store.RemoveObservedCharacter(key, record) and remote[key] == record,
+		"delegation requires the provider's deletion API")
+	Syndicator.API.DeleteCharacter = function(which)
+		assert(which == key)
+		remote[which] = nil
+		error("one provider callback failed after removal")
+	end
+	db.Characters[key] = {details = {guid = record.details.guid}}
+	check(store.SupportsCharacterRemoval() and store.RemoveObservedCharacter(key, record) and not remote[key]
+		and not db.Characters[key] and db.AcquisitionCosts.keep,
+		"delegated deletion confirms the provider result and clears the matching local shadow")
+	store.SetUsesSyndicator(false)
+	Syndicator = external
+end
 store.GetAllCharacters = function() return known end
 store.GetCharacter = function() end
 assert(loadfile("Inventory/Tooltip.lua"))("_FluxUI", ns)
@@ -123,9 +156,33 @@ nativeRoot.children.Contacts.children["Friend-Realm"].action()
 check(SendMailNameEditBox:GetText() == "Friend-Realm" and SendMailSubjectEditBox.focused,
 	"native picker chooses a saved name and advances to the subject")
 
-sendHook("Failed-Realm")
+local sendName, acknowledgements, discarded
+acknowledgements = {}
+ns.Flux.AccountInventory = {
+	ObserveStorageTransferSend = function(recipient) sendName = recipient end,
+	ConfirmStorageTransferSend = function(success) acknowledgements[#acknowledgements + 1] = success end,
+	DiscardMailboxQueue = function() discarded = true end,
+}
+local goldResults = {}
+ns.Flux.Inventory.PendingGold = {
+	ObserveGoldSend = function(recipient, subject) goldResults.recipient, goldResults.subject = recipient, subject end,
+	ConfirmGoldSend = function(success) goldResults[#goldResults + 1] = success end,
+}
+sendHook("Failed-Realm", "Wallet")
+eventFrame.OnEvent(eventFrame, "MAIL_FAILED", 13463)
+check(#acknowledgements == 0, "an attachment failure cannot fail the transfer send")
 eventFrame.OnEvent(eventFrame, "MAIL_FAILED")
 eventFrame.OnEvent(eventFrame, "MAIL_SEND_SUCCESS")
+check(sendName == "Failed-Realm" and acknowledgements[1] == false and acknowledgements[2] == true,
+	"the existing native send hook and result events feed Account Inventory")
+check(goldResults.recipient == "Failed-Realm" and goldResults.subject == "Wallet"
+	and #goldResults == 2 and goldResults[1] == false and goldResults[2] == true,
+	"the native send hook and result events feed the gold ledger without treating item errors as send failures")
+ns.Flux.Inventory.PendingGold = nil
+check(not discarded, "result events do not masquerade as the end of a mailbox visit")
+eventFrame.OnEvent(eventFrame, "MAIL_CLOSED")
+check(discarded, "closing the native mailbox discards the draft queue")
+ns.Flux.AccountInventory = nil
 check(#FluxMailDB.recent == 0, "failed send is not recorded")
 sendHook("Friend-Realm")
 eventFrame.OnEvent(eventFrame, "MAIL_SEND_SUCCESS")
@@ -458,6 +515,7 @@ do
 	local delegated = FluxUI_GetMailAlts()
 	check(#delegated == 2 and delegated[1].sameAccount == false and delegated[2].sameAccount == true,
 		"delegated-only rows stay visible without becoming sendable, while actual player observations establish ownership")
+	check(delegated[1].ownershipDenied == false, "missing provider ownership is distinct from an explicit exclusion")
 	store.GetCharacter = function(name)
 		if name == "Roster-Realm" then return { details = { realm = "Realm" } } end
 	end
@@ -465,6 +523,14 @@ do
 	delegated = FluxUI_GetMailAlts()
 	check(delegated[1].sameAccount == false and delegated[1].faction == "Alliance" and delegated[1].race == "Human",
 		"exact native cached route metadata enriches a delegated row without changing its ownership")
+	local knownDetails = FluxUIInventoryDB.Characters["Roster-Realm"].details
+	knownDetails.sameAccount, knownDetails.selfFound = false, true
+	local excluded = FluxUI_GetMailAlts()[1]
+	check(excluded.ownershipDenied and excluded.selfFound, "the native cache can explicitly exclude a route")
+	knownDetails.region, knownDetails.client, knownDetails.scopeVerified = 2, "classic", false
+	delegated = FluxUI_GetMailAlts()
+	check(delegated[1].region == 2 and delegated[1].client == "classic" and delegated[1].scopeVerified == false,
+		"alt export retains client, region and verification evidence from a cached profile")
 	store.UsesSyndicator = function() return false end
 	FluxUIInventoryDB.SyndicatorSync = {data = {Characters = {["Roster-Realm"] = {}}}}
 	local restored = FluxUI_GetMailAlts()

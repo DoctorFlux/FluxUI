@@ -22,6 +22,42 @@ for _, client in ipairs({ "Retail", "Forever", "MoP", "Era", "Anniversary" }) do
         env.GetProfessions = function() return nil end
         env.GetProfessionInfo = function() return nil end
         check(P.GetCharacterKey() == "Realm-Alice", "knowledge exposes only the resolved current character key")
+        local levelFrame
+        local _, _, cardEnv, cardProf = boot(client, auctionator, syndicator, Copy(saved), "Alice", true, function(_, environment)
+            local create = environment.CreateFrame
+            environment.CreateFrame = function(...)
+                local frame = create(...)
+                local register = frame.RegisterEvent
+                function frame:RegisterEvent(event)
+                    if event == "PLAYER_LEVEL_UP" then levelFrame = self end
+                    return register(self, event)
+                end
+                return frame
+            end
+        end)
+        cardEnv.GetProfessions = function() return 1, 2, 3, 4 end
+        cardEnv.GetProfessionInfo = function(index)
+            return ({"Alchemy", "Mining", "First Aid", "Fishing"})[index], ({136240, 136248, 135966, 136245})[index]
+        end
+        local primary, primaryIcons = cardProf.ListPrimaryProfessions("Realm-Alice")
+        check(#primary == 2 and primary[1] == "Alchemy" and primary[2] == "Mining"
+            and primaryIcons.Alchemy == 136240 and primaryIcons.Mining == 136248 and not primaryIcons["First Aid"],
+            "recipient metadata observes only the first two primary slots")
+        levelFrame:Fire("OnEvent", "PLAYER_LEVEL_UP", 61)
+        local _, _, _, offlineProf = boot(client, auctionator, syndicator, Copy(cardEnv.FluxInvDB), "Bob", true)
+        local offlinePrimary, offlineIcons = offlineProf.ListPrimaryProfessions("Realm-Alice")
+        check(#offlinePrimary == 2 and offlinePrimary[2] == "Mining" and offlineIcons.Mining == 136248,
+            "saved primary professions and icons remain available off-character")
+        local oldRoster = Copy(cardEnv.FluxInvDB)
+        oldRoster.professions["Realm-Alice"].primaryProfessionIcons = nil
+        local _, _, _, oldProf = boot(client, auctionator, syndicator, oldRoster, "Bob", true)
+        local _, oldIcons = oldProf.ListPrimaryProfessions("Realm-Alice")
+        check(oldIcons.Mining == "Interface/Icons/Trade_Mining", "old profession names resolve to icons")
+        check(offlineProf.FindObservedCharacterKey("Alice", "Realm") == "Realm-Alice"
+            and offlineProf.FindObservedCharacterKey("Alice", "AnotherRealm") == nil,
+            "offline card lookup validates the full character and realm")
+        check(offlineProf.GetObservedCharacterLevel("Realm-Alice") == 61,
+            "a level observed independently of the inventory provider survives a character switch")
         check(P.GetProfessionKnowledge({ "Alchemy" }) == true and P.HasProfessionName("Alchemy"),
             "a closed unavailable profession roster preserves current-character learned ownership")
         local known, recipe = P.GetRecipeKnowledge(descriptor)

@@ -14,6 +14,9 @@ local SLICE_SIZE = 24
 local SLICE_MS = 1
 local mailboxOpen, auctionOpen, started, usingLegacy, tooltipReadOwned
 local mailTimer, scanFrame, mailScan, ownedScan
+local submittedGold, preparedGold, collectingGold, observedMoneySlots, mailboxWallet
+local QueueMail
+local SEND_CONFIRMATION_WINDOW = 30
 
 local function Readable(value, kind)
 	return type(value) == kind and not (issecretvalue and issecretvalue(value))
@@ -25,6 +28,12 @@ end
 
 local function Positive(value)
 	return Number(value) and value > 0
+end
+
+local function MailCopper(value)
+	if issecretvalue and issecretvalue(value) then return end
+	if value == nil then return 0 end
+	if Number(value) then return value end
 end
 
 local function Now()
@@ -63,24 +72,29 @@ local function Character(id, create)
 	return all[id]
 end
 
+local function ObservedCash(char, now, collected)
+	local amount, deadline = 0
+	for _, row in ipairs(char and char.mail or {}) do
+		if row ~= collected and row.expires > now then
+			amount = amount + row.copper
+			deadline = math.min(deadline or row.expires, row.expires)
+		end
+	end
+	return amount, deadline, amount > 0 and char.partial or nil
+end
+
 local function Classify(char, now)
-	local mail, incoming, nextAt, mailEstimate, incomingEstimate = 0, 0
+	local observed, observedDeadline, mailEstimate = ObservedCash(char, now)
+	local mail, incoming, nextAt, incomingEstimate = observed, 0, observedDeadline
 	local function Deadline(at)
 		if not nextAt or at < nextAt then nextAt = at end
 	end
-	for _, row in ipairs(char and char.mail or {}) do
-		if row.expires > now then
-			mail = mail + row.copper
-			mailEstimate = mailEstimate or char.partial
-			Deadline(row.expires)
-		end
-	end
 	local function AddSale(row)
 		if not row.copper or row.expires <= now then return end
-		if row.due > now then
+		if row.due > now or char.inboxCheckedAt and char.inboxCheckedAt >= row.due then
 			incoming = incoming + row.copper
 			incomingEstimate = incomingEstimate or row.estimate
-			Deadline(row.due)
+			Deadline(row.due > now and row.due or row.expires)
 		else
 			mail = mail + row.copper
 			mailEstimate = mailEstimate or row.estimate
@@ -91,7 +105,7 @@ local function Classify(char, now)
 		for _, row in ipairs(char.invoices or {}) do AddSale(row) end
 		for _, row in pairs(char.sales) do AddSale(row) end
 	end
-	return mail, incoming, nextAt, mailEstimate, incomingEstimate
+	return mail, incoming, nextAt, mailEstimate, incomingEstimate, observed, observedDeadline
 end
 
 function Pending.Get(id)
@@ -103,6 +117,367 @@ Inv.GetCharacterPendingMoney = Pending.Get
 
 local function Publish()
 	if Inv.Notify then Inv.Notify({ pendingGold = true, tier = "light" }) end
+end
+
+local function Transfers(owner, create)
+	if not owner then return end
+	local root = _G.FluxUIGoldLedger
+	if type(root) ~= "table" then
+		if not create then return end
+		root = {}
+		_G.FluxUIGoldLedger = root
+	end
+	local all = root.goldTransfers
+	if not all then
+		if not create then return end
+		all = {}
+		root.goldTransfers = all
+	end
+	if not all[owner] and create then all[owner] = {} end
+	return all[owner]
+end
+
+local function MailName(value)
+	if not Readable(value, "string") or value == "" then return end
+	return value:lower():gsub("%s+", "")
+end
+
+local function WalletCheckpoints(create, field)
+	local root = _G.FluxUIGoldLedger
+	if type(root) ~= "table" then
+		if not create then return end
+		root = {}
+		_G.FluxUIGoldLedger = root
+	end
+	field = field or "goldWallets"
+	if create and not root[field] then root[field] = {} end
+	return root[field]
+end
+
+function Pending.NoteProviderWallet(money)
+	if not Number(money) then return end
+	local account = Flux.AccountInventory
+	local owner = account and account.GetCurrentCharacterID and account.GetCurrentCharacterID()
+	if not owner then return end
+	local observations = WalletCheckpoints(false, "goldProviderWallets")
+	local known = observations and observations[owner]
+	if known and known.money == money then return end
+	local live = Ledger.ReadCurrentMoney()
+	if not Number(live) or live ~= money then return end
+	local wallets = WalletCheckpoints()
+	local debit = wallets and wallets[owner]
+	local now = Now()
+	if debit and debit.waiting and live > debit.after and now <= debit.confirmed + SEND_CONFIRMATION_WINDOW then return end
+	observations = WalletCheckpoints(true, "goldProviderWallets")
+	if observations then observations[owner] = {money = live, at = now} end
+end
+
+-- A confirmed send can arrive before PLAYER_MONEY or the provider's cache write.
+-- Keep the transfer's debit visible until the corresponding wallet takes over.
+function Pending.GetDisplayWallet(owner, money, live, observedAt)
+	local wallets = WalletCheckpoints()
+	local row = owner and wallets and wallets[owner]
+	if not row or not Number(money) or row.expires <= Now() then return money end
+	if not live and not Number(observedAt) then
+		local observations = WalletCheckpoints(false, "goldProviderWallets")
+		local known = observations and observations[owner]
+		if known and known.money == money then observedAt = known.at end
+	end
+	if live then
+		if row.waiting then return math.min(money, row.after) end
+	elseif Number(observedAt) and observedAt < row.confirmed then
+		return row.after
+	elseif (not Number(observedAt) or observedAt <= row.confirmed)
+		and (money == row.before or money == row.cached) then
+		return math.min(money, row.after)
+	end
+	return money
+end
+
+local function ObserveWallet()
+	local account, wallets = Flux.AccountInventory, WalletCheckpoints()
+	local owner = account and account.GetCurrentCharacterID and account.GetCurrentCharacterID()
+	local row = owner and wallets and wallets[owner]
+	if not row then return end
+	local wallet = Ledger.ReadCurrentMoney()
+	if not Number(wallet) then return end
+	if row.expires <= Now() then
+		wallets[owner] = nil
+	elseif row.waiting and wallet > row.after and Now() <= row.confirmed + SEND_CONFIRMATION_WINDOW then
+		return
+	elseif row.waiting or wallet ~= row.after then
+		row.waiting, row.after = nil, wallet
+		Publish()
+	end
+end
+
+local function GoldRecipient(address)
+	local account = Flux.AccountInventory
+	return account and account.ResolveGoldMailRecipient and account.ResolveGoldMailRecipient(address)
+end
+
+local function ReadGoldDraft()
+	return GetSendMailMoney and GetSendMailMoney(), GetSendMailCOD and GetSendMailCOD()
+end
+
+local function CaptureGoldSend(recipient, subject, copper, beforeClick)
+	local account = Flux.AccountInventory
+	local _, name, realm = Store.GetCharacterFullName()
+	local sender = MailName(name)
+	if not sender then return end
+	local now = Now()
+	local senderOwner = account.GetCurrentCharacterID and account.GetCurrentCharacterID()
+	local wallet = Ledger.ReadCurrentMoney()
+	local record = Store.GetCurrentCharacter and Store.GetCurrentCharacter()
+	local cached = record and record.money
+	local live = Number(wallet)
+	if not live then wallet = cached end
+	local price = GetSendMailPrice and GetSendMailPrice()
+	local charge = copper + (Number(price) and price or 0)
+	local before = Pending.GetDisplayWallet(senderOwner, wallet, live, record and record.goldSeenAt)
+	-- A send hook can see the debit before its confirmation. For consecutive
+	-- sends the recent checkpoint is stronger evidence than the provider cache.
+	if not beforeClick then
+		local wallets = WalletCheckpoints()
+		local checkpoint = senderOwner and wallets and wallets[senderOwner]
+		local baseline = cached
+		if checkpoint and checkpoint.expires > now then
+			baseline = now - checkpoint.confirmed <= SEND_CONFIRMATION_WINDOW and checkpoint.after or nil
+		end
+		if Number(before) and Number(baseline) and baseline - before == charge then before = baseline end
+	end
+	return {owner = recipient.id, sender = sender, realm = MailName(realm), subject = subject,
+		copper = copper, expires = now + MAIL_LIFETIME, sent = now, senderOwner = senderOwner,
+		before = Number(before) and before >= charge and before or nil, charge = charge,
+		cached = Number(cached) and cached or nil}
+end
+
+function Pending.PrepareGoldSend(address, subject)
+	preparedGold = nil
+	local copper, cod = ReadGoldDraft()
+	if not Positive(copper) or copper % 1 ~= 0 or not Number(cod) or cod ~= 0
+		or not Readable(subject, "string") then return end
+	local recipient = GoldRecipient(address)
+	if recipient then preparedGold = CaptureGoldSend(recipient, subject, copper, true) end
+end
+
+function Pending.ObserveGoldSend(address, subject)
+	local prepared = preparedGold
+	preparedGold, submittedGold = nil, nil
+	local copper, cod = ReadGoldDraft()
+	if not Number(copper) or copper % 1 ~= 0 or not Number(cod) or cod ~= 0
+		or not Readable(subject, "string") or copper == 0 and not prepared then return end
+	local recipient = GoldRecipient(address)
+	if not recipient then return end
+	if prepared and prepared.owner == recipient.id and prepared.subject == subject
+		and (copper == 0 or copper == prepared.copper) and Now() - prepared.sent <= 5 then
+		submittedGold = prepared
+	elseif copper > 0 then
+		submittedGold = CaptureGoldSend(recipient, subject, copper)
+	end
+end
+
+function Pending.ConfirmGoldSend(success)
+	local transfer = submittedGold
+	submittedGold, preparedGold = nil, nil
+	if not success or not transfer or Now() - transfer.sent > SEND_CONFIRMATION_WINDOW then return end
+	local rows = Transfers(transfer.owner, true)
+	if not rows then return end
+	if transfer.senderOwner and transfer.before then
+		local wallet = Ledger.ReadCurrentMoney()
+		local expected = transfer.before - transfer.charge
+		local observed = Number(wallet) and wallet <= expected
+		local wallets = WalletCheckpoints(true)
+		wallets[transfer.senderOwner] = {before = transfer.before, cached = transfer.cached,
+			after = observed and wallet or expected, waiting = not observed,
+			confirmed = Now(), expires = transfer.expires}
+	end
+	for i = #rows, 1, -1 do if rows[i].expires <= transfer.sent then table.remove(rows, i) end end
+	transfer.owner, transfer.senderOwner, transfer.before, transfer.cached, transfer.charge = nil, nil, nil, nil, nil
+	rows[#rows + 1] = transfer
+	Publish()
+end
+
+function Pending.GetTransferredGold(owner, observedOnly)
+	local rows = Transfers(owner)
+	if not rows or #rows == 0 then return 0 end
+	local now, total, transit, deadline = Now(), 0, 0, nil
+	local collecting = collectingGold
+	local wallet = collecting and collecting.owner == owner and now - collecting.at <= SEND_CONFIRMATION_WINDOW
+		and Ledger.ReadCurrentMoney()
+	local inWallet = Number(wallet) and wallet >= collecting.wallet + collecting.mail.copper
+	for _, row in ipairs(rows) do
+		if not row.collected and (not observedOnly or row.observed) and row.expires > now
+			and not (inWallet and collecting.row == row) then
+			total = total + row.copper
+			if not row.observed then transit = transit + row.copper end
+			deadline = math.min(deadline or row.expires, row.expires)
+		end
+	end
+	return total, deadline, transit
+end
+
+function Pending.GetObservedGold(owner, id)
+	local transferred, transferDeadline = Pending.GetTransferredGold(owner, true)
+	if not id then return transferred, transferDeadline end
+	local now, collection = Now(), collectingGold
+	local wallet = collection and collection.id == id and not collection.row
+		and now - collection.at <= SEND_CONFIRMATION_WINDOW and Ledger.ReadCurrentMoney()
+	local collected = Number(wallet) and wallet >= collection.wallet + collection.mail.copper and collection.observed
+	local mail, deadline, estimate = ObservedCash(Character(id), now, collected)
+	if transferDeadline then deadline = math.min(deadline or transferDeadline, transferDeadline) end
+	return transferred + mail, deadline, estimate
+end
+
+local function SameSender(from, row)
+	if not from then return false end
+	if from == row.sender or row.realm and from == row.sender .. "-" .. row.realm then return true end
+	-- Forever provider keys store surnames with a hyphen, while inbox names can use a space.
+	local folded = from:gsub("-", "")
+	local sender = row.sender:gsub("-", "")
+	return folded == sender or row.realm and folded == sender .. row.realm:gsub("-", "")
+end
+
+local function ReceiptDistance(row, mail)
+	if mail.copper ~= row.copper or mail.subject ~= row.subject or not SameSender(mail.sender, row) then return end
+	local delta = math.abs(mail.expires - row.expires)
+	if delta <= (row.observed and MATCH_WINDOW or DELIVERY + MATCH_WINDOW) then return delta end
+end
+
+local function SameCashMail(left, right)
+	return left and right and left.copper == right.copper and left.sender == right.sender
+		and left.subject == right.subject and math.abs(left.expires - right.expires) <= MATCH_WINDOW
+end
+
+local function ReconcileTransfers(job)
+	local rows = Transfers(job.exchangeOwner)
+	if not rows or #rows == 0 then return end
+	local used, changed = {}, false
+	local client = Flux.Client
+	-- Forever gold mail between the qualified alts arrives promptly. Give
+	-- the inbox time to settle, then let its complete result clear old credits.
+	local arrivalGrace = client and (client.isForever or client.isCamelot) and MATCH_WINDOW or DELIVERY + MATCH_WINDOW
+	-- Prefer a previously matched envelope over a new send with identical contents.
+	for pass = 1, 3 do
+		for i = 1, #rows do
+			local row = rows[i]
+			local rank = row and (row.collected and 3 or row.observed and 1 or 2)
+			if rank == pass then
+				local closest, distance
+				if not row.collected or row.collected + SEND_CONFIRMATION_WINDOW >= job.now then
+					for _, mail in ipairs(job.mail) do
+						local delta = not used[mail] and ReceiptDistance(row, mail)
+						if delta and (not distance or delta < distance) then closest, distance = mail, delta end
+					end
+				end
+				if closest then
+					used[closest] = true
+					if not row.observed or math.abs(row.expires - closest.expires) > 2 then changed = true end
+					row.observed, row.expires = true, closest.expires
+				elseif row.collected and (not job.partial or row.collected + SEND_CONFIRMATION_WINDOW < job.now)
+					or row.expires <= job.now or not job.partial
+					and (row.observed or job.now >= row.sent + arrivalGrace) then
+					rows[i] = false
+					changed = true
+				end
+			end
+		end
+	end
+	for i = #job.mail, 1, -1 do if used[job.mail[i]] then table.remove(job.mail, i) end end
+	for i = #rows, 1, -1 do if not rows[i] then table.remove(rows, i) end end
+	return changed
+end
+
+local function CashMail(sender, subject, copper, cod, days, now)
+	if not Positive(copper) or not Number(cod) or cod ~= 0 or not Positive(days) then return end
+	return {sender = MailName(sender), subject = Readable(subject, "string") and subject or nil,
+		copper = copper, expires = now + math.floor(days * DAY)}
+end
+
+local function ReadCashMail(index, now)
+	local _, _, sender, subject, copper, cod, days = GetInboxHeaderInfo(index)
+	copper, cod = MailCopper(copper), MailCopper(cod)
+	return CashMail(sender, subject, copper, cod, days, now), copper ~= nil and cod ~= nil and Readable(days, "number")
+end
+
+local function TrackGoldCollection(index)
+	if not mailboxOpen or not Positive(index) then return end
+	local now = Now()
+	if collectingGold and now - collectingGold.at <= SEND_CONFIRMATION_WINDOW then return end
+	local account = Flux.AccountInventory
+	local owner = account and account.GetCurrentCharacterID and account.GetCurrentCharacterID()
+	local rows = Transfers(owner)
+	local visible = ReadCashMail(index, now)
+	local cached = observedMoneySlots and observedMoneySlots[index]
+	local wallet = Ledger.ReadCurrentMoney()
+	if not Number(wallet) then return end
+	local mail = visible
+	local cleared
+	if cached and Number(mailboxWallet) and wallet - mailboxWallet == cached.copper then
+		-- A post-hook can run after the header and wallet have already changed.
+		mail, wallet, cleared = cached, mailboxWallet, not SameCashMail(cached, visible)
+	end
+	if not mail then return end
+	local _, total = GetInboxNumItems()
+	local match, distance
+	for _, row in ipairs(rows or {}) do
+		local delta = not row.collected and ReceiptDistance(row, mail)
+		if delta and (not distance or delta < distance) then match, distance = row, delta end
+	end
+	local id = CurrentIdentity()
+	local observed
+	if not match then
+		local char = Character(id)
+		for _, row in ipairs(char and char.mail or {}) do
+			if row == cached then
+				if SameCashMail(row, mail) then observed = row; break end
+			elseif not observed and SameCashMail(row, mail) then
+				observed = row
+			end
+		end
+	end
+	collectingGold = {row = match, owner = owner, id = id, mail = mail, observed = observed,
+		index = index, inboxTotal = Number(total) and total or nil, wallet = wallet, at = now, cleared = cleared}
+end
+
+local function SettleGoldCollection()
+	local pending = collectingGold
+	if not pending then return end
+	if Now() - pending.at > SEND_CONFIRMATION_WINDOW then collectingGold = nil; return end
+	local wallet = Ledger.ReadCurrentMoney()
+	if not Number(wallet) or wallet < pending.wallet + pending.mail.copper then return end
+	if not pending.confirmed and not (pending.cleared and wallet == pending.wallet + pending.mail.copper) then return end
+	collectingGold = nil
+	if observedMoneySlots then observedMoneySlots[pending.index] = nil end
+	if pending.row then
+		-- Keep the collected identity long enough to absorb a late copy of
+		-- the inbox header. Remaining transfers get first claim on duplicates.
+		pending.row.collected = Now()
+	else
+		local char = Character(pending.id, true)
+		local index
+		for i, mail in ipairs(char and char.mail or {}) do
+			if pending.observed == mail then index = i; break end
+		end
+		if index then table.remove(char.mail, index) end
+		if char and pending.inboxTotal and not pending.cleared then
+			local receipts = char.recentCashTakes or {}
+			char.recentCashTakes = receipts
+			receipts[pending.index] = {mail = pending.mail, total = pending.inboxTotal,
+				expires = Now() + SEND_CONFIRMATION_WINDOW}
+		end
+		if mailboxOpen and SameCashMail(pending.mail, ReadCashMail(pending.index, Now())) then
+			-- A successful native take can leave the old header readable until
+			-- the next inbox update. Keep that stale scan from restoring cash.
+			mailScan = nil
+			if mailTimer then mailTimer:Cancel(); mailTimer = nil end
+		end
+	end
+	local storage = Flux.MailStorage
+	if storage and storage.ConfirmRelayPostageReceipt then
+		storage.ConfirmRelayPostageReceipt(pending.mail.subject, pending.mail.copper, pending.mail.sender)
+	end
+	Publish()
 end
 
 local function Estimate(gross)
@@ -365,13 +740,16 @@ local function InvoiceDue(hour, minute, now)
 end
 
 local function ReadMail(index, job)
-	local _, _, _, _, copper, cod, days = GetInboxHeaderInfo(index)
+	local _, _, sender, subject, copper, cod, days = GetInboxHeaderInfo(index)
+	copper, cod = MailCopper(copper), MailCopper(cod)
 	if not Readable(days, "number") or days ~= days or days >= math.huge
-		or not Number(copper) or not Number(cod) then return false end
+		or copper == nil or cod == nil then return false end
 	if days <= 0 then return true end
 	local expires = job.now + math.floor(days * DAY)
-	if copper > 0 and cod == 0 then
-		job.mail[#job.mail + 1] = { copper = copper, expires = expires }
+	local mail = CashMail(sender, subject, copper, cod, days, job.now)
+	if mail then
+		job.moneySlots[index] = mail
+		job.mail[#job.mail + 1] = mail
 	end
 	if not GetInboxInvoiceInfo then return true end
 	local kind, item, _, bid, _, deposit, cut, _, hour, minute, quantity = GetInboxInvoiceInfo(index)
@@ -392,10 +770,71 @@ local function IsOwnedSaleKey(id)
 	return type(id) == "number" or type(id) == "string" and id:sub(1, 6) == "owner:"
 end
 
+local function HideRecentlyCollectedCash(job, char)
+	local receipts = char.recentCashTakes
+	if not receipts then return end
+	local hidden
+	for index, receipt in pairs(receipts) do
+		local live = job.moneySlots[index]
+		if receipt.expires <= job.now or job.total ~= receipt.total
+			or index <= job.count and not SameCashMail(receipt.mail, live) then
+			receipts[index] = nil
+		elseif live then
+			hidden = hidden or {}
+			hidden[live], job.moneySlots[index] = true, nil
+		end
+	end
+	if not next(receipts) then char.recentCashTakes = nil end
+	if hidden then
+		for i = #job.mail, 1, -1 do
+			if hidden[job.mail[i]] then table.remove(job.mail, i) end
+		end
+	end
+end
+
+local function PreserveUnseenCash(job, previous, collecting)
+	local claimed = {}
+	for _, old in ipairs(previous or {}) do
+		if old.expires > job.now then
+			local matched
+			if old ~= collecting then
+				for index, live in pairs(job.moneySlots) do
+					if not claimed[index] and SameCashMail(old, live) then
+						claimed[index], matched = true, true
+						break
+					end
+				end
+			end
+			if not matched then job.mail[#job.mail + 1] = old end
+		end
+	end
+end
+
 local function CompleteMail(job)
 	local char = Character(job.id, true)
 	if not char then return end
-	local mailBefore, incomingBefore, deadlineBefore, mailEstimateBefore, incomingEstimateBefore = Classify(char, job.now)
+	HideRecentlyCollectedCash(job, char)
+	observedMoneySlots = job.moneySlots
+	local mailBefore, incomingBefore, deadlineBefore, mailEstimateBefore, incomingEstimateBefore,
+		observedBefore, observedDeadlineBefore = Classify(char, job.now)
+	local changedTransfer = ReconcileTransfers(job)
+	local collection = collectingGold
+	local collecting
+	if collection and collection.id == job.id and collection.observed then
+		-- An unchanged native page can be rescanned between the wallet and
+		-- mailbox events. Preserve the observed slot across that refresh.
+		local slot = job.moneySlots[collection.index]
+		if not collection.cleared and (job.partial or job.total == collection.inboxTotal)
+			and SameCashMail(slot, collection.mail) then
+			collection.observed = slot
+		elseif job.partial then
+			-- A partial page can lose the taken slot before the wallet updates.
+			collecting = collection.observed
+		else
+			collection.observed = nil
+		end
+	end
+	if job.partial then PreserveUnseenCash(job, char.mail, collecting) end
 	local used, prior = {}, {}
 	for _, invoice in ipairs(job.invoices) do
 		local old = Claim(char.invoices, prior, invoice.name, invoice.quantity, invoice.due, invoice.copper)
@@ -438,9 +877,11 @@ local function CompleteMail(job)
 		end
 	end
 	char.mail, char.invoices, char.partial = job.mail, job.invoices, job.partial
-	local mail, incoming, deadline, mailEstimate, incomingEstimate = Classify(char, job.now)
-	if mail ~= mailBefore or incoming ~= incomingBefore or deadline ~= deadlineBefore
-		or mailEstimate ~= mailEstimateBefore or incomingEstimate ~= incomingEstimateBefore then Publish() end
+	if not job.partial then char.inboxCheckedAt = job.now end
+	local mail, incoming, deadline, mailEstimate, incomingEstimate, observed, observedDeadline = Classify(char, job.now)
+	if changedTransfer or mail ~= mailBefore or incoming ~= incomingBefore or deadline ~= deadlineBefore
+		or mailEstimate ~= mailEstimateBefore or incomingEstimate ~= incomingEstimateBefore
+		or observed ~= observedBefore or observedDeadline ~= observedDeadlineBefore then Publish() end
 end
 
 local function ReadLegacy(job)
@@ -534,7 +975,7 @@ local function Park()
 	if scanFrame and not mailScan and not ownedScan then scanFrame:SetScript("OnUpdate", nil) end
 end
 
-local function QueueMail()
+QueueMail = function()
 	if not mailboxOpen then return end
 	mailScan = nil
 	if mailTimer then return end
@@ -544,8 +985,10 @@ local function QueueMail()
 		local count, total = GetInboxNumItems()
 		local id = CurrentIdentity()
 		if id and Number(count) and Number(total) and count <= total and (count > 0 or total == 0) then
-			mailScan = { id = id, count = count, index = 1, now = Now(), partial = count < total,
-				mail = {}, invoices = {}, deliveries = {} }
+			local account = Flux.AccountInventory
+			local owner = account and account.GetCurrentCharacterID and account.GetCurrentCharacterID()
+			mailScan = {id = id, exchangeOwner = owner, count = count, total = total, index = 1, now = Now(), partial = count < total,
+				mail = {}, invoices = {}, deliveries = {}, moneySlots = {} }
 			Arm()
 		end
 	end
@@ -620,15 +1063,54 @@ function Pending.Start()
 	started = true
 	local register = Flux.Events.Register
 	if GetInboxNumItems and GetInboxHeaderInfo then
-		local function OpenMailbox() mailboxOpen = true end
+		local function OpenMailbox()
+			if mailboxOpen then return end
+			mailboxOpen, mailboxWallet = true, Ledger.ReadCurrentMoney()
+		end
 		local function CloseMailbox()
 			mailboxOpen, mailScan = false, nil
+			observedMoneySlots, mailboxWallet, preparedGold = nil, nil, nil
 			if mailTimer then mailTimer:Cancel(); mailTimer = nil end
 			Park()
 		end
 		register("MAIL_SHOW", OpenMailbox)
-		register("MAIL_INBOX_UPDATE", QueueMail)
+		register("MAIL_INBOX_UPDATE", function()
+			local pending = mailboxOpen and collectingGold
+			if pending and not pending.cleared then
+				local count, total = GetInboxNumItems()
+				local live, readable = ReadCashMail(pending.index, Now())
+				if Number(count) and pending.index > count or readable and not SameCashMail(pending.mail, live)
+					or pending.inboxTotal and Number(total) and total == pending.inboxTotal - 1 then
+					pending.cleared = true
+				end
+				SettleGoldCollection()
+			end
+			QueueMail()
+		end)
 		register("MAIL_CLOSED", CloseMailbox)
+		if hooksecurefunc then
+			for _, name in ipairs({"TakeInboxMoney", "AutoLootMailItem"}) do
+				if type(_G[name]) == "function" then
+					hooksecurefunc(name, function(index)
+						TrackGoldCollection(index)
+						SettleGoldCollection()
+					end)
+				end
+			end
+			register("MAIL_SUCCESS", function()
+				if collectingGold then
+					collectingGold.confirmed = true
+					SettleGoldCollection()
+				end
+			end)
+			register("PLAYER_MONEY", function()
+				SettleGoldCollection()
+				if mailboxOpen then mailboxWallet = Ledger.ReadCurrentMoney() end
+			end)
+			register("MAIL_FAILED", function() collectingGold = nil end)
+		end
+		register("PLAYER_MONEY", ObserveWallet)
+		register("PLAYER_ENTERING_WORLD", ObserveWallet)
 		local interaction = Enum and Enum.PlayerInteractionType and Enum.PlayerInteractionType.MailInfo
 		if interaction then
 			register("PLAYER_INTERACTION_MANAGER_FRAME_SHOW", function(_, kind)

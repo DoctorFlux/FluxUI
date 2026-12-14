@@ -235,7 +235,7 @@ function Index.Find(itemID, opts)
 	if equipped then
 		local bySlot = Inv.snapshots.equip.bySlot
 		for slot, rec in pairs(bySlot) do
-			if rec.itemID == itemID then
+			if slot ~= (_G.INVSLOT_AMMO or 0) and rec.itemID == itemID then
 				locations[#locations + 1] = {
 					bag = nil,
 					slot = slot,
@@ -308,7 +308,7 @@ function Index.GetFirst(itemID, opts)
 	end
 	if equipped then
 		for slot, rec in pairs(Inv.snapshots.equip.bySlot) do
-			if rec.itemID == itemID then
+			if slot ~= (_G.INVSLOT_AMMO or 0) and rec.itemID == itemID then
 				return { bag = nil, slot = slot, count = rec.count, region = "equip", invSlot = slot, link = rec.link }
 			end
 		end
@@ -417,7 +417,7 @@ function Index.GetUniqueItems(opts)
 		if bySlot then
 			for slot, rec in pairs(bySlot) do
 				local id = rec and tonumber(rec.itemID)
-				if id then
+				if id and slot ~= (_G.INVSLOT_AMMO or 0) then
 					local cur = out[id]
 					if cur then
 						cur.count = (cur.count or 0) + (tonumber(rec.count) or 0)
@@ -514,7 +514,7 @@ function Index.GetUniqueItemIDs(opts)
 		if bySlot then
 			for slot, rec in pairs(bySlot) do
 				local id = rec and tonumber(rec.itemID)
-				if id then
+				if id and slot ~= (_G.INVSLOT_AMMO or 0) then
 					local cur = out[id]
 					if cur then
 						counts[cur] = (counts[cur] or 0) + (tonumber(rec.count) or 0)
@@ -656,7 +656,7 @@ function Index.ForEachLocation(fn, opts)
 		if bySlot then
 			for slot, rec in pairs(bySlot) do
 				local id = rec and tonumber(rec.itemID)
-				if id then
+				if id and slot ~= (_G.INVSLOT_AMMO or 0) then
 					fn({
 						bag = nil,
 						slot = slot,
@@ -903,6 +903,39 @@ function Inv.Mail.GetObservedCount(itemID)
 		if observed > 0 then return observed end
 		if Inv.Mail.HasObservedInbox() then return 0 end
 	end
+end
+
+local mailVariantIndex
+function Inv.Mail.GetObservedVariantCount(itemID, link)
+	local costs = Flux.AcquisitionCosts
+	local identity = costs and costs.GetIdentity(link)
+	if not identity or tonumber(identity:match("^item:(%d+)")) ~= itemID then return end
+	local physical = Inv.Mail.GetObservedCount(itemID)
+	if physical == nil then return end
+	if physical == 0 then return 0, 0 end
+	local snap = Inv.snapshots.mail
+	-- Syndicator's normalized list is eligible only when its current physical
+	-- observation covers the list. Built-in links have an explicit scan marker.
+	if Inv.source == "syndicator" and (not Inv.Mail.HasObservedInbox() or physical ~= snap.counts[itemID]) then return end
+	if not mailVariantIndex or mailVariantIndex.snapshot ~= snap or mailVariantIndex.generation ~= snap.generation
+		or mailVariantIndex.source ~= Inv.source then
+		local items = {}
+		for _, row in pairs(snap.byIndex) do
+			local variant = (Inv.source == "syndicator" or row.observedVariant) and costs.GetIdentity(row.link)
+			if variant then
+				local counts = items[row.itemID]
+				if not counts then counts = {total = 0}; items[row.itemID] = counts end
+				counts[variant] = (counts[variant] or 0) + row.count
+				counts.total = counts.total + row.count
+			end
+		end
+		mailVariantIndex = {snapshot = snap, generation = snap.generation, source = Inv.source, items = items}
+	end
+	local counts = mailVariantIndex.items[itemID]
+	if not counts or counts.total > physical then return 0, physical end
+	local bare = "item:" .. itemID
+	local uncertain = physical - counts.total + (identity ~= bare and counts[bare] or 0)
+	return counts[identity] or 0, uncertain
 end
 
 Inv.Void = {

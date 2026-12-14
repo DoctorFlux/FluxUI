@@ -82,6 +82,18 @@ local function fixture(legacy, auctionator, syndicator)
         end,
     }
     local ns = { Flux = { Events = events, Cap = { HasLegacyAuctionHouse = function() return legacy end }, Inventory = {} } }
+    function st.installCostLedger()
+        local saved = {}
+        env.GetServerTime = function() return 1760000000 end
+        env.GetCurrentRegion = function() return 1 end
+        env.UnitGUID = function() return "Player-1-00000001" end
+        ns.Flux.Client = {branch = "live"}
+        ns.Flux.Inventory.Store.GetSyncDB = function() return saved end
+        local chunk = assert(loadfile(root .. "/Inventory/AcquisitionCosts.lua", "t", env))
+        if setfenv then setfenv(chunk, env) end
+        chunk("_FluxUI", ns)
+        return saved
+    end
     ns.Flux.Inventory.Professions = { ListAllCachedRecipes = function() return st.recipes or {} end }
     ns.Flux.Inventory.Mail = { GetCount = function(id) return st.mail[id] or 0 end }
     ns.Flux.Inventory.IsMailboxOpen = function() return st.mailboxOpen == true end
@@ -415,7 +427,7 @@ local function queuedAuctionFixture(legacy, syndicator, requestedItem)
         return authorized and scope.planRevision == entry.planRevision
             and (quantity <= 4 or (scope.allowSurplus == true or scope.craftingOrder == true)
                 and exact and exact.allowSurplus == true)
-            and (scope.craftingOrder == true or not total or total <= 400)
+            and (scope.craftingOrder == true or not total or total <= entry.maxTotalPrice)
     end
     local function observe(phase, receipt)
         if phase == "state" then
@@ -765,6 +777,11 @@ end
 
 do
     local A, st, env, itemID, entry, receipts, press = queuedAuctionFixture(false)
+    local ledger = st.installCostLedger()
+    entry.stockpilePolicy = "stockpile/778/2"
+    local rejected, reason = press()
+    check(not rejected and reason == "invalid" and not st.calls.search, "a policy for another SKU is rejected")
+    entry.stockpilePolicy = "stockpile/777/2"
     st.offers = {{itemID = itemID, quantity = 20, unitPrice = 65}}
     local ok, phase = press(7)
     check(not ok and phase == "invalid" and not st.calls.search, "requested count above accepted maximum cannot send a query")
@@ -777,6 +794,9 @@ do
     check(ready == "ready" and not reason and st.queuedState == "ready" and not st.calls.quote and #receipts == 0,
         "asynchronous result becomes ready and never spends the starting gesture")
     check(quote.quantity == 4 and quote.totalCopper == 260, "live ready offer exposes exact count and copper")
+    entry.stockpilePolicy = "stockpile/777/3"
+    check(A.GetLogisticsState(entry, 4) == nil, "a different policy revision cannot reuse the ready quote")
+    entry.stockpilePolicy = "stockpile/777/2"
     quote.quantity, quote.totalCopper = 999, 0
     local _, _, copied = A.GetLogisticsState(entry, 4)
     check(copied.quantity == 4 and copied.totalCopper == 260, "caller quote edits leave the owner offer intact")
@@ -792,7 +812,27 @@ do
     check(receipt.quantity == 4 and receipt.totalCopper == 260 and receipt.itemID == itemID
         and receipt.planRevision == entry.planRevision and receipt.attemptID == receipts[1].receipt.attemptID,
         "receipt carries exact physical count, copper, SKU, revision and submission identifier")
+    local history = ledger.AcquisitionCosts.scopes["live:1"].history
+    check(#history == 1 and history[1].policy == "stockpile/777/2" and history[1].job == 31
+        and history[1].quantity == 4 and history[1].copper == 260 and history[1].confirmed,
+        "the confirmed native purchase preserves the approved Stockpile policy in the acquisition journal")
     check(not A.Settings().pending[itemID], "accepted work never creates a duplicate standalone reservation")
+end
+
+do
+    local A, st, _, itemID, entry, receipts, press = queuedAuctionFixture(false)
+    entry.stockpilePolicy = "stockpile/777/2"
+    entry.stockpileCommodity = true
+    entry.quantity, entry.minQuantity = 2, 2
+    entry.maxUnitPrice, entry.maxTotalPrice = 1000, 2000
+    st.offers = {{itemID = itemID, quantity = 20, unitPrice = 475}}
+    check(press(2), "Stockpile finds two units at 475 copper within its 1,000-copper cap")
+    st.result()
+    local phase, _, quote = A.GetLogisticsState(entry, 2)
+    check(phase == "ready" and quote.totalCopper == 950, "the native offer shows the current 950-copper total")
+    check(press(2), "the separate Buy press requests the shown Stockpile quote")
+    st.emit("COMMODITY_PRICE_UPDATED", 500, 1000)
+    check(not st.calls.confirm and #receipts == 0, "Stockpile requires another review when the price changes within the cap")
 end
 
 for _, syndicator in ipairs({false, true}) do
@@ -847,12 +887,14 @@ end
 
 do
     local A, st, env, itemID, entry, receipts, press = queuedAuctionFixture(true)
+    local ledger = st.installCostLedger()
+    entry.stockpilePolicy = "stockpile/777/4"
     A.Settings().allowExcessStacks = true
     st.offers = {{itemID = itemID, quantity = 5, total = 50}}
     press(); st.result()
     check(not A.GetLogisticsState(entry, 4) and not st.calls.buyStack,
         "accepted legacy buying never inherits the standalone surplus option")
-    st.offers = {{itemID = itemID, quantity = 4, total = 300}}
+    st.offers = {{itemID = itemID, quantity = 4, total = 300, link = "item:777:0:2"}}
     press(); st.result()
     st.offers[1].owner = "Changed"
     press()
@@ -862,6 +904,10 @@ do
     st.legacyReceipt()
     check(#receipts == 2 and receipts[2].phase == "confirmed" and not A.Settings().pending[itemID],
         "legacy acknowledged buyout settles in the accepted job without duplicate standalone reservations")
+    st.legacyReceipt()
+    local history = ledger.AcquisitionCosts.scopes["live:1"].history
+    check(#history == 1 and history[1].identity == "item:777:0:2" and history[1].policy == "stockpile/777/4",
+        "the exact legacy variant and Stockpile policy are recorded once")
 end
 
 local ownedStartupPaints

@@ -255,6 +255,7 @@ function Plan.Build(needs, opts)
     end
     local moves = {}
     local stats = { planned = 0, no_target = 0, locked = 0 }
+    local stockpilePlanned, stockpileSources = {}, {}
 
     -- Shared empty pool across all needs; partials are per-need (item/tier scoped).
     for _, need in ipairs(needs or {}) do
@@ -264,6 +265,17 @@ function Plan.Build(needs, opts)
             local partials = buildPartials(snap, opts.resolveMaxStack, need.entry)
             local stacks = bankStacksForNeed(need, opts)
             local reservedSources = {}
+            local stockpileLimits = {}
+            local function stockpileRoom(itemID)
+                if not opts.stockpileSupply then return math.huge end
+                if not itemID then return 0 end
+                local limit = stockpileLimits[itemID]
+                if limit == nil then
+                    limit = opts.stockpileSupply(need.task, itemID) or math.huge
+                    stockpileLimits[itemID] = limit
+                end
+                return limit - (stockpilePlanned[itemID] or 0)
+            end
 
             -- Prefer stacks that fit as wholes (UseContainerItem burst) before any split.
             local ordered = {}
@@ -292,7 +304,7 @@ function Plan.Build(needs, opts)
                 local bag, slot = tonumber(st.bag), tonumber(st.slot)
                 local count = math.floor(tonumber(st.count) or 0)
                 local srcKey = bag and slot and slotKey(bag, slot)
-                if not bag or not slot or count <= 0 or reservedSources[srcKey] then
+                if not bag or not slot or count <= 0 or reservedSources[srcKey] or stockpileSources[srcKey] then
                     return
                 end
                 if st.locked then
@@ -303,7 +315,9 @@ function Plan.Build(needs, opts)
                 local itemID = tonumber(st.itemID) or need.itemID
                 local maxStack = resolveMaxStack(itemID, need.maxStack, opts.resolveMaxStack, need.entry)
 
+                local supply = stockpileRoom(itemID)
                 if need.mode == "charge" then
+                    if count > supply then return end
                     local charges = tonumber(st.charges)
                     if not charges and opts.getSlotCharges then
                         charges = opts.getSlotCharges(bag, slot, count)
@@ -327,13 +341,17 @@ function Plan.Build(needs, opts)
                             task = need.task,
                             need = need,
                         }
+                        if supply < math.huge then
+                            stockpilePlanned[itemID] = (stockpilePlanned[itemID] or 0) + count
+                            stockpileSources[srcKey] = true
+                        end
                         remaining = remaining - credit
                         stats.planned = stats.planned + 1
                     end
                     return
                 end
 
-                local take = math.min(count, remaining, maxStack)
+                local take = math.min(count, remaining, maxStack, supply)
                 if take <= 0 then
                     return
                 end
@@ -350,7 +368,7 @@ function Plan.Build(needs, opts)
                         if not allowSplit then
                             return
                         end
-                        take = math.min(count, fillWant, maxStack)
+                        take = math.min(count, fillWant, maxStack, supply)
                         isWhole = take >= count
                     end
                 end
@@ -409,6 +427,10 @@ function Plan.Build(needs, opts)
                         task = need.task,
                         need = need,
                     }
+                    if supply < math.huge then
+                        stockpilePlanned[itemID] = (stockpilePlanned[itemID] or 0) + take
+                        stockpileSources[srcKey] = true
+                    end
                     remaining = remaining - take
                     stats.planned = stats.planned + 1
                     Dbg("plan", "move %s item=%s amt=%s bank=%s:%s -> %s:%s dest=%s",
@@ -430,7 +452,7 @@ function Plan.Build(needs, opts)
                 local bag, slot = tonumber(st.bag), tonumber(st.slot)
                 local count = math.floor(tonumber(st.count) or 0)
                 local srcKey = bag and slot and slotKey(bag, slot)
-                if not bag or not slot or count <= 0 or reservedSources[srcKey] then
+                if not bag or not slot or count <= 0 or reservedSources[srcKey] or stockpileSources[srcKey] then
                     return
                 end
                 if st.locked then
@@ -444,7 +466,8 @@ function Plan.Build(needs, opts)
                 if not fillP or not fillKey or not fillWant or fillWant < 2 then
                     return
                 end
-                local take = math.min(count, fillWant, remaining, maxStack)
+                local supply = stockpileRoom(itemID)
+                local take = math.min(count, fillWant, remaining, maxStack, supply)
                 if take < 2 then
                     return
                 end
@@ -475,6 +498,10 @@ function Plan.Build(needs, opts)
                     task = need.task,
                     need = need,
                 }
+                if supply < math.huge then
+                    stockpilePlanned[itemID] = (stockpilePlanned[itemID] or 0) + take
+                    stockpileSources[srcKey] = true
+                end
                 remaining = remaining - take
                 stats.planned = stats.planned + 1
                 DbgImportant("plan", "fill-partial item=%s amt=%s bank=%s:%s -> %s:%s (left=%s)",

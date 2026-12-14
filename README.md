@@ -65,6 +65,10 @@ Optional integrations include **Syndicator, Baganator, Details, Questie, BigDebu
 
 Useful entry points: `/fluxbind` for binding tools, `/fluxconsumables` for consumable presets, `/fluxhearth config` for the supported hearth-toy editor, and `/fluxui raidpreview` for the group-frame preview. Respec gameplay profiles live in the Flux Window's **Respec** tab.
 
+## Build local client archives
+
+Run `python tools/package_fluxui.py --output <directory>` with Python 3.10 or later. This writes five client ZIPs under the output directory. Use `--target forever`, `retail`, `classic`, `anniversary`, or `era` to build one archive. Extract the chosen archive into the client's `Interface/AddOns` folder. Each ZIP contains the `_FluxUI` folder, its runtime files and its bundled notices. The build reads the current working tree, including new files listed in the TOC.
+
 ## Documentation and feedback
 
 Start with the [documentation index](docs/00-README.md). [Current status](docs/STATUS.md) separates implemented work from pending native testing; [contributing rules](CONTRIBUTING.md) explain development and validation. Bundled components and reference sources retain their notices; see [dependencies and provenance](docs/90-reference-inspirations.md).

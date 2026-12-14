@@ -205,6 +205,7 @@ C.pages.lootItems = P("Loot & Items", "INV_Misc_Bag_10", "Looting, vendor and ju
     T("loot", "Loot", { S("loot"), S("statusBars", nil, { onlyPrefix = "invTip" }) }),
     T("vendor", "Vendor", { S("vendor", "vendor", { except = restockModes }) }),
     T("restock", "Restock", { S("vendor", "vendor", { only = restockModes, title = "Restock automation" }),
+        S("vendor", "goldRestock", { title = "Gold limits" }),
         S("vendor", "restock", { title = "Items and targets" }) }),
 })
 C.pages.professions = P("Professions", "Trade_BlackSmithing", "Profession buttons and salvage: disenchanting, milling, and prospecting.", {

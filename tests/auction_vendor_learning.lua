@@ -185,19 +185,21 @@ for _, client in ipairs({ "Retail", "Forever", "MoP", "Era", "Anniversary" }) do
     -- A companion planner can observe live quotes without enabling purchases.
     h = Fixture(modern, "none")
     h.env.UnitGUID = function(unit) if unit == "npc" then return "Creature-fixture" end end
+    h.env.GetMerchantItemLink = function(slot) if slot == 1 then return "item:100001:0:1" end end
     local notices = {}
     h.env.Flux = { RestockPolicy = {
         IsPlannerRegistered = function() return true end,
         NotifyChanged = function(reason)
             local observation = h.fv.GetLogisticsOffer(100001)
             notices[#notices + 1] = { reason = reason, price = observation and observation.bundlePrice,
+                itemLink = observation and observation.itemLink,
                 stored = h.auction.VendorPrice(100001) }
         end,
     } }
     h:event("MERCHANT_SHOW"); h:advance(0.6)
     check(h.learning == 1 and #notices == 1 and notices[1].reason == "merchant",
         client .. " planner alone publishes the first completed live merchant index")
-    check(notices[1].price == 5 and notices[1].stored == 5,
+    check(notices[1].price == 5 and notices[1].stored == 5 and notices[1].itemLink == "item:100001:0:1",
         client .. " live offer and typed history are ready when the planner is notified")
     h.shop[1].price = 7
     h:event("MERCHANT_UPDATE"); h:event("MERCHANT_UPDATE"); h:advance(0.7)

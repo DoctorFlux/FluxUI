@@ -39,6 +39,7 @@ local CLICK_BURST_SIZE = 40
 local CONTINUE_DELAY = 0.15
 local BUSY_BACKOFF = 0.4
 local PENDING_RETRY_DELAY = 2
+local SALE_PROOF_TIMEOUT = 4
 
 local sellState = {
     active = false,
@@ -54,6 +55,7 @@ local sellState = {
     moneyAtStart = nil,
     allowClickBurst = false,
 }
+local costSales, costSaleCheck
 
 local function Session() return _G.FluxRestockSession end
 
@@ -99,6 +101,135 @@ end
 local function SameItemID(a, b)
     a, b = tonumber(a), tonumber(b)
     return a ~= nil and a == b
+end
+
+local function ReadableCount(value, minimum, maximum)
+    return not (issecretvalue and issecretvalue(value)) and type(value) == "number"
+        and value >= minimum and value <= maximum and value % 1 == 0
+end
+
+local function SaleKey(identity, count, copper)
+    return identity .. "/" .. count .. "/" .. copper
+end
+
+local function BuybackCounts(ledger)
+    if not (GetNumBuybackItems and GetBuybackItemInfo and GetBuybackItemLink) then return end
+    local rows = GetNumBuybackItems()
+    if not ReadableCount(rows, 0, 64) then return end
+    local entries = {}
+    for index = 1, rows do
+        local _, _, copper, count = GetBuybackItemInfo(index)
+        local identity = ledger.GetIdentity(GetBuybackItemLink(index))
+        if not identity or not ReadableCount(count, 1, 10000)
+            or not ReadableCount(copper, 0, 2147483647) then return end
+        local key = SaleKey(identity, count, copper)
+        entries[key] = (entries[key] or 0) + 1
+    end
+    return entries
+end
+
+local function CurrentMerchant()
+    local guid = UnitGUID and UnitGUID("npc")
+    if not (issecretvalue and issecretvalue(guid)) and type(guid) == "string" and guid ~= "" then return guid end
+end
+
+local function SaleReachedBuyback(sale, buyback, inv)
+    for key, quantity in pairs(sale.expected) do
+        if (buyback[key] or 0) - (sale.buyback[key] or 0) ~= quantity then return false end
+    end
+    for _, slot in pairs(sale.slots) do
+        local live = inv.GetContainerItemInfo(slot.bag, slot.slot)
+        if live and issecretvalue and issecretvalue(live.itemID) then return false end
+        if live and SameItemID(live.itemID, sale.itemID) then
+            local identity = sale.ledger.GetIdentity(live.hyperlink or live.link)
+            if not identity or identity == sale.variant then return false end
+        end
+    end
+    return true
+end
+
+local function CheckCostSales()
+    local flux, inv = _G.Flux, Inv()
+    local ledger, transport = flux and flux.AcquisitionCosts, flux and flux.Disenchant
+    if not inv or not ledger or not transport or not IsMerchantOpen()
+        or InCombatLockdown and InCombatLockdown() then
+        costSales = nil
+        return
+    end
+    local now, merchant, owner, buyback = GetTime(), CurrentMerchant(), ledger.GetCurrentOwner(), BuybackCounts(ledger)
+    local ready = {}
+    for variant, sale in pairs(costSales) do
+        if sale.ledger ~= ledger or sale.merchant ~= merchant or sale.owner ~= owner or now > sale.deadline then
+            costSales[variant] = nil
+        elseif buyback and SaleReachedBuyback(sale, buyback, inv) then
+            ready[#ready + 1] = sale
+        end
+    end
+    local amounts = #ready > 0 and transport.GetMaterialBatchReceiptCounts(ready)
+    if amounts then
+        for _, sale in ipairs(ready) do
+            local item = amounts[sale.itemID]
+            if item and item.variants[sale.variant] == sale.before - sale.quantity then
+                costSales[sale.variant] = nil
+                ledger.RecordDisposition({id = sale.id, owner = owner, identity = sale.variant,
+                    quantity = sale.quantity, at = sale.at, source = "vendor-sale", market = merchant, confirmed = true})
+            end
+        end
+    end
+    if not next(costSales) then costSales = nil end
+end
+
+local function ScheduleCostSaleCheck()
+    if costSaleCheck or not costSales or not next(costSales) then return end
+    local token = {}
+    costSaleCheck = token
+    C_Timer.After(CONTINUE_DELAY, function()
+        if costSaleCheck ~= token then return end
+        costSaleCheck = nil
+        CheckCostSales()
+        ScheduleCostSaleCheck()
+    end)
+end
+
+local function ExpectCostSale(slotKey, pending, live)
+    local flux = _G.Flux
+    local ledger, transport = flux and flux.AcquisitionCosts, flux and flux.Disenchant
+    if (InCombatLockdown and InCombatLockdown())
+        or not (ledger and ledger.RecordDisposition and ledger.GetIdentity and ledger.GetStockSummary and ledger.NewTransactionID
+        and ledger.GetCurrentOwner and transport and transport.GetMaterialBatchReceiptCounts
+        and transport.GetMaterialReceiptCounts and C_Timer and C_Timer.After and GetServerTime
+        and GetNumBuybackItems and GetBuybackItemInfo and GetBuybackItemLink
+        and ReadableCount(pending.count, 1, 10000) and ReadableCount(pending.price, 1, 2147483647)) then return end
+    local variant = ledger.GetIdentity(live.hyperlink or live.link)
+    if not variant or tonumber(variant:match("^item:(%d+)")) ~= pending.itemID then return end
+    local sale = costSales and costSales[variant]
+    if sale and sale.slots[slotKey] then
+        -- An unresolved command was retried against this coordinate.
+        costSales[variant] = nil
+        return
+    end
+    if not sale then
+        local owner, merchant = ledger.GetCurrentOwner(), CurrentMerchant()
+        if not owner or not merchant then return end
+        local basis = ledger.GetStockSummary(variant, owner)
+        if not basis or basis.known + basis.unknown <= 0 then return end
+        local buyback = BuybackCounts(ledger)
+        if not buyback then return end
+        local _, before = transport.GetMaterialReceiptCounts(pending.itemID, variant)
+        if not ReadableCount(before, pending.count, 2147483647) then return end
+        local id = ledger.NewTransactionID()
+        if not id then return end
+        sale = {id = id, at = GetServerTime(), ledger = ledger, merchant = merchant, owner = owner,
+            itemID = pending.itemID, variant = variant, before = before, quantity = 0, buyback = buyback,
+            expected = {}, slots = {}, deadline = GetTime() + SALE_PROOF_TIMEOUT}
+        costSales = costSales or {}
+        costSales[variant] = sale
+    end
+    local key = SaleKey(variant, pending.count, pending.price * pending.count)
+    sale.expected[key] = (sale.expected[key] or 0) + 1
+    sale.quantity = sale.quantity + pending.count
+    sale.slots[slotKey] = pending
+    ScheduleCostSaleCheck()
 end
 
 local function SellContainerSlot(inv, bag, slot)
@@ -219,6 +350,7 @@ function SJ.RunBatch(mode)
                             count = live.count or 1,
                             sentAt = GetTime(),
                         }
+                        ExpectCostSale(slotKey, sellState.pendingSells[slotKey], live)
                         SellContainerSlot(inv, bag, slot)
                         attempted = attempted + 1
                         inv.NotifyAutomationPulse(0.4)
@@ -500,6 +632,7 @@ end
 
 function SJ.OnMerchantClosed()
     CancelContinue()
+    costSales, costSaleCheck = nil, nil
     if sellState.active then
         FinishSellSession(false, true)
     elseif next(sellState.removedItemIDs) or next(sellState.pendingSells) then

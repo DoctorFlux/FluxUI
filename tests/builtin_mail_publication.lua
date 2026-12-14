@@ -290,6 +290,28 @@ native:event("MAIL_SHOW")
 native.store.SetUsesSyndicator(true); native:drain()
 check(native.pubs == 4 and not native.timer,
     "provider handoff retires the pending inbox wake-up")
+do
+    local watched = boot()
+    local notify = watched.inv.Notify
+    watched.inv.Notify = function() end
+    check(watched.module.RecordAuctionDelivery(700, 1, "item:700:1"), "seed a watched auction variant")
+    watched.inv.Notify = notify
+    watched.inbox = many(8)
+    for _, envelope in ipairs(watched.inbox) do
+        for _, record in ipairs(envelope.items) do record.id = 700 end
+    end
+    local links = 0
+    watched.env.GetInboxItemLink = function()
+        watched:read("link")
+        links = links + 1
+        return "item:700:2"
+    end
+    watched:reset(); watched:event("MAIL_INBOX_UPDATE"); watched:drain()
+    check(links == 128 and watched.stats.maxReads <= 48, "watched variant reads stay within the native calls per frame budget")
+    check(watched.inv.snapshots.mail.byIndex[128].link == "item:700:2"
+        and watched.inv.snapshots.mail.counts[700] == 128, "variant scan publishes complete quantity once")
+    print(("Watched variant mail budget: %d link reads, %d peak native reads per frame"):format(links, watched.stats.maxReads))
+end
 print(string.format("inbox quiet waits: %d OnUpdates, %d timer wakes through the burst deadline", quietFrames, quietWakeups))
 print(string.format("builtin mail publication: %d checks, %d failures; arrival normalized=%d peak=%d fingerprint fields=%d; unchanged capture=%d normalized=%d fingerprint fields=%d; one-change normalized=%d cleared=%d; money-only cleared=%d",
     checks, failures, arrival.normalized, arrival.maxNormalized, arrival.formats,

@@ -599,7 +599,10 @@ end
 
 local clickHandler = {
     OnClick = function(self, button)
-        if button == "RightButton" and not BagSlotsLiveInBag() then
+        if button == "LeftButton" and IsShiftKeyDown and IsShiftKeyDown()
+            and _G.Flux and _G.Flux.AccountInventory then
+            _G.Flux.AccountInventory.Open()
+        elseif button == "RightButton" and not BagSlotsLiveInBag() then
             ToggleBagSlots(self, false)
         else
             ToggleOpenBags()
@@ -610,6 +613,9 @@ local clickHandler = {
         tooltip:AddLine(" ")
         tooltip:AddLine("Backpack", 1, 1, 1)
         tooltip:AddLine("<Left Click> Toggle All Bags", 0.6, 0.6, 0.6)
+        if _G.Flux and _G.Flux.AccountInventory then
+            tooltip:AddLine("<Shift-Left Click> Flux Account Inventory", 0.6, 0.6, 0.6)
+        end
         if not BagSlotsLiveInBag() then
             tooltip:AddLine("<Right Click> Equip Bags", 0.6, 0.6, 0.6)
         end

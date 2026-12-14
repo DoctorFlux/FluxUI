@@ -43,6 +43,88 @@ equals(policy.version, 1, "version marker")
 equals(policy.GetMode(), "normal", "default activity mode")
 equals(policy.AllowsPassive(), true, "legacy FluxUI without a planner retains automation")
 equals(policy.RegisterPlanner(provider), true, "capability checked registration")
+equals(policy.GetStockpileRestockProtection(17001), nil, "old planners preserve default restock behavior")
+provider.GetStockpileRestockProtection = function(itemID)
+    if itemID == 17001 then return false, 4 end
+end
+local allowed, minimum = policy.GetStockpileRestockProtection(17001)
+equals(allowed, false, "restock denial survives the optional planner bridge")
+equals(minimum, 4, "restock bridge carries the physical reserve")
+do
+    local inventory, item = st.flux.Inventory, st.flux.Item
+    local reliable, carried, reads = true, 6, 0
+    st.flux.Inventory = {IsReliable = function() return reliable end}
+    st.flux.Item = {GetCount = function(id, bank, charges, reagent, account)
+        assert(id == 17001 and not bank and not charges and not reagent and not account)
+        reads = reads + 1
+        return carried
+    end}
+    provider.IsStockpileTransferProtected = function() return false end
+    equals(policy.IsProtectedForTransfer(17001, 3), false, "preview can still use the cached count")
+    local first = {}
+    equals(policy.IsProtectedForTransfer(17001, 2, first), false, "live count permits the excess")
+    equals(policy.IsProtectedForTransfer(17001, 3, first), true, "cumulative selection cannot touch the reserve")
+    equals(reads, 1, "one live read per reserved item while staging")
+    carried = 4
+    equals(policy.IsProtectedForTransfer(17001, 1, {}), true, "next parcel reads the bag balance after sending")
+    reliable, carried = false, 99
+    equals(policy.IsProtectedForTransfer(17001, 1, {}), true, "unreliable carried stock cannot authorize staging")
+    equals(reads, 2, "unreliable provider skips the physical query")
+    st.flux.Inventory, st.flux.Item = inventory, item
+    provider.IsStockpileTransferProtected = nil
+end
+do
+    local reads, allowance = 0, 2
+    provider.GetStockpileVariantTransferAllowance = function(id)
+        assert(id == 17001)
+        return "item:17001:4", function()
+            reads = reads + 1
+            return allowance
+        end
+    end
+    local guard = policy.NewTransferProtection({})
+    equals(guard(17001, 50, "item:17001:5", 50), false, "another variant is outside the reserve")
+    equals(guard(17001, 51, "item:17001", 1), true, "an ambiguous base link cannot bypass the reserve")
+    equals(reads, 0, "sibling and ambiguous rows need no carried variant read")
+    equals(guard(17001, 52, "item:17001:4", 2), false, "only units of the protected variant spend its allowance")
+    equals(guard(17001, 53, "item:17001:4", 3), true, "matching rows share the variant reserve")
+    equals(reads, 1, "one variant observation covers the parcel")
+    allowance = nil
+    equals(policy.NewTransferProtection({})(17001, 1, "item:17001:4", 1), true,
+        "an unavailable carried count cannot authorize a variant transfer")
+    equals(reads, 2, "staging another parcel reads a new observation")
+    provider.GetStockpileVariantTransferAllowance = nil
+end
+local refreshes = 0
+local supplyBank = {
+    GetCount = function(_, opts) assert(opts.allowCached == false); return 10 end,
+    IsLive = function() return true end,
+    Refresh = function(opts) assert(opts.force == true); refreshes = refreshes + 1 end,
+}
+equals(policy.GetStockpileBankSupply(supplyBank, 17001, 0), 0, "disallow ordinary stockpile withdrawals")
+equals(policy.GetStockpileBankSupply(supplyBank, 17001, 8, true, 3), 3,
+    "only eligible linked crafting units fit above both reserves")
+equals(refreshes, 1, "late protected withdrawals use a fresh bank snapshot")
+provider.GetStockpileRestockProtection = nil
+equals(policy.GetDisenchantProtection(17001), nil, "unmanaged items can be disenchanted")
+provider.IsStockpileProtected = function(itemID) return itemID == 17001 end
+equals(policy.GetDisenchantProtection(17001), "stockpile", "older provider keeps its stockpile protection")
+provider.GetStockpileDisenchantProtection = function(itemID, link)
+    if itemID == 17002 then
+        equals(link, "item:17002:7", "variant link survives the protection bridge")
+        return "stockpile_reserve"
+    end
+end
+provider.GetCraftMaterialIDs = function() return {[17003] = true} end
+policy.NotifyCoverageChanged()
+equals(policy.GetDisenchantProtection(17001), nil, "explicit disenchant permission is independent of junk protection")
+equals(policy.IsCraftMaterialProtected(17001), true, "existing junk protection remains effective")
+equals(policy.GetDisenchantProtection(17002, "item:17002:7"), "stockpile_reserve", "reserve reason survives the bridge")
+equals(policy.GetDisenchantProtection(17003), "craft_material", "craft reservations take precedence")
+provider.IsStockpileProtected, provider.GetStockpileDisenchantProtection = nil, nil
+provider.GetCraftMaterialIDs = function() return {} end
+policy.NotifyCoverageChanged()
+equals(policy.GetDisenchantProtection(17003), nil, "released craft reservation restores ordinary behavior")
 equals(policy.AllowsPassive(), false, "Normal has no managed passive ordering")
 equals(#policy.GetDemands(), 0, "Normal never yields passive requests")
 equals(policy.IncludesMode({ all = true }, "normal", false), true, "all modes includes Normal requirements")
@@ -78,6 +160,7 @@ env.CreateFrame = function(...)
 end
 env.FluxBankRestockMoveExec = { Start = function(session, options)
     st.bankTasks, st.bankMoveOptions = session.tasks, options
+    st.bankSession = session
     return true
 end }
 load("Inventory/Restock/Bank/FluxBankRestock.lua")
@@ -210,6 +293,67 @@ equals(st.bankMoveOptions.validate({ itemID = 17001 }, 4), true, "bank mover rev
 valid = false
 equals(st.bankMoveOptions.validate({ itemID = 17001 }, 4), false, "stale plan blocks later bank steps")
 bank.Stop()
+
+do
+    local inv = env.FluxRestock.Inv
+    local bankInventory = inv.Bank
+    local oldFind, oldLink, oldCosts = bankInventory.FindStacks, inv.GetContainerItemLink, st.flux.AcquisitionCosts
+    local wanted, alternate = "item:17001:0:1", "item:17001:0:2"
+    local links = {wanted, alternate}
+    st.flux.AcquisitionCosts = {GetIdentity = function(link) return link end}
+    inv.GetContainerItemLink = function(bag, slot) assert(bag == 6); return links[slot] end
+    bankInventory.FindStacks = function(itemID, opts)
+        assert(itemID == 17001 and opts.warband == false)
+        return {{bag = 6, slot = 1, count = 4}, {bag = 6, slot = 2, count = 20}}
+    end
+    local offer = assert(policy.GetAcquisitions(17001, "Player-1-Fixture", wanted)[1])
+    equals(offer.availableUnits, 4, "exact bank offers omit same-ID alternatives")
+    equals(offer.requestedIdentity, wanted, "the owner carries the request identity")
+    equals(policy.ExecuteAcquisition(offer, 5, function() return true end), false, "exact stock bounds checkout")
+    equals(policy.ExecuteAcquisition(offer, 4, function() return true end), true, "the exact source can be scheduled")
+    local stacks = st.bankMoveOptions.stacksForTask(st.bankTasks[1].entry)
+    assert(#stacks == 1 and stacks[1].slot == 1, "replans use only exact source slots")
+    local move = {fromBag = 6, fromSlot = 1, itemID = 17001}
+    assert(st.bankMoveOptions.validate(move, 4), "the original variant is authorized")
+    links[1] = alternate
+    assert(not st.bankMoveOptions.validate(move, 4), "a same-ID swap after planning is blocked")
+    bank.Stop()
+    bankInventory.FindStacks, inv.GetContainerItemLink, st.flux.AcquisitionCosts = oldFind, oldLink, oldCosts
+end
+
+do
+    local bankInventory = env.FluxRestock.Inv.Bank
+    local oldCount, oldRefresh = bankInventory.GetCount, bankInventory.Refresh
+    local personalCount, reserve, rejected = 10, 6, 0
+    bankInventory.GetCount = function(itemID, opts)
+        if itemID ~= 17001 or not opts or opts.allowCached ~= false then return oldCount(itemID, opts) end
+        return opts.warband == false and personalCount or 1000
+    end
+    bankInventory.Refresh = function() end
+    provider.GetStockpileRestockProtection = function(itemID) if itemID == 17001 then return false, reserve end end
+    local function onDeclined(reason)
+        equals(reason, "stockpile_supply_changed", "bank owner reports the protected refusal")
+        rejected = rejected + 1
+    end
+    local offer = assert(policy.GetAcquisitions(17001, "Player-1-Fixture")[1])
+    equals(offer.availableUnits, 4, "exact offers use only eligible personal-bank units")
+    equals(policy.ExecuteAcquisition(offer, 5, function() return true end), false, "refuse an offer above its reserve")
+    equals(policy.ExecuteAcquisition(offer, 4, function() return true end, onDeclined), true,
+        "an approved explicit bank request can use eligible units even with ordinary restock disabled")
+    local task = st.bankTasks[1]
+    personalCount = 8
+    equals(st.bankMoveOptions.stockpileSupply(task, 17001, true), 2, "accepted bank moves refresh only personal stock")
+    st.bankMoveOptions.onDone("stockpile_supply_changed")
+    equals(rejected, 1, "an undispatched accepted action can release its journal")
+    personalCount = 10
+    equals(policy.ExecuteAcquisition(offer, 4, function() return true end, onDeclined), true,
+        "the reviewed bank action can be scheduled again")
+    st.bankSession.logisticsCommandAttempted = true
+    st.bankMoveOptions.onDone("stockpile_supply_changed")
+    equals(rejected, 1, "an attempted native command must keep its receipt journal")
+    provider.GetStockpileRestockProtection = nil
+    bankInventory.GetCount, bankInventory.Refresh = oldCount, oldRefresh
+end
 
 env.MerchantFrame = { IsShown = function() return true end }
 env.GetMerchantNumItems = function() return 1 end
@@ -528,6 +672,40 @@ do
     equals(acceptedByID[finalID], nil, "switching to Normal cancels a pending passive batch")
     equals(sweep.Request(finalID, "restock", { manual = true, source = "bank" }), true,
         "Normal still permits explicit work from the bank")
+end
+
+do
+    local getDemands, tierOwner, readItem = policy.GetDemands, env.FluxRestockTiers, st.flux.Item
+    local counts, tierCount, reliable = {[17001] = 8, [17002] = 7, [17003] = 3}, 15, true
+    local matches = function(_, id) return id == 17001 or id == 17002 end
+    policy.GetDemands = function(opts)
+        assert(opts.manual)
+        if not reliable then return {}, "unseen" end
+        return {
+            {itemID = 17001, target = 5, bank = 10, countBank = true},
+            {itemID = 17003, target = 5, units = "charge"},
+            {tierKind = "healingPotion", eligible = matches, target = 6},
+        }
+    end
+    env.FluxRestockTiers = {GetTierCount = function(kind) assert(kind == "healingPotion"); return tierCount end}
+    st.flux.Item = {GetCount = function(id) return counts[id] or 0 end}
+    local room, take = policy.NewMailRetentionCheck()
+    equals(room(17001), 3, "the exact bag target stays on the character")
+    equals(room(17002), 4, "tier excess excludes the exact target's reserved units")
+    take(17001, 3)
+    equals(room(17002), 1, "same-tier stacks share the remaining excess")
+    equals(room(17003), -math.huge, "a charge target cannot be measured in whole item stacks")
+    local priorInventory = st.flux.Inventory
+    st.flux.Inventory = {IsBankOpen = function() return true end}
+    room = policy.NewMailRetentionCheck()
+    equals(room(17001), 8, "observed bank stock can cover a target configured to count the bank")
+    st.flux.Inventory = priorInventory
+    counts[17001], tierCount = 5, 11
+    room = policy.NewMailRetentionCheck({[17001] = 1})
+    equals(room(17001), -1, "a still-visible native attachment cannot count toward retained bags")
+    reliable = false
+    equals(policy.NewMailRetentionCheck(), nil, "unreliable inventory supplies no excess allowance")
+    policy.GetDemands, env.FluxRestockTiers, st.flux.Item = getDemands, tierOwner, readItem
 end
 
 print(("FluxLogistics restock bridge PASS (%d checks)"):format(checks))

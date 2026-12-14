@@ -46,7 +46,14 @@ local function boot(name, clock, account, legacy, provider, companion, auctionat
     env.UnitRace = function() return "Human", "Human" end
     env.UnitSex = function() return 2 end
     env.UnitFactionGroup = function() return "Alliance" end
-    env.GetMoney = function() return 0 end
+    env.GetMoney = function() return h.wallet or 0 end
+    env.GetSendMailMoney = function() return h.attachedGold or 0 end
+    env.GetSendMailPrice = function() return 30 end
+    env.GetSendMailCOD = function() return h.cod or 0 end
+    env.TakeInboxMoney = function() end
+    env.AutoLootMailItem = function() end
+    h.mailHooks = {}
+    env.hooksecurefunc = function(method, callback) h.mailHooks[method] = callback end
     env.GetTime = function() return h.now - clock end
     env.GetServerTime = function() return math.floor(h.now) end
     env.time = env.GetServerTime
@@ -88,7 +95,8 @@ local function boot(name, clock, account, legacy, provider, companion, auctionat
         h.headerReads = h.headerReads + 1
         local row = h.inbox[index]
         if not row then return end
-        return nil, row.invoice and 62 or 0, "Sender", "Subject", row.money or 0, row.cod or 0, row.days or 30
+        return nil, row.invoice and 62 or 0, row.sender or "Sender", row.subject or "Subject",
+            not row.noAmounts and (row.money or 0) or nil, not row.noAmounts and (row.cod or 0) or nil, row.days or 30
     end
     env.GetInboxInvoiceInfo = function(index)
         local row = h.inbox[index]
@@ -133,6 +141,13 @@ local function boot(name, clock, account, legacy, provider, companion, auctionat
             if handler == fn then table.remove(events[event], index); return true end
         end
     end
+    flux.AccountInventory = {
+        GetCurrentCharacterID = function() return "fixture:" .. name end,
+        GetObservedCharacterID = function(key) return "fixture:" .. key:match("^[^-]+") end,
+        ResolveGoldMailRecipient = function(address)
+            if address == "Receiver-ARealm" and name == "Sender" then return {id = "fixture:Receiver"} end
+        end,
+    }
     local ns = { Flux = flux }
     for _, file in ipairs({ "Inventory/Store.lua", "Inventory/Ledger.lua", "Inventory/PendingGold.lua" }) do
         local chunk = assert(loadfile(file, "t", env))
@@ -207,7 +222,7 @@ local function boot(name, clock, account, legacy, provider, companion, auctionat
         expect(actualMail or 0, mail, description .. " (in mail)")
         expect(actualIncoming or 0, incoming, description .. " (incoming)")
     end
-    h.inv, h.pending = inv, inv.PendingGold
+    h.inv, h.pending, h.flux = inv, inv.PendingGold, flux
     h.pending.Start()
     return h
 end
@@ -256,6 +271,8 @@ expect(provider["Seller-ARealm"].money, 31, "supplemental copper does not mutate
 expect(alt.headerReads, 0, "alt lookup does not read the native mailbox")
 alt:advance(310)
 alt:checkMoney("Seller", 235250, 0, "second payout settles at its separate deadline")
+expect(alt.pending.GetObservedGold(nil, "seller@arealm"), 25000,
+    "elapsed auction forecasts remain excluded without observing the payout")
 
 local resumed = boot("Seller", midnight + 2160, alt:saved())
 resumed:event("MAIL_SHOW")
@@ -263,6 +280,8 @@ resumed:inboxUpdate({ { money = 25000 }, { money = 95500, invoice = "seller", na
     bid = 100000, deposit = 500, cut = 5000 }, { money = 114750, invoice = "seller", name = "Linen Cloth",
     bid = 120000, deposit = 750, cut = 6000 } })
 resumed:checkMoney("Seller", 235250, 0, "claimable seller mail replaces projected deliveries")
+expect(resumed.pending.GetObservedGold(nil, "seller@arealm"), 235250,
+    "payouts count once their headers carry collectable cash")
 resumed:inboxUpdate({ { money = 95500, days = 1 / 1440 } })
 resumed:checkMoney("Seller", 95500, 0, "collection removes claimed mail from a complete inbox")
 local expired = boot("Alt", midnight + 2280, resumed:saved())
@@ -274,6 +293,28 @@ partial:inboxUpdate({ { money = 100000 } }, 55)
 partial:checkMoney("Partial", 100000, 0, "first partial snapshot records visible mail")
 local _, _, _, isPartial = partial.inv.GetCharacterPendingMoney("partial@arealm")
 expect(isPartial, true, "visible mail is marked estimated while an inbox page is missing")
+
+do
+    local paged = boot("Receiver", midnight)
+    local first, later = {money = 100}, {money = 200}
+    paged.wallet = 2000
+    paged:event("MAIL_SHOW")
+    paged:inboxUpdate({first, later})
+    paged:inboxUpdate({first}, 55)
+    paged:checkMoney("Receiver", 300, 0, "a partial inbox does not erase previously observed cash on another page")
+    paged:inboxUpdate({first}, 55)
+    paged:checkMoney("Receiver", 300, 0, "a repeated first page does not duplicate its cash")
+    paged:inboxUpdate({first, first}, 55)
+    paged:checkMoney("Receiver", 400, 0, "a second matching visible envelope adds its own cash")
+    paged:inboxUpdate({first, later})
+    paged.mailHooks.TakeInboxMoney(1)
+    paged:inboxUpdate({{noAmounts = true}}, 54)
+    paged.wallet = 2100
+    paged:event("PLAYER_MONEY")
+    paged:checkMoney("Receiver", 200, 0, "confirmed manual pickup retires only the collected cash while paging")
+    paged:inboxUpdate({})
+    paged:checkMoney("Receiver", 0, 0, "the next complete empty inbox clears retained cash")
+end
 
 local burst = boot("Burst", midnight)
 burst:event("MAIL_SHOW")
@@ -587,6 +628,332 @@ for _, combination in ipairs({ { false, false }, { true, false }, { false, true 
     h:event("MAIL_SHOW")
     h:inboxUpdate({ { money = 100 } })
     h:checkMoney("Seller", 100, 95000, "ordinary inbox cash combines with an independent pending sale")
+end
+
+for _, useProvider in ipairs({false, true}) do
+    local providerRows = useProvider and {
+        ["Sender-ARealm"] = {money = 30000},
+        ["Receiver-ARealm"] = {money = 2000},
+    } or nil
+    local outgoing = boot("Sender", midnight, nil, false, providerRows)
+    outgoing.wallet = 30000
+    if not providerRows then outgoing.inv.Store.SetCurrentMoney(outgoing.wallet) end
+    outgoing.attachedGold = 5000
+    outgoing.pending.ObserveGoldSend("Receiver-ARealm", "Savings")
+    expect(outgoing.pending.GetTransferredGold("fixture:Receiver"), 0, "unconfirmed sends do not project funds")
+    outgoing.pending.ConfirmGoldSend(false)
+    expect(outgoing.pending.GetTransferredGold("fixture:Receiver"), 0, "failed mail never credits the recipient")
+    outgoing.pending.ObserveGoldSend("Stranger-ARealm", "Savings")
+    outgoing.pending.ConfirmGoldSend(true)
+    outgoing.cod = 8000
+    outgoing.pending.ObserveGoldSend("Receiver-ARealm", "Cash on delivery")
+    outgoing.pending.ConfirmGoldSend(true)
+    expect(outgoing.pending.GetTransferredGold("fixture:Receiver"), 0, "non-account sends and COD are excluded")
+    outgoing.cod = 0
+    for _ = 1, 2 do
+        outgoing.pending.ObserveGoldSend("Receiver-ARealm", "Savings")
+        outgoing.pending.ConfirmGoldSend(true)
+        outgoing.pending.ConfirmGoldSend(true)
+    end
+    expect(outgoing.pending.GetTransferredGold("fixture:Receiver"), 10000, "each successful send creates one recipient credit")
+    local function senderWallet(h)
+        for _, row in ipairs(h.inv.Ledger.GetGoldRows(true)) do
+            if row.exchangeID == "fixture:Sender" then return row.m end
+        end
+    end
+    expect(senderWallet(outgoing), 19940, "both debits and their postage appear immediately while native money is stale")
+    expect(outgoing.pending.GetObservedGold("fixture:Receiver", "receiver@arealm"), 0,
+        "sent gold cannot raise a recipient balance until the inbox verifies delivery")
+    expect(senderWallet(outgoing) + 2000 + outgoing.pending.GetObservedGold("fixture:Receiver"), 21940,
+        "the account total loses the mailed gold and postage during transit")
+    if providerRows then expect(providerRows["Receiver-ARealm"].money, 2000, "Syndicator owns the actual wallet") end
+
+    local receiving = boot("Receiver", midnight + 60, outgoing:saved(), false, providerRows)
+    expect(receiving.pending.GetTransferredGold("fixture:Receiver"), 10000, "confirmed gold survives a character switch")
+    expect(senderWallet(receiving), 19940, "the offline sender falls back to the debit while its provider cache is pre-send")
+    if providerRows then
+        local sender = providerRows["Sender-ARealm"]
+        expect(sender.money, 30000, "Flux never edits Syndicator's wallet")
+        sender.money = 19940
+        expect(senderWallet(receiving), 19940, "an updated provider wallet is not debited again")
+        sender.money, sender.goldSeenAt = 30000, midnight + 1
+        expect(senderWallet(receiving), 30000, "a newer provider observation supersedes the older debit even at the same amount")
+        sender.goldSeenAt = nil
+    end
+    outgoing.wallet = 19940
+    outgoing:event("PLAYER_MONEY")
+    expect(senderWallet(outgoing), 19940, "the native debit takes over without deducting twice")
+    receiving:event("MAIL_SHOW")
+    local mail = {money = 5000, sender = "Sender-ARealm", subject = "Savings", days = 30 - 60 / day}
+    receiving:inboxUpdate({{noAmounts = true}})
+    local projected, _, inTransit = receiving.pending.GetTransferredGold("fixture:Receiver")
+    expect(projected, 10000, "the delivery journal retains a recent confirmed send")
+    expect(receiving.pending.GetObservedGold("fixture:Receiver", "receiver@arealm"), 0,
+        "an items-only inbox provides no observed gold even with confirmed sends")
+    expect(inTransit, projected, "an items-only inbox has no delivered gold")
+    receiving:checkMoney("Receiver", 0, 0, "an items-only inbox clears physical gold")
+    receiving:inboxUpdate({mail, {money = 12}}, 3)
+    expect(receiving.pending.GetTransferredGold("fixture:Receiver"), 10000, "partial inbox keeps mail outside its loaded page")
+    receiving:checkMoney("Receiver", 12, 0, "observed transfer is excluded from generic inbox cash")
+    expect(receiving.pending.GetObservedGold("fixture:Receiver", "receiver@arealm"), 5012,
+        "the observed transfer and separate cash count once while the unobserved twin stays out")
+    receiving:inboxUpdate({mail, mail})
+    expect(receiving.pending.GetObservedGold("fixture:Receiver", "receiver@arealm"), 10000,
+        "both transfers count after both matching envelopes arrive")
+    expect(receiving.pending.GetTransferredGold("fixture:Receiver"), 10000, "identical envelopes reconcile one to one")
+    receiving.wallet = 2000
+    receiving.mailHooks.TakeInboxMoney(1)
+    receiving:event("MAIL_CLOSED")
+    receiving.wallet = 7000
+    receiving:event("PLAYER_MONEY")
+    expect(receiving.pending.GetObservedGold("fixture:Receiver", "receiver@arealm"), 5000,
+        "observed cash leaves the inbox total when the native wallet receives it")
+    expect(receiving.pending.GetTransferredGold("fixture:Receiver"), 5000,
+        "a collected amount cannot appear in both the wallet and the in-transit balance while success is pending")
+    receiving:event("MAIL_SUCCESS")
+    expect(receiving.pending.GetTransferredGold("fixture:Receiver"), 5000,
+        "confirmed pickup removes the credit even when the mailbox closes before a fresh scan")
+    receiving:event("MAIL_SHOW")
+    receiving:inboxUpdate({mail})
+    expect(receiving.pending.GetTransferredGold("fixture:Receiver"), 5000, "the second envelope stays assigned")
+    receiving:inboxUpdate({{noAmounts = true}})
+    expect(receiving.pending.GetTransferredGold("fixture:Receiver"), 0, "full inbox confirms the last envelope was removed")
+
+    local manual = boot("Receiver", midnight + 60, outgoing:saved(), false, providerRows)
+    manual.wallet = 2000
+    manual:event("MAIL_SHOW")
+    manual:inboxUpdate({mail, {money = 12}}, 55)
+    manual.mailHooks.AutoLootMailItem(1)
+    manual.inbox = {{money = 12}}
+    manual:event("MAIL_INBOX_UPDATE")
+    manual.wallet = 7000
+    manual:event("PLAYER_MONEY")
+    expect(manual.pending.GetTransferredGold("fixture:Receiver"), 5000,
+        "right-click collection with an inbox change and exact wallet gain retires one tracked credit")
+    manual:inboxUpdate({mail, mail, {money = 12}}, 55)
+    expect(manual.pending.GetTransferredGold("fixture:Receiver"), 5000, "a late old header cannot restore the collected credit")
+    manual:checkMoney("Receiver", 12, 0, "the covered old header cannot become a generic credit")
+    manual:inboxUpdate({mail, {money = 12}}, 55)
+    manual.inbox = {{money = 12}}
+    manual.wallet = 12000
+    manual.mailHooks.TakeInboxMoney(1)
+    expect(manual.pending.GetTransferredGold("fixture:Receiver"), 0,
+        "the matching cached header covers a native post-hook that sees the new wallet and shifted inbox")
+    manual:event("MAIL_CLOSED")
+    local relogged = boot("Receiver", midnight + 61, manual:saved(), false, providerRows)
+    expect(relogged.pending.GetTransferredGold("fixture:Receiver"), 0, "collected credits stay retired across reload")
+
+    local identical = boot("Receiver", midnight + 60, outgoing:saved(), false, providerRows)
+    identical.wallet = 2000
+    identical:event("MAIL_SHOW")
+    identical:inboxUpdate({mail, mail}, 55)
+    identical.mailHooks.TakeInboxMoney(1)
+    identical.wallet = 7000
+    identical:event("PLAYER_MONEY")
+    identical:inboxUpdate({mail}, 54)
+    expect(identical.pending.GetTransferredGold("fixture:Receiver"), 5000,
+        "a disappearing envelope is recognized even if an identical header shifts into its inbox slot")
+
+    local stale = boot("Receiver", midnight + 839, outgoing:saved(), false, providerRows)
+    stale.flux.Client = {isForever = true}
+    stale:event("MAIL_SHOW")
+    stale:inboxUpdate({{noAmounts = true}}, 55)
+    expect(stale.pending.GetTransferredGold("fixture:Receiver"), 10000, "partial observation cannot clear an unseen transfer")
+    stale:inboxUpdate({{noAmounts = true}})
+    expect(stale.pending.GetTransferredGold("fixture:Receiver"), 0,
+        "a complete Forever inbox clears old unobserved credits without the default one-hour delay")
+end
+
+do
+    local manual = boot("Receiver", midnight)
+    manual.wallet = 2000
+    manual:event("MAIL_SHOW")
+    manual:inboxUpdate({{money = 100}, {money = 200}}, 55)
+    manual.mailHooks.TakeInboxMoney(1)
+    manual:event("MAIL_FAILED")
+    manual:checkMoney("Receiver", 300, 0, "a failed take preserves the cached mail amounts")
+    manual.mailHooks.TakeInboxMoney(1)
+    manual:event("MAIL_CLOSED")
+    manual:event("MAIL_SUCCESS")
+    manual.wallet = 2100
+    manual:event("PLAYER_MONEY")
+    manual:checkMoney("Receiver", 200, 0, "an ordinary manual pickup updates cached mail even if the mailbox closes")
+    manual:event("MAIL_SHOW")
+    manual:inboxUpdate({{noAmounts = true}})
+    manual:checkMoney("Receiver", 0, 0, "a complete items-only refresh clears any remaining old copper")
+    manual:inboxUpdate({{money = 300}})
+    manual:inboxUpdate({})
+    manual:checkMoney("Receiver", 0, 0, "a verified empty inbox clears all cached mailbox copper")
+end
+
+do
+    local manual = boot("Receiver", midnight)
+    local cash = {money = 100}
+    manual.wallet = 2000
+    manual:event("MAIL_SHOW")
+    manual:inboxUpdate({cash, cash})
+    manual.mailHooks.TakeInboxMoney(1)
+    manual.wallet = 2100
+    manual:event("PLAYER_MONEY")
+    local function inboxCash()
+        return manual.pending.GetObservedGold("fixture:Receiver", "receiver@arealm")
+    end
+    expect(inboxCash(), 100, "ordinary cash leaves account gold as soon as the wallet gains it")
+    manual:inboxUpdate({cash, cash})
+    expect(inboxCash(), 100, "a repeated pre-confirmation header keeps just the untouched matching letter")
+    manual.inbox = {cash}
+    manual:event("MAIL_INBOX_UPDATE")
+    manual:advance(1)
+    expect(inboxCash(), 100, "a fresh scan does not deduct the remaining identical letter")
+end
+
+do
+    local manual = boot("Receiver", midnight)
+    local cash = {money = 100}
+    manual.wallet = 2000
+    manual:event("MAIL_SHOW")
+    manual:inboxUpdate({cash, cash})
+    manual.mailHooks.TakeInboxMoney(1)
+    manual:event("MAIL_SUCCESS")
+    manual.wallet = 2100
+    manual:event("PLAYER_MONEY")
+    manual:checkMoney("Receiver", 100, 0, "confirmed manual pickup retires one envelope")
+    manual:inboxUpdate({cash, cash})
+    manual:checkMoney("Receiver", 100, 0, "a late native header cannot add the collected copper again")
+    manual:event("MAIL_CLOSED")
+    local reload = boot("Receiver", midnight + 8, manual:saved())
+    reload:event("MAIL_SHOW")
+    reload:inboxUpdate({cash, cash})
+    reload:checkMoney("Receiver", 100, 0, "reload retains protection against the late header")
+    reload:inboxUpdate({cash})
+    reload:checkMoney("Receiver", 100, 0, "an identical remaining envelope counts after the inbox shrinks")
+    reload:inboxUpdate({cash, cash})
+    reload:checkMoney("Receiver", 200, 0, "a later matching arrival is not hidden by a settled pickup")
+end
+
+do
+    local providerRows = {["Sender-ARealm"] = {money = 30000}, ["Receiver-ARealm"] = {money = 2000}}
+    local outgoing = boot("Sender", midnight, nil, false, providerRows)
+    outgoing.wallet, outgoing.attachedGold = 24970, 5000
+    outgoing.pending.ObserveGoldSend("Receiver-ARealm", "Savings")
+    outgoing.pending.ConfirmGoldSend(true)
+    expect(outgoing.inv.Ledger.GetDisplayWallet("fixture:Sender", 30000, true), 24970,
+        "an already-visible native debit is not charged a second time")
+end
+
+for _, debitVisible in ipairs({true, false}) do
+    local providerRows = {["Sender-ARealm"] = {money = 30000}, ["Receiver-ARealm"] = {money = 2000}}
+    local outgoing = boot("Sender", midnight, nil, false, providerRows)
+    outgoing.wallet, outgoing.attachedGold = 30000, 5000
+    local recipient, owner = "Receiver-ARealm", "fixture:Sender"
+    if outgoing.pending.PrepareGoldSend then outgoing.pending.PrepareGoldSend(recipient, "Savings") end
+    outgoing.attachedGold = 0
+    if debitVisible then outgoing.wallet = 24970 end
+    outgoing.pending.ObserveGoldSend(recipient, "Savings")
+    outgoing.pending.ConfirmGoldSend(true)
+    expect(outgoing.inv.Ledger.GetDisplayWallet(owner, 30000, false), 24970,
+        "early draft clearing preserves the confirmed sender debit")
+    expect(outgoing.pending.GetTransferredGold("fixture:Receiver"), 5000, "the native gold attachment is tracked")
+    expect(outgoing.pending.GetObservedGold("fixture:Receiver"), 0,
+        "pre-click evidence does not make undelivered cash part of account gold")
+    outgoing.attachedGold = 100
+    outgoing.pending.PrepareGoldSend(recipient, "Cancelled draft")
+    outgoing.attachedGold = 0
+    outgoing.pending.ObserveGoldSend(recipient, "Unrelated mail")
+    outgoing.pending.ConfirmGoldSend(true)
+    expect(outgoing.pending.GetTransferredGold("fixture:Receiver"), 5000,
+        "an unrelated send cannot use a cleared gold attachment from its predecessor")
+end
+
+for _, firstVisible in ipairs({true, false}) do
+    local providerRows = {["Sender-ARealm"] = {money = 30000}, ["Receiver-ARealm"] = {money = 2000}}
+    local outgoing = boot("Sender", midnight, nil, false, providerRows)
+    outgoing.wallet, outgoing.attachedGold = 30000, 5000
+    outgoing.pending.ObserveGoldSend("Receiver-ARealm", "First")
+    if firstVisible then outgoing.wallet = 24970 end
+    outgoing.pending.ConfirmGoldSend(true)
+    outgoing:advance(1)
+    outgoing.wallet = 19940
+    outgoing.pending.ObserveGoldSend("Receiver-ARealm", "Second")
+    outgoing.pending.ConfirmGoldSend(true)
+    local readWallet = outgoing.inv.Ledger.GetDisplayWallet
+    expect(readWallet("fixture:Sender", 30000, true), 19940,
+        "an already-visible second debit is recognized even when Syndicator still has the original wallet")
+    expect(readWallet("fixture:Sender", 30000, false), 19940,
+        "the offline provider sees the two confirmed debits exactly once")
+    expect(outgoing.pending.GetObservedGold("fixture:Receiver"), 0,
+        "the two sends remain outside the observed recipient total")
+    outgoing.pending.ObserveGoldSend("Receiver-ARealm", "Third")
+    outgoing.pending.ConfirmGoldSend(true)
+    expect(readWallet("fixture:Sender", 30000, true), 14910,
+        "the next send still projects a debit when the native wallet has not updated")
+end
+
+do
+    local seller = boot("Seller", midnight)
+    seller:event("MAIL_SHOW")
+    seller:inboxUpdate({})
+    local sales = seller:trackSales()
+    sales["legacy:forecast"] = {copper = 300, due = midnight + 2, expires = midnight + day}
+    seller:advance(3)
+    seller:checkMoney("Seller", 300, 0, "an older observation cannot disprove a newly due payout")
+    seller:inboxUpdate({{noAmounts = true}})
+    seller:checkMoney("Seller", 0, 300, "a forecast payout stays separate when the inbox contains no gold")
+end
+
+do
+    local records = {["Sender-ARealm"] = {money = 30000}, ["Receiver-ARealm"] = {money = 2000}}
+    local sender = boot("Sender", midnight, nil, false, records)
+    sender.wallet, sender.attachedGold = 30000, 5000
+    sender.pending.PrepareGoldSend("Receiver-ARealm", "Savings")
+    sender.pending.ObserveGoldSend("Receiver-ARealm", "Savings")
+    sender.wallet = 24970
+    sender.pending.ConfirmGoldSend(true)
+    local readWallet = sender.inv.Ledger.GetDisplayWallet
+    local owner = "fixture:Sender"
+    sender.wallet = secret
+    expect(readWallet(owner, 30000, true), 24970,
+        "a current character with an unreadable live wallet still shows the confirmed debit")
+    expect(readWallet(owner, 27000, false, nil, midnight - 10), 24970,
+        "a dated older provider balance yields to the confirmed wallet checkpoint")
+    expect(readWallet(owner, 31000, false, nil, midnight + 1), 31000,
+        "a newer provider observation supersedes the earlier checkpoint")
+    sender.attachedGold = 1000
+    sender.pending.PrepareGoldSend("Receiver-ARealm", "Second deposit")
+    sender.pending.ObserveGoldSend("Receiver-ARealm", "Second deposit")
+    sender.pending.ConfirmGoldSend(true)
+    expect(readWallet(owner, 30000, true), 23940,
+        "consecutive sends use the last confirmed debit if the live wallet remains unreadable")
+    expect(sender.pending.GetObservedGold("fixture:Receiver"), 0, "the recipient has no observed cash in transit")
+end
+
+do
+    local records = {["Sender-ARealm"] = {money = 27000}, ["Receiver-ARealm"] = {money = 2000}}
+    local sender = boot("Sender", midnight, nil, false, records)
+    sender.wallet = 27000
+    sender.pending.NoteProviderWallet(records["Sender-ARealm"].money)
+    sender:advance(2)
+    records["Sender-ARealm"].money = 29000
+    sender.wallet, sender.attachedGold = 30000, 5000
+    sender.pending.NoteProviderWallet(records["Sender-ARealm"].money)
+    sender.pending.PrepareGoldSend("Receiver-ARealm", "Savings")
+    sender.pending.ObserveGoldSend("Receiver-ARealm", "Savings")
+    sender.wallet = 24970
+    sender.pending.ConfirmGoldSend(true)
+    local readWallet = sender.inv.Ledger.GetDisplayWallet
+    expect(readWallet("fixture:Sender", 27000, false), 24970,
+        "an undated provider row can use a matching Flux-observed timestamp")
+    expect(readWallet("fixture:Sender", 29000, false, nil, midnight + 3), 29000,
+        "an explicit newer provider timestamp takes precedence")
+    local receiver = boot("Receiver", midnight + 3, sender:saved(), false, records)
+    expect(receiver.inv.Ledger.GetDisplayWallet("fixture:Sender", 27000, false), 24970,
+        "the verified provider observation and the sender's debit survive a character switch")
+    expect(receiver.inv.Ledger.GetDisplayWallet("fixture:Sender", 29000, false), 24970,
+        "the exact pre-send cached value still uses the send checkpoint")
+    expect(receiver.inv.Ledger.GetDisplayWallet("fixture:Sender", 28500, false), 28500,
+        "an unknown undated value is not assigned the saved observation")
+    expect(records["Sender-ARealm"].goldSeenAt, nil, "Flux never writes the provider's source")
+    expect(sender.pending.GetObservedGold("fixture:Receiver"), 0, "observing the sender does not count recipient transit")
 end
 
 print("pending_gold_ledger: " .. checks .. " checks passed")

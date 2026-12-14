@@ -99,6 +99,29 @@ function GearSetLock.IsSlotProtected(bag, slot)
     return protectedSlots[SlotKey(bag, slot)] == true
 end
 
+function GearSetLock.GetObservedProtectionReader()
+    if protectedCount == 0 and not next(protectedInvSlots) then return end
+    local index, inv = R.GearSetIndex, R.Inv
+    if not (index and index.AreAllocationsFresh and index.AreAllocationsFresh() and GearSetLock.IsEnabled()) then return end
+    local flux = _G.Flux
+    local container = flux and flux.Container
+    local bankLive = inv and inv.IsBankLive and inv.IsBankLive()
+    return function(source, bag, slot, expectedLink)
+        if type(slot) ~= "number" or type(expectedLink) ~= "string"
+            or issecretvalue and (issecretvalue(slot) or issecretvalue(bag) or issecretvalue(expectedLink)) then return false end
+        local live
+        if source == "equipped" and protectedInvSlots[slot]
+            and index.GetMatchingIdentityKeyForInventorySlot and index.GetMatchingIdentityKeyForInventorySlot(slot) then
+            live = GetInventoryItemLink and GetInventoryItemLink("player", slot)
+        elseif (source == "bags" or bankLive and (source == "bank" or source == "warband"))
+            and type(bag) == "number" and protectedSlots[SlotKey(bag, slot)]
+            and index.IsBagSlotAllocatedForGearSet and index.IsBagSlotAllocatedForGearSet(bag, slot) then
+            live = container and container.GetItemLink and container.GetItemLink(bag, slot)
+        end
+        return not (issecretvalue and issecretvalue(live)) and live == expectedLink
+    end
+end
+
 function GearSetLock.NotifyBlocked()
     if UIErrorsFrame and UIErrorsFrame.AddMessage then
         UIErrorsFrame:AddMessage(GearSetLock.MESSAGE, 1.0, 0.1, 0.1)
@@ -522,15 +545,56 @@ local function RebuildProtection()
     end
 end
 
+local function RecordObservedGear()
+    local flux = _G.Flux
+    local inventory = flux and flux.Inventory
+    local account, containers = flux and flux.AccountInventory, inventory and inventory.Containers
+    if not (account and account.RecordGearProtection and containers) then return end
+    if not GearSetLock.IsEnabled() then
+        account.RecordGearProtection()
+        return
+    end
+    if inventory.IsReliable and not inventory.IsReliable() then return end
+    local index, inv, container = R.GearSetIndex, R.Inv, flux.Container
+    if not (index and index.GetObservationKey and index.AreAllocationsFresh and index.AreAllocationsFresh()
+        and container and container.GetItemLink and GetInventoryItemLink) then return end
+    local regions = {bags = {}, equipped = {[0] = {}}}
+    if inv and inv.IsBankLive and inv.IsBankLive() then regions.bank = {} end
+    for key in pairs(protectedSlots) do
+        local bag, slot = key:match("^(%-?%d+):(%d+)$")
+        bag, slot = tonumber(bag), tonumber(slot)
+        local region = containers.IsCarriedBag(bag) and regions.bags
+            or regions.bank and containers.IsCharacterBankContainer(bag) and regions.bank
+        if region and index.IsBagSlotAllocatedForGearSet(bag, slot) then
+            local link = container.GetItemLink(bag, slot)
+            if type(link) == "string" and not (issecretvalue and issecretvalue(link)) then
+                region[bag] = region[bag] or {}
+                region[bag][slot] = link
+            end
+        end
+    end
+    for slot in pairs(protectedInvSlots) do
+        if index.GetMatchingIdentityKeyForInventorySlot and index.GetMatchingIdentityKeyForInventorySlot(slot) then
+            local link = GetInventoryItemLink("player", slot)
+            if type(link) == "string" and not (issecretvalue and issecretvalue(link)) then
+                regions.equipped[0][slot] = link
+            end
+        end
+    end
+    account.RecordGearProtection(regions, index.GetObservationKey())
+end
+
 function GearSetLock.Rebuild()
     local Perf = _G.Flux and _G.Flux.Perf
     if Perf then
         Perf.Begin("gearset.rebuild")
     end
     RebuildProtection()
+    RecordObservedGear()
     if Perf then
         Perf.Stop("gearset.rebuild")
     end
+    if R.Fire then R.Fire("GEAR_SET_LOCK_REFRESHED") end
 end
 
 local function ScheduleRebuild(opts)
@@ -728,6 +792,7 @@ end
 
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("PLAYER_LOGIN")
+eventFrame:RegisterEvent("PLAYER_LOGOUT")
 -- No PLAYER_EQUIPMENT_CHANGED: equipment changes arrive on the shared inventory
 -- pulse as the equip region, and a second handler doubled every rebuild.
 eventFrame:RegisterEvent("MERCHANT_SHOW")
@@ -761,6 +826,8 @@ eventFrame:SetScript("OnEvent", function(_, event, unitTarget, castGUID, spellID
             end
             inv.Register("FluxGearSetLock", onInventoryMaybeGear)
         end
+    elseif event == "PLAYER_LOGOUT" then
+        RecordObservedGear()
     elseif event == "PLAYER_EQUIPMENT_CHANGED" then
         ScheduleRebuild()
     elseif event == "MERCHANT_SHOW" then

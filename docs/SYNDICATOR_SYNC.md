@@ -1,5 +1,23 @@
 # Syndicator data continuity — 13 November 2026
 
+Standalone import preserves dense source container capacity under native bag IDs. Provider-backed free-slot calculations use the provider’s observed arrays. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---bank-free-capacity-across-provider-handoff)
+
+Incoming delivery provenance is saved separately from the external provider and reattached to an exact matching cache row at startup. The association to an older native fallback still depends on the native list observed in the current session. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---syndicator-incoming-mail-reload-continuity)
+
+Pending delivery provenance can supplement the exact native fallback present at the callback, including on equal timestamps. A replacement native list supersedes that fallback. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---same-second-mailbox-provider-handoff)
+
+Account Inventory includes newly appended current-character rows as incoming deliveries. Separate native and provider inbox snapshots retain their own coverage. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---syndicator-incoming-mail-append-coverage)
+
+The installed Syndicator currency record supplies a balance without a timestamp. FluxUI records a matching native observation in its own ledger and uses it when displaying a confirmed sender debit. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---verified-syndicator-wallet-observations)
+
+The slot selected by reconciliation supplies its binding flags in both directions. An unknown binding value stays unknown when a newer observation carries the same link. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---binding-provider-handoff)
+
+The built-in inbox reads native attachment links for items with a linked auction receipt. Syndicator remains the source of its own mailbox records. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---auction-inbox-variant-evidence)
+
+The account item-mail view adds confirmed attachments when the provider has yet to account for them. It can use the other provider’s scoped mailbox record when the selected cache has no observation or a newer complete observation is available. The integration reads Syndicator’s item records without writing the forecast into its cache. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---confirmed-item-mail-in-account-inventory)
+
+FluxUI applies confirmed gold-mail debits and credits when reading its Syndicator-backed wallet views. The correction yields to a newer provider observation. FluxUI’s Baganator integration uses the same scoped recipient identity for per-character and account-wide totals. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-gold-mail-reconciliation)
+
 `SYNDICATOR-SYNC-20261113` implements the user's request to retain Syndicator's
 data when the companion is disabled and update its stale data after standalone
 FluxUI use. It retains the existing Retail, Forever, Mists, Era and Anniversary
@@ -28,7 +46,10 @@ detached `Characters`, `Guilds` and `Warband` records, clears derived summaries
 and queues their normal rebuild. It clears the persisted `active` marker. This
 conversion happens once for that transition; later standalone reloads do not
 reimport the old mirror over newer scans. The original external-format mirror
-remains frozen as the common ancestor for the next reconciliation.
+remains frozen as the common ancestor for the next reconciliation. If restore
+still shares that table with Syndicator's live root, it makes a detached copy
+for the comparison. A previously discarded ancestor cannot be inferred from
+the standalone inventory alone.
 
 At Syndicator's existing Ready handoff, `Bind` reconciles before the adapter
 rebuilds its snapshots and then reattaches the live mirror. The existing provider

@@ -76,4 +76,52 @@ for _, client in ipairs({ 'retail', 'forever', 'era', 'anniversary', 'mists' }) 
   end
  end
 end
+do
+    local s = boot("forever", "syndicator", true)
+    s:show()
+    s.mail.SetSetting("OpenSpeed", nil, .5)
+    s.mail.NotePickup()
+    s:advance(.2)
+    check(math.abs(s.mail.GetPickupDelay() - .3) < .000001, "a different mail owner shares the opening deadline")
+    s.mail.SetSetting("OpenSpeed", nil, 0)
+    check(s.mail.GetPickupDelay() == 0, "zero opening speed adds no delay to the shared deadline")
+    s.mail.SetSetting("OpenSpeed", nil, .5)
+    s:close()
+    check(s.mail.GetPickupDelay() == 0, "closing the mailbox clears the shared deadline")
+end
+do
+    local s = boot("forever", "syndicator", true)
+    local f = s.env.FluxAuctionRestock.Followup
+    local exact, ordinary, remaining, taken = 0, 0, 2, 0
+    f.GetMailItems = function(companion) return companion and {[101] = remaining} or {} end
+    f.LogisticsMailTaken = function(_, quantity)
+        taken = taken + quantity
+        remaining = remaining - quantity
+    end
+    s.ns.Flux.Inventory = {GetLiveCount = function() return ordinary end}
+    s.env.GetInboxItemLink = function() return "item:101:2" end
+    check(s.mail.RegisterLogisticsCollector({
+        PlanMail = function(rows) return rows end,
+        CanTakeMail = function() return true end,
+        BeginMailReceipt = function(_, quantity)
+            local before = exact
+            return function() return exact >= before + quantity end
+        end,
+    }), "register exact pickup evidence with the actual worker")
+    s.mail.SetSetting("OpenSpeed", nil, 0)
+    s.inbox = {message({item(), item()})}
+    s.inbox[1].invoice = "buyer"
+    s:show(); s:update(); s.mail.TakeRestockItems(true)
+    untilCall(s, 1)
+    ordinary = 1
+    s:ack(); s:advance(.1)
+    check(#s.calls == 1 and taken == 0 and s.mail.GetJobGroup() == "Restock",
+        "slot disappearance and an unrelated bag gain do not settle an exact pickup")
+    exact, ordinary = 1, 2
+    s:event("BAG_UPDATE_DELAYED"); untilCall(s, 2)
+    check(taken == 1, "the matching bag update advances the pending pickup once")
+    s:ack(); s:advance(10)
+    check(#s.calls == 2 and taken == 1 and not s.mail.GetJobGroup(),
+        "a timeout leaves the unverified variant allowance available for reconciliation")
+end
 print(('Restock mail cadence: %d checks PASS/%d client-provider-timer profiles; native throughput NOT RUN'):format(checks, profiles))

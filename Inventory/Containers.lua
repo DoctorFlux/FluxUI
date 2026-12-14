@@ -577,6 +577,16 @@ local function ItemDataBagCallback(bag, inv)
 	return callback
 end
 
+local function ObservedBagBinding(bag, slot, info)
+	local bound = info and info.isBound
+	if issecretvalue and issecretvalue(bound) then return end
+	if type(bound) == "boolean" then return bound end
+	local item = Flux.Item
+	if item and item.GetBoundState and ItemLocation and ItemLocation.CreateFromBagAndSlot then
+		return item.GetBoundState(ItemLocation:CreateFromBagAndSlot(bag, slot))
+	end
+end
+
 local function RecordFromLocation(bag, slot, inv)
 	local locID, locCount = LocationItemIDAndCount(bag, slot)
 	if locID then
@@ -584,7 +594,8 @@ local function RecordFromLocation(bag, slot, inv)
 		if needsData and inv and inv.RequestItemData then
 			inv.RequestItemData(locID, ItemDataBagCallback(bag, inv), bag)
 		end
-		return { itemID = locID, count = (locCount and locCount > 0) and locCount or 1 }, needsData
+		return { itemID = locID, count = (locCount and locCount > 0) and locCount or 1,
+			isBound = ObservedBagBinding(bag, slot) }, needsData
 	end
 end
 
@@ -615,6 +626,7 @@ local function RecordFromInfo(bag, slot, info, empty, inv)
 		itemID = id,
 		count = (count and count > 0) and count or 1,
 		link = info.hyperlink,
+		isBound = ObservedBagBinding(bag, slot, info),
 	}
 end
 
@@ -647,6 +659,10 @@ function C.ReadSlot(bag, slot, deferPrune)
 	return rec, known
 end
 
+local function SameRecord(a, b)
+	return a.itemID == b.itemID and a.count == b.count and a.link == b.link and a.isBound == b.isBound
+end
+
 --- Write `slotSet` into an existing slot table and diff just those slots.
 function C.PatchSlots(slots, bag, slotSet, touched, delta)
 	slots = slots or {}
@@ -655,14 +671,14 @@ function C.PatchSlots(slots, bag, slotSet, touched, delta)
 		local new = C.ReadSlot(bag, slot, true)
 		if old then
 			local id = old.itemID
-			if not new or new.itemID ~= id or new.count ~= old.count or new.link ~= old.link then
+			if not new or not SameRecord(old, new) then
 				touched[id] = true
 			end
 			delta[id] = (delta[id] or 0) - (old.count or 1)
 		end
 		if new then
 			local id = new.itemID
-			if not old or old.itemID ~= id or old.count ~= new.count or old.link ~= new.link then
+			if not old or not SameRecord(old, new) then
 				touched[id] = true
 			end
 			delta[id] = (delta[id] or 0) + (new.count or 1)
@@ -737,10 +753,6 @@ end
 -- touched: item IDs whose slot record changed (moved, restacked, relinked).
 -- changed: touched IDs whose region total moved. Listeners that only care about
 -- a few items skip a pulse when none of theirs are in it.
-
-local function SameRecord(a, b)
-	return a.itemID == b.itemID and a.count == b.count and a.link == b.link
-end
 
 --- Diff one bag's old and new slot records into `touched`, and add new minus
 --- old count per item ID into `delta`.

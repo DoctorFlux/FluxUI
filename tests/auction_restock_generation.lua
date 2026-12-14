@@ -75,7 +75,8 @@ do
     hooks = observer(nil, false, false)
     check(hooks.ConfirmCommoditiesPurchase == 1 and not hooks.PlaceAuctionBid, "older observer capability interface retains cached modern fallback")
     hooks, events = observer(false, true, true, true)
-    check(not next(hooks) and not next(events), "ready external provider retains exclusive incoming ownership")
+    check(hooks.ConfirmCommoditiesPurchase == 1 and not hooks.PlaceAuctionBid and events.COMMODITY_PURCHASE_SUCCEEDED,
+        "the acquisition observer starts even when the external provider owns inventory")
 end
 
 local export = setmetatable({ FLUX_AH_FIXTURE_EXPORT = true }, { __index = _G })

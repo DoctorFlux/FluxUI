@@ -150,8 +150,10 @@ local pending = {
     ["Secret-Local"] = { 300, "Mail", false, 140 },
 }
 local tracked
+
 env.FluxGoldLedger = {
-    ProjectCharacterMoney = function(_, carried, id)
+    ProjectCharacterMoney = function(_, carried, id, exchangeID)
+
         local row = pending[id]
         if row then return carried + row[1], row[2], row[3], row[4] end
         return carried
@@ -284,4 +286,36 @@ expect(tooltip.owner, bank.Money, "new bank character widgets attach through ski
 expect(tooltip:Text(5), "~500 AH", "new widgets use the same presentation")
 bank.MoneyButton:Run("OnHide")
 expect(tracked, nil, "hiding the money button retires its tracker")
+
+for key in pairs(pending) do pending[key] = nil end
+ns.Flux.AccountInventory = {GetObservedCharacterID = function(key) return "exchange:" .. key end}
+ns.Flux.Inventory.Ledger.GetDisplayWallet = function(id, money)
+    return id == "exchange:Mira-Local" and money - 130 or money
+end
+local gold = env.FluxGoldLedger
+local format, track, stop = gold.FormatProjectedMoney, gold.TrackTooltip, gold.StopTrackingTooltip
+local observed = 0
+ns.Flux.Inventory.PendingGold = {
+    GetObservedGold = function(id) return id == "exchange:Rook-Local" and observed or 0 end,
+}
+local ledgerFile = "StatusBars/FluxGoldLedger.lua"
+local loadLedger
+if setfenv then loadLedger = setfenv(assert(loadfile(ledgerFile)), env)
+else loadLedger = assert(loadfile(ledgerFile, "t", env)) end
+loadLedger("_FluxUI", ns)
+gold.FormatProjectedMoney, gold.TrackTooltip, gold.StopTrackingTooltip = format, track, stop
+bag.MoneyButton:Run("OnEnter")
+expect(tooltip:Text(3), "970", "the sender shows the debit while its Syndicator wallet is stale")
+expect(tooltip:Text(6), "400", "the recipient wallet excludes undelivered gold")
+expect(tooltip:Text(1), "|cffffffff2470|r", "the realm total excludes undelivered gold and postage")
+shift = true
+bag.modifier:Run("OnEvent", "MODIFIER_STATE_CHANGED")
+expect(tooltip:Text(1), "|cffffffff4570|r", "the account-wide tooltip also excludes the transit")
+observed = 100
+tracked.refresh(tracked.anchor)
+expect(tooltip:Text(1), "|cffffffff4670|r", "the account-wide total adds only the observed cash")
+shift = false
+bag.modifier:Run("OnEvent", "MODIFIER_STATE_CHANGED")
+expect(tooltip:Text(6), "500 Mail", "the observed recipient cash is resolved by scoped identity")
+expect(records["Mira-Local"].money, 1100, "the bridge never rewrites the Syndicator record")
 print("baganator_gold_tooltip: " .. checks .. " checks passed")

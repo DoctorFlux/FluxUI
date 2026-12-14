@@ -520,5 +520,11 @@ watcher:SetScript("OnEvent", function(_, event)
 		return
 	end
 	if event == "ADDON_LOADED" or event == "PLAYER_ENTERING_WORLD" then Install() end
+	if event == "BANKFRAME_OPENED" and not frame.FluxAccountInventoryButton
+		and Flux.AccountInventory and Flux.AccountInventory.CreateOpenButton then
+		local button = Flux.AccountInventory.CreateOpenButton(frame, 162, "bank")
+		button:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -28, -35)
+		frame.FluxAccountInventoryButton = button
+	end
 	if event == "BANKFRAME_CLOSED" then Release() else ScheduleRefresh() end
 end)

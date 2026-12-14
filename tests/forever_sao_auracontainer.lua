@@ -59,11 +59,17 @@ _G.hooksecurefunc = function(tbl, key, hook)
 end
 
 local drivers, containers, created = {}, {}, 0
+local blockedScripts = 0
+local blockedTargets = 0
 local function newFrame(kind, parent, template)
 	local frame = { kind = kind, parent = parent, template = template, shown = true, alpha = 1 }
+	frame.restricted = kind == "AuraButton" or (parent and parent.restricted)
+	if frame.restricted and template == "ActionButtonSpellAlertTemplate" then
+		blockedScripts = blockedScripts + 2
+	end
 	function frame:SetPoint() end
 	function frame:ClearAllPoints() end
-	function frame:SetSize() end
+	function frame:SetSize(width, height) self.width, self.height = width, height end
 	function frame:SetAllPoints() end
 	function frame:EnableMouse() end
 	function frame:SetFrameLevel() end
@@ -78,6 +84,7 @@ local function newFrame(kind, parent, template)
 	function frame:IsVisible() return self.shown end
 	function frame:SetShown(visible) self.shown = visible end
 	function frame:SetScript(kind, fn)
+		assert(not self.restricted, "blocked by secret aspects")
 		if kind == "OnUpdate" then
 			self.sample = fn
 			if fn then drivers[self] = true end
@@ -88,6 +95,34 @@ local function newFrame(kind, parent, template)
 		Stop = function(self) self.playing = false end,
 		IsPlaying = function(self) return self.playing end,
 	}
+	function frame:CreateTexture()
+		return {
+			parent = self,
+			SetAtlas = function(self, atlas) self.atlas = atlas end,
+			SetAlpha = function(self, alpha) self.alpha = alpha end,
+			SetAllPoints = function() end,
+		}
+	end
+	function frame:CreateAnimationGroup()
+		local group = self.ProcLoop
+		group.parent = self
+		function group:SetLooping(looping) self.looping = looping end
+		function group:CreateAnimation(kind)
+			local animation = setmetatable({}, { __index = function(_, setter)
+				return function(self, value) self[setter:sub(4)] = value end
+			end })
+			function animation:GetTarget()
+				if rawget(self, "ChildKey") then
+					blockedTargets = blockedTargets + 1
+					error("GetForbiddenObjectTable: tainted animation target lookup")
+				end
+				return rawget(self, "Target")
+			end
+			self[kind] = animation
+			return animation
+		end
+		return group
+	end
 	return frame
 end
 
@@ -165,6 +200,10 @@ _G.CreateFrame = function(kind, _, parent, template)
 			self.applicationBar, self.barOptions = bar, barOptions
 		end
 		function button:AddAuraShownAnimation(animation)
+			for _, regionAnimation in ipairs({ animation.Alpha, animation.FlipBook }) do
+				local target = assert(regionAnimation:GetTarget(), "native adoption needs a target region")
+				assert(target.parent == animation.parent, "animation target belongs to its proc display")
+			end
 			self.shownAnimations[#self.shownAnimations + 1] = animation
 		end
 		if options.initializeFrame then options.initializeFrame(button) end
@@ -274,6 +313,8 @@ _G.SpellActivationOverlayAddon = {
 local iceLance = spellWidget(400640)
 local glow, handlers = loadGlow()
 glow.EnsureSecureAura(iceLance, { [5276] = true, [400670] = true })
+check(blockedScripts == 0, "restricted proc displays do not load the Blizzard alert's frame scripts")
+check(blockedTargets == 0, "native adoption never resolves a tainted child key")
 glow.SyncSecureAura(iceLance, 400640, true)
 inCombat = true
 -- Regress the original call before asserting details of the replacement.
@@ -288,6 +329,16 @@ local function findDriver(widget, effectID, minimum)
 			assert(slot, "native binding is missing its slot")
 			local _, animation = next(slot.button.shownAnimations)
 			assert(animation, "native rule is missing its animation")
+			local art = assert(animation.parent, "native loop must be owned by the proc display")
+			assert(art.parent == (slot.button.applicationBar or slot.button), "loop follows the aura or stack gate")
+			local texture = animation.FlipBook:GetTarget()
+			assert(texture == animation.Alpha:GetTarget() and texture.atlas == "UI-HUD-ActionBar-Proc-Loop-Flipbook"
+				and texture.alpha == 0 and math.abs(art.width - 61.6) < 0.001,
+				"retain the dark base texture, Blizzard atlas and button-relative size")
+			assert(animation.looping == "REPEAT" and animation.FlipBook.Duration == 1
+				and animation.FlipBook.FlipBookRows == 6 and animation.FlipBook.FlipBookColumns == 5
+				and animation.FlipBook.FlipBookFrames == 30 and animation.Alpha.ToAlpha == 1,
+				"retain the one-second Blizzard flipbook and its active alpha")
 			return binding, slot, animation
 		end
 	end

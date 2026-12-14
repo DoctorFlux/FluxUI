@@ -237,6 +237,25 @@ local function exercise(useIterator, coldFood)
         checkPresetTooltip(kind, 300, 300, mode .. " bank-only best")
         equal(private.GetSavedTier(kind), 0, mode .. " bank tier leaves saved tier unchanged " .. kind)
     end
+    local oldFlux = _G.Flux
+    local secondFoodSupply = 1
+    _G.Flux = {RestockPolicy = {GetStockpileBankSupply = function(_, itemID)
+        if itemID == 10 then return 0 end
+        if itemID == 11 then return secondFoodSupply end
+    end}}
+    tiers.InvalidateBankKindStacksIndex()
+    local food = entriesByKind().food
+    equal(food.itemID, 11, mode .. " only the eligible best food remains")
+    equal(food.tierWithdraw, 1, mode .. " the menu accounts for the protected reserve")
+    equal(#tiers.FindBankStacksForKind("food"), 1, mode .. " the bank planner excludes the blocked item")
+    secondFoodSupply = 0
+    tiers.InvalidateBankKindStacksIndex()
+    food = entriesByKind().food
+    equal(food.itemID, 12, mode .. " no-reference restock can use the next eligible tier")
+    equal(tiers.FindBankStacksForKind("food")[1].itemID, 12, mode .. " picker and withdrawal use the same fallback")
+    _G.Flux = oldFlux
+    tiers.InvalidateBankKindStacksIndex()
+
     nativeUsable = true
     for _, kind in ipairs(kinds) do private.SetSavedTier(kind, 150) end
     tiers.InvalidateTierQueryCache()

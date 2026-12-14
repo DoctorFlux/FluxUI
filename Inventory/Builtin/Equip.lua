@@ -98,8 +98,16 @@ function Equip.Refresh()
 				count = GetInventoryItemCount("player", slot) or 1
 			end
 			local link = GetInventoryItemLink and GetInventoryItemLink("player", slot) or nil
-			bySlot[slot] = { itemID = itemID, count = count, link = link }
-			counts[itemID] = (counts[itemID] or 0) + count
+			local bound
+			local item = Flux.Item
+			if item and item.GetBoundState and ItemLocation and ItemLocation.CreateFromEquipmentSlot then
+				bound = item.GetBoundState(ItemLocation:CreateFromEquipmentSlot(slot))
+			end
+			bySlot[slot] = { itemID = itemID, count = count, link = link, isBound = bound }
+			-- The ammo slot selects stacks already counted in the bags.
+			if slot ~= (_G.INVSLOT_AMMO or 0) then
+				counts[itemID] = (counts[itemID] or 0) + count
+			end
 		end
 	end
 	snap.counts = counts

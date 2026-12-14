@@ -12,6 +12,11 @@ local bankKindStacksIndex = {
     strongest = {},
     pending = {},
 }
+local function StockpileRestockSupply(bank, itemID)
+    local policy = _G.Flux and _G.Flux.RestockPolicy
+    if policy and policy.GetStockpileBankSupply then return policy.GetStockpileBankSupply(bank, itemID) end
+end
+
 local awaitingItemData = {}
 local refreshQueued = false
 
@@ -83,6 +88,10 @@ local function EnsureBankKindStacksIndex(requestedKind, reference)
         local cached = matchCache[itemID]
         if cached ~= nil then
             return cached
+        end
+        if StockpileRestockSupply(bank, itemID) == 0 then
+            matchCache[itemID] = false
+            return false
         end
         local matches, classification = {}, nil
         for _, kind in ipairs(P.KINDS) do
@@ -260,6 +269,10 @@ function Tiers.GetBankRestockEntries()
         for itemID, n in pairs(inv.Bank.GetWarbandCounts({ allowCached = true }) or {}) do
             addBankItem(itemID, n)
         end
+    end
+    for itemID, count in pairs(bankItemsByID) do
+        local permitted = StockpileRestockSupply(inv.Bank, itemID)
+        if permitted then bankItemsByID[itemID] = permitted > 0 and math.min(permitted, count) or nil end
     end
 
     local out = {}

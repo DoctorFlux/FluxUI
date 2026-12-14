@@ -713,7 +713,8 @@ end
 local mailIndicator
 
 local function RefreshMailIndicator(frame)
-    local hasOrdinaryMail = _G.FluxLogistics_HasUnreadOrdinaryMail
+    local storage = _G.Flux and _G.Flux.MailStorage
+    local hasOrdinaryMail = storage and storage.HasUnreadOrdinaryMail or _G.FluxLogistics_HasUnreadOrdinaryMail
     if HasNewMail and HasNewMail() and (type(hasOrdinaryMail) ~= "function" or hasOrdinaryMail() ~= false) then
         frame:Show()
         if frame.MailIcon then frame.MailIcon:Show() end

@@ -35,9 +35,11 @@ for _, family in ipairs({"forever", "live", "era", "anniversary", "mists"}) do
         "unprotected classification and cached list match the pre-queue settings")
     fj.BuildJunkSlotWorklist("all")
     local ids = {[marked] = true, [gray] = true, [priceless] = true, [missing] = true}
+    local stockpileProtected = false
     check(policy.RegisterPlanner({
         GetCoverage = function() return {} end, Request = function() end,
         GetCraftMaterialIDs = function() return ids end,
+        IsStockpileProtected = function(itemID) return itemID == marked and stockpileProtected end,
     }), "the planner may publish optional craft material protection")
     check(not fj.IsJunk(marked) and not fj.IsExplicitJunk(marked) and not detector(0, 1, marked),
         "a previously manual mark cannot classify or paint an accepted material as junk")
@@ -85,6 +87,15 @@ for _, family in ipairs({"forever", "live", "era", "anniversary", "mists"}) do
     check(t.settings.junkList[marked] == true and t.settings.junkList[tostring(priceless)] == true
         and t.settings.junkList[gray] == nil and t.settings.junkList[missing] == nil,
         "temporary protection preserves earlier settings and writes no new mark")
+
+    stockpileProtected = true
+    fj.OnCraftMaterialProtectionChanged()
+    check(not fj.IsJunk(marked) and not detector(0, 1, marked) and t.settings.junkList[marked] == true,
+        "an enabled stockpile policy suppresses the existing junk mark without editing it")
+    stockpileProtected = false
+    fj.OnCraftMaterialProtectionChanged()
+    check(fj.IsJunk(marked) and detector(0, 1, marked) and t.settings.junkList[marked] == true,
+        "allowed sale or disabled policy restores the existing junk mark")
 end
 
 print(("Queued craft material junk protection: %d checks across five client profiles."):format(checks))

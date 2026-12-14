@@ -72,7 +72,7 @@ local function fixture(client, provider, cancellable)
     e.GetInboxHeaderInfo = function(index)
         s.headers = s.headers + 1
         local h = inbox[index]
-        if h then return nil,nil,h.sender,h.subject,h.money,h.cod,20,#h.items,false,false,false,false,h.gm end
+		if h then return nil,nil,h.sender,h.subject,h.money,h.cod,h.days or 20,h.reportedItems or #h.items,false,false,false,false,h.gm end
     end
     e.GetInboxItem = function(index,slot)
         local h = inbox[index]
@@ -98,7 +98,7 @@ local function fixture(client, provider, cancellable)
             else
                 table.remove(h.items, p.slot or #h.items)
             end
-            if #h.items == 0 and h.money == 0 then table.remove(inbox,p.index) end
+            if #h.items == 0 and h.money == 0 and not h.keepEmpty then table.remove(inbox,p.index) end
         end
     end
     local function ack(partial)
@@ -117,7 +117,7 @@ local function fixture(client, provider, cancellable)
     if provider:find("baganator",1,true) then e.Baganator={} end
     assert(loadfile(source,"t",e))("_FluxUI",ns)
     local mail = ns.Flux.Mail
-    local function event(name) eventFrame.OnEvent(eventFrame,name) end
+    local function event(name, itemID) eventFrame.OnEvent(eventFrame, name, itemID) end
     local function start(onlyIndex)
         local list={}
         for index,h in ipairs(inbox) do
@@ -210,6 +210,53 @@ local function fixture(client, provider, cancellable)
         return #s.actions == after+1 and request.action == action and (not index or request.index == index)
     end
 
+    local mixed = envelope("Mixed money and items", 200, 101, 102)
+    local function collect(contents, matches, readExpiry)
+        local header = {sender = mixed.sender, subject = mixed.subject, cod = 0, money = mixed.money, items = #mixed.items}
+        mail.ProcessSelected("take", {{index = 1, header = header}}, "OpenAll",
+            {overflow = false, contents = contents, matches = matches, readExpiry = readExpiry})
+    end
+    local scoped = openInbox({mixed}, 30, 0)
+    collect("money")
+    check(issued(scoped, "money", 1), label.." gold-only collection uses the money action even when bulk pickup is available")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(#s.actions == scoped + 1 and #mixed.items == 2 and not mail.GetJobGroup(),
+        label.." gold-only collection leaves both items attached")
+    event("MAIL_CLOSED")
+
+    mixed.money = 200
+    scoped = openInbox({mixed}, 0, 0)
+    collect("money")
+    check(issued(scoped, "money", 1), label.." gold-only collection works with a full bag")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    event("MAIL_CLOSED")
+
+    mixed.money = 200
+    scoped = openInbox({mixed}, 30, 0)
+    collect("items", function() return false end)
+    check(#s.actions == scoped and not mail.GetJobGroup(), label.." a changed auction category prevents pickup")
+    collect("items")
+    check(issued(scoped, "item", 1), label.." item-only collection leaves cash even when bulk pickup is available")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(issued(scoped + 1, "item", 1), label.." the next attachment stays in scope")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(#s.actions == scoped + 2 and mixed.money == 200 and not mail.GetJobGroup(),
+        label.." item-only collection leaves the gold attached")
+    event("MAIL_CLOSED")
+
+    local function expiring(_, header) return header.daysLeft and header.daysLeft <= 3 end
+    mixed.items, mixed.days = {101, 102}, 4
+    scoped = openInbox({mixed}, 30, 0)
+    collect(nil, expiring, true)
+    check(#s.actions == scoped and not mail.GetJobGroup(), label.." a live expiration beyond the cutoff prevents pickup")
+    mixed.days = 3
+    collect(nil, expiring, true)
+    check(issued(scoped, "mail", 1), label.." verified expiry allows whole-mail pickup")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(#mixed.items == 0 and mixed.money == 0 and not mail.GetJobGroup(),
+        label.." expiring collection can take both attachments and money")
+    event("MAIL_CLOSED")
+
     local after = openInbox({envelope("Earlier", 200, 101, 102), envelope("Later", 100, 103, 104)}, 30, 0)
     start()
     check(issued(after, "mail", 2), label.." zero-speed Open All sends one whole-envelope request")
@@ -224,6 +271,82 @@ local function fixture(client, provider, cancellable)
     check(issued(after+1, "mail", 1), label.." zero-speed Open All advances on the next ready wake")
     ack(); event("MAIL_INBOX_UPDATE"); advance(0)
     check(not mail.GetJobGroup(), label.." whole-envelope collection finishes after the final receipt")
+    event("MAIL_CLOSED")
+
+    local firstPage = {envelope("Loaded", 200), envelope("Waiting", 100), envelope("After waiting", 100)}
+    after = openInbox(firstPage, 30, 0, 1)
+    local builds = 0
+    local function build(shown)
+        builds = builds + 1
+        local list = {}
+        for index = shown, 1, -1 do
+            local h = inbox[index]
+            list[#list + 1] = {index = index, header = h}
+        end
+        return list
+    end
+    mail.ProcessSelected("take", {{index = 1, header = firstPage[1]}}, "OpenAll",
+        {shown = 1, removed = 0, build = build})
+    check(issued(after, "money", 1), label.." overflow still starts with the loaded envelope")
+    ack()
+    s.visible = 0
+    e.C_Mail.CanCheckInbox = function() return false, 10 end
+    event("MAIL_INBOX_UPDATE"); advance(0)
+    check(#s.actions == after + 1 and mail.GetJobGroup() == "OpenAll" and builds == 0,
+        label.." overflow waits for Blizzard to publish the next page")
+    advance(9)
+    check(#s.actions == after + 1 and mail.GetJobGroup() == "OpenAll" and builds == 0,
+        label.." the native refresh cooldown extends the wait without repeated scans")
+    s.visible = 2
+    event("MAIL_INBOX_UPDATE"); advance(0)
+    check(issued(after + 1, "money", 2) and builds == 1,
+        label.." the update rebuilds the list with the newly readable indexes")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(issued(after + 2, "money", 1), label.." the newly loaded page drains in descending order")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(not mail.GetJobGroup() and #inbox == 0 and builds == 1, label.." all pages finish once")
+    event("MAIL_CLOSED")
+    e.C_Mail.CanCheckInbox = nil
+
+    after = openInbox({envelope("Waiting at startup", 100)}, 30, 0, 0)
+    mail.ProcessSelected("take", {}, "OpenAll", {shown = 0, removed = 0, build = build})
+    advance(8)
+    check(not mail.GetJobGroup() and #s.actions == after and builds == 1,
+        label.." a page that never loads stops at the deadline without native commands")
+    event("MAIL_CLOSED")
+
+    local pausedPage = {envelope("Remaining", 40), envelope("Issued", 30)}
+    after = openInbox(pausedPage, 30, 0)
+    local function filtered(shown)
+        local list = {}
+        for index = shown, 1, -1 do
+            local row = inbox[index]
+            if row.cod == 0 then list[#list + 1] = {index = index, header = row} end
+        end
+        return list
+    end
+    mail.ProcessSelected("take", filtered(2), "OpenAll", {overflow = false, build = filtered})
+    local hasControls = type(mail.ControlOpenAll) == "function"
+    check(hasControls and mail.ControlOpenAll("pause"), label.." Open All can pause with a native command pending")
+    if hasControls then
+        ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+        local phase, checked, total = mail.GetOpenAllProgress()
+        check(phase == "paused" and checked == 1 and total == 2 and #s.actions == after + 1,
+            label.." receipt completes during pause without issuing the next take")
+        advance(20)
+        check(mail.GetOpenAllProgress() == "paused" and activeTimers() == 0, label.." settled pause does no background work")
+        inbox[2] = inbox[1]
+        inbox[1] = {sender = "Alt", subject = "COD", money = 0, cod = 100, items = {101}}
+        event("MAIL_INBOX_UPDATE")
+        check(mail.ControlOpenAll("resume"), label.." the paused job can resume explicitly")
+        advance(0)
+        check(issued(after + 1, "money", 2), label.." resume rebuilds indexes and skips the newly inserted COD")
+        check(mail.ControlOpenAll("cancel") and not mail.GetOpenAllProgress(),
+            label.." cancel immediately clears the batch controls")
+        ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+        check(not mail.GetJobGroup() and #s.actions == after + 2 and #inbox == 1,
+            label.." cancel completes without touching the skipped envelope")
+    end
     event("MAIL_CLOSED")
 
     for _, visible in ipairs({2, 3}) do
@@ -253,6 +376,47 @@ local function fixture(client, provider, cancellable)
     check(issued(after+1, "item"), label.." failed whole-envelope request falls back to an individual take")
     event("MAIL_CLOSED")
 
+    local rejected = envelope("Rejected stack", 0, 101, 102)
+    after = openInbox({envelope("Following mail", 0, 104), rejected}, 30, .2)
+    start()
+    check(issued(after, "item", 2) and s.actions[after+1].slot == 2, label.." rejected stack was the issued slot")
+    event("MAIL_FAILED", 999); advance(.2)
+    check(#s.actions == after + 1, label.." an unrelated failure cannot settle the issued item")
+    event("MAIL_FAILED", 102); advance(.2)
+    check(#s.actions == after + 1, label.." a matching failure still waits for the native command gate")
+    s.nativePending = nil
+    event("MAIL_INBOX_UPDATE"); advance(.2)
+    check(issued(after+1, "item", 2) and s.actions[after+2].slot == 1,
+        label.." a confirmed failure skips only the rejected item and continues the envelope")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(.2)
+    check(issued(after+2, "item", 1) and #rejected.items == 1 and rejected.items[1] == 102,
+        label.." Open All advances without repeating the rejected item after compaction")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(.2)
+    check(not mail.GetJobGroup() and #rejected.items == 1, label.." the rejected stack stays in mail")
+    event("MAIL_CLOSED")
+
+    local secondRejected = envelope("Same item in another mail", 0, 102, 105)
+    local bulkRejected = envelope("Bulk rejection", 0, 101, 102, 108)
+    after = openInbox({envelope("Unrelated whole mail", 0, 106, 107), secondRejected,
+        bulkRejected}, 30, 0)
+    start()
+    check(issued(after, "mail", 3), label.." a whole-envelope request can reject one attachment")
+    event("MAIL_FAILED", 102)
+    event("MAIL_FAILED", 108)
+    s.nativePending = nil
+    event("MAIL_INBOX_UPDATE"); advance(0)
+    check(issued(after+1, "item", 3) and s.actions[after+2].slot == 1,
+        label.." a qualified bulk failure falls back to the unaffected slot")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(issued(after+2, "item", 2) and s.actions[after+3].slot == 2 and #bulkRejected.items == 2,
+        label.." Open All skips both rejected stacks and cannot bulk-retry the same item on another mail")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(issued(after+3, "mail", 1) and #secondRejected.items == 1 and secondRejected.items[1] == 102,
+        label.." unrelated envelopes still use the fast whole-mail command")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(not mail.GetJobGroup(), label.." a bulk item rejection does not stall the rest of the batch")
+    event("MAIL_CLOSED")
+
     after = openInbox({envelope("Reserve", 0, 101, 102)}, 3, 0)
     start()
     check(issued(after, "item"), label.." insufficient headroom for a whole envelope uses individual checks")
@@ -261,6 +425,64 @@ local function fixture(client, provider, cancellable)
     after = openInbox({envelope("Custom speed", 0, 101, 102)}, 30, .25)
     start()
     check(issued(after, "item"), label.." custom positive speed uses individual takes")
+    event("MAIL_CLOSED")
+
+    local final = envelope("Final envelope", 0, 101, 102, 103)
+    final.reportedItems, final.keepEmpty = 3, true
+    e.HasInboxItem = function(index,slot) return inbox[index] ~= nil and inbox[index].items[slot] ~= nil end
+    after = openInbox({final, envelope("Later envelope", 0, 104)}, 30, 0)
+    start(); ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(s.actions[after+2] and s.actions[after+2].action == "mail", label.." the final multi-item envelope starts")
+    ack(true); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(issued(after+2, "item", 1), label.." a partial take progresses while the header count is stale")
+    local normalGetInboxItem = e.GetInboxItem
+    e.GetInboxItem = function() end
+    gateCleared = true
+    event("MAIL_SUCCESS"); advance(.25)
+    check(#s.actions == after+3, label.." the occupied slot prevents retry during a blank attachment cache")
+    e.GetInboxItem = normalGetInboxItem
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(issued(after+3, "item", 1), label.." Open All requests the last attachment after slot confirmation")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(#final.items == 0 and not mail.GetJobGroup(), label.." an empty retained header does not stall the worker")
+    event("MAIL_CLOSED")
+
+    final = envelope("Early zero header", 0, 101, 102, 103)
+    final.reportedItems, final.keepEmpty = 3, true
+    after = openInbox({final}, 30, 0)
+    start()
+    check(issued(after, "mail"), label.." early-zero fixture starts with a native whole-envelope command")
+    final.reportedItems = 0
+    gateCleared = true
+    event("MAIL_SUCCESS"); advance(.25)
+    check(#s.actions == after + 1 and mail.GetJobGroup() == "OpenAll",
+        label.." a zero header alone cannot settle when all proven native slots are still occupied")
+    ack(true); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(issued(after + 1, "item", 1), label.." a zero header does not hide the two remaining native slots")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(issued(after + 2, "item", 1), label.." Open All still requests the final attachment")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(#final.items == 0 and not mail.GetJobGroup(), label.." a confirmed empty envelope finishes once")
+    event("MAIL_CLOSED")
+
+    local capContainer = ns.Flux.Container
+    ns.Flux.Inventory = {Containers = {GetCarriedBagIDs = function() return {0} end}}
+    ns.Flux.AcquisitionCosts = {GetIdentity = function(link) return link end}
+    ns.Flux.Item = {GetInfo = function() return nil,nil,nil,nil,nil,nil,nil,20 end}
+    capContainer.GetNumSlots = function() return 1 end
+    capContainer.GetItemInfo = function() return {itemID=101,hyperlink="item:101",stackCount=17} end
+    e.GetInboxItemLink = function(index,slot)
+        local itemID = inbox[index] and inbox[index].items[slot]
+        return itemID and "item:" .. itemID
+    end
+    after = openInbox({envelope("Needs a slot", 0, 102), envelope("Fits existing stack", 0, 101, 101)}, 2, 0)
+    start()
+    check(issued(after, "item", 2), label.." a stack can merge without spending a reserved slot")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(issued(after+1, "item", 2), label.." the second matching stack is also collected")
+    ack(); event("MAIL_INBOX_UPDATE"); advance(0)
+    check(#s.actions == after+2 and #inbox == 1 and inbox[1].items[1] == 102,
+        label.." an item needing a new bag slot still respects the free-slot reserve")
     event("MAIL_CLOSED")
 
     after = openInbox({envelope("Restock", 100, 101, 102)}, 30, 0)

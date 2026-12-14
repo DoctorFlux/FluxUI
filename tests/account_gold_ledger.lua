@@ -93,18 +93,26 @@ local function boot(forever, db, settings, data, currentKey, player, bagSetup)
     end
     local inv = { Syndicator = {}, HasWarband = function() return not forever end,
         Register = function(_, f) callback = f end }
-    function inv.GetCharacterPendingMoney(key)
-        pendingReads = pendingReads + 1
-        local row = pending[key]
-        if not row then return end
-        local mail, incoming, deadline, mailEstimated, incomingEstimated = row[1], row[2], row[3], row[4], row[5]
-        if deadline and time >= deadline then return mail + incoming, nil, nil, mailEstimated or incomingEstimated end
-        return mail, incoming, deadline, mailEstimated, incomingEstimated
-    end
+    local transfers = {}
+    inv.PendingGold = {GetObservedGold = function(owner, id)
+        if id then pendingReads = pendingReads + 1 end
+        local row, sent = pending[id], transfers[owner]
+        local mail = row and (not row[3] or time < row[3]) and row[1] or 0
+        local delivered = sent and math.max(0, sent[1] - (sent[3] or 0)) or 0
+        if sent and sent[2] and time >= sent[2] then delivered = 0 end
+        local mailDeadline = mail > 0 and row[3]
+        local sentDeadline = delivered > 0 and sent[2]
+        local deadline = mailDeadline and sentDeadline and math.min(mailDeadline, sentDeadline)
+            or mailDeadline or sentDeadline or nil
+        return mail + delivered, deadline, mail > 0 and row[4] or nil
+    end}
     local ns = { Flux = { Inventory = inv } }
     for _, file in ipairs({ "Core/API/Name.lua", "Inventory/Store.lua", "Inventory/Syndicator/Sync.lua",
         "Inventory/Ledger.lua", "StatusBars/FluxGoldLedger.lua" }) do
-        assert(loadfile(file, "t", env))("_FluxUI", ns)
+        local chunk
+        if setfenv then chunk = setfenv(assert(loadfile(file)), env)
+        else chunk = assert(loadfile(file, "t", env)) end
+        chunk("_FluxUI", ns)
     end
     local store = inv.Store
     local rosterReads, getAllCharacters = 0, store.GetAllCharacters
@@ -133,6 +141,10 @@ local function boot(forever, db, settings, data, currentKey, player, bagSetup)
     return { ledger = inv.Ledger, gold = env.FluxGoldLedger, store = store, db = localDB, tooltip = tooltip, nativeMoney = nativeMoney,
         settings = env.FluxUIGoldLedger, publish = callback, rosterReads = function() return rosterReads end,
         pending = pending, timers = timers, pendingReads = function() return pendingReads end,
+        sentGold = function(entries)
+            ns.Flux.AccountInventory = {GetObservedCharacterID = function(key) return key end}
+            transfers = entries
+        end,
         advance = function(value)
             time = value
             for i = 1, #timers do
@@ -209,9 +221,11 @@ expect(rows(first)["mara-fern"].m, 0, "real zero overrides both snapshots")
 expect(first.tooltip.lines[#first.tooltip.lines][2], "190", "visible tooltip reacts to live spending")
 first.pending["mara-birch"] = { 0, 70, 2000 }
 first.publish({ regions = { pendingGold = true } })
-expect(displayedAmount(first.tooltip, "Mara Birch"), "130  AH",
-    "Syndicator's regional character balance joins the canonical auction record")
-expect(first.tooltip.lines[#first.tooltip.lines][2], "260", "the Syndicator tooltip sums projected balances")
+expect(displayedAmount(first.tooltip, "Mara Birch"), "60", "pending auctions stay out of Syndicator-backed wallet totals")
+expect(first.tooltip.lines[#first.tooltip.lines][2], "190", "the Syndicator tooltip omits unobserved payouts")
+first.pending["mara-birch"] = {70, 0, 2000}
+first.publish({ regions = { pendingGold = true } })
+expect(displayedAmount(first.tooltip, "Mara Birch"), "130  Mail", "a verified payout in the inbox appears in the shared gold view")
 expect(provider.Characters["Mara Birch-PvP"].money, 60, "tooltip arithmetic keeps the provider's recorded wallet")
 expect(first.gold:DeleteLedgerEntryByKey("mara-birch"), true, "hide uses stable canonical identity")
 
@@ -270,17 +284,20 @@ expect(walletTotal, 50, "non-tooltip sorted rows return the carried total")
 expect(settlements.pendingReads(), 0, "non-tooltip readers skip pending money")
 settlements.gold:ShowAccountGoldTooltip({})
 local shown = settlements.tooltip
-expect(shown.lines[1][2], "350  Mail + AH", "the character row adds bag, mail and auction gold")
-expect(shown.lines[2][2], "~250  AH", "a zero wallet shows its estimated auction proceeds")
-expect(shown.lines[#shown.lines][2], "~600", "tooltip total includes the projected amounts and estimate")
-expect(#settlements.timers, 1, "two characters share a single deadline timer")
-expect(settlements.timers[1].at, 1050, "the first sale owns the deadline")
+expect(shown.lines[1][2], "150  Mail", "the character row adds wallet and observed inbox gold")
+expect(shown.lines[#shown.lines][2], "150", "the total omits unobserved auction proceeds")
+expect(#settlements.timers, 1, "the tooltip uses one expiry timer")
+expect(settlements.timers[1].at, 1050, "observed inbox gold owns the deadline")
 settlements.publish({ regions = { pendingGold = true } })
 expect(#settlements.timers, 1, "an unchanged deadline is reused on refresh")
 settlements.advance(1050)
-expect(shown.lines[1][2], "350  Mail", "the first sale changes label at delivery and retains its combined balance")
-expect(shown.lines[2][2], "~250  AH", "the later sale keeps its own deadline")
-expect(settlements.timers[2].at, 1100, "rollover schedules the next sale only")
+expect(shown.lines[1][2], "50", "expired mail drops out even with a pending auction")
+settlements.pending["jay@arealm"] = {300, 0, 1200}
+settlements.pending["alt@arealm"] = {250, 0, 1200, true}
+settlements.publish({ regions = { pendingGold = true } })
+expect(shown.lines[1][2], "350  Mail", "a verified inbox adds the actual proceeds")
+expect(shown.lines[2][2], "~250  Mail", "a partial inbox marks its observed cash")
+expect(settlements.timers[2].at, 1200, "the observed mail owns the next deadline")
 shown:Hide()
 expect(settlements.timers[2].cancelled, true, "hiding the tooltip cancels the deadline")
 local reads = settlements.pendingReads()
@@ -297,12 +314,31 @@ settlements.pending["jay@arealm"] = nil
 settlements.money(350)
 settlements.publish({ regions = { pendingGold = true } })
 expect(shown.lines[1][2], "350", "collecting the owner's mail preserves the amount and removes its suffix")
+local goldMail = boot(false, {Characters = {["Alt-ARealm"] = char("Alt", "A Realm", 200)}},
+    nil, nil, nil, "Jay")
+goldMail.sentGold({["Alt-ARealm"] = {500, 1400}})
+expect(goldMail.gold:GetSummedContext(), 750, "confirmed gold remains in the nonspecialized account total")
+goldMail.gold:ShowAccountGoldTooltip({})
+expect(displayedAmount(goldMail.tooltip, "Alt"), "700  Mail", "the recipient gets its own confirmed incoming gold")
+expect(goldMail.timers[1].at, 1400, "the native gold tooltip refreshes when the tracked mail expires")
+goldMail.sentGold({["Alt-ARealm"] = {500, 1400, 500}})
+goldMail.publish({regions = {pendingGold = true}})
+expect(displayedAmount(goldMail.tooltip, "Alt"), "200", "undelivered transfers leave the recipient total unchanged")
+expect(goldMail.tooltip.lines[#goldMail.tooltip.lines][2], "250", "the visible account total excludes transit")
+expect(goldMail.gold:GetSummedContext(), 250, "the summary excludes transit")
+local trackedRows, trackedTotal = goldMail.gold:GetSortedRowsInScope()
+expect(trackedRows[1].m, 200, "sorted gold rows exclude in-transit gold")
+expect(trackedTotal, 250, "sorted account total excludes in-transit gold")
+expect(goldMail.timers[1].cancelled, true, "transit alone schedules no tooltip expiry")
+goldMail.sentGold({["Alt-ARealm"] = {500, 1400, 150}})
+goldMail.publish({regions = {pendingGold = true}})
+expect(displayedAmount(goldMail.tooltip, "Alt"), "550  Mail", "only the delivered portion is counted")
 for _, legacy in ipairs({ false, true }) do
     local fallback = boot(true, nil, nil, nil, nil, "Jay Tester", { Baganator = true, legacy = legacy })
     expect(type(fallback.nativeMoney.OnEnter), "function", "native money hover attaches when only Baganator is marked loaded")
     fallback.pending["jay-tester"] = { 100, 200, 1050 }
     fallback.nativeMoney:OnEnter()
-    expect(displayedAmount(fallback.tooltip, "Jay-Tester"), "350  Mail + AH", "native bag fallback renders the combined amount")
+    expect(displayedAmount(fallback.tooltip, "Jay-Tester"), "150  Mail", "native bag fallback renders wallet and observed inbox cash")
 end
 
 local bagOwners = {

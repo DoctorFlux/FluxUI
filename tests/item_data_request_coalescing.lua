@@ -42,7 +42,7 @@ local function boot(label)
             local r=s.bags[bag] and s.bags[bag][slot]
             if not r then return nil,true end
             if s.partialNoID[bag] and s.partialNoID[bag][slot] then return {iconFileID=1} end
-            if s.cached[r.id] then return {itemID=r.id,stackCount=r.count,hyperlink="item:"..r.id} end
+            if s.cached[r.id] then return {itemID=r.id,stackCount=r.count,hyperlink="item:"..r.id,isBound=r.bound} end
             if s.partial[r.id] then return {itemID=r.id,stackCount=r.count} end
             return nil,false
         end}
@@ -348,6 +348,21 @@ for _,client in ipairs({"forever","retail","era","anniversary","mists"}) do
         check(not n.inv.IsScanPending() and not n:armed() and delivered==0,label.." missing "..absent.." cannot leave infinite wait")
     end
  end
+end
+if not arg[2] then
+    local binding = boot("soulbound")
+    binding:fill(0, 123, 1)
+    binding.cached[123] = true
+    binding.bags[0][1].bound = false
+    local before = binding:scan(0)
+    binding.bags[0][1].bound = true
+    local after = binding:scan(0)
+    local touched, delta = {}, {}
+    binding.inv.Containers.DiffSlots(before, after, touched, delta)
+    check(before[1].isBound == false and after[1].isBound == true,
+        "the native slot snapshot preserves both binding states")
+    check(touched[123] and delta[123] == 0,
+        "a binding-only change refreshes the evidence without changing stock quantity")
 end
 print(string.format("item-data requests: %d checks, %d failures; burst native requests=%d waiters=%d completion dirty=%d pulses=%d bounded retry requests=%d retained IDs=%d ambiguous IDs=%d pre-interval row visits=%d moved-item callbacks=%d",
     checks,failures,totals.burstRequests,totals.burstWaiters,totals.dirty,totals.pulses,totals.retryRequests,totals.retained,totals.ambiguousIDs,totals.idleVisits,totals.movedCallbacks))

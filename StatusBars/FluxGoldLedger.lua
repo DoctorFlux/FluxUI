@@ -4,8 +4,7 @@ local Inv = ns.Flux.Inventory
 local Ledger = Inv.Ledger
 local L = ns.FluxOptionsLocale or {}
 L.GOLD_IN_MAIL = L.GOLD_IN_MAIL or "Mail"
-L.GOLD_AUCTION_INCOMING = L.GOLD_AUCTION_INCOMING or "AH"
-L.GOLD_MAIL_AND_AUCTION = L.GOLD_MAIL_AND_AUCTION or "Mail + AH"
+
 
 _G.FluxGoldLedger = _G.FluxGoldLedger or {}
 local G = _G.FluxGoldLedger
@@ -36,17 +35,14 @@ function G:FormatCopper(copper)
     return tostring(gold) .. "g " .. tostring(silver) .. "s " .. tostring(c) .. "c"
 end
 
-function G:ProjectCharacterMoney(carry, id)
-    if not Inv.GetCharacterPendingMoney then return carry end
-    local mail, auction, deadline, mailEstimated, auctionEstimated = Inv.GetCharacterPendingMoney(id)
-    mail, auction = mail or 0, auction or 0
-    local label
-    if mail > 0 then
-        label = auction > 0 and L.GOLD_MAIL_AND_AUCTION or L.GOLD_IN_MAIL
-    elseif auction > 0 then
-        label = L.GOLD_AUCTION_INCOMING
-    end
-    return carry + mail + auction, label, mailEstimated or auctionEstimated, deadline
+local function ObservedGold(exchangeID, id)
+    if Inv.PendingGold then return Inv.PendingGold.GetObservedGold(exchangeID, id) end
+    return 0
+end
+
+function G:ProjectCharacterMoney(carry, id, exchangeID)
+    local mail, deadline, estimate = ObservedGold(exchangeID, id)
+    return carry + mail, mail > 0 and L.GOLD_IN_MAIL or nil, estimate, deadline
 end
 
 function G:FormatProjectedMoney(copper, label, estimated)
@@ -151,15 +147,17 @@ local function LeftText(row)
 end
 
 local function BuildRows(inScope, skipZero, includePending)
-    local rows = Ledger.GetGoldRows(not inScope)
+    local account = ns.Flux.AccountInventory
+    local exchange = inScope and account and account.CreateExchangePolicy and account.CreateExchangePolicy()
+    local rows = Ledger.GetGoldRows(not inScope, exchange)
     local api = _G.FLUX_API
-    local accountWide = api and api.useAccountWideGoldLedger == true or false
+    local accountWide = not exchange and api and api.useAccountWideGoldLedger == true or false
     local _, name, realm = Inv.Store.GetCharacterFullName()
     local faction = UnitFactionGroup("player")
     local warband = inScope and Inv.HasWarband() and Ledger.GetWarbandMoney() or nil
     local total, connected = warband or 0, nil
     local estimated
-    if inScope and not accountWide then
+    if inScope and not exchange and not accountWide then
         connected = { [Ledger.FoldRealm(realm)] = true }
         for _, member in ipairs(Inv.Store.GetConnectedRealms()) do
             connected[Ledger.FoldRealm(member)] = true
@@ -175,7 +173,9 @@ local function BuildRows(inScope, skipZero, includePending)
             or rowFaction == "Neutral" or faction == "Neutral"
         if not connected or row.isCurrent or (sameFaction and connected[Ledger.FoldRealm(row.realmN)]) then
             if includePending then
-                row.projected, row.pendingLabel, row.estimated, row.deadline = G:ProjectCharacterMoney(row.m, row.key)
+                row.projected, row.pendingLabel, row.estimated, row.deadline = G:ProjectCharacterMoney(row.m, row.key, row.exchangeID)
+            elseif inScope then
+                row.projected = row.m + ObservedGold(row.exchangeID)
             end
             local amount = row.projected or row.m
             if not skipZero or amount > 0 then
@@ -185,11 +185,12 @@ local function BuildRows(inScope, skipZero, includePending)
             end
         end
     end
-    return filtered, total, accountWide, name, realm, faction, warband, estimated
+    return filtered, total, accountWide, name, realm, faction, warband, estimated, exchange ~= nil and exchange ~= false
 end
 
 local function SortByMoney(a, b)
-    if a.m ~= b.m then return a.m > b.m end
+    local first, second = a.projected or a.m, b.projected or b.m
+    if first ~= second then return first > second end
     return a.key < b.key
 end
 
@@ -232,7 +233,7 @@ function G:TrackTooltip(anchor, refresh, deadline)
     end
     tooltipAnchor, tooltipRefresh = anchor, refresh
     ArmTooltipDeadline(deadline)
-    if Inv.PendingGold then Inv.PendingGold.ObserveOwnedForTooltip() end
+
 end
 
 function G:StopTrackingTooltip(anchor)
@@ -245,13 +246,14 @@ end
 
 function G:ShowAccountGoldTooltip(anchor)
     if not anchor or not GameTooltip or not GameTooltip.SetOwner then return end
-    local rows, total, accountWide, _, _, _, warband, estimated = BuildRows(true, true, true)
+    local rows, total, accountWide, _, _, _, warband, estimated, mailScoped = BuildRows(true, true, true)
     table.sort(rows, SortByMoney)
 
     GameTooltip:SetOwner(anchor, "ANCHOR_RIGHT", 0, 0)
     GameTooltip:ClearLines()
     GameTooltip:SetText("Account gold (FluxUI)", 0.8, 0.75, 0.3)
-    local scope = accountWide and "All characters on this account (saved gold)"
+    local scope = mailScoped and "Characters you can mail (saved gold)"
+        or accountWide and "All characters on this account (saved gold)"
         or "Connected realm + your faction (saved gold)"
     GameTooltip:AddLine(scope, 0.5, 0.55, 0.6, true)
     local deadline
@@ -290,7 +292,8 @@ function G:GetSortedRowsInScope()
     table.sort(rows, SortByMoney)
     local out = {}
     for i, row in ipairs(rows) do
-        out[i] = { m = row.m, name = row.name, realm = row.realm, n = row.m, k = row.key }
+        local amount = row.projected or row.m
+        out[i] = {m = amount, name = row.name, realm = row.realm, n = amount, k = row.key}
     end
     return out, total
 end

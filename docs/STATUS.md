@@ -1,5 +1,709 @@
 # Development status
 
+The Pending button omits mailbox reminders for sent item transfers. Active parcel actions, relays and gold restock remain available. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---sent-transfers-and-the-pending-button)
+
+Stockpile saves eligible auction fills when the Auction House is closed. **Stockpile List** can be moved by its header and has a **Flux Account Inventory** button. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---saved-stockpile-fills-and-movable-list)
+
+Stockpile treats blank and zero **Max per item** as uncapped. Single and bulk fills use the live offer, the buyer's available gold and any configured spending limits. Clearing the cap on an open fill refreshes the remaining checkout terms and preserves paid receipts. Forever found a live uncapped Linen Cloth offer. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---optional-stockpile-maximum-price)
+
+Stockpile accepts bag drops directly on the grid, shows the full card during a drag, remembers card order and provides an inline target editor. Valid coin edits immediately update the Shopping List budget and invalidate stale quotes. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---inline-stockpile-edits-and-card-order)
+
+The Stockpile toolbar orders all targets or the selected category. Each card reserves separate space for the amount, fill button and coin fields. The grid adapts to a smaller window. Forever displayed both bulk confirmations, and desktop tests verified their queue behavior. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-cards-and-bulk-fills)
+
+The Flux Stockpile Shopping List keeps in-progress fills visible and uses the same native auction checkout as crafting orders. The player bought and collected one Mageweave Cloth in Forever for 4 silver 89 copper under a 10-silver cap. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---auction-side-stockpile-and-active-fill-prices)
+
+The Auction House Stockpile button opens a separate Flux Account Inventory window. Stockpile cards show the account count and target beside Order fill. The inline maximum price can change while a fill is open. Qualified stock purchases and crafting output route to the assigned Stockpile character. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---auction-side-stockpile-and-active-fill-prices)
+
+Stockpile cards expose a per-item maximum price in gold, silver and copper. Back to inventory returns to the previous Account Inventory view. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-card-prices-and-return-navigation)
+
+Account Stockpile uses item cards with an account quantity, target and item actions. Flux Account Inventory and FluxUI Restock open the same editor. Transfers for a target with no item or category destination can use the assigned Stockpile character. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-restock-targets-and-crafting-supply)
+
+Flux Account Inventory shows a Stockpile button beside Search when the editor registers. The button and the Stockpile editor accept bag item drops using their exact links. An unverifiable or incompatible item stays on the cursor. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-toolbar-and-item-drops)
+
+Account Inventory approves several managed transfers for the same sender. Additional plans stay waiting with their reserved stacks and can be inspected or canceled by ID. The next plan becomes ready after its predecessor resolves and requires explicit preparation. Ordinary vendor restock records confirmed exact-variant purchases in the shared acquisition ledger. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---approved-transfer-queue-and-vendor-acquisition-receipts)
+
+Expanded Mail keeps one size across Inbox and Send, fitting the available viewport with a temporary scale. The full native composer and virtual selection survive the fit. Transfers shows accepted current-character Logistics work when the companion provides an action. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---responsive-mailframe-and-logistics-actions)
+
+Tracked Flowcraft material mail now carries its recorded acquisition cost from the sender through a verified delivery or return. Flowcraft uses the selected reagent variant for historical pricing. Verified Flux vendor sales remove the corresponding lots. Flux Mail restores Blizzard’s presentation while TradeSkillMaster owns the mailbox or the expanded layout cannot fit. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---tracked-stock-costs-and-mailbox-ownership)
+
+Flux Account Inventory keeps exact item variants separate through requests, bank and mailbox pickup, and tracked mail. Stockpile shows its configured banker and matching stock even when the owner already holds it. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-stock-requests-and-assigned-bankers)
+
+Stockpile item and category policies can queue live merchant purchases. FluxUI also resolves profession-based storage rules from its own learned recipes when FluxLogistics is absent. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-merchant-purchases-and-native-profession-rules)
+
+Flux Account Inventory opens the full Stockpile editor when FluxLogistics is installed. The Baganator bank footer is removed and Mail Storage closes cleanly on clients without CURSOR_UPDATE. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---embedded-stockpile-and-forever-mailbox-fixes)
+
+FluxUI’s acquisition ledger now records qualified local Flowcraft vendor purchases, including one receipt for a purchase shared across jobs. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---local-vendor-acquisition-costs)
+
+Stockpile categories have editable defaults, including categories with no saved item policies. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-category-defaults-editor)
+
+Stockpile can prepare a routed transfer for the selected item. Approved previews appear in the existing Pending mailbox workflow. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-transfer-preparation)
+
+FluxUI records qualified manual auction costs with either inventory provider. Syndicator continues to supply its own incoming-mail quantities. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---manual-auction-costs-with-syndicator)
+
+Confirmed Stockpile purchases now retain the approved policy revision in the acquisition journal and display as Stockpile purchases in History. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-purchase-receipt-provenance)
+
+Stockpile has a category sidebar, a scrollable saved-item list and a purchasing-character selector for each policy. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-categories-and-purchasing-character)
+
+Stockpile has an item-specific History page for logged purchases, Warband movements and confirmed mail transfers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-purchase-and-transfer-history)
+
+Stockpile shows the quantity committed to crafting within its reserved total. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-crafting-commitments)
+
+Stockpile shows the transferable quantity from the current character’s verified bags, accounting for reservations, protection and queued mail. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-transferable-carried-quantity)
+
+Stockpile separates ordinary mail, purchases awaiting collection, tracked shipments and pending acquisitions. Confirmed receipts contribute before the mailbox reports them. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-incoming-and-paid-receipt-counts)
+
+Stockpile can select a market reference by item or category. Purchase previews require a current auction book. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-market-reference-and-current-offers)
+
+Stockpile historical price uses observed stock. Its total budget includes costs attributed to reachable owners and paid shipments on their way to those owners. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-historical-price-and-budget-scope)
+
+Historical cost sorting and item details use the ownership of the visible stock. Warband Bank and tracked Mail Storage retain their own attributed costs. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-inventory-historical-cost-scope)
+
+Flowcraft material cards show the exact variant’s stockpile, reserves, qualified price estimates, cost coverage and observed location. Ctrl-right-click opens the item’s policy. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---flowcraft-material-stockpile-tooltip)
+
+Additional Gold Required now follows the remaining purchases in the accepted Flowcraft workbench and local queue. Credited stock and auction purchases awaiting mail reduce the estimate. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---flowcraft-remaining-cash-estimate)
+
+Local Flowcraft queue tooltips use the selected display cost basis. Combined local and remote rows use recorded costs from each owner. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---flowcraft-queue-tooltip-cost-basis)
+
+The Flowcraft workbench applies its selected cost basis to average-yield cost and profit. Cash mode keeps the yield forecast and shows additional spending separately. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---flowcraft-display-cost-basis)
+
+Closing the Warband Bank settles already paired cost transfers before discarding the pending session. Reopening requires new bank observations. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---warband-bank-close-and-reopen)
+
+The Warband Bank bulk-deposit action now carries acquisition costs for matched variants after inventory updates settle. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---bulk-warband-bank-cost-custody)
+
+Confirmed Warband Bank slot moves now transfer attributed cost lots between a character and the shared bank. Native provider timing and bulk deposit remain open. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---warband-bank-cost-custody)
+
+Confirmed crafts can retain the historical cost of several selected variants of one reagent. Unqualified bag changes still yield unknown cost. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---verified-mixed-craft-reagent-costs)
+
+Account Inventory Bank reads capacity in the selected provider’s container format. A standalone import retains verified bank and bag capacity from Syndicator, including for offline characters. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---bank-free-capacity-across-provider-handoff)
+
+Account Inventory restores the incoming label for positively matched Syndicator deliveries after reload. A changed row or inbox replacement retires the saved marker. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---syndicator-incoming-mail-reload-continuity)
+
+Same-second Syndicator deliveries remain visible over the native inbox snapshot present at publication. Replacing or growing that native list retires the overlap. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---same-second-mailbox-provider-handoff)
+
+Current-character Syndicator appends appear as incoming stock even when Account Inventory uses an older complete native inbox. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---syndicator-incoming-mail-append-coverage)
+
+Confirmed commodity purchases from the built-in provider contribute to Stockpile as incoming even before an inbox link is available. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---incoming-commodity-identity-for-stockpile)
+
+Stockpile displays pending acquisition separately and counts matching outstanding approvals toward targets when Count incoming stock is enabled. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-pending-acquisition-and-target)
+
+Requested Mail Storage pickup qualifies the native envelope once at dispatch. A 200-stack relay replay forwarded every stack once in 17 parcels with either collection method. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mail-storage-supply-dispatch-and-200-stack-relay)
+
+FluxUI preserves a verified Syndicator wallet observation across character switches and checks it against confirmed outgoing mail. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---verified-syndicator-wallet-observations)
+
+Forever’s installed stock requests keep their saved badge quantities after the Pending reminder expires and after a modeled reload. Adding stock reopens all outstanding reminders for the requester. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---pending-expiry-and-saved-inventory-badges)
+
+The shared gold ledger retains confirmed sender debits when a wallet is unreadable or an older provider observation remains cached. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---confirmed-mail-wallet-and-stale-provider)
+
+Concurrent normal and Mail Storage deliveries retain separate variant matches in Account Inventory. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mixed-mail-and-storage-variants)
+
+Forever account inventory deduplicates shifted Mail Storage variants even when tied inbox rows arrive in a different order. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---shifted-mail-variant-deduplication)
+
+Account Inventory reconciles a managed parcel’s observed stacks with its sent stacks by exact variant. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---managed-transit-exact-variant)
+
+Single-stack Mail Storage pickups distinguish empty slots, occupied slots and unreadable slot data. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---managed-single-slot-receipt)
+
+Managed mail reconciliation distinguishes a disappeared parcel from a temporarily unreadable inbox row. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---managed-mail-unreadable-parcel)
+
+Managed relay pickups wait if the inbox header undercounts the live attachment slots. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---relay-undercounted-inbox-header)
+
+Flowcraft can retry mail selection with a smaller fitting stack while preserving the linked craft’s output capacity. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---linked-craft-mail-stack-selection)
+
+FluxLogistics verifies the selected ordinary mail envelope and stack before collecting requested items. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---ordinary-requested-mail-pickup-proof)
+
+The full desktop replay passed 605 of 610 FluxUI fixtures on Lua 5.4 and all 96 FluxLogistics fixtures on both Lua versions. Both addons' five client packages passed archive and manifest checks. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---full-desktop-and-package-recheck)
+
+Mail Storage supply chooses the best available attachment that fits the current bag capacity. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---supply-pickup-stack-capacity)
+
+Requested Mail Storage pickups follow the original parcel if its inbox row moves and require the selected variant. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---supply-pickup-parcel-identity)
+
+Mail Storage waits for a supply pickup to settle before refreshing unrelated inbox rows. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---supply-pickup-inbox-scan)
+
+Mail acquisition cost receipts wait when the inbox contains a temporarily unreadable message. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---unreadable-inbox-header-cost-receipt)
+
+Manual bulk Mail Storage pickups retain verified acquisition costs when another stack fails. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---manual-partial-mail-storage-cost-receipts)
+
+Transfer review preserves verified recipient delivery when a late native failure arrives. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---late-send-failure-after-observed-delivery)
+
+Interrupted collection of a final attachment can be reviewed using the vanished envelope and exact carried-stack gain. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---interrupted-final-attachment-recovery)
+
+Interrupted gold-only pickup review can use a missing unique envelope, the complete inbox count, and the wallet gain after reload. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---interrupted-gold-only-envelope-recovery)
+
+Interrupted inbox collection review can identify a matching remaining envelope and show wallet evidence for a gold pickup after reload. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---interrupted-inbox-collection-review)
+
+Flowcraft reserves the space inside an existing stack for an active craft's output when sizing vendor and mailbox intake. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---reserve-stack-room-for-running-craft-output)
+
+Flowcraft qualifies the item identity before applying Stockpile historical and manual cost policy to an owned material. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---flowcraft-stockpile-cost-policy-identity)
+
+The gold ledger suppresses a stale envelope after confirmed collection, including a reload within the confirmation window. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stale-cash-header-after-confirmed-pickup)
+
+The gold ledger retains previously observed mailbox cash through partial inbox coverage and clears it on a confirmed pickup or complete inbox scan. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---partial-inbox-cash-retention)
+
+An alt that has already collected relay postage can request a new top-up if its actual wallet runs short before forwarding a remaining parcel. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---repeat-relay-postage-after-collection)
+
+Mail Storage deposits check known full-batch postage before starting either a mixed or virtual-only queue. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mail-storage-batch-postage-before-send)
+
+The expanded Send action and Normal Mail alt clicks check the whole mixed draft before the first parcel when postage and outgoing gold are known. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mixed-queue-postage-before-send)
+
+The expanded Send Mail postage color includes attached gold when checking affordability. The number still shows postage alone. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---queued-postage-affordability)
+
+Right-clicking a native attachment offers its freed slot to the queue even when the native remove lands on a later update. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---overflow-replacement-after-delayed-removal)
+
+An accepted stack moving from overflow to a freed native slot leaves the virtual queue even if the native slot becomes visible later. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---overflow-promotion-before-slot-update)
+
+The built-in Account Inventory keeps saved mail and incoming purchase predictions through the empty placeholder during mailbox opening. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---built-in-inbox-opening-placeholder)
+
+The built-in Account Inventory keeps the last observed mail contents when the client has loaded only some inbox pages. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---built-in-partial-inbox-coverage)
+
+The expanded mailbox's native inbox applies Mail Storage filtering on either mailbox opening event using the FluxUI storage classifier. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-mail-storage-inbox-filtering)
+
+Native mailbox interaction events now support review of interrupted transfers and register the observer for recipient delivery evidence. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-transfer-recovery-lifecycle)
+
+The expanded mailbox, inbox observer, transit tracking, and Mail Storage respond to legacy and native interaction events. Duplicate signals preserve the open session. Closing the mailbox cancels stale scans and releases unproven manual take watchers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-mailbox-interaction-lifecycle)
+
+
+An exact first inbox observation refreshes Account Inventory when a sent parcel arrives with an unchanged quantity. The refresh moves the items to ordinary mail and publishes newly known attachment metadata. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---item-mail-arrival-publication)
+
+
+Account Inventory keeps ordinary parcels with the same subject and sender separate when their observed attachment quantities differ. Exact parcel matches take priority over partial matches. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---same-subject-mail-quantities)
+
+
+Native whole-envelope pickup verifies returned tracked batches on the original sender. Partial return receipts reopen only the recovered orders for delivery and retain the other returned attachments. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---returned-tracked-batch-receipts)
+
+
+Manual tracked mail receipts can observe the named native attachment controls when the parent array is unavailable, including after the mailbox module loads late. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-mail-receipt-button-discovery)
+
+
+Native whole-envelope pickup can settle tracked inbound batch orders using the same evidence as managed collection. Partial pickup leaves the remaining attachments open. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-tracked-batch-receipts)
+
+
+The Open All menu can explicitly collect tracked logistics deliveries when FluxLogistics has registered a supported transport. It uses the existing receipt-aware collection pass. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---tracked-deliveries-in-open-all)
+
+
+The attachment browser offers direct collection for a selected category or exact grouped item. Search filters narrow the batch. Manual marks take priority and use the same validated pickup worker. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---direct-attachment-collection)
+
+
+Open All can collect eligible mail that expires within three days. It checks the current expiration before taking money or attachments. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---expiring-open-all-collection)
+
+
+The Open All arrow offers one-time collection of gold, auction sale proceeds, purchases, and returned listings. Each choice uses the existing pickup worker and scopes what may be taken from mixed mail. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---scoped-open-all-collection)
+
+
+Adding to an item request restarts the 30-second Pending reminder for outstanding stock, including partially delivered requests. The remaining quantity stays in Account Inventory when the reminder hides. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---pending-reminders-after-partial-delivery)
+
+
+Open All skips item IDs that a qualified native rejection identifies during the job. Other eligible attachments continue to collect, and unrelated whole envelopes keep the bulk path. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---open-all-rejected-attachments)
+
+
+The Open All menu now shows checked messages and offers Pause, Resume and Cancel. A paused batch confirms any current pickup and waits for an explicit resume. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---open-all-pause-and-resume)
+
+
+Open All continues when Blizzard adds new inbox rows after the initial loaded page. It rebuilds the eligible list with current indices and leaves the existing exclusion filters in effect. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---open-all-inbox-overflow)
+
+
+Open All continues a partially collected envelope when its header reports zero items and readable native slots still contain attachments. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---open-all-early-empty-header)
+
+
+The migration bridge can recover Mail Storage from FluxCraftDB when FluxLogisticsDB has no journal. FluxUI validates cached attachment data before recording the import. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---legacy-mail-storage-saved-roots)
+
+
+Late loading of the FluxLogistics migration bridge defers import until mailbox close. FluxUI rechecks for conflicting observations before importing. A read-only standalone replay preserved seven visible parcels from the current Forever save. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---late-mail-storage-migration)
+
+
+Current local ZIPs cover Retail, Forever, Mists Classic, Anniversary and Classic Era for both addons. Packaged runtime files match each installed client. Full desktop results are 603 of 608 FluxUI suites and 96 of 96 FluxLogistics suites. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---five-client-local-release-archives)
+
+
+Transfer Review names skipped items and quantities with the applicable protection or route reason. A player can approve the eligible portion of a mixed routed selection. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---transfer-review-exclusions)
+
+
+Transfer review shows the intended recipient's recorded mail stacks and estimates the extra bag slots needed to collect the waiting mail and reviewed batch before stacking. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---recipient-mail-collection-capacity)
+
+
+The selected character's aggregate All items tile shows the saved request total across that character's sources. A decrement starts with the newest editable request. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---aggregate-character-request-badges)
+
+
+The pooled Account Inventory shows ordinary stock requests created from a specific character view. Right-click reduces the same saved requests. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-inventory-request-badges)
+
+
+The 30-second Pending reminder expires independently of Account Inventory requests. A successful addition renews the requester's whole stock reminder. Closing or reloading an expanded mail draft keeps an Unverified history receipt for a submitted parcel and clears unsent stacks. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---request-reminders-and-closed-mail-drafts)
+
+
+Transfers offers explicit General banker and Stockpile presets in Route options. A saved parcel keeps the selected preset during reload, preparation and managed dispatch. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---banker-and-stockpile-route-presets)
+
+Transfers can preview only the stock above restock targets within the queued selection. The review splits where needed and rechecks the retained quantity during staging and managed dispatch. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---send-excess-from-the-mail-queue)
+
+Transfer previews can replace one recipient group before approval. The revised preview keeps every other destination and rechecks the override at staging and managed dispatch. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---reviewed-storage-recipient-override)
+
+Transfers can route queued stacks through the existing banker and stockpile assignments. The review groups items and parcels by recipient and keeps the selected queue intact when the review changes or staging fails. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mailbox-queued-storage-routing)
+
+The integrated desktop run passed 603 of 608 FluxUI suites and all 96 FluxLogistics suites. Five existing FluxUI failures matched their previous outputs. All five companion packages passed simulated loads and installed-manifest checks. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---integrated-mail-and-inventory-regression)
+
+Expanded Send Mail can start a fully queued normal batch from the typed recipient field. The first parcel uses the existing draft and dispatches through native Send. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---typed-recipient-virtual-send)
+
+All-virtual Normal Mail batches started from the alt list preserve the authored subject, message and gold on the first parcel. Later parcels repeat the subject. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---virtual-mail-batch-composition)
+
+Ordinary overflow batches pause for review after a native COD parcel and when the follow-up subject or message changes before automatic Send. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---ordinary-mail-batch-composition)
+
+Offline Mail Storage drops expired attachments while open and omits characters with no eligible stored items. The mailbox falls back to live storage when the selected alt runs out. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---offline-mail-storage-expiry)
+
+Valid portable envelopes with conflicting journal identities stay out of automatic collection. Mail Storage can still locate the matching parcel after inbox slots move. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---portable-mail-id-conflicts)
+
+Portable Mail Storage recovery rechecks the current roster on each inbox scan. Imported parcels with an excluded or unverified route stay available for review without automatic pickup or forwarding. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---portable-mail-recovery-scope)
+
+Mail Storage uses the roster's explicit account, verification and Self-Found restrictions when qualifying new recipients and choosing a self-relay. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mail-relay-recipient-scope)
+
+Mail Storage now drops expired parcels from the open sidebar, including with auto-renew off. The last expiry returns the expanded mailbox to Account Inventory. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mail-storage-sidebar-expiry)
+
+The standalone and mailbox Account Inventory views share one wake to remove expired observed mail, transit, incoming and stored items. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-mail-item-expiry)
+
+Bag markers use a position index for the active mail plan and release confirmed parcel markers without scanning later parcels. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---large-batch-bag-markers)
+
+Manual overflow and Account Inventory queue selections check live binding, gear and reserve protection before marking the stack. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---overflow-stack-protection)
+
+Ctrl+Shift+right-click keeps the remaining eligible matching stacks in the queue when the native attachment stops making progress. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---bulk-mail-attachment-fallback)
+
+The expanded mailbox can resume displaying the same open message after a temporary native layout fallback while attachment controls load. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---open-mail-reader-recovery)
+
+Account Inventory, Mail Storage and FluxLogistics respect explicit client, region, account ownership and route verification on character observations. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---explicit-character-routing-scope)
+
+The Gold Ledger captures attached gold and postage before native Send can clear the draft. The sender debit still requires send confirmation. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-gold-send-capture)
+
+The first native parcel in an ordinary batch keeps its attachment count, postage and attached gold when the client clears the draft before FluxUI's send hook. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---first-native-batch-parcel)
+
+Multi-parcel ordinary mail can confirm a reviewed follow-up after the native button clears its draft before the send hook. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---reviewed-native-send-capture)
+
+When provider rows have complete variant evidence, only matching variants replace ordinary pending mail in Account Inventory. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---provider-mail-variant-counts)
+
+Ordinary tracked mail verifies linked attachment variants before assigning a native envelope or using it to prove manual collection. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---tracked-mail-envelope-variants)
+
+Account Inventory matches variant-linked storage attachments before linkless inbox rows, preserving ordinary mail and the unmatched remainder. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---storage-attachment-deduplication)
+
+The current desktop run passes 603 of 608 FluxUI fixtures and all 96 FluxLogistics suites. Five companion packages pass simulated loads, and checked mailbox and inventory modules match across the five installed clients. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---current-desktop-matrix)
+
+Ordinary mail cash drops out of Account Inventory and Gold Ledger totals when the wallet receives it, even if the native mail confirmation is still pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---manual-cash-pickup-observation)
+
+Mail Storage records the wallet after confirmed renewal postage so a later returned parcel can request its own shortfall. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---staggered-mail-renewal-postage)
+
+Mixed mail parcels match each attachment to its own acquisition lots before using compatible item-ID aliases. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mixed-mail-item-cost-custody)
+
+Requests from the current character's own storage share the 30-second Pending reminder with alt requests. Expiry preserves the requested quantities. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---local-stock-request-reminders)
+
+Open Account Inventory views remove expired observed inbox gold when the next counted parcel expires. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-inventory-gold-expiry)
+
+Consecutive gold sends reuse the recent wallet checkpoint to recognize a debit already visible in the sender's live wallet. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---consecutive-gold-send-debits)
+
+Both Account Inventory views retain the provider wallet timestamp and the character identity used for observed mailbox gold. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-wallet-observation)
+
+Disenchant protection checks a variant-specific Stockpile reserve against the exact bag item and its matching carried quantity. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-disenchant-reserves)
+
+Exact-listing Stockpile discounts require a positive variant match from the market quote provider. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---qualified-stockpile-market-quotes)
+
+The Stockpile form preloads category defaults for new items and preserves explicitly cleared buyer and route fields on saved policies. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-category-form)
+
+The current desktop regression run parsed 1,362 FluxUI Lua files. It passed 603 of 608 FluxUI fixtures and all 96 FluxLogistics suites. Five companion client packages passed simulated loads. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---inventory-and-mail-regression-run)
+
+Stockpile targets can exclude confirmed mailbox reservations, including held Mail Storage stock. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-mailbox-holds)
+
+The Bags and Bank filters include the portion of a shared reservation that must fall within the selected inventory. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---shared-bag-and-bank-reserve-bounds)
+
+Account Inventory uses the shared mailbox reservation pool when showing availability in the Mail and Mail Storage filters. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mail-storage-reservation-pool)
+
+An aggregated character tile can request an eligible copy even when its displayed representative is bound or equipped. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mixed-character-request-tiles)
+
+Pooled Account Inventory requests can be reduced from transit and incoming tiles with right-click and Shift-right-click. Confirmed shipments retain their state. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---reduce-requests-on-transit-tiles)
+
+The native and Syndicator inventory handoff preserves observed slot binding for Account Inventory, including an explicit unbound state. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---binding-provider-handoff)
+
+Outgoing Mail Storage history shows the acquisition cost settled by the ledger, including delivery observed after a missing sender confirmation. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---storage-history-acquisition-cost)
+
+Mail Storage recipient evidence and sender recovery share the parcel's wire reference in Transfer History. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---storage-receipt-reference)
+
+A reviewed batch with a missing send confirmation offers explicit review in Pending and Transfers after a mailbox reopen. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---review-after-mailbox-reopen)
+
+Persistent transfer batches retain the blocked parcel reason and the reserve levels checked at staging after a reload. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---restore-parcel-review)
+
+The Pending action for a blocked storage transfer can open Transfers from Native Mail for the current mailbox visit. The next visit uses the saved mode. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---recover-from-native-mail)
+
+Pending identifies storage batches that need Review remaining and opens the expanded mailbox Transfers pane when the player is at a mailbox. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---pending-parcel-review)
+
+Transfers offers Review remaining when the approved selection fails validation before staging. It leaves the draft empty until the player prepares the updated plan. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---review-before-staging)
+
+Review remaining rebuilds the unsent part of a blocked batch using live carried stacks, exact variant quantities and current storage rules. Confirmed parcels retain their original positions and history. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---review-remaining-parcels)
+
+Transfers shows the reason for a staged dispatch veto. Once the draft attachments return to the bags, the batch can be cancelled even while the recipient or subject remains in the native draft. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---staged-parcel-recovery)
+
+Addon-owned parcel dispatch rechecks a reviewed draft against its automatic destination and the reserves observed at staging. Delayed Send clicks retain the same preflight. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---reviewed-parcel-dispatch)
+
+Account mail transfer previews and staging apply an exact Stockpile reserve to the protected variant's carried units. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-transfer-reserve)
+
+Account Inventory and Mail Storage route Stockpile items using the variant identity used for inventory coverage and checkout. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-routing-identity)
+
+The mailbox worker waits for the purchased variant to reach the bags before advancing an exact Stockpile pickup. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-pickup-receipt)
+
+The shared mailbox collector uses exact item variants to select paid Stockpile stacks and rechecks the live link at pickup. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-auction-mail-pickup)
+
+Shopping List tracks the confirmed purchase and verified inbox arrival separately for an exact listing. Only linked observations of the selected variant count as arrivals. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-auction-inbox-evidence)
+
+Stockpile’s exact auction listings settle through verified bag gains of the purchased variant. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-auction-collection)
+
+The built-in inbox verifies attachment variants for items with a linked auction receipt and retains the observed variant through later scans and reloads. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---auction-inbox-variant-evidence)
+
+Stockpile distinguishes exact variants from ID-only inventory observations and checks the listing identity again at checkout. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-variant-evidence)
+
+Stockpile uses the Account Inventory reservation reader to account for accepted crafting and transfer holds on qualified physical stock. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-reservations)
+
+Open All and Select wait when the client withholds inbox data needed to qualify a take. The worker resumes on readable evidence and keeps the existing restock confirmation behavior. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---unreadable-mail-actions)
+
+Native Open Mail can restore original cost lots when the original character collects a tracked self-relay return, including repacked parcels with several original sources. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-self-relay-pickup-cost)
+
+Taking an attachment from native Open Mail can settle tracked Mail Storage deposit costs. Native bulk pickup can settle the portion actually collected. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-storage-pickup-cost)
+
+New Mail Storage deposits between identified characters preserve original acquisition costs from confirmed send through managed collection and renewal. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---storage-deposit-cost-custody)
+
+Referenced ordinary parcels with missing send acknowledgements can preserve their original costs after exact recipient evidence. A qualified pickup completes the attribution. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---ordinary-transfer-cost-recovery)
+
+After a lost self-relay acknowledgement, the relay alt’s exact inbox observation can put qualifying original cost lots into transit. Confirmed return pickup restores those lots to the original owner. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---self-relay-cost-after-lost-acknowledgement)
+
+Mail Storage batch deposits with a missing send acknowledgement can appear as Seen in inbox after an exact match on the recipient. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---storage-batch-delivery-evidence)
+
+Review send and History can show when a previously unverified ordinary transfer was seen in the qualified recipient’s inbox. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---unverified-recipient-delivery-evidence)
+
+Approved Account Inventory batches with an unverified send can continue after the sender reviews and skips that parcel. History retains the unverified entry separately from confirmed sends. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---unverified-transfer-recovery)
+
+Before staging an approved storage parcel, FluxUI checks carried stock live against the current Stockpile reserve. A changed reserve can leave a later parcel pending with the native draft untouched. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---live-transfer-reserves)
+
+Account Inventory and mailbox Transfers show the bag slots a whole batch may need for the selected recipient. The estimate distinguishes an unknown bag count from an observed zero. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---transfer-collection-capacity)
+
+Account Inventory transfer previews use the FIFO cost and coverage of the planned parcels. Confirmed send and pickup still govern actual custody. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---transfer-preview-fifo-cost)
+
+Account Inventory Item details show last-observed gear-set protection for offline characters when the provider slot and exact link match. Automation still checks live locks. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---offline-gear-set-observations)
+
+Confirmed self-relays hold acquisition cost for the original owner while the items are away. Qualified pickups restore it from the repacked parcel manifest and leave the relay alt's matching stock unchanged. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---self-relay-cost-custody)
+
+Automatic stock and craft pickups from managed Mail Storage use the same acquisition-cost receipt as direct withdrawals. The receipt can transfer costs from both the exact and qualified ordinary item lots. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---managed-storage-pickup-cost)
+
+The Pending reminder for stock requests shares one 30-second deadline. Requested quantities remain visible when the reminder expires and when the requested stock is in transit. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stock-request-reminder)
+
+Account Inventory and the Gold Ledger count inbox gold after the recipient's mail has been observed. Undelivered transfers and projected auction proceeds are excluded from the displayed totals. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-gold-excludes-transit)
+
+Mail Storage renewal now budgets return postage across confirmed parcels. A character short on gold receives one top-up for the current batch. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-storage-renewal-postage)
+
+Stockpile budgets use confirmed purchase receipts and remaining approvals. Native checkout and receipt timing are pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stockpile-purchase-budgets)
+
+Stockpile counts observed Mail Storage toward its target and shows it separately from pending deliveries. The Account Inventory Stockpile filter includes the same stored stacks. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stockpile-counts-mail-storage)
+
+Shift-left-click adds up to ten available units to pooled or character-specific Account Inventory stock requests. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---shift-click-stock-request-limit)
+
+Active auction listings are excluded from both Account Inventory views and totals. Saved Auction listings filters fall back to all items. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-excludes-auction-listings)
+
+Large mailbox stock requests send a full envelope as soon as its carried stacks are ready. A smaller wave can free bag space when needed. The remainder stays reserved for the next pickup. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---large-mailbox-stock-requests)
+
+A complete Forever inbox can retire stale ordinary item-mail forecasts. The later Bank Flux screenshot replays as 186 Free Action Potions instead of 366. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stale-outgoing-item-mail)
+
+Craft cooldowns follow their recipes when sorting or filtering reuses inventory tiles. Both inventory views can request eligible Mail Storage items using their existing click shortcuts. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---inventory-cooldowns-and-stock-requests)
+
+Account Inventory combines qualified Mail Storage and inbox observations for the same character. A read-only replay of Bank Flux’s four storage parcels shows 193 Free Action Potions with either provider. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-storage-stock-count)
+
+The acquisition ledger batches completed-history cleanup and coalesces overflow within the open server second. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---acquisition-history-compaction)
+
+FluxLogistics can resume an interrupted fixed-yield intermediate in Forever from matching carried output and reagent changes. Linked Mail Storage pickups share the craft bag planner and mailbox free-slot setting. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---craft-bag-space-after-profession-change)
+
+Craft pickups, requested mail and relay forwarding follow the same Opening Speed setting as auction pickups. Verified storage receipts wake the next pickup immediately. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---shared-mail-pickup-cadence)
+
+The mailbox and standalone Account Inventory remember their own sorting, filters, search and display choices. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-view-preferences)
+
+Both Account Inventory views adjust editable stock requests by one or ten and use standard item hovers for mail and transit stock. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-stock-request-controls)
+
+Manual mailbox collection reconciles gold and confirmed item mail with the character’s wallet and bags. A complete Forever inbox clears stale gold projections after the delivery grace period. FluxLogistics refreshes bank and Warband stock through the shared inventory adapter. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---manual-mail-and-stock-reconciliation)
+
+Mail items use the same tiles as other stock in both Account Inventory views. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-mail-item-tiles)
+
+Account Inventory counts Classic ammo in physical storage once and merges linkless stock with a single matching item variant. Both viewers use native item tooltips. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---ammo-stock-and-item-aggregation)
+
+Mail Storage and Account Inventory use the same item-quality outline and mouseover highlight. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---shared-mail-item-slot-art)
+
+Account Inventory tooltips show Normal mail and Sent / in transit quantities for items with those sources. Storage-only items use the standard item tooltip. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-storage-tooltip)
+
+All Items includes Normal mail, Mail Storage and Sent / in transit. Confirmed alt sends and self-relays are visible before the destination cache catches up. Mail Storage amounts appear in source filters and item details. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---confirmed-item-mail-in-account-inventory)
+
+Confirmed gold mail applies the sender debit and recipient credit together in Flux Account Inventory, the Gold Ledger and Baganator’s gold tooltips. This works with either inventory provider. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-gold-mail-reconciliation)
+
+Self-relay budgets the whole outgoing draft and queue, sends only the relay alt’s expected postage shortfall, and collects the matching gold before forwarding. It covers both single and multiple native parcels. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---self-relay-postage-funding)
+
+Baganator's backpack uses the All Characters header shortcut for Flux Account Inventory. The redundant Account Inventory footer button is removed. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---baganator-inventory-footer)
+
+The mailbox Inventory tab and standalone Flux Account Inventory can stay open side by side. Each keeps its own scope, search and scrolling. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---concurrent-account-inventory-views)
+
+Native and Baganator All Characters, Bank and Mail shortcuts now open Flux Account Inventory. The separate FluxLogistics character, stock and mail viewers have been removed. Confirmed crafting-order shipments can be inspected from parcel History. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---shared-bag-bank-and-mail-inventory)
+
+The Account Inventory soulbound toggle remembers the choice for each selected character across standalone and mailbox views. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---per-character-soulbound-inventory-filter)
+
+Bank shortcuts open Account Inventory for one character and show observed free bank slots. The current character's Bank view shows soulbound items by default. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---character-bank-in-account-inventory)
+
+Forever uses a script-free button animation with direct texture targets for restricted SpellActivationOverlay procs. The installed follow-up addresses the live aura-slot registration error and awaits reload and proc confirmation. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---forever-sao-secure-proc-animation)
+
+The native bag All Characters icon now opens Flux Account Inventory and replaces the separate Account Inventory bag launcher on that host. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-bag-account-inventory-button)
+
+Open All continues the final multi-attachment envelope when native slots confirm progress ahead of the mail header. Matching partial stacks can receive attachments at the configured free-slot reserve. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---open-all-final-multi-attachment-mail)
+
+The standalone Account Inventory can be dragged by its title bar. The position saves when the drag ends. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-window-dragging)
+
+Confirmed stockpile-routed account transfers retain the item policy association in History. Sent parcel details show the acquisition cost moved into transit when it is known. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stockpile-policy-links-in-mail-history)
+
+Confirmed mailbox History records can be searched by character, item and recorded date and filtered by delivery type, status and recent date range. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-and-transfer-history-filters)
+
+Collected attachments now leave the open mail reader and its attachment count, even when the native button list still contains their slots. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---open-mail-attachment-refresh)
+
+Mail Storage shows native item tooltips with storage details and shares the Account Inventory header layout. Its tab is available only while the current character has observed storage mail. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---compact-mail-storage-pane)
+
+Native bags, the native bank and compatible Baganator backpack and bank views now open the shared Account Inventory in a resizable bag-style window. The mailbox keeps its compact presentation. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---shared-bag-and-bank-account-inventory)
+
+The mailbox Account Inventory now has two full-width scope selectors, a stretchable search field and a named Options menu. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mailbox-inventory-controls)
+
+Self-mail relay selection follows the requested assignment order and uses the latest eligible alt mailbox visit as its fallback. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---self-mail-relay-priority)
+
+Automatic Gold Limits submits an unchanged FluxUI gold draft through the native Send button. Trainer observations add expiring reserves and Pending requests for class and profession training. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---automatic-training-gold-and-mail-submission)
+
+Confirmed alt sends stay in FluxUI's delivery journal until reconciled with the recipient's inbox or wallet. Accounts using either inventory provider show the gold once there is inbox or wallet evidence. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-gold-excludes-transit)
+
+FluxUI and FluxLogistics now scope account stock, wallet totals, craft browse and recipient choices to the current character's exchange rules. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---client-aware-account-inventory-and-gold)
+
+Gold Limits now publishes pending sweeps, top-ups and collection notices. Characters can opt into automatic sending and requests, choose a preferred Gold banker, and temporarily raise their wallet maximum. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---pending-gold-and-temporary-limits)
+
+Expanded Send Mail accepts Ctrl+Shift+right-click on a carried stack. Matching eligible stacks fill the native draft, and the rest enter the normal outgoing queue. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---attach-matching-mail-stacks)
+
+The mailbox and bag inventory entry points show craft offers by default. Wallet totals use coin icons. The mailbox grid keeps its tile size and uses more of the right and bottom space. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---inventory-spacing-and-coin-balances)
+
+Storage transfer review shows the next parcel, its destination and postage when the open draft supports a quote. Routing can continue to a mail-eligible assigned destination. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---storage-transfer-review-and-routing)
+
+Account Inventory craft tiles show queued output and accept one-unit changes for editable jobs. The mailbox grid fits more rows and columns, and Inventory shows the account or selected character's observed gold. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---inventory-craft-queues-and-gold)
+
+Restock has per-character minimum and maximum gold limits. Send Mail offers gold balancing and shows postage funding only when a relay or crafting shipment has an estimated shortfall. Longer craft cooldowns show hours and days. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---gold-restock-and-contextual-postage)
+
+Account Inventory craft tiles show the selected crafter's cooldown countdown and charge indicators, including inside the mailbox. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mailbox-craft-cooldowns)
+
+Send Mail places the delivery choices higher and shows the character roster beneath them. Recipient tooltips display compact gold balances and the shared mailbox can prepare a gold-only funding draft. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---recipient-balances-and-postage-funding)
+
+Interrupted attachment collection review compares recorded envelope contents with the current inbox. The review shows unique, duplicate, missing and incomplete matches. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---interrupted-inbox-review)
+
+Mailbox Account Inventory places its filters in the gray header, search above the item grid and Refresh before Mail Storage. Craft and request indicators match Account stock. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mailbox-inventory-grid-and-badges)
+
+The Send Mail recipient pane uses native delivery buttons, with the heading centered below them. The profession row includes Main Fishing, Cooking and First Aid assignments. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---recipient-skill-row-and-delivery-buttons)
+
+The mailbox All inventory view includes craft tiles alongside available stock. Search also finds craftable outputs with zero stock. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---crafts-in-mailbox-inventory)
+
+Send Mail character cards show observed primary professions as icons. Their names are still searchable and appear on hover. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mailbox-primary-profession-icons)
+
+Account Inventory shows pending stock requests in gold in both views. The mailbox grid uses larger icons and the stock count is smaller. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-request-counts)
+
+Send Mail gives To, Subject and Postage the left side of the header and the delivery switch the right. Recipient cards omit unknown professions and show larger badges. Account Inventory restores one-click stock requests and adds a Crafts source with FluxLogistics. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---readable-mail-header-and-inventory-actions)
+
+
+Send Mail uses full-width recipient cards with observed levels, primary professions and role badges. The pinned current character previews and starts a self relay and opens assignments on right-click. Stockpile assignments support filtering and reordering, and Auction buyer is an independent role. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---recipient-cards-and-pinned-self-relay)
+
+The expanded Inbox uses a fitted Open Mail pane with the native letter and invoice renderer inside a bounded body area. Its attachment grid and actions stay below the stationery. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---fitted-open-mail-pane)
+
+The expanded mailbox keeps the Inbox visible and displays Blizzard's Open Mail frame in the right pane. Native Mail restores the reader beside the Inbox. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---opened-mail-in-the-expanded-inbox)
+
+Account Inventory offers item details by right-click in the standalone viewer and mailbox. The standard item hover remains concise. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-item-details-action)
+
+The expanded mailbox footer sizes its page buttons from their labels. Native Mail is in the title bar and restores saved geometry before Blizzard refreshes the active tab. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-mail-geometry-restoration)
+
+Mailbox assignment roles now have individual icons, tooltips and a checked state. Myself via an alt prefers an eligible General banker with available or unknown bag capacity. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---role-cards-and-general-banker-relays)
+
+Send Mail places My assignments in a pinned first recipient cell with the same width as the search field and alt rows. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---pinned-my-assignments-cell)
+
+Forever Mail Storage relays reconcile crafted-item links across the inbox and bags. An already collected envelope can resume automatically when the relay character reopens mail. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---forever-relay-pickup-recovery)
+
+Account Inventory item tiles use the standard item tooltip in both the standalone viewer and the mailbox pane. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-item-tooltips)
+
+Mailbox Assignments now has searchable Characters and Item types pages and a Roles page with visible checkboxes, including Disenchanter. Item types expose direct primary, fallback and removal actions. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---direct-character-assignment-editor)
+
+The Send Mail sidebar has compact searchable recipient cells with class-colored names and assignment badges. Relay and current-character assignment actions live in the upper-right compose header. Recipient refresh waits for the panel to finish initializing. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---compact-searchable-recipient-rows)
+
+The recipient panel defaults to Normal Mail and remembers the delivery choice in the mail profile. It shows role icons and assignment tooltips. My assignments opens the current character's roles, storage categories, group and priority. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---recipient-preferences-and-current-character-assignments)
+
+The Alt List stays visible after sending and opens from the mailbox footer. Native draft attachments and queued stacks receive bag shading. Unsent draft queues clear on mailbox close and are kept in memory only. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---persistent-alt-list-and-temporary-draft-queue)
+
+An eligible alt click sends a fully verified parcel directly from an entirely virtual queue in Normal Mail or Mail Storage mode. Switching tabs stops sending the remaining parcels. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---direct-alt-sending-from-a-virtual-queue)
+
+The mailbox Assignments page manages banker, stockpile and other account roles and the primary or fallback destinations for storage categories. Send Mail keeps recipients visible with right-click access to the editor and the relay action above its scrollable rows. Inbox defaults to Account Inventory when the current character has no Mail Storage. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mailbox-character-assignments)
+
+Paused Mail Storage batches can resume from Transfers through a dedicated storage action. Confirmed deposits link the existing portable parcel ID to the logical sender batch and position. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-storage-batch-recovery)
+
+The expanded Inbox and Send Mail share a fixed window size and a divider separates the sidebar. Alt List opens from a button on Send Mail. Mailbox Inventory uses a smaller grid and starts with All characters and All inventory. The sender queues all eligible selected carried stacks. The desktop fixture packs 300 stacks into 25 native parcels. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---full-carried-stack-queue-and-fixed-mailbox-size)
+
+The expanded mailbox uses shorter page-specific heights. Send keeps the native compose fields, money controls and Send/Cancel around a single attachment strip that scales down before scrolling. The alt list is visible below the relay button. Transfers and its recovery controls are reached from Mail Storage. Account Inventory fits its filters and footer into the sidebar. Open All rechecks a pending command on the last envelope until it confirms or times out. History includes verified incoming or returned account transfers and recorded cost basis. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---compact-mailbox-and-incoming-receipts)
+
+Transfer History groups confirmed outgoing parcels by batch. Open a parcel to inspect its observed sender, recipient, time, postage and item quantities inside MailFrame. Older entries remain browsable. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---grouped-transfer-history)
+
+Transfer History now includes the confirmed initial native mail and its follow-up parcels. It shows the native postage captured at submission where available. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---confirmed-native-parcel-history)
+
+Queued mail waits for matching carried stacks and native Send readiness after confirmation. Closing the mailbox suspends follow-up sending while preserving the pending parcel. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---queued-send-readiness-after-confirmation)
+
+The expanded mailbox puts the estimated batch total in the native postage header. It reports three parcels for 28 stacks at the observed rate, uses grayed icons for queued stacks across supported bag views, and spaces the footer and embedded pages within MailFrame. The Attachments launcher was removed. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-header-for-queued-postage)
+
+The highest-priority Forever overflow path now checks the clicked slot through the actual carried-bag inventory service. The release guard, combined scrolling strip and queued postage use that result. The previous rejection is reproducible with the corrected desktop fixture. Live acceptance of slot 13 and later remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---carried-bag-lookup-for-overflow)
+
+## 11 December 2026 - Bind bag clicks before the first overflow
+
+The highest-priority mailbox task is live Forever acceptance for adding stacks after slot 12 in Blizzard bags and Baganator. Flux now binds visible bag buttons as the native draft fills. Incoming Attachments also supports collection by Account Inventory category through **Mark results**. Desktop tests passed against the installed Forever sources. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---bind-bag-clicks-before-the-first-overflow)
+
+## 11 December 2026 - Drop target for mail overflow
+
+Once Send Mail fills its native attachments, the same scrolling strip shows an empty drop slot after the draft and queued stacks. It queues a drag from an observed carried slot alongside the existing bag right-click gesture. Desktop fixtures passed against the installed Forever source. Live drag and postage checks remain open. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---drop-target-for-mail-overflow)
+
+## 11 December 2026 - Interrupted attachment collection
+
+The Attachments pane now shows **Review collection** when the last selected take has an uncertain outcome. It shows the item or gold and the confirmed count before that attempt. The player can acknowledge it after reviewing the inbox and bags, then mark the remaining items for collection. Live checks are pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---interrupted-attachment-collection)
+
+## 11 December 2026 - Baganator full-draft click
+
+Queue selection uses Baganator’s live bag and slot. The right-click target follows the bag button’s window and is armed when the native mail fills. Installed-source fixtures cover stacks 13 through 24. The in-game path still needs verification. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---baganator-full-draft-click)
+
+## 11 December 2026 - Selected attachment collection
+
+The expanded mailbox keeps Blizzard’s Inbox and exposes an Attachments page on the right. Mark individual attachments, grouped items or filtered results, then collect through the shared native mail worker. The worker rechecks exact slots and bag capacity, skips COD and Mail Storage, and supports pausing and cancelling after the current action settles. The native collection path still needs in-game verification. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---selected-attachment-collection)
+
+## 11 December 2026 - Native mail with Flux tools on the right
+
+The expanded mailbox keeps Blizzard’s Inbox, Send Mail and bottom tabs on the left. Mail Storage, Transfers and Inventory share the right. Send Mail has more clearance around the header and scrolls the combined attachments within the left column. The queue projects postage from a matching live quote and uses the actual price for each staged mail. The full-draft click path now queues before the original handler on eligible unprotected bag buttons. Live Forever clicks and layout remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-mail-with-flux-tools-on-the-right)
+
+## 11 December 2026 - Queued Send Mail controls
+
+The expanded Send Mail catches a full-draft bag right-click with an addon-owned click region and dims the selected carried slot. Right-clicking an unsubmitted virtual slot removes it. Removing a physical attachment offers the freed slot to the next eligible stack. Normal Send and Send to Alt can continue with the same recipient after confirmed native sends. Installed desktop fixtures pass. Client input, visual checks and live follow-up sends remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---queued-send-mail-controls)
+
+## 11 December 2026 - Unified Send Mail attachment strip
+
+Send Mail now displays native attachments and virtual stacks in one scrolling strip inside MailFrame. The displayed native slots route clicks to Blizzard’s attachment buttons. The separate queue grid and draft-count header were removed. The full-draft bag click uses both the container button and container use callbacks and deduplicates one carried slot. Installed-source fixtures pass. The live Forever overflow click, warning and alignment remain open. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---unified-send-mail-attachment-strip)
+
+## 11 December 2026 - Compact MailFrame and outgoing overflow
+
+The expanded mailbox has five primary tabs in one row. Inbox shows the selected message and attachments in one view. Inventory embeds the existing Account Inventory viewer. Send Mail shows the current native draft and the scrollable queue of up to 240 carried stacks. An eligible bag right-click with a full native draft adds the stack to the queue. Client-sized parcels use the existing persisted sender plan and confirmations. Batch receiving, large Mail Storage deposits, and native visual and input checks remain open. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---compact-mailframe-and-outgoing-overflow)
+
+## 11 December 2026 - One expanded Blizzard MailFrame
+
+The expanded view now resizes Blizzard’s MailFrame and replaces the visible Inbox inside it. Its native Send Mail form keeps its stock attachment layout. Mail Storage uses the existing storage grid, search, categories and parcel actions inside the same MailFrame. The Send page hosts the existing deposit and recipient controls. Native Mail restores the original size, anchors and Inbox visibility. Compact layouts, the virtual outgoing queue, batch receiving, fuller History and Transfers views, and live client acceptance remain open. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---one-expanded-blizzard-mailframe)
+
+## 11 December 2026 - Blizzard mailbox expansion
+
+Blizzard’s Inbox and Send Mail stay visible beside the Flux expansion. Both native and Flux tabs can open the same native draft. Bag clicks, attachment slots, recipient and message fields, postage and COD run through that draft. The expansion keeps Items, Grouped, Mail Storage, Transfers and History and shows the live native attachment count. The installed Forever source passed desktop fixtures. In-game placement and bag clicks, the virtual outgoing queue, batch receiving and complete history remain open. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---blizzard-mailbox-expansion)
+
+## 11 December 2026 - Flux Mail replacement and return control
+
+The Forever install opens the Flux Mail window with Inbox, Items, Grouped, Send Mail, Mail Storage, Transfers and History. Native Mail exposes Blizzard’s window. Back to Flux Mail beside the native window and the `/fluxmail` command restore Flux Mail. Send confirmation and storage management use the existing mail controls. Native visual checks, virtual outgoing selection, batch receiving and broader history remain open. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---flux-mail-replacement-and-return-control)
+
+## 11 December 2026 - Embedded Flux Inbox
+
+The Inbox tab now defaults to the Flux envelope list inside Blizzard's mailbox. It has Inbox, Items and Grouped views, with the original native envelope reached on click. The Native Inbox control restores Blizzard's list and saves that preference. The Forever install contains the verified file. Native visual acceptance and the Send Mail redesign remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---embedded-flux-inbox)
+
+## 11 December 2026 - Shared inbox and grouped attachments
+
+The FluxUI mailbox browser shares one on-demand snapshot across inbox envelopes, exact-variant groups and physical attachments. It filters by mail type, unread state, money, COD and expiry. Item and envelope actions recheck the native observation before opening the original mail. The expanded mailbox shell and native interaction checks remain open. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---shared-inbox-and-grouped-attachments)
+
+## 11 December 2026 - Mailbox overhaul and persistent parcel plans
+
+The expanded mailbox scope belongs to `_FluxUI`. The existing transfer planner now supports 240 selected carried stacks and persists an accepted plan and its confirmed progress for the current sender. The expanded mailbox shell and unified sending, receiving and history surfaces remain open. [Mailbox requirements and state](MAIL_INTEGRATION.md#complete-mailbox-overhaul-scope)
+
+## 11 December 2026 - Stockpile destination search
+
+Account Inventory searches configured preferred and overflow destinations with `is:stockpile <character>`. The tooltip shows both assignments. Storage routing applies modern Stockpile policies to their matching item variants. Native verification remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stockpile-destination-search)
+
+FluxLogistics Account Stock now opens Flux Account Inventory with the current item search from either stock window. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-stock-launcher)
+
+## 11 December 2026 - Multi-stack requests from Mail Storage
+
+FluxLogistics packs eligible remote mail-source requests across multiple stacks. A confirmed partial shipment keeps its envelope and releases the unsent balance as sender work exactly once. Forever's saved order journal confirms the first 20 and the subsequent 51 were all collected. Fresh request and other-client checks remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---multi-stack-requests-from-mail-storage)
+
+## 11 December 2026 - Account Inventory gear-set protection
+
+The Account Inventory tooltip and protected search can identify the current character's gear-set locks when live slot evidence still matches. Aggregates show the protected portion of the group. Offline observations have no live gear-set evidence. Native verification remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-gear-set-protection)
+
+## 11 December 2026 - Account Inventory stock details
+
+Item tooltips show reserved and unreserved observed supply, known protection, Stockpile quantity and mail expiry. Searches can combine an item term with a stock status. Unattributed holds use ranges and unreadable order data stays unknown. Native verification remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-stock-details)
+
+## 11 December 2026 - Syndicator handover comparison snapshot
+
+The standalone restore retains Syndicator's saved comparison snapshot for the next provider handover. This lets a newer native balance of zero and newer inventory facts reconcile when Syndicator still has its older values. Independently changed provider values retain precedence. Native reload acceptance remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---syndicator-handover-comparison-snapshot)
+
+## 11 December 2026 - Account Inventory soulbound filter
+
+Account Inventory hides known soulbound items by default, including bind-on-equip and bind-on-use items with an observed bound state. Roles / Provider has a saved Show soulbound items toggle. The filter keeps unbound and known account-bound copies visible and applies before identical item links are grouped. Native acceptance remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-soulbound-filter)
+
+The viewer now sets up its dropdown menus after the first snapshot is available. This addresses the reported Blizzard_Menu errors on the initial open.
+
+## 11 December 2026 - Stale character removal
+
+Account Inventory offers Delete cached character for a selected character other than the logged-in character. Confirming rechecks the provider record, storage assignments, inventory and mail transfers, Mail Storage parcels, and active companion orders. The provider owns deletion of its cached observations. Acquisition history and saved order rows are retained. Native acceptance remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stale-character-removal)
+
+## 11 December 2026 - Account Inventory character details
+
+The selected character's Account Inventory options now open Character details. It shows available identity, level, observed professions, gold, last observation, capacity, roles, assigned categories, group, priority, and visibility. The native store records a readable level and links its own profession cache. The companion may supply previously observed ranks for a qualified character. Native controller and character-switch acceptance remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-character-details)
+
+## 11 December 2026 - Legacy auction sale cost review
+
+With a qualified final seller invoice open, the Account Inventory options now offer Attribute open auction sale. The player selects a recorded identity and confirms the tracked quantity to remove. The cost ledger keeps earlier expenditure and the auction payout separately. Native mailbox and controller acceptance remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---legacy-auction-sale-cost-review)
+
+## 11 December 2026 - Account-wide profession storage rules
+
+The optional FluxLogistics catalog now supplies storage category rules with observed recipe items from other characters on the same client interface. The associations apply to Account Inventory search, banker routing, Stockpile categories, and Mail Storage. Native character-switch and category-menu acceptance remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-wide-profession-storage-rules)
+
+## 11 December 2026 - Bag overlay disenchant costs
+
+The standalone FluxUI bag overlay now submits a cost debit when a matched player disenchant cast succeeds and carried bags show the selected item GUID gone with exactly one unit of its variant removed. The receipt shares the existing salvage deduplication key. Native secure-click timing and bag settlement remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---bag-overlay-disenchant-costs)
+
+## 11 December 2026 - Mail Storage category filter
+
+The storage-character selector now has an Item category submenu. Mail Storage matches physical parcels against the same category rules as Account Inventory and applies the selection alongside item search, in the Items, Parcels, and Expiring views. Native mailbox and controller acceptance remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-storage-category-filter)
+
+## 11 December 2026 - Profession and reagent storage rules
+
+FluxUI can match native reagent and trade-good subtypes and the professions associated with observed recipe inputs and outputs. A shared item can match more than one profession. Includes, exclusions, routing and Stockpile category selection use the same category matcher. Profession evidence is scoped to the companion's current character catalog. Native metadata remains available in standalone FluxUI. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---profession-and-reagent-storage-rules)
+
+## 11 December 2026 - Accepted bank offer protection
+
+Exact Logistics bank offers use the available personal-bank quantity above the Stockpile reserve. Logistics checks ordinary restocking and crafting permissions separately when planning and dispatching. Multiple accepted orders share the same supply limit. An owner refusal before the first native command clears only the temporary bank journal and keeps the accepted order queued. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---accepted-bank-offer-protection)
+
+## 11 December 2026 - Stockpile bank restock limits
+
+The ordinary bank restock owner now honors Allow restocking and the minimum reserve. Tier selection skips protected items and can choose another eligible item when the preset has no fixed reference. Protected moves check the live bank at dispatch and wait for confirmation before spending more stock. Existing linked craft quantity is evaluated separately from ordinary demand, with the bank reserve retained. The accepted-offer path is covered in the entry above. Native acceptance remains open. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stockpile-bank-restock-limits)
+
+## 11 December 2026 - Stockpile disenchant protection
+
+Stockpile protects enabled items from addon-assisted disenchanting by default. Allow disenchanting permits a single unit above the carried minimum reserve. FluxUI shows the reason on a blocked hover and checks again when the overlay is clicked. Craft reservations, gear locks, and independent selling permissions still apply. The desktop cases passed on the actual overlay, action owner, and junk classifier. Native modifier hover, secure click and merchant checks remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stockpile-disenchant-protection)
+
+## 11 December 2026 - Confirmed personal salvage costs
+
+A matched native single-cast result and freshly published carried counts can debit the selected exact input once. Changed sources, stale counts and non-carried targets leave the ledger unchanged. Native timing and bag-overlay disenchant remain pending.
+
+
+## 11 December 2026 - Confirmed crafted costs and auction sales
+
+FluxLogistics now sends verified craft and owned-auction sale evidence to the FluxUI ledger. Craft costs use observed carried changes and the native result where available. Resourcefulness returns reduce material consumption. A sold owned row requires its exact item link before its quantity can debit the ledger. Desktop checks passed. Native craft and sale timing remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---confirmed-crafted-costs-and-auction-sales)
+
+## 11 December 2026 - Manual acquisition costs
+
+Account Inventory can assign a total cost to selected carried stock and correct an untouched priced ledger entry. Stockpile shows historical coverage and cached replacement estimates. Ordinary item links and their qualified base record share one historical stock allowance in Flowcraft and one transfer custody total. In-game dialogs remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---manual-acquisition-costs)
+
+## 11 December 2026 - Cost basis through ordinary storage mail
+
+Account Inventory can preserve acquisition lots through ordinary Send Mail and qualified pickup. An owned, referenced parcel holds the lot in transit after send acknowledgement. The original cost is available to the receiving character after verified attachment pickup. Pending actions list outstanding references. Desktop checkout and receipt tests passed. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---cost-basis-through-ordinary-storage-mail)
+
+## 11 December 2026 - Successive storage parcels
+
+Account Inventory can resume the same reviewed plan through multiple mailbox drafts. The pending-action panel tracks the current parcel. Players can also collect carried stacks from separate inventory results into one transfer preview. Advancement requires a native send acknowledgement and the exact reviewed recipient and attachment quantities. Desktop fixtures passed. In-game send and resend behavior still needs confirmation. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---successive-storage-parcels)
+
+## 11 December 2026 - Exact Stockpile checkout and stack splitting
+
+The companion Shopping List accepts a qualified whole listing, retaining its native identity and exact copper total. Account Inventory can preview and stage a selected quantity from a current stack through Send Mail. The category menu can now edit priority, inclusions, exclusions and ordered destinations. Desktop checks passed. Native checkout, split confirmation and category controls remain pending. [Implementation report](ACCOUNT_STORAGE.md)
+
+## 11 December 2026 - Account inventory and storage
+
+The Retail working trees contain the version 1 Account Inventory, acquisition
+ledger and Mail Storage owner. The companion keeps the Stockpile and
+Flowcraft controls and a Mail Storage migration bridge. Desktop evidence and
+native acceptance boundaries are recorded in the [implementation report](ACCOUNT_STORAGE.md).
+
 
 ## 7 December 2026 - Forever action bar cooldown and protected calls
 
@@ -326,7 +1030,7 @@ Forever's warmed Baganator category backpack now has nine admitted background vi
 
 1 December. Classic progression, Era and Anniversary action-bar keys now use the secure main row's selected action when Shift or Ctrl brings a minirow action forward. The synced files passed the Classic handler replay. Live casts remain pending. [Validation](CLIENT_VALIDATION.md#classic-action-bar-modifier-key-presses)
 
-1 December follow-up. Gold tooltip character rows display one combined amount with a short **Mail**, **AH**, or **Mail + AH** label. Baganator's normal gold hover uses the same arithmetic with its Syndicator rows. [Validation](CLIENT_VALIDATION.md#compact-gold-tooltips-in-fluxui-and-baganator)
+Gold tooltip character rows combine wallet gold and observed inbox cash. The **Mail** label identifies a balance that includes inbox cash. Baganator's gold hover uses the same calculation with its Syndicator rows. [Validation](CLIENT_VALIDATION.md#11-december-2026---account-gold-excludes-transit)
 
 1 December. Gold strip and bag money tooltips show mailbox gold and incoming Auction House proceeds on character lines. Saved delivery times advance independently after reload or switching characters. Desktop checks cover standalone, FluxLogistics, Syndicator, and both together. Live sale and collection checks remain pending. [Validation](CLIENT_VALIDATION.md#mail-and-auction-gold-on-character-tooltips)
 

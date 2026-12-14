@@ -120,12 +120,18 @@ for _, client in ipairs({
     check(h.scans == (tokens and 1 or 0), label .. " dirty token refresh respects capability")
     check(not warband or snapshot.warbandMoney == 321, label .. " builtin bank money refreshed")
 
+    local walletObservations = {}
+    inv.PendingGold = { NoteProviderWallet = function(money)
+        walletObservations[#walletObservations + 1] = money
+    end }
     h.ready = true
     h.callbacks.Ready()
     check(inv.source == "syndicator" and inv.Store.UsesSyndicator() and h.binds == 1,
         label .. " readiness transfers provider ownership")
     check(snapshot.money == 999 and snapshot.counts[55] == 88 and snapshot.warbandMoney == (warband and 777 or 0),
         label .. " provider currency facts are installed")
+    check(#walletObservations == 1 and walletObservations[1] == 999,
+        label .. " readiness offers the current provider wallet for verification")
     local generation = snapshot.generation
     local savedMoney = saved.money
     for repetition = 1, 5 do
@@ -150,8 +156,14 @@ for _, client in ipairs({
     check(h.binds == 1 and h.requests == 0 and h.moneyReads == 0 and h.registrations == 4,
         label .. " repeated readiness and starts do not reinstall either provider")
     h.character.money = 1001
+    local observationsBeforeUpdate = #walletObservations
+    h.callbacks.CurrencyCacheUpdate(nil, "Offline-Realm")
+    check(#walletObservations == observationsBeforeUpdate and snapshot.money == 999,
+        label .. " an offline character event cannot date the current wallet")
     h.callbacks.CurrencyCacheUpdate(nil, "Test-Realm")
     check(snapshot.money == 1001 and h.requests == 1, label .. " external updates remain responsive")
+    check(#walletObservations == observationsBeforeUpdate + 1 and walletObservations[#walletObservations] == 1001
+        and h.character.goldSeenAt == nil, label .. " provider updates offer a balance without changing provider data")
 
     local readyFirst = harness(tokens, warband)
     readyFirst.installProvider(); readyFirst.ready = true; readyFirst.inv.Syndicator.Start()

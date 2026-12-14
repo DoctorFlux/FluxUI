@@ -129,8 +129,11 @@ local function defaultState()
 end
 
 local state = defaultState()
-local function NoteFollowupCommand()
-    if state.session and state.session.auctionFollowup then state.session.followupIssued = true end
+local function NoteWithdrawalCommand()
+    local session = state.session
+    if not session then return end
+    if session.auctionFollowup then session.followupIssued = true end
+    if state.opts and state.opts.validate then session.logisticsCommandAttempted = true end
 end
 
 local frame = CreateFrame("Frame")
@@ -165,7 +168,7 @@ local resolveMaxStack
 local collectPartials
 local takeEmptyBagSlot
 
-local function creditTask(task, needEntry, amount)
+local function creditTask(task, needEntry, amount, physicalAmount)
     amount = math.floor(tonumber(amount) or 0)
     if amount <= 0 then
         return 0
@@ -180,6 +183,9 @@ local function creditTask(task, needEntry, amount)
         task.remaining = math.max(0, rem - credited)
     end
     if credited > 0 then
+        if task and task.entry and task.entry.stockpileCraftUnits then
+            task.bankItemsMoved = (task.bankItemsMoved or 0) + (physicalAmount or amount)
+        end
         state.stepsCompleted = (state.stepsCompleted or 0) + credited
         if state.session then
             state.session.stepsCompleted = (state.session.stepsCompleted or 0) + credited
@@ -264,6 +270,8 @@ local function mergeDestFits(mv, bag, slot)
     if destItem == nil or not itemsCanMergeAtDest(destItem, mv.itemID, mv.tierKind) then
         return false
     end
+    local matchesSlot = mv.task and mv.task.matchesSlot
+    if matchesSlot and not matchesSlot(bag, slot) then return false end
     return (maxStack - count) >= qty
 end
 
@@ -288,7 +296,7 @@ local function reserveDest(bag, slot)
 end
 
 --- Restocker best-fit over live bag partials (respects reservedDest).
-local function findBestFitLivePartial(itemID, amount, tierKind, maxStack)
+local function findBestFitLivePartial(itemID, amount, tierKind, maxStack, matchesSlot)
     itemID = tonumber(itemID)
     amount = math.floor(tonumber(amount) or 0)
     maxStack = tonumber(maxStack) or resolveMaxStack(itemID)
@@ -299,7 +307,7 @@ local function findBestFitLivePartial(itemID, amount, tierKind, maxStack)
     local best, bestRemainder
     for _, p in ipairs(partials) do
         local key = slotKey(p.bag, p.slot)
-        if not (state.reservedDest and state.reservedDest[key]) then
+        if not (state.reservedDest and state.reservedDest[key]) and (not matchesSlot or matchesSlot(p.bag, p.slot)) then
             local room = maxStack - p.count
             if room >= amount then
                 local remainder = room - amount
@@ -350,7 +358,7 @@ local function resolveLiveSplitDest(mv)
     end
 
     if allowMerge then
-        local partial = findBestFitLivePartial(mv.itemID, qty, mv.tierKind, maxStack)
+        local partial = findBestFitLivePartial(mv.itemID, qty, mv.tierKind, maxStack, mv.task and mv.task.matchesSlot)
         if partial then
             return partial.bag, partial.slot, "merge"
         end
@@ -1142,6 +1150,11 @@ local function refreshPartialDestinations()
     end
 end
 
+local function liveStockpileSupply(move)
+    local limit = state.opts and state.opts.stockpileSupply
+    if limit then return limit(move.task, move.itemID, true) end
+end
+
 local function fireWithdrawBurst()
     local ctx = Ctx()
     if not ctx then
@@ -1167,7 +1180,12 @@ local function fireWithdrawBurst()
                     finishSession("offer_changed")
                     return issued
                 end
-                if had > 0 then NoteFollowupCommand() end
+                local supply = liveStockpileSupply(mv)
+                if supply ~= nil and (slotItemID(mv.fromBag, mv.fromSlot) ~= mv.itemID or had > supply) then
+                    finishSession("stockpile_supply_changed")
+                    return issued
+                end
+                if had > 0 then NoteWithdrawalCommand() end
                 if had > 0 and ctx.UseWhole(mv.fromBag, mv.fromSlot) then
                     issued = issued + 1
                     mv.withdrawIssued = true
@@ -1182,11 +1200,15 @@ local function fireWithdrawBurst()
                         fromSlot = mv.fromSlot,
                         itemID = mv.itemID,
                         creditQty = credit,
+                        physicalQty = had,
+                        stockpile = supply ~= nil,
                         task = mv.task,
                         need = mv.need,
                         acked = false,
                     }
                     noteMergeItem(mv.itemID)
+                    -- A protected withdrawal must settle before another command spends its reserve.
+                    if supply ~= nil then break end
                 else
                     pending = pending + 1
                 end
@@ -1209,7 +1231,7 @@ local function pollWithdrawAcks()
         if not w.acked then
             if ctx.SourceAcked(w.fromBag, w.fromSlot, 0) then
                 w.acked = true
-                creditTask(w.task, w.need, w.creditQty)
+                creditTask(w.task, w.need, w.creditQty, w.physicalQty)
             else
                 allDone = false
             end
@@ -1315,13 +1337,21 @@ local function fireOneSplit()
             else
                 local hasDest = ensureSplitDest(mv)
                 local ready, why = splitMoveReady(mv, ctx)
+                local supply
+                if ready then supply = liveStockpileSupply(mv) end
+                if supply ~= nil and (slotItemID(mv.fromBag, mv.fromSlot) ~= mv.itemID
+                    or math.min(qty, before) > supply) then
+                    finishSession("stockpile_supply_changed")
+                    return false, false
+                end
+                mv.stockpile = supply ~= nil
                 if not ready then
                     Dbg("split", "defer %s bank=%s:%s", tostring(why), mv.fromBag, mv.fromSlot)
                     blocked = true
                 elseif not hasDest then
                     -- No partial with room and no empty slot: taking the whole
                     -- remaining stack is still progress when it fits the need.
-                    if qty >= before then NoteFollowupCommand() end
+                    if qty >= before then NoteWithdrawalCommand() end
                     if qty >= before and ctx.UseWhole(mv.fromBag, mv.fromSlot) then
                         mv.sourceBefore = before
                         mv.endQty = 0
@@ -1344,7 +1374,7 @@ local function fireOneSplit()
                     DbgImportant("split", "step bank=%s:%s amt=%s -> %s:%s dest=%s (attempt %s)",
                         mv.fromBag, mv.fromSlot, takeQty, mv.toBag, mv.toSlot,
                         tostring(mv.destKind), tostring(mv.attempts))
-                    NoteFollowupCommand()
+                    NoteWithdrawalCommand()
                     local ok, reason = ctx.TryBankSplitPlace(
                         mv.fromBag, mv.fromSlot, mv.toBag, mv.toSlot, takeQty)
                     if ctx.CursorHasItem() then
@@ -1502,6 +1532,9 @@ local function tickSplitWait()
                 if left < before then
                     mv.qty = before - left
                     completeSplit(mv, true, "ack_timeout")
+                elseif mv.stockpile or liveStockpileSupply(mv) ~= nil then
+                    finishSession("withdraw_uncertain")
+                    return
                 elseif (mv.attempts or 0) >= MAX_MOVE_ATTEMPTS then
                     completeSplit(mv, false, "ack_timeout")
                 else
@@ -1568,9 +1601,13 @@ local function tickWithdrawWait()
         local ctx = Ctx()
         for _, w in ipairs(state.withdraw or {}) do
             if not w.acked then
+                if w.stockpile or liveStockpileSupply(w) ~= nil then
+                    finishSession("withdraw_uncertain")
+                    return
+                end
                 w.acked = true
                 if not (ctx and ctx.SourceAcked) or ctx.SourceAcked(w.fromBag, w.fromSlot, 0) then
-                    creditTask(w.task, w.need, w.creditQty)
+                    creditTask(w.task, w.need, w.creditQty, w.physicalQty)
                 end
             end
         end

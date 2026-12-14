@@ -321,6 +321,16 @@ local function matchesDraftHeader(record)
         and public(SendMailSubjectEditBox:GetText(), "string") == record.subject and draftBody() == ""
 end
 
+function Owner.IsManagedOutgoingDraft()
+    return draft ~= nil and visible(SendMailFrame) and SendMailSubjectEditBox ~= nil
+        and public(SendMailSubjectEditBox:GetText(), "string") == draft.subject
+end
+
+local function accountDraftBusy()
+    local account = Flux.AccountInventory
+    return account and account.HasOutgoingBagMarks and account.HasOutgoingBagMarks()
+end
+
 local function matchesAttachments(expected)
     local current = attachments()
     if not current or #current ~= #expected then return false end
@@ -364,6 +374,110 @@ local function walkNativeCarried(itemID, visit, origins)
         for bag in pairs(origins) do if not checkedOrigins[bag] then return false end end
     end
     return sawBackpack
+end
+
+local overlayCostEvents, overlayCost
+
+local function captureDisenchantStock(attempt)
+    local count, found = 0, false
+    local complete = walkNativeCarried(attempt.itemID, function(bag, slot)
+        local info = public(Flux.Container.GetItemInfo(bag, slot), "table")
+        if not info or public(info.itemID, "number") ~= attempt.itemID then return false end
+        local identity = attempt.ledger.GetIdentity(public(info.hyperlink, "string"))
+        local guid = slotGUID(bag, slot)
+        if not identity or not guid or guid == "" then return false end
+        if guid == attempt.itemGUID then
+            if found or identity ~= attempt.identity or public(info.stackCount, "number") ~= 1 then return false end
+            if not attempt.before and (bag ~= attempt.bag or slot ~= attempt.slot) then return false end
+            found = true
+        end
+        if identity ~= attempt.identity then return true end
+        local quantity = public(info.stackCount, "number")
+        if not boundedCount(quantity, 10000) or quantity == 0 then return false end
+        count = count + quantity
+        return true
+    end)
+    if complete then return count, found end
+end
+
+local function clearOverlayCost()
+    overlayCost = nil
+    overlayCostEvents:UnregisterAllEvents()
+end
+
+local function settleOverlayCost(attempt)
+    if overlayCost ~= attempt or not attempt.succeeded then return end
+    if InCombatLockdown() or attempt.owner ~= attempt.ledger.GetCurrentOwner() then
+        clearOverlayCost()
+        return
+    end
+    local count, found = captureDisenchantStock(attempt)
+    if count == nil or found and count == attempt.before then return end
+    clearOverlayCost()
+    if not found and count == attempt.before - 1 then
+        -- Use the same receipt key as the personal professions observer.
+        attempt.ledger.RecordDisposition({id = "salvage:" .. attempt.owner .. ":" .. attempt.castGUID,
+            owner = attempt.owner, identity = attempt.identity, quantity = 1, at = GetServerTime(),
+            confirmed = true, source = "salvage"})
+    end
+end
+
+local function overlayCostEvent(_, event, unit, first, second, third)
+    local attempt = overlayCost
+    if not attempt then return end
+    if event == "BAG_UPDATE_DELAYED" then return settleOverlayCost(attempt) end
+    if event == "PLAYER_REGEN_DISABLED" or event == "PLAYER_ENTERING_WORLD" then return clearOverlayCost() end
+    if public(unit, "string") ~= "player" then return end
+    if event == "UNIT_SPELLCAST_SENT" then
+        local guid = public(second, "string")
+        if not attempt.castGUID and guid and guid ~= "" and public(third, "number") == 13262 then
+            attempt.castGUID = guid
+        end
+    elseif attempt.castGUID and public(first, "string") == attempt.castGUID and public(second, "number") == 13262 then
+        if event == "UNIT_SPELLCAST_SUCCEEDED" then
+            if attempt.succeeded then return end
+            attempt.succeeded = true
+            overlayCostEvents:RegisterEvent("BAG_UPDATE_DELAYED")
+            C_Timer.After(0, function() settleOverlayCost(attempt) end)
+        elseif not attempt.succeeded then
+            clearOverlayCost()
+        end
+    end
+end
+
+function Owner.BeginOverlayDisenchantCost(bag, slot)
+    local costs, container = Flux.AcquisitionCosts, Flux.Container
+    if overlayCost or not (costs and container and C_Timer and C_Timer.After and GetServerTime
+        and Salvage.IsCarriedBag(bag)) or InCombatLockdown() then return end
+    local info = public(container.GetItemInfo(bag, slot), "table")
+    if not info or public(info.isLocked, "boolean") ~= false or public(info.stackCount, "number") ~= 1 then return end
+    local itemID, guid = public(info.itemID, "number"), slotGUID(bag, slot)
+    local identity = costs.GetIdentity(public(info.hyperlink, "string"))
+    local owner = costs.GetCurrentOwner()
+    if not itemID or not guid or guid == "" or not identity or not owner then return end
+    local attempt = {ledger = costs, owner = owner, bag = bag, slot = slot, itemID = itemID, itemGUID = guid,
+        identity = identity}
+    local count, found = captureDisenchantStock(attempt)
+    if not found then return end
+    attempt.before = count
+    if not overlayCostEvents then
+        overlayCostEvents = CreateFrame("Frame")
+        overlayCostEvents:SetScript("OnEvent", overlayCostEvent)
+    end
+    overlayCost = attempt
+    for _, event in ipairs({"UNIT_SPELLCAST_SENT", "UNIT_SPELLCAST_SUCCEEDED", "UNIT_SPELLCAST_FAILED",
+        "UNIT_SPELLCAST_FAILED_QUIET", "UNIT_SPELLCAST_INTERRUPTED", "PLAYER_REGEN_DISABLED", "PLAYER_ENTERING_WORLD"}) do
+        if not (overlayCostEvents.RegisterUnitEvent and event:find("^UNIT_SPELLCAST_")
+            and overlayCostEvents:RegisterUnitEvent(event, "player")) then
+            overlayCostEvents:RegisterEvent(event)
+        end
+    end
+    C_Timer.After(5, function() if overlayCost == attempt then clearOverlayCost() end end)
+end
+
+function Owner.EndOverlayDisenchantClick()
+    -- SENT is synchronous. Bind only the native cast emitted by this secure click.
+    if overlayCost and not overlayCost.castGUID then clearOverlayCost() end
 end
 
 -- A bank withdrawal or split can reach native slots before the inventory provider.
@@ -766,7 +880,7 @@ end
 
 local function removedBatchAttachments(current)
     if not current.sawInboxUpdate then return end
-    local row, reason, count = findInbox(current.shipment, current.sender, false)
+    local row, reason, count = findInbox(current.shipment, current.sender, current.returned)
     if not row and reason ~= "mail-not-found" then return end
     local items = row and inboxItems(row, count, true) or not row and {}
     if not items then return end
@@ -807,7 +921,9 @@ local function verifyCollect(current)
         local ids = current.closed and current.removedIDs or removedBatchAttachments(current)
         if not ids then return end
         current.removedIDs, current.inboxRemoved = ids, true
-        if report(current, "batch-collected", { sender = current.shipment.sender, collectedIDs = ids }) then
+        local kind = current.returned and "batch-return-collected" or "batch-collected"
+        local sender = current.returned and current.shipment.recipient or current.shipment.sender
+        if report(current, kind, { sender = sender, collectedIDs = ids }) then
             finishCollection(current)
         end
         return
@@ -1036,6 +1152,7 @@ local function advancePreparation(record)
 end
 
 function Owner.PrepareShipment(shipment, items, onEvidence, authorizeMaterial)
+    if accountDraftBusy() then return false, "mail-draft-occupied" end
     if InCombatLockdown() or mailBusy() or (CursorHasItem and CursorHasItem())
         or not visible(SendMailFrame) or not _G.SendMailMailButton or not noMoney()
         or (Owner.IsPurchaseCollectionActive and Owner.IsPurchaseCollectionActive())
@@ -1131,6 +1248,7 @@ local networkShipmentFields = {"id", "reference", "sender", "senderName", "recip
 -- A verified draft can be submitted by the Network action or opt-in auto-send.
 -- MAIL_SEND_SUCCESS acknowledges the dispatch.
 function Owner.SendPreparedShipment(shipment)
+    if accountDraftBusy() then return false, "mail-draft-occupied" end
     if not draft or sending or collecting or InCombatLockdown()
         or type(SendMail) ~= "function" or not (C_Timer and C_Timer.After) then return false, "mail-send-native" end
     local staged = draft.shipment
@@ -1243,6 +1361,20 @@ local function watchCollection(current)
     end)
 end
 
+local function beginMaterialBatch(shipment, sender, expected, capture, onEvidence, dispatching)
+    initMail()
+    local before = capture(shipment.id)
+    if not before then return end
+    local current = {shipment = shipment, sender = sender, before = before, report = onEvidence,
+        network = true, batch = true, expected = expected, itemIDs = {}, dispatching = dispatching,
+        returned = shipment.state == "returned"}
+    for _, attachment in ipairs(shipment.attachments) do current.itemIDs[attachment.itemID] = true end
+    collecting = current
+    if scopedBagUpdates then mailEvents:RegisterEvent("BAG_UPDATE_DELAYED") end
+    if Mail.NotePickup then Mail.NotePickup() end
+    return current
+end
+
 local nativeNetworkResolver, nativeMailHooks
 local nativePickupButtons = setmetatable({}, { __mode = "k" })
 
@@ -1274,14 +1406,19 @@ local function observeNativePickup(row, slot)
     local exactRow, _, count = findInbox(shipment, route.correspondent, returned == true)
     if exactRow ~= row or slot and InboxFrame.openMailID ~= row then return end
     local items, quantities = inboxItems(row, count, true)
-    if shipment.attachments and not slot then return end
     local item
     item, quantities = materialInboxItem(shipment, items, quantities, slot)
     if not item then return end
 
     -- Blizzard owns the actual click. Observe its exact tracked attachment.
-    local current = beginCollection(shipment, route.correspondent, shipment.id, item, #items, quantities,
-        route.capture, route.report)
+    local current
+    if shipment.attachments and not slot then
+        if not route.batch or not (C_Mail and type(C_Mail.IsCommandPending) == "function") then return end
+        current = beginMaterialBatch(shipment, route.correspondent, quantities, route.capture, route.report)
+    else
+        current = beginCollection(shipment, route.correspondent, shipment.id, item, #items, quantities,
+            route.capture, route.report)
+    end
     if current then watchCollection(current) end
 end
 
@@ -1306,12 +1443,13 @@ local function hookNativePickup(button, callback)
     if okay then nativePickupButtons[button] = true end
 end
 
-local function hookNativeMail()
-    local attachments = OpenMailFrame and OpenMailFrame.OpenMailAttachments
+local function hookNativeMail(_, event, addon)
+    if event == "ADDON_LOADED" and addon ~= "Blizzard_MailFrame" then return end
     local limit = ATTACHMENTS_MAX_RECEIVE or 16
-    if type(OpenMailAttachment_OnClick) == "function" and type(attachments) == "table" and boundedCount(limit, 32) then
+    if OpenMailFrame and type(OpenMailAttachment_OnClick) == "function" and boundedCount(limit, 32) then
+        local attachments = OpenMailFrame.OpenMailAttachments
         for index = 1, limit do
-            local button = attachments[index]
+            local button = type(attachments) == "table" and attachments[index] or _G["OpenMailAttachmentButton" .. index]
             if button and type(button.GetID) == "function" then hookNativePickup(button, observeNativeAttachment) end
         end
     end
@@ -1328,6 +1466,7 @@ function Owner.RegisterNativeNetworkMail(resolve)
     if not nativeMailHooks then
         nativeMailHooks = CreateFrame("Frame")
         nativeMailHooks:RegisterEvent("MAIL_SHOW")
+        nativeMailHooks:RegisterEvent("ADDON_LOADED")
         nativeMailHooks:SetScript("OnEvent", hookNativeMail)
     end
     hookNativeMail()
@@ -1364,6 +1503,7 @@ function Owner.CollectShipment(shipment, sender, mark, capture, onEvidence)
             local current = beginCollection(shipment, sender, mark.id, item, attachmentCount, quantities,
                 capture, onEvidence)
             if not current then return false, "inventory-unavailable" end
+            if Flux.Mail and Flux.Mail.NotePickup then Flux.Mail.NotePickup() end
             if not pcall(TakeInboxItem, row, item.slot) then
                 report(current, "uncertain", { reason = "mail-receipt-unverified" })
                 finishCollection(current)
@@ -1396,14 +1536,8 @@ function Owner.CollectMaterialBatch(shipment, sender, capture, onEvidence)
     local selected, expected = materialInboxItem(shipment, items)
     if not selected then return false, "mail-batch-unavailable" end
 
-    initMail()
-    local before = capture(shipment.id)
-    if not before then return false, "mail-batch-unavailable" end
-    local current = {shipment = shipment, sender = sender, before = before, report = onEvidence,
-        network = true, batch = true, expected = expected, itemIDs = {}, dispatching = true}
-    for _, attachment in ipairs(shipment.attachments) do current.itemIDs[attachment.itemID] = true end
-    collecting = current
-    if scopedBagUpdates then mailEvents:RegisterEvent("BAG_UPDATE_DELAYED") end
+    local current = beginMaterialBatch(shipment, sender, expected, capture, onEvidence, true)
+    if not current then return false, "mail-batch-unavailable" end
     local ok, result = pcall(AutoLootMailItem, row)
     current.dispatching = nil
     if ok and (result == false or current.blocked) and collecting == current
@@ -1564,8 +1698,14 @@ function Owner.CreateAction(parent, name, text, prepare, begin, finished)
         local target = prepare()
         if not target or not Owner.IsReady() then return end
         local live = Owner.LiveItem(target.bag, target.slot)
-        if not live or live.protected or live.noDisenchant or not live.guid or live.itemID ~= target.itemID
-            or live.guid ~= target.identity then return end
+        if not live or live.locked or live.gearProtected or live.noDisenchant or not live.guid
+            or live.itemID ~= target.itemID or live.guid ~= target.identity then return end
+        local policy = Flux.RestockPolicy
+        if policy and policy.GetDisenchantProtection then
+            if policy.GetDisenchantProtection(live.itemID, live.link) then return end
+        elseif live.craftProtected then
+            return
+        end
         local configured, ready = pcall(Salvage.ConfigureDisenchantAction, self, target.bag, target.slot)
         if not configured or not ready then clear(self); return end
         local journaled, started = pcall(begin, target)

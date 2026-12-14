@@ -20,6 +20,12 @@ local function setup(legacy, provider)
         GetCurrentCharacterName = function() return "Tester-Realm" end,
         MarkPending = function() st.marks = st.marks + 1 end,
     }
+    st.costs = st.installCostLedger()
+    function st.costHistory()
+        local ledger = st.costs.AcquisitionCosts
+        local partition = ledger and ledger.scopes["live:1"]
+        return partition and partition.history or {}
+    end
     inv.Mail.GetCount = function(id) return inv.snapshots.mail.counts[id] or 0 end
     inv.Notify = function()
         st.publications = st.publications + 1
@@ -56,7 +62,40 @@ for _, client in ipairs({ "Retail", "Forever", "MoP", "Era", "Anniversary" }) do
         local A, st, env, saved, external = setup(legacy, provider)
         local baselineFrames, baselineTimers = st.frames, #st.timers
         if provider == "ready" then
-            check(next(st.purchaseHooks) == nil and not st.inventory.Builtin.Mail.RecordAuctionDelivery(100, 1), "ready Syndicator owns incoming publication exclusively")
+            local request = legacy and "PlaceAuctionBid" or "ConfirmCommoditiesPurchase"
+            check(st.purchaseHooks[request] == 1 and not st.inventory.Builtin.Mail.RecordAuctionDelivery(100, 1),
+                "one observer tracks acquisition cost while Syndicator owns incoming publication")
+            if legacy then
+                st.offers = {{itemID = 100, quantity = 5, total = 50, link = "item:100:0:2"}}
+                st.hardware = true; env.PlaceAuctionBid("list", 1, 50); st.hardware = false
+                st.emit("CHAT_MSG_SYSTEM", "Unrelated message")
+                check(#st.costHistory() == 0, "a legacy buyout request is not a receipt")
+                st.emit("CHAT_MSG_SYSTEM", env.ERR_AUCTION_BID_PLACED)
+                st.emit("CHAT_MSG_SYSTEM", env.ERR_AUCTION_BID_PLACED)
+                local receipt = st.costHistory()[1]
+                check(#st.costHistory() == 1 and receipt.identity == "item:100:0:2"
+                    and receipt.quantity == 5 and receipt.copper == 50 and receipt.source == "manual-auction",
+                    "the ready provider path retains the exact variant, quantity and confirmed stack cost")
+            else
+                local key = env.C_AuctionHouse.MakeItemKey(101)
+                st.offers = {{itemKey = key, itemLink = "item:101:0:2", auctionID = 55, quantity = 7, buyoutAmount = 70}}
+                st.hardware = true; env.C_AuctionHouse.PlaceBid(55, 70); st.hardware = false
+                st.emit("AUCTION_HOUSE_PURCHASE_COMPLETED", 56)
+                check(#st.costHistory() == 0, "an unrelated listing completion does not record a cost")
+                st.emit("AUCTION_HOUSE_PURCHASE_COMPLETED", 55)
+                st.emit("AUCTION_HOUSE_PURCHASE_COMPLETED", 55)
+                st.hardware = true
+                env.C_AuctionHouse.StartCommoditiesPurchase(100, 3, 5)
+                env.C_AuctionHouse.ConfirmCommoditiesPurchase(100, 3)
+                st.hardware = false
+                st.emit("COMMODITY_PURCHASE_SUCCEEDED")
+                st.emit("COMMODITY_PURCHASED", 100, 3)
+                local history = st.costHistory()
+                check(#history == 2 and history[1].identity == "item:101:0:2"
+                    and history[1].quantity == 1 and history[1].copper == 70
+                    and history[2].quantity == 3 and history[2].copper == nil,
+                    "verified item cost is retained and a commodity completion without spend proof stays unpriced")
+            end
             check(st.storeWrites == 0 and #saved.mail == 0 and #external.mail == 0, "ready-provider path never mutates either ledger")
         elseif legacy then
             st.offers = { { itemID = 100, quantity = 5, total = 50 } }
@@ -88,13 +127,18 @@ for _, client in ipairs({ "Retail", "Forever", "MoP", "Era", "Anniversary" }) do
         check(st.frames == baselineFrames and #st.timers == baselineTimers, "receipt publication adds no frame/timer or inbox scan")
         if provider ~= "ready" then
             check(st.inventory.Builtin.Mail.GetPredictedCount(100) == (legacy and 5 or 3), "incoming purchase prediction distinguished from observed inbox")
-            check(saved.mail[1].expirationTime == 1000 + 30 * 86400 and saved.mail[1].auctionDelivery, "predicted incoming uses existing durable mail record schema")
-            local writes, publications = st.storeWrites, st.publications
+            check(saved.mail[1].expirationTime == env.GetServerTime() + 30 * 86400 and saved.mail[1].auctionDelivery,
+                "predicted incoming uses existing durable mail record schema")
+            check(saved.mail[1].auctionCommodity == (not legacy and true or nil),
+                "only a confirmed commodity purchase establishes a linkless base identity")
+            local writes, publications, costs = st.storeWrites, st.publications, #st.costHistory()
             if legacy then st.hardware = true; env.PlaceAuctionBid("list", 1, 50); st.hardware = false
             else st.hardware = true; env.C_AuctionHouse.StartCommoditiesPurchase(100, 1, 5); env.C_AuctionHouse.ConfirmCommoditiesPurchase(100, 1); st.hardware = false end
             st.externalReady = true
             st.emit(legacy and "CHAT_MSG_SYSTEM" or "COMMODITY_PURCHASE_SUCCEEDED", env.ERR_AUCTION_BID_PLACED)
-            check(st.storeWrites == writes and st.publications == publications and #external.mail == 0, "ownership handoff makes stale completion inert")
+            check(st.storeWrites == writes and st.publications == publications and #external.mail == 0,
+                "a purchase cannot publish built-in mail across an ownership handoff")
+            check(#st.costHistory() == costs + 1, "provider handoff preserves qualified cost evidence")
         end
 
         if not legacy and provider ~= "ready" then
@@ -167,5 +211,59 @@ for _, client in ipairs({ "Retail", "Forever", "MoP", "Era", "Anniversary" }) do
                 "synchronously blocked call releases only its own reservation and erases speculative receipt context")
         end
     end
+end
+for _, legacy in ipairs({true, false}) do
+    local A, st, env, saved = setup(legacy, "ready")
+    st.hardware = true
+    if legacy then
+        st.offers = {{itemID = 100, quantity = 2, total = 50}}
+        env.PlaceAuctionBid("list", 1, 50)
+    else
+        env.C_AuctionHouse.StartCommoditiesPurchase(100, 2, 5)
+        env.C_AuctionHouse.ConfirmCommoditiesPurchase(100, 2)
+    end
+    st.hardware = false
+    st.externalReady = false
+    st.emit(legacy and "CHAT_MSG_SYSTEM" or "COMMODITY_PURCHASE_SUCCEEDED", env.ERR_AUCTION_BID_PLACED)
+    check(#st.costHistory() == 1 and #saved.mail == 0 and st.storeWrites == 0,
+        "a provider-to-built-in switch retains the cost without introducing a second mail prediction")
+
+    A, st, env, saved = setup(legacy, "ready")
+    st.entries[1].name, st.entries[1].target, st.bags[100] = "Light Feather", 20, 19
+    if not legacy then st.syncQuote, st.syncSuccess = {5, 5}, true end
+    st.start(legacy and {{itemID = 100, quantity = 1, total = 5}} or {{itemID = 100, quantity = 1, unitPrice = 5}})
+    st.press()
+    if legacy then st.legacyReceipt() end
+    local history = st.costHistory()
+    check(#history == 1 and history[1].source == "auction" and history[1].copper == 5
+        and #saved.mail == 0 and st.storeWrites == 0,
+        "a managed purchase keeps its existing acquisition owner without duplicate manual cost or built-in mail")
+end
+for _, provider in ipairs({"ready", "pending"}) do
+    local A, st, _, saved, external = setup(false, provider)
+    st.start(); st.press(); st.emit("COMMODITY_PRICE_UPDATED", 50, 500)
+    check(A.transaction ~= nil and st.calls.confirm == 1, "the failure fixture issued exactly one managed commodity purchase")
+    st.externalReady = true
+    st.emit("COMMODITY_PURCHASE_FAILED")
+    st.emit("COMMODITY_PURCHASE_SUCCEEDED")
+    check(A.status == "failed" and not A.Settings().pending[100] and st.calls.quote == 1
+        and #saved.mail == 0 and #external.mail == 0 and #st.costHistory() == 0 and st.storeWrites == 0,
+        "a tracked failure releases the reservation with Syndicator ready and cannot publish or retry")
+end
+do
+    local _, st = setup(false, "ready")
+    local purchases = st.inventory.Builtin.AuctionPurchases
+    local tracked = {kind = "commodity", itemID = 100, quantity = 1}
+    local foreign = {kind = "commodity", itemID = 100, quantity = 1}
+    purchases.TrackRestock(tracked, {})
+    check(not purchases.ConsumeFailure(foreign), "matching item and quantity cannot claim another transaction's failure")
+    st.emit("COMMODITY_PURCHASE_FAILED")
+    check(purchases.ConsumeFailure(tracked) and not purchases.ConsumeFailure(foreign),
+        "an event observed before checkout retains failure only for the exact tracked transaction")
+    tracked = {kind = "commodity", itemID = 100, quantity = 1, uncertain = true}
+    purchases.TrackRestock(tracked, {})
+    st.emit("COMMODITY_PURCHASE_FAILED")
+    check(not purchases.ConsumeFailure(tracked) and not tracked.incomingFailed,
+        "a transaction with ambiguous native ownership remains uncertain")
 end
 print(("Auction incoming mail: %d checks PASS; %d client/provider profiles; native purchase/taint/latency NOT RUN"):format(checks, profiles))

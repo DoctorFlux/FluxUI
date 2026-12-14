@@ -1242,6 +1242,12 @@ end
 
 local function LayoutBagChrome()
 	EnsureBagChrome()
+	if not combined.FluxAccountInventoryButton and Flux.AccountInventory and Flux.AccountInventory.CreateOpenButton then
+		local button = Flux.AccountInventory.CreateOpenButton(combined, 162)
+		button:SetPoint("TOPLEFT", combined, "TOPLEFT", 62, -5)
+		combined.FluxAccountInventoryButton = button
+		Flux.AccountInventory.AttachNativeBagSources(combined, button)
+	end
 	if sortButton then
 		sortButton:ClearAllPoints()
 		sortButton:SetPoint("TOPRIGHT", combined, "TOPRIGHT", -9, -34)

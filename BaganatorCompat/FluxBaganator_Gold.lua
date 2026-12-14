@@ -32,6 +32,14 @@ local function ShowsGold(details)
     return details.hidden ~= true
 end
 
+local function DisplayWallet(key, character, current)
+    local account = Flux.AccountInventory
+    local exchangeID = account and account.GetObservedCharacterID and account.GetObservedCharacterID(key, character.details)
+    local wallet = Ledger.GetDisplayWallet
+        and Ledger.GetDisplayWallet(exchangeID, character.money, current, nil, character.goldSeenAt) or character.money
+    return wallet, exchangeID
+end
+
 local function ReadCharacterScope(accountWide)
     local syndicator = _G.Syndicator
     local api, utils = syndicator and syndicator.API, syndicator and syndicator.Utilities
@@ -66,7 +74,8 @@ local function ReadCharacterScope(accountWide)
                     local name = AvailableText(details.character)
                     local identity = Ledger.GetCharacterIdentity(key, details)
                     if identity and name then
-                        local row = { id = identity, carried = money }
+                        local wallet, exchangeID = DisplayWallet(key, character, key == current)
+                        local row = { id = identity, carried = money, wallet = wallet, exchangeID = exchangeID }
                         AddAlias(aliases, name, row)
                         AddAlias(aliases, name .. "-" .. details.realmNormalized, row)
                     end
@@ -128,7 +137,7 @@ local function EnhanceRows(gold, tooltip)
     if not guildIcon or guildIcon == "" then return end
     local name = tooltip:GetName()
     if not name then return end
-    local extra, projected, earliest, estimate = 0, {}
+    local extra, projected, earliest, estimate, changed = 0, {}
     -- The heading and leading blank line belong to Baganator. The following
     -- labels use the character name with an optional normalized realm suffix.
     for index = 3, tooltip:NumLines() do
@@ -139,20 +148,21 @@ local function EnhanceRows(gold, tooltip)
             local character = scope.aliases[PlainName(label)]
             if character and not projected[character.id] then
                 projected[character.id] = true
-                local amount, source, estimated, deadline = gold:ProjectCharacterMoney(character.carried, character.id)
-                if source then
+                local amount, source, estimated, deadline = gold:ProjectCharacterMoney(character.wallet, character.id, character.exchangeID)
+                if source or amount ~= character.carried then
                     right:SetText(FormatBaganatorGold(gold, amount, source, estimated))
                     extra = extra + amount - character.carried
                     estimate = estimate or estimated
+                    changed = true
                 end
                 if deadline and (not earliest or deadline < earliest) then earliest = deadline end
             end
         end
     end
-    if extra > 0 then
+    if extra ~= 0 then
         UpdateStockAmount(gold, _G[name .. "TextRight1"], ReadStockTotal(scope, 0), extra, estimate)
-        tooltip:Show()
     end
+    if changed then tooltip:Show() end
     return earliest
 end
 
@@ -192,8 +202,9 @@ local function EnhanceAccountRows(gold, tooltip)
     for id, key in pairs(keys) do
         local character = scope.characters[key]
         local details = character.details
-        local amount, source, estimate, deadline = gold:ProjectCharacterMoney(character.money, id)
-        if source then
+        local wallet, exchangeID = DisplayWallet(key, character, key == scope.current)
+        local amount, source, estimate, deadline = gold:ProjectCharacterMoney(wallet, id, exchangeID)
+        if source or amount ~= character.money then
             local realm = AvailableText(details.realm)
             local name = AvailableText(details.character) or key
             if realm then

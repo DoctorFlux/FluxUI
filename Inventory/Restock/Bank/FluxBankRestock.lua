@@ -952,6 +952,15 @@ local function GetMaxCharges(itemID)
     return reg and reg.GetItemMaxCharges and reg.GetItemMaxCharges(itemID)
 end
 
+local function StockpileBankSupply(entry, itemID, refresh, creditedItems)
+    local policy = Policy()
+    if policy and policy.GetStockpileBankSupply then
+        local remainingCraft = (entry.stockpileCraftUnits or 0) - (creditedItems or 0)
+        local committed = policy.GetReservedSupply("bank", itemID)
+        return policy.GetStockpileBankSupply(Bank(), itemID, remainingCraft, refresh, committed)
+    end
+end
+
 local function BankTargetList()
     local reg = Registry()
     local list, byItem = {}, {}
@@ -971,9 +980,11 @@ local function BankTargetList()
             if direct and scale and scale > 0 then
                 direct.target = math.max(tonumber(direct.target) or 0, BagCountFor(direct)) + surplus * scale
                 direct.isCraftBankTarget = true
+                direct.stockpileCraftUnits = surplus
             elseif not direct then
                 local copy = {}; for key, value in pairs(entry) do copy[key] = value end
                 copy.mode, copy.restock, copy.isCraftBankTarget = "stack", true, true
+                copy.stockpileCraftUnits = surplus
                 list[#list + 1] = copy
             end
         end
@@ -1020,6 +1031,10 @@ local function StacksForPlanning(entry)
             bank.Refresh({ force = true })
         end
         return StacksForTask(entry)
+    end
+    local offer = entry and entry.logisticsOffer
+    if offer and offer.requestedIdentity then
+        return Policy().FindBankAcquisitionStacks(bank, offer.itemID, offer.requestedIdentity, true)
     end
     return bank.FindStacks(entry and entry.itemID, { force = true,
         warband = not (entry and entry.logisticsOffer) }) or {}
@@ -1086,7 +1101,12 @@ local function BankAvailableForEntry(entry)
     local policy = Policy()
     if policy and entry and not entry.logisticsOffer then
         if entry.mode == "charge" and policy.GetReservedSupply("bank", entry.itemID) > 0 then return 0 end
-        return math.max(0, count - policy.GetReservedSupply("bank", entry.itemID))
+        count = math.max(0, count - policy.GetReservedSupply("bank", entry.itemID))
+        local stockpileSupply = StockpileBankSupply(entry, entry.itemID)
+        if stockpileSupply ~= nil then
+            local units = entry.mode == "charge" and (GetMaxCharges(entry.itemID) or 1) or 1
+            count = math.min(count, stockpileSupply * units)
+        end
     end
     return count
 end
@@ -1350,6 +1370,9 @@ local function BuildTasks(followupOnly, passive)
         local auction = _G.FluxAuctionRestock
         local followup = auction and auction.Followup
         list = followup and followup.GetBankTargets and followup.GetBankTargets() or {}
+        for _, entry in ipairs(list) do
+            entry.stockpileCraftUnits = math.max(0, (tonumber(entry.target) or 0) - LiveBagCountForItem(entry.itemID, false))
+        end
     else list = BankTargetList() end
     for _, entry in ipairs(list) do
         if entry.isTierBankEntry and entry.tierKind then
@@ -1411,7 +1434,9 @@ local function PlayerSnapForTask(task)
     end
     local bagIDs = inv.GetBagContainerIDs and inv.GetBagContainerIDs()
     local matchFn
-    if entry.isTierBankEntry and entry.tierKind then
+    if task.matchesSlot then
+        matchFn = function(itemID, bag, slot) return itemID == entry.itemID and task.matchesSlot(bag, slot) end
+    elseif entry.isTierBankEntry and entry.tierKind then
         matchFn = invMod.MatchTierKind(entry.tierKind)
     else
         matchFn = invMod.MatchItemID(entry.itemID)
@@ -1732,6 +1757,18 @@ local function StartRestockEngine()
         playerSnapForTask = PlayerSnapForTask,
         getSlotCharges = SlotCharges,
         validate = session.logisticsValidate,
+        stockpileSupply = function(task, itemID, refresh)
+            local entry = task and task.entry
+            if not entry then return end
+            if entry.logisticsOffer then
+                local policy = Policy()
+                if policy and policy.GetExactBankStockpileSupply then
+                    return policy.GetExactBankStockpileSupply(Bank(), itemID, refresh)
+                end
+            else
+                return StockpileBankSupply(entry, itemID, refresh, task.bankItemsMoved)
+            end
+        end,
         onDone = function(reason)
             if session.running then
                 FinishSession(reason or "done")
@@ -1795,6 +1832,8 @@ FinishSession = function(reason)
         return
     end
     finishSessionRunning = true
+    local declinedAcquisition = (reason == "offer_changed" or reason == "stockpile_supply_changed")
+        and not session.logisticsCommandAttempted and session.logisticsDeclined
     local rejectedFollowup = session.auctionFollowup and not session.followupIssued
         and (session.stepsCompleted or 0) == 0
     local moveExec = MoveExecMod()
@@ -1828,7 +1867,7 @@ FinishSession = function(reason)
     DbgImportant("session", "FinishSession steps=%s aborted=%s reason=%s",
         tostring(session.stepsCompleted or 0), tostring(session.aborted), tostring(reason or "?"))
     session.running = false
-    session.logisticsValidate = nil
+    session.logisticsValidate, session.logisticsDeclined, session.logisticsCommandAttempted = nil, nil, nil
     session.tasks = nil
     session.activeTaskIndex = 1
     session.stepsCompleted = 0
@@ -1866,6 +1905,7 @@ FinishSession = function(reason)
         SchedulePostSessionRefresh(reason)
     end
     finishSessionRunning = false
+    if declinedAcquisition then pcall(declinedAcquisition, reason) end
     if rejectedFollowup then
         local auction = _G.FluxAuctionRestock
         local followup = auction and auction.Followup
@@ -1939,6 +1979,8 @@ function BR.Start(isManual, followupOnly, logisticsTask, validate)
 
     session.running = true
     session.logisticsValidate = validate
+    session.logisticsDeclined = logisticsTask and logisticsTask.onDeclined
+    session.logisticsCommandAttempted = nil
     session.auctionFollowup, session.followupIssued = followupOnly == true, false
     session.tasks = tasks
     DbgImportant("session", "Start manual=%s tasks=%d", tostring(isManual and true or false), #tasks)
@@ -1980,15 +2022,23 @@ function BR.Start(isManual, followupOnly, logisticsTask, validate)
     return true
 end
 
-function BR.StartLogistics(offer, quantity, validate)
+function BR.StartLogistics(offer, quantity, validate, onDeclined)
     local policy = Policy()
     if not policy or session.running then return false, policy and policy.Text.busy end
+    local available = policy.GetExactBankStockpileSupply
+        and policy.GetExactBankStockpileSupply(Bank(), offer.itemID, true)
+    if available ~= nil and quantity > available then return false, policy.Text.changed end
     local entry = { itemID = offer.itemID, mode = "stack", restock = true, logisticsOffer = offer }
     local task = { entry = entry, itemID = offer.itemID, mode = "stack",
-        maxStack = MaxStackFor(entry), withdraw = quantity, remaining = quantity }
+        maxStack = MaxStackFor(entry), withdraw = quantity, remaining = quantity, onDeclined = onDeclined }
+    if offer.requestedIdentity then
+        local identity = offer.requestedIdentity
+        task.matchesSlot = function(bag, slot) return policy.BankSlotMatchesIdentity(bag, slot, identity) end
+    end
     local started = BR.Start(true, false, task, function(move, amount)
         if InCombatLockdown and InCombatLockdown() then return false end
         if policy.GetActor() ~= offer.actorKey or move.itemID ~= offer.itemID then return false end
+        if task.matchesSlot and not task.matchesSlot(move.fromBag, move.fromSlot) then return false end
         return amount > 0 and amount <= task.remaining and validate(offer, amount, 0)
     end)
     if started then return true, nil, quantity end

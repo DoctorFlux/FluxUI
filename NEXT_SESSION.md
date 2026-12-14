@@ -1,5 +1,627 @@
 # Next session
 
+When checking a live account transfer, verify the Pending button after send confirmation and the cost receipt after pickup. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---sent-transfers-and-the-pending-button)
+
+Verify the saved Stockpile order and movable Stockpile List on the other installed client families. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---saved-stockpile-fills-and-movable-list)
+
+Forever found a live Linen Cloth quote with a blank Stockpile maximum and displayed the full total. Live purchase confirmation for an uncapped target and native verification on the other installed client families remain open. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---optional-stockpile-maximum-price)
+
+Forever verified inline Stockpile targets, card drag and immediate Shopping List updates from coin fields. The original Mageweave price and card order were restored. Native cross-character delivery and craft-cost reconciliation remain open. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---inline-stockpile-edits-and-card-order)
+
+Forever displayed the revised cards beside the Auction House and confirmed the scope of both bulk prompts. Verify an accepted bulk order with a chosen qualifying target if another native pass is needed. The installed desktop suite already covers the queue results, category scoping and viewport layout. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-cards-and-bulk-fills)
+
+Forever verified the separate Stockpile window, price edits on an active fill, and a live purchase in Flux Shopping List. The player bought and collected one Mageweave Cloth for 4 silver 89 copper under a 10-silver cap. Background test clicks returned a native quote error before confirmation. Full cross-character banker delivery, native craft cost reconciliation and other clients remain open. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---auction-side-stockpile-and-active-fill-prices)
+
+On Forever the user verified the Stockpile toolbar, bag drop, target display, removal, live Buy price, card Actions, saved coin fields, and Back to inventory. After a player-confirmed purchase, check banker pickup and crafting cost custody. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-toolbar-and-item-drops)
+
+The user requested an external checkpoint and a pause before in-game testing. On resume, run the live acceptance checks in the checkpoint. Start on Forever with the stock purchase, banker receipt, continuing transfer and verified craft cost. Check Baganator and Syndicator combinations, Native/Expanded Mail, panel switching, over-limit sending, manual pickup and recovery. Check input, taint and performance on the installed clients. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---approved-transfer-queue-and-vendor-acquisition-receipts)
+
+Validate the responsive MailFrame in game across viewport and UI-scale changes with left and moved positions. Check native neighbours, artwork, letter previews, native/expanded handoff, keyboard and controller controls, and an active attachment queue. Test the Logistics sidebar with accepted orders and a competing draft. Then run the full in-game Stockpile purchase, transfer, partial collection and Flowcraft cost reconciliation. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---responsive-mailframe-and-logistics-actions)
+
+The buy-to-banker desktop replay and separate delivery, craft and vendor settlement regressions pass. Finish the live purchase, collection, transfer, partial pickup and craft workflow with its copper reconciliation. Compare the compact native and expanded mailbox in all installed clients, including repeat switching, low resolution and TSM’s Mailing UI. Qualify protected native actions and capture a performance sample during a full mailbox visit. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---tracked-stock-costs-and-mailbox-ownership)
+
+Verify exact repeated requests from the mailbox inventory with two same-ID variants, then withdraw and send from an alt using the real bank and mailbox. Check the recipient, quantity and reflected count. Also verify the displayed assigned banker when its bags are full. The full in-game buy, transfer, craft and cost workflow remains open. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---exact-stock-requests-and-assigned-bankers)
+
+Verify an explicit in-game Stockpile merchant purchase and its History receipt with regular restock off. Verify profession rules with FluxLogistics disabled after visiting a profession. Next implementation gaps are exact-variant item requests and correct destination display for stock already on its category banker. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-merchant-purchases-and-native-profession-rules)
+
+On a fresh Forever UI session, open the mailbox and close it with Escape. Open Stockpile settings from Flux Account Inventory, edit an item and category, then return to the same inventory filters. Verify the bank footer and backpack selectors with Baganator on and off. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---embedded-stockpile-and-forever-mailbox-fixes)
+
+Verify a live Flowcraft vendor purchase against its carried item variant, merchant price and History receipt. Repeat with a shared vendor purchase across two crafting jobs. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---local-vendor-acquisition-costs)
+
+Verify Category defaults for an empty Stockpile category in game. Enter a target and cap, add an item, and compare the inherited values with a saved policy after changing the defaults. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-category-defaults-editor)
+
+Collect a real Stockpile purchase, use Prepare transfer and review the destination and cost. Verify the approved batch in Pending and the recipient’s mail after sending. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-transfer-preparation)
+
+Verify a manual whole listing on Forever or Classic and a manual Retail item buyout with ready Syndicator. Compare the journal’s variant and copper with the purchase and the incoming-mail count with Syndicator. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---manual-auction-costs-with-syndicator)
+
+Verify a live Stockpile checkout on Forever and Retail. Compare the selected policy revision, exact listing or commodity quantity, copper paid and the resulting History row. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-purchase-receipt-provenance)
+
+Verify the new Stockpile sidebar and policy options on Forever and Retail. Compare the buyer menu across eligible alts and verify that checkout stays blocked on the other character. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-categories-and-purchasing-character)
+
+Verify Stockpile History against an in-game purchase, Warband movement where supported, and confirmed tracked parcel. Check the recorded quantity and destination after collection. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-purchase-and-transfer-history)
+
+Verify the Stockpile commitment line in game with a partially completed craft and a separate restock reservation. Check that the line updates on completion or cancellation. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-crafting-commitments)
+
+Compare the live Stockpile transferable count with an exact-quantity mail preview after locking, protecting and queuing matching items. Verify the count during a provider handoff. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-transferable-carried-quantity)
+
+On a client with a Stockpile policy that counts incoming items, verify the target across purchase confirmation, opening the mail, and collecting the purchase. Repeat with Syndicator and the built-in provider. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-incoming-and-paid-receipt-counts)
+
+Verify a native Stockpile scan, source menu selection and the offer disappearing when the auction house closes. Check with Auctionator and with qualified TradeSkillMaster data if available. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-market-reference-and-current-offers)
+
+Check a live Stockpile historical-price policy and total budget before and after a tracked shipment reaches a selected alt. Repeat with an account-bound-only character and an unrelated realm or ruleset. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-historical-price-and-budget-scope)
+
+Verify Historical cost sorting and Item Details in the standalone and mailbox Account Inventory for an alt, the Warband Bank and a tracked Mail Storage deposit. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---account-inventory-historical-cost-scope)
+
+Hover a live stockpiled material in Flowcraft and use Ctrl-right-click to open the policy. Verify location, observed date, reserved quantities and unknown price when qualified market data is absent. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---flowcraft-material-stockpile-tooltip)
+
+Verify a live partially filled craft order in Additional Gold Required. Check the estimated spending before purchase, while paid items are in the inbox and after collection. Compare the original spend cap. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---flowcraft-remaining-cash-estimate)
+
+Verify a grouped local queue tooltip and a mixed-character queue row in-game. Check the cash label, material cards and accepted budget after switching cost basis. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---flowcraft-queue-tooltip-cost-basis)
+
+In a client with a supported average-yield recipe, compare market, stockpile, mixed and additional cash in the workbench. Verify actual quoted costs and accepted budget before and after the switch. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---flowcraft-display-cost-basis)
+
+Verify a live Retail bulk deposit and close the bank immediately after the item moves. Repeat after changing the selected inventory provider and after opening a cached alt bank. Compare both owned quantities and the total cost. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---warband-bank-close-and-reopen)
+
+Verify the native Retail bulk deposit and a withdrawal on another character with built-in inventory and with Syndicator. Check the first action after opening, closing during settlement, and rapid consecutive moves. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---bulk-warband-bank-cost-custody)
+
+Verify a native Retail split deposit and a withdrawal on another character with built-in inventory and with Syndicator. Check the first bank action after opening and rapid consecutive moves. Bulk deposit is still open. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---warband-bank-cost-custody)
+
+On a client with usable mixed reagent selections, confirm a craft and verify both carried variant debits and the output cost. Warband physical cost custody remains open. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---verified-mixed-craft-reagent-costs)
+
+Open the Account Inventory Bank shortcut with Syndicator enabled and then with FluxUI alone. Verify the current and offline character’s free slots, including a full bank and an unvisited character. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---bank-free-capacity-across-provider-handoff)
+
+On Forever with Syndicator, reload between purchase confirmation and collecting the auction mail. Verify the incoming row survives and the first inbox observation updates that same quantity. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---syndicator-incoming-mail-reload-continuity)
+
+On Forever, verify a confirmed Syndicator purchase across a same-second inbox update and after a reload between purchase and delivery. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---same-second-mailbox-provider-handoff)
+
+On Forever with Syndicator, compare Account Inventory and Stockpile immediately after a purchase and after the auction mail arrives. Repeat after changing inventory providers. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---syndicator-incoming-mail-append-coverage)
+
+With the built-in provider, confirm a commodity purchase and compare Stockpile before and after the auction mail arrives. Verify the separate ready-Syndicator receipt path in game. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---incoming-commodity-identity-for-stockpile)
+
+In the live Auction House, queue a Stockpile purchase, check pending acquisition with Count incoming stock on and off, confirm a partial buy and check the remaining requirement after its mail arrives. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-pending-acquisition-and-target)
+
+On Forever, request Mail Storage materials across several parcels and compare withdrawal and relay cadence at the selected Opening Speed. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---mail-storage-supply-dispatch-and-200-stack-relay)
+
+On Forever with Syndicator, change the sender’s wallet and send gold. Switch characters and compare the cached sender and current recipient against the ledger while the mail is uncollected. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---verified-syndicator-wallet-observations)
+
+On Forever, request stock from the standalone and mailbox Account Inventory views, add a second item before Pending expires, then reload after expiry and verify both badge counts. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---pending-expiry-and-saved-inventory-badges)
+
+On Forever, mail gold twice and compare Account Inventory, the gold ledger and Baganator with Syndicator enabled and disabled. Check both the stale sender wallet and the recipient before inbox delivery. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---confirmed-mail-wallet-and-stale-provider)
+
+On Forever, mail an alt the same item ID with one ordinary variant and another in Mail Storage. Verify inventory totals before and after the complete recipient inbox scan with and without Syndicator. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---mixed-mail-and-storage-variants)
+
+On Forever, compare Account Inventory against two same-count variants with the same expiration in Mail Storage. Verify the total with the native provider and Syndicator. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---shifted-mail-variant-deduplication)
+
+On Forever, mail an alt two variants with the same item ID, observe one stack and compare Account Inventory, then verify both after the alt collects the parcel. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---managed-transit-exact-variant)
+
+On Forever, relay a one-stack parcel and interrupt or delay collection while its slot still shows the item. Verify it forwards only after a confirmed pickup. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---managed-single-slot-receipt)
+
+On Forever, relay a stored parcel during inbox updates. Verify the current command stays pending while its row is unreadable, and check forwarding and renewal after the row is readable again. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---managed-mail-unreadable-parcel)
+
+On Forever, relay a stored parcel through an alt and verify that an early header update cannot advance or duplicate the forwarding step. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---relay-undercounted-inbox-header)
+
+On Forever, queue a craft and leave bag space for its output plus only a smaller incoming reagent stack. Verify pickup from ordinary mail and from Mail Storage separately. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---linked-craft-mail-stack-selection)
+
+On Forever, collect a requested ordinary-mail stack after the inbox order changes. Verify the stale selection issues no command and the next pass can collect the correct stack. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---ordinary-requested-mail-pickup-proof)
+
+The native inventory-to-crafting acceptance sequence remains pending. Exercise Forever with native bags and then Baganator, a multi-stack request across parcels, full and partial bag capacity, a tracked gold or item receipt, reload during mail, and a craft using the received stock. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---full-desktop-and-package-recheck)
+
+On Forever, request a material held in several Mail Storage stack sizes. Fill the bags and leave only merge room for the smaller stack. Check selection and the retry after clearing one slot. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---supply-pickup-stack-capacity)
+
+On Forever, request items across multiple Mail Storage parcels, allow a new inbox message to arrive during collection and check the exact stacks transferred. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---supply-pickup-parcel-identity)
+
+On Forever, collect requested stock from Mail Storage in a populated inbox, with Opening Speed set to zero and then a positive value. Check the first parcel’s acknowledgement, the handoff to the next pickup, and relay forwarding. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---supply-pickup-inbox-scan)
+
+Collect returned tracked mail on Forever while inbox metadata is updating. Check the original sender’s lot and transfer history for one verified credit. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---unreadable-inbox-header-cost-receipt)
+
+On Forever, collect a tracked Mail Storage parcel manually with room for only part of its contents. Compare the item and cost receipts after a sibling refusal and after manually collecting the remainder. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---manual-partial-mail-storage-cost-receipts)
+
+On Forever, verify the sender's Transfers page after the recipient has observed a parcel with a lost send acknowledgement. Confirm the parcel stays blocked from resend, history preserves its batch, and later parcels require separate preparation. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---late-send-failure-after-observed-delivery)
+
+On Forever, interrupt collection of the last attachment. Compare the recovery message with the actual bag gain, check duplicate mail, and verify that expiry hides Pending while quantities stay visible in Account Inventory. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---interrupted-final-attachment-recovery)
+
+On Forever, interrupt a selected gold-only pickup so the whole envelope disappears. Reopen, verify the inbox count and wallet result, and check that review cannot issue another pickup. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---interrupted-gold-only-envelope-recovery)
+
+On Forever, interrupt a selected gold pickup from a message that also carries items. Reopen, review the remaining envelope and wallet evidence, and verify acknowledgement issues no native command. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---interrupted-inbox-collection-review)
+
+On Forever, start a craft with only one opening in its output stack and try collecting another copy of that output. Verify the pickup waits until there is room for both. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---reserve-stack-room-for-running-craft-output)
+
+Open a recipe on Forever using earned materials with an exact stockpile policy and a sibling variant. Compare Historical and Mixed pricing and confirm that the accepted purchase budget remains the same. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---flowcraft-stockpile-cost-policy-identity)
+
+On Forever, collect one of two equal gold envelopes manually. Verify the wallet gains the collected gold once and the untouched envelope remains in Account Gold after an inbox update or reload. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stale-cash-header-after-confirmed-pickup)
+
+On Forever, compare account gold while a mailbox has multiple pages of gold mail. Manually collect one envelope, then verify the untouched cash stays counted and a complete empty inbox clears it. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---partial-inbox-cash-retention)
+
+On Forever, forward the first of multiple relay parcels and let the alt fall below the postage needed for the remainder. Verify the original sender funds the new shortfall once and the alt collects the new envelope before forwarding. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---repeat-relay-postage-after-collection)
+
+In Forever, try a mixed Mail Storage deposit and an 80-stack virtual deposit with only enough money for the first parcel. Verify the queue is preserved, then fund the exact postage and complete the deposit. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---mail-storage-batch-postage-before-send)
+
+On Forever, keep enough gold for the first native parcel but not for all queued parcels. Verify Send and a Normal Mail alt click leave the draft intact, then fund the exact total and verify the batch sends once. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---mixed-queue-postage-before-send)
+
+In Forever, queue enough stacks for multiple mails and attach gold. Verify the header keeps the postage amount and warns when the wallet cannot pay for postage and attached gold together. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---queued-postage-affordability)
+
+On Forever, right-click a native slot with overflow queued and check that exactly one queued stack replaces it. Switch away and verify a delayed update cannot resume the canceled replacement. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---overflow-replacement-after-delayed-removal)
+
+On Forever, fill the native draft, queue additional stacks from native bags and Baganator, and remove a native attachment. Verify that only one queued stack moves into the freed slot and that the remaining queue sends once. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---overflow-promotion-before-slot-update)
+
+On Forever with the built-in provider, open a real mailbox with known incoming purchases and saved mail. Check that the counts survive opening and closing before the first inbox update and that collecting the last item clears its count. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---built-in-inbox-opening-placeholder)
+
+With the built-in provider active on Forever, check Account Inventory while a mailbox has more messages than the loaded page and after logging back in. Verify counts update once the full inbox arrives. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---built-in-partial-inbox-coverage)
+
+Open a real inbox with both ordinary and managed storage mail on Forever and Retail. Verify ordinary rows and paging after reopen and confirm the stored parcel is still available in Mail Storage. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---native-mail-storage-inbox-filtering)
+
+On Retail and Forever, interrupt a tracked transfer after submission. Reopen for review, then verify the matching recipient parcel updates delivery evidence and settles its cost only after collection. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---native-transfer-recovery-lifecycle)
+
+Open and close the expanded mailbox normally on Retail and Forever. Check Storage and ordinary transit when both legacy and interaction events fire. Close during a pending inbox scan and verify that the next mailbox visit starts its own scan. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---native-mailbox-interaction-lifecycle)
+
+
+In Forever, watch the mailbox and standalone Account Inventory when a known alt parcel arrives. Verify the items move to ordinary mail without requiring Refresh, with built-in inventory and with Syndicator. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---item-mail-arrival-publication)
+
+
+In Forever with both inventory provider modes, send 4 and 10 of the same item under one subject. Open the recipient mailbox with only the smaller envelope loaded, then load both and check totals after partial pickup. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---same-subject-mail-quantities)
+
+
+In Forever and Retail, return a tracked multi-attachment parcel and pick it up on its original sender with native autoloot. Check the recipient still needs the materials and a partial pickup leaves the uncollected stacks marked returned. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---returned-tracked-batch-receipts)
+
+
+In Forever and Classic, open a tracked parcel in Native Mail and collect an attachment. Reopen, switch mailbox modes, and check that each pickup generates one receipt. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---native-mail-receipt-button-discovery)
+
+
+On a native inbox with the command-pending API, collect a tracked parcel with several attachments using the native autoloot modifier. Check a full pickup and a partial pickup, including the remaining order counts and unchanged costs for items left in mail. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---native-tracked-batch-receipts)
+
+
+In Forever and Retail, use the Collect only menu on a real tracked shipment. Verify one confirmed receipt, interruption handling, and that the action stays absent in a FluxUI-only mailbox. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---tracked-deliveries-in-open-all)
+
+
+In Forever and Retail, open an attachment category and a grouped item separately. Check the Collect label and verify that each pickup uses the intended slots, including results below the visible scroll area. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---direct-attachment-collection)
+
+
+In Forever and Retail, compare the Inbox's three-day filter with Open All collection using real expiring mail. Check money, attachments, C.O.D. and storage in the same mailbox. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---expiring-open-all-collection)
+
+
+Open the Collect only submenu on Forever and Retail. Verify purchases, sale proceeds, returned listings and player gold with actual inbox mail. Check that protected mail stays put and native mail commands still complete in order. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---scoped-open-all-collection)
+
+
+On Forever, leave part of a request outstanding after receiving a partial delivery. Add another item, then check the Pending reminder through its renewed deadline and confirm the remaining gold-colored request counts are still visible in both Account Inventory views. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---pending-reminders-after-partial-delivery)
+
+
+In Forever, verify a real item rejection during Open All. Check the rejected item remains in mail and other eligible stacks continue after the native gate clears. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---open-all-rejected-attachments)
+
+
+Verify the Open All arrow menu, checked-message progress and pause between native pickups. Resume after an inbox update, then use the primary button to cancel. Check Forever keyboard and controller menu access. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---open-all-pause-and-resume)
+
+
+Verify Open All with actual mailbox overflow on Forever and Retail. Compare the native refresh cadence and confirm that the next page is filtered before any pull. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---open-all-inbox-overflow)
+
+
+In Forever, run Open All across several mails with a multi-attachment envelope last. Confirm all ordinary attachments finish and storage parcels remain available. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---open-all-early-empty-header)
+
+
+Test the two-root migration natively with a recoverable legacy journal and a newer settings-only root. Check the migrated expiration and layout, then reload without the companion. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---legacy-mail-storage-saved-roots)
+
+
+Verify a real legacy upgrade and standalone restart in game with a recoverable old Mail Storage save. The currently examined Forever companion files have no legacy mailStorage root. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---late-mail-storage-migration)
+
+
+Verify native acceptance from the current package revision. Include a clean FluxUI-only mailbox and Mail Storage session and a separate FluxLogistics integration session. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---five-client-local-release-archives)
+
+
+Verify a mixed mailbox routing review with protected gear, a protected quantity and an unroutable item. Compare the itemized list with inventory after staging. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---transfer-review-exclusions)
+
+
+Review a Stockpile transfer to an alt with known bag space and recorded Mail Storage attachments in Forever. Compare the estimate against the recipient's mailbox and inspect the multiline text. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---recipient-mail-collection-capacity)
+
+
+In Forever, place requests for the same item from an alt's bags and Mail Storage. In that character's aggregate All items view check the sum, then right-click and Shift-right-click. Check the per-source count in the filtered views. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---aggregate-character-request-badges)
+
+
+In Forever, request from a specific character in Account Inventory, switch to All characters, and check the golden count and right-click decrement after Pending expires. Repeat from the mailbox and standalone bag launcher. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---account-inventory-request-badges)
+
+
+In Forever, place two inventory requests, wait for the Pending button to hide, reopen the inventory and add a third request. Check that the retained quantities remain visible. In a separate mailbox session check the Unverified receipt when exiting during send acknowledgement. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---request-reminders-and-closed-mail-drafts)
+
+
+Verify Transfers Route options on each client, then stage a real General banker parcel and a Stockpile policy parcel. Check native postage and cost on receipt. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---banker-and-stockpile-route-presets)
+
+Verify Send Excess in game with an exact and a tier target, a live partial stack split and bag counts while the native draft holds items. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---send-excess-from-the-mail-queue)
+
+Verify native Change recipient dialogs and a multi-recipient staging run across clients. Check historical acquisition cost attribution at the revised destination. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---reviewed-storage-recipient-override)
+
+Verify a mixed banker and Stockpile batch from Transfers with a real multi-recipient queue, including the first native staging and receipt cost attribution. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---mailbox-queued-storage-routing)
+
+Native acceptance remains open across mailbox appearance, real attachment and gold operations, input and provider handoff. The host query during the integrated regression found no WoW window. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---integrated-mail-and-inventory-regression)
+
+Verify typed-recipient Send with all stacks queued in Forever native bags and Baganator. Compare the Send control through Native Mail switching and test keyboard and gamepad input in game. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---typed-recipient-virtual-send)
+
+Verify an all-virtual Normal Mail batch from the alt list in game with a typed subject, body and attached gold. Check its two received parcels, then exercise the C.O.D. and postage shortfall messages. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---virtual-mail-batch-composition)
+
+Verify receipt of an ordinary two-parcel batch with a custom subject, body and gold, then exercise the Transfers review after a native COD parcel. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---ordinary-mail-batch-composition)
+
+Verify native owner selection and expiration while browsing a remembered alt with the mailbox open. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---offline-mail-storage-expiry)
+
+Verify native inbox protection and manual review when portable mail has an unresolved journal identity. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---portable-mail-id-conflicts)
+
+Verify cross-install recovery of an eligible portable relay and the waiting state with changed roster scope in the game client. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---portable-mail-recovery-scope)
+
+Verify native recipient list and self-relay eligibility with shared provider data and an ineligible cached character. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mail-relay-recipient-scope)
+
+Mail Storage sidebar expiry is covered by the desktop replay with auto-renew off. Verify native last-parcel expiry and the automatic return to Account Inventory in game. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mail-storage-sidebar-expiry)
+
+In Forever, leave both Account Inventory views open while a recorded attachment expires and verify both counts against the mailbox. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---account-mail-item-expiry)
+
+In Forever, stage a large mailbox batch with Baganator and native bags. Verify marker changes as parcels confirm and compare live frame time. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---large-batch-bag-markers)
+
+In Forever, try to queue a protected gear set or reserved material through both native bags and Baganator. Verify the rejection and that the item remains bright. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---overflow-stack-protection)
+
+In Forever, replay the Ctrl+Shift+right-click gesture with a partially filled draft and temporarily unavailable native attachment slots in both bag layouts. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---bulk-mail-attachment-fallback)
+
+In Forever, open an auction or player letter and verify that the same message stays open across temporary attachment updates and repeated Native Mail switching. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---open-mail-reader-recovery)
+
+Compare the recipient list and eligible crafting stock with Syndicator switched on and off for previously observed characters across Forever rulesets and Classic realms. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---explicit-character-routing-scope)
+
+In Forever, send attached gold to an alt using the native Send button. Check the sender debit and confirm the recipient amount enters totals only after mailbox observation. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---native-gold-send-capture)
+
+In Forever, send a multi-parcel ordinary draft with gold attached to the first envelope. Compare the first history entry and run a subsequent parcel without attached gold. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---first-native-batch-parcel)
+
+In Forever, send a batch larger than the native attachment limit through the ordinary Send button. Verify automatic progression and the recorded attachment count after each native acknowledgement. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---reviewed-native-send-capture)
+
+In Forever, send a linked variant and compare Account Inventory as an alt receives first a sibling variant and then the expected item with Syndicator enabled and disabled. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---provider-mail-variant-counts)
+
+In Forever, send or receive two differently linked variants with the same subject. Verify the tracked attachment and partial inbox pickup against the native result. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---tracked-mail-envelope-variants)
+
+In Forever, compare Account Inventory with and without Syndicator when the cached mailbox contains linked and linkless copies alongside Mail Storage. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---storage-attachment-deduplication)
+
+Take the current five-client build into native mailbox acceptance. Verify repeated Native Mail switching, native bags and Baganator overflow, manual collection, and Mail Storage with and without FluxLogistics. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---current-desktop-matrix)
+
+In Forever, manually collect one of two identical ordinary gold letters and compare the wallet, Account Inventory and Gold Ledger before and after the inbox updates. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---manual-cash-pickup-observation)
+
+In Forever, let one renewal drain the sender's postage and return another parcel on a later alt visit. Verify the shortfall and gold-first pickup. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---staggered-mail-renewal-postage)
+
+In Forever, compare mail cost preview and partial collection for a parcel containing both a linked item and an item-ID-only observation with a shared cost alias. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---mixed-mail-item-cost-custody)
+
+In Forever, mix requests from personal storage and alts. After Pending hides, compare both inventory views and add another request to restart the reminder. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---local-stock-request-reminders)
+
+In Forever, leave Account Inventory open through a recorded inbox gold expiry and compare it with the Gold Ledger. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---account-inventory-gold-expiry)
+
+In Forever, send consecutive gold mails while inspecting the sender projection and the recipient's observed-only gold. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---consecutive-gold-send-debits)
+
+In Forever, send and manually collect alt gold. Compare Account Inventory, the gold ledger, and Baganator after the provider publishes a fresh wallet under the same character. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---account-wallet-observation)
+
+In Forever, hover and attempt a disenchant with two equipment variants sharing one item ID and a reserve set on one. Verify the explanation and click recheck. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---exact-disenchant-reserves)
+
+In Forever, price a variant-specific Stockpile policy against Auctionator and verify the offer and checkout behavior with verified and unavailable variant quotes. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---qualified-stockpile-market-quotes)
+
+In Forever, open a new Stockpile item from Account Inventory and by dropping an item. Verify the default target, explicit cap, and changed buyer and storage route. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-category-form)
+
+Continue native mailbox and provider validation against the current source. The desktop baseline now passes Open All. The remaining desktop failures are in chat, minimap and raid or aura fixtures. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---inventory-and-mail-regression-run)
+
+In Forever, compare a Stockpile target with Count reserved stock and Count incoming stock switched independently while mail and storage contain held items. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-mailbox-holds)
+
+In Forever, compare availability for held stock under Bags and Character bank filters while both locations have recorded items. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---shared-bag-and-bank-reserve-bounds)
+
+In Forever, place an eligible item in both ordinary mail and Mail Storage, request part of it, and compare reservation details under both filters. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---mail-storage-reservation-pool)
+
+In Forever, show soulbound items for an alt with the same item in equipment and storage. Check clicks and the pending number in the mailbox and standalone inventory. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---mixed-character-request-tiles)
+
+In Forever, leave a pooled request partially shipped and reduce the editable balance from a transit-only tile in both inventory viewers. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---reduce-requests-on-transit-tiles)
+
+In Forever, compare differently bound copies of the same item before and after a provider handoff. Verify the soulbound toggle in both viewers. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---binding-provider-handoff)
+
+In Forever, send a tracked and untracked stack together to Mail Storage and compare the outgoing history basis with the ledger and later pickup receipts. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---storage-history-acquisition-cost)
+
+In Forever, replay a Mail Storage send with delayed acknowledgement and verify the same parcel reference from sender recovery and the recipient inbox. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---storage-receipt-reference)
+
+In Forever, verify closing and reopening Mail during a reviewed send with delayed acknowledgement. Compare Pending, the native command lock, and the final transfer history. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---review-after-mailbox-reopen)
+
+In Forever, raise a Stockpile reserve after staging, block dispatch, and reload. Check the persisted review action and retry only after reviewing the remaining parcel against current bags and rules. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---restore-parcel-review)
+
+In Forever, switch a blocked transfer to Native Mail and select its Pending action. Verify Transfers opens, review remains explicit, and the next mailbox visit uses Native Mail. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---recover-from-native-mail)
+
+In Forever, block a reviewed parcel, leave the mailbox, and check Pending. Reopen the mailbox in expanded mode and verify that the Pending action opens Transfers and that Review remaining leaves the draft empty. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---pending-parcel-review)
+
+In Forever, review a batch, move the unsent stack between bag slots, and use Prepare. Verify Transfers offers Review remaining and shows the updated plan before staging. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---review-before-staging)
+
+In Forever, confirm one parcel, change the destination, and then return the blocked draft's attachments. Review the remaining parcels, clear the old draft fields if needed, and prepare the revised route. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---review-remaining-parcels)
+
+In Forever, stage a reviewed parcel, increase its reserve, and inspect Transfers. Return the attachments to the bags and cancel with the recipient still filled in. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---staged-parcel-recovery)
+
+In Forever, stage a reviewed Mail Storage parcel, increase its Stockpile reserve, and try the addon Send action. Verify the draft survives, then review and retry the parcel. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---reviewed-parcel-dispatch)
+
+In Forever, carry two variants with the same item ID and a minimum reserve on one. Review a mixed transfer, reduce the protected stock, and verify staging rechecks the reserve before touching the draft. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---exact-transfer-reserve)
+
+In Forever, give a Stockpile policy a destination and overflow. Compare mail routing for two variants sharing an item ID before and after the item link becomes available. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-routing-identity)
+
+In Forever, collect an exact Stockpile purchase using a delayed inventory provider. Verify the next stack waits for the matching carried gain and that an interrupted pickup remains pending in Shopping List. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---exact-pickup-receipt)
+
+In Forever, collect an exact Stockpile purchase alongside a different variant in the same mailbox. Check partial matching stacks, a tight bag reserve, and the next generic restock pass. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---exact-auction-mail-pickup)
+
+In Forever, leave another variant with the same item ID in the mailbox before an exact Stockpile purchase. Check Shopping List pending and arrival quantities through the actual delivery. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---exact-auction-inbox-evidence)
+
+In Forever, buy a Stockpile variant, acquire another variant with the same item ID, and then collect the purchased stack. Verify that only the purchased variant reduces the outstanding receipt. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---exact-auction-collection)
+
+In Forever with the built-in inventory provider, purchase a random-property item and open the mailbox. Compare its Stockpile entry before and after the auction delivery appears, then collect it and check the carried count. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---auction-inbox-variant-evidence)
+
+In Forever, compare Stockpile for a random-property item with two auction variants and a linkless mail observation. Verify the panel totals and checkout against the selected variant. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-variant-evidence)
+
+In Forever, queue a craft using a Stockpile material also held by an alt. Compare the inventory’s reserved count and the purchase recommendation with Count reserved enabled and disabled. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---stockpile-reservations)
+
+In a running client, compare Select and Open All across a large inbox with delayed attachments and protected Mail Storage. Verify that an unreadable row neither submits a command nor advances a pending pickup. [Client evidence](docs/CLIENT_VALIDATION.md#12-december-2026---unreadable-mail-actions)
+
+In Forever, forward two priced self-relay parcels through an alt and collect one returned attachment directly from native Open Mail. Verify the original and relay character balances and the receipt in History. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---native-self-relay-pickup-cost)
+
+On Forever, open an attributed Mail Storage envelope directly and collect an attachment. Check the recipient cost and History, then test native bulk with space for only part of the envelope. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---native-storage-pickup-cost)
+
+On Forever, deposit two priced stacks to an identified alt, collect one, and renew the other. Compare the original basis after each confirmed receipt and after the sender buys replacement stock. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---storage-deposit-cost-custody)
+
+On Forever, compare a priced ordinary alt transfer before submission, after an exact envelope is observed and after pickup. Reproduce a lost acknowledgement separately and confirm the same costs follow the items. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---ordinary-transfer-cost-recovery)
+
+On Forever, compare the cost of a relayed stack on the original character before send, after the alt sees and forwards it, and after the return is collected. Native acknowledgement loss still needs a qualified reproduction. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---self-relay-cost-after-lost-acknowledgement)
+
+On Forever, compare a batch deposit that lacked an acknowledgement with the recipient’s inbox. Verify one History row and that the deposited mail remains available for collection. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---storage-batch-delivery-evidence)
+
+In Forever, compare a real pending Account Inventory transfer against the target alt’s inbox, then return to the sender and verify the review wording and History evidence. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---unverified-recipient-delivery-evidence)
+
+Exercise Review send on a saved Forever parcel with a genuine missing acknowledgement. Compare the recipient inbox and logged reference, then verify History and the next parcel after skipping. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---unverified-transfer-recovery)
+
+On Forever, approve two storage parcels with a Stockpile minimum. Send the first, then consume inventory or raise the minimum before staging the second. Verify the second draft remains blank while stock is at the minimum. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---live-transfer-reserves)
+
+On Forever, review a multi-parcel transfer with a known alt and an address outside the saved roster. Confirm that the capacity line fits in both review surfaces and that native pickup handles limited space. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---transfer-collection-capacity)
+
+On Forever, preview a multi-parcel transfer from stock bought at different prices. Compare quoted parcel cost and coverage with confirmed receipts and the remaining sender lots. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---transfer-preview-fifo-cost)
+
+On Forever, observe a FluxRespec set spanning bags, equipped items and the character bank, then switch characters and inspect Item details using each inventory provider. Verify that current-character transfer protection remains active. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---offline-gear-set-observations)
+
+In Forever, relay priced materials through an alt with its own matching stock. Compare the original character's remaining cost before the send, while the materials are away, and after collecting the returned stacks. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---self-relay-cost-custody)
+
+In Forever, request a priced item from an alt's Mail Storage. Verify that pickup moves the historical value to the collecting character and that a matching craft request still advances. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---managed-storage-pickup-cost)
+
+In Forever, add a second stock request just before the Pending reminder expires. Check that the existing icon remains for the renewed 30 seconds. Verify the gold quantities still appear in Account Inventory afterward. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---stock-request-reminder)
+
+Send gold between eligible alts in Forever. Compare Account Inventory, the status-bar Gold Ledger and the bag tooltip before delivery, after opening the recipient's inbox, and after collecting the money. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---account-gold-excludes-transit)
+
+In Forever, verify a Mail Storage renewal on two characters with more than 12 stacks and insufficient postage on the original sender. Check the combined top-up, the gold-first pickup and the two renewed envelopes. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---mail-storage-renewal-postage)
+
+In Forever, compare Stockpile's budget across an approved purchase, a confirmed receipt and a cancelled remainder. Check both the session limit and total budget before collecting the mail. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---stockpile-purchase-budgets)
+
+On Forever, compare a Stockpile policy with matching Mail Storage and bag stock before and after collecting a parcel. Check the target balance and try reviewing a previously shown purchase after the target is met. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---stockpile-counts-mail-storage)
+
+In Forever, request five of ten from Account Inventory and Shift-left-click again. Check the gold count in both inventory views and scopes. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---shift-click-stock-request-limit)
+
+After reloading Forever, compare an item listed on the Auction House with another copy in bags. Review the count and source menu in both Account Inventory views. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---account-inventory-excludes-auction-listings)
+
+On Forever, use a fresh request with more than 12 stacks of storage items. Compare zero and nonzero Opening Speed, verify sender and recipient receipts for each parcel, and confirm the remaining request progresses as slots free. Review the older two unresolved potion drafts independently. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---large-mailbox-stock-requests)
+
+After reloading Forever, switch between Name and Quantity with an active craft cooldown in both inventory views. Use left and right click and the Shift increments on a stored item, then check the gold request count and Pending on the source character. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---inventory-cooldowns-and-stock-requests)
+
+On Mario Super in Forever after reload, compare Bank Flux’s Free Action Potion quantity in the Account Inventory grid, Mail Storage and the native item hover. Repeat with the built-in inventory provider and after logging onto Bank Flux to refresh its inbox. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---mail-storage-stock-count)
+
+After reloading Forever on the character with the queued Free Action Potions, check that the saved Blackmouth Oil step settles once. Compare the next craft and Pending mailbox pickup against actual free slots and the configured reserve. Repeat with the built-in inventory provider on a separate fixture order. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---craft-bag-space-after-profession-change)
+
+Compare zero and nonzero Opening Speed on a multi-stack craft pickup, requested ordinary mail, Mail Storage and a relay. Verify that each native action waits for the previous receipt in Forever. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---shared-mail-pickup-cadence)
+
+Set different sorts and display options in the mailbox and standalone Account Inventory. Close the mailbox, reload and reopen both views in Forever. Compare the restored choices. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---account-inventory-view-preferences)
+
+After reloading Forever, compare the ordinary item hovers for mailed and carried stock. In both Account Inventory views, test the four stock request clicks against the same editable request. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---account-inventory-stock-request-controls)
+
+In Forever, reload on the recipient of the stale gold transfer and reopen the mailbox. Then check native pickup, Open All, an items-only inbox, and manual bank moves while a crafting requirement is open. Repeat with Syndicator enabled and disabled. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---manual-mail-and-stock-reconciliation)
+
+After reloading Forever, compare mail items for the current character and an alt in both Account Inventory views. Verify that every tile shows the standard item appearance. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---account-inventory-mail-item-tiles)
+
+After reloading Forever, compare Rough Arrow in bags, the mailbox inventory, and the standalone viewer with Syndicator enabled and disabled. With 1,600 arrows in bags and 398 in bank, expect one 1,998-arrow tile and a native tooltip. Check that the equipped ranged weapon still appears through the equipment filter. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---ammo-stock-and-item-aggregation)
+
+Compare item-quality outlines and mouseover highlights in Mail Storage and Account Inventory in Forever after reload. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---shared-mail-item-slot-art)
+
+Hover a stored item and an item with mixed mail sources in Forever after reload. The hover text should show only Normal mail and Sent / in transit counts where present. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---mail-storage-tooltip)
+
+After a Forever reload, send a stack to an alt as normal mail and relay another stack home. Compare All Items and the three mail filters before switching, after opening the recipient’s inbox and after collection. Verify Mail Storage contributes to the quantity without a Stored badge. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---confirmed-item-mail-in-account-inventory)
+
+After a Forever reload, watch the same internal gold transfer in Account Inventory, the Gold Ledger and Baganator. Compare the total after sending, after switching characters and immediately after collection, with Syndicator both loaded and disabled. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---account-gold-mail-reconciliation)
+
+After a Forever reload, verify self-relay from an alt with a low wallet using 12 stacks and then 13 stacks. Check sender budgeting, the separate gold envelope, gold-first collection and relay completion. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---self-relay-postage-funding)
+
+After a Forever reload, verify the Baganator backpack footer is clear of Account Inventory and All Characters still opens it from the header. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---baganator-inventory-footer)
+
+After a Forever reload, open the Inventory tab and the standalone viewer in both orders. Check separate searches and scrolling, then close each viewer while the other is open. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---concurrent-account-inventory-views)
+
+After a Forever reload, verify All Characters, Bank and Mail on a current and cached alt with Baganator enabled and disabled. Check one confirmed crafting shipment in mailbox History. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---shared-bag-bank-and-mail-inventory)
+
+Select an alt with observed soulbound items in Forever, toggle their visibility, then switch to another character and inspect the same alt through the mailbox. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---per-character-soulbound-inventory-filter)
+
+Open the current and a cached alt's bank from the shortcuts in Forever. Compare the free-slot display with the provider and check that current-bank soulbound items appear by default. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---character-bank-in-account-inventory)
+
+With FluxUI and SpellActivationOverlay enabled in Forever, reload the direct-target build and verify that a combat proc appears and clears on its current action-bar face, Extra Button and badge. Check the fresh client log for the spell-alert handler warnings and the AuraContainer target error. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---forever-sao-secure-proc-animation)
+
+On Forever, click the group icon beside the native bag's Close control. Confirm the shared Account Inventory opens with all characters and sources and only one account inventory launcher is visible. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-bag-account-inventory-button)
+
+Use Open All in Forever with a final mail that contains several attachments. Check both an empty bag area and a matching partial stack at the configured free-slot reserve. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---open-all-final-multi-attachment-mail)
+
+Drag the standalone inventory title in Forever with native bags and Baganator, then reopen it and confirm the saved position. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-window-dragging)
+
+In Forever, send a qualified stockpile transfer, open its policy from the sent History row, and verify the corresponding receipt and cost on the recipient after collection. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stockpile-policy-links-in-mail-history)
+
+In Forever, open Transfers and History and check a known received parcel by sender, item, delivery type and date. Verify the dropdown with native mouse and gamepad input. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-and-transfer-history-filters)
+
+Open a multi-attachment message in Forever, take the first, middle and last items and verify the count and remaining icons. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---open-mail-attachment-refresh)
+
+Hover a stored stack in Forever, then collect the last stored parcel while Mail Storage is open. Verify the native tooltip, tab removal, grid spacing, and access to Transfers from Account Inventory Options. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---compact-mail-storage-pane)
+
+Check the account inventory launcher in the native backpack, combined bags, bank, and Baganator 872 backpack and bank. Verify the viewer under the chosen skin at minimum and maximum size, and confirm the mailbox remains compact. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---shared-bag-and-bank-account-inventory)
+
+Check the inventory header in WoW Forever at low UI scale and with a long character name. Verify the Options menu, assignment return and search focus with keyboard and gamepad. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---mailbox-inventory-controls)
+
+On Forever, compare the pinned character card tooltip with the destination of a queued self-mail relay, then remove the assignments and verify selection follows the last eligible alt mailbox visit. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---self-mail-relay-priority)
+
+Verify an unaffordable spell and profession upgrade in Forever. Confirm Pending on the learner, a native gold send on the opted-in banker, the projected arrival, and quote reduction after training. Also check secure confirmation behavior. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---automatic-training-gold-and-mail-submission)
+
+Verify a confirmed normal and automatic gold send on Forever with native inventory and Syndicator. Check the recipient contribution before login, after inbox observation, and after collection. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---confirmed-gold-in-transit)
+
+Verify live scopes on Forever, Classic Era, Anniversary and Classic progression. Include a same-ruleset opposing faction, a same-faction character on another ruleset, an unavailable wallet, a known Self-Found character and a Retail account-bound-only route. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---client-aware-account-inventory-and-gold)
+
+Verify Pending and automatic gold on an authorized sender and recipient in Forever. Confirm opt-in, ordinary drafts retain priority, postage and the banker reserve stay correct, and a top-up leaves Pending after the recipient balance updates. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---pending-gold-and-temporary-limits)
+
+Verify Ctrl+Shift+right-click live in Forever with native bags and Baganator. Use a partly filled draft and more than 12 stacks, then check display, postage and submission. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---attach-matching-mail-stacks)
+
+Check header labels, item padding, the standalone assignment panel, and recipient wallet tooltips in Forever at the player's UI scale with both bag layouts. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---inventory-spacing-and-coin-balances)
+
+Check the storage parcel confirmation at the player's UI scale and verify native postage before and after staging a parcel. Check fallback when the first assigned recipient cannot receive the item. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---storage-transfer-review-and-routing)
+
+Verify live craft counts after queuing in FluxLogistics, zero cancellation, the six-by-eight layout at the player's scale and account gold from native and Baganator entry points. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---inventory-craft-queues-and-gold)
+
+Verify live gold balancing and funding in Forever. Confirm the Gold banker reserves its minimum, only the offered amount is staged, and collecting the top-up releases its hold on the next observation. Check the cooldown countdown at one hour. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---gold-restock-and-contextual-postage)
+
+Verify live Mooncloth and a multi-charge craft in the mailbox with native bags and Baganator, including the state after a charge becomes ready. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---mailbox-craft-cooldowns)
+
+Verify live recipient layout, gold tooltip balances and a gold-only draft in Forever. Confirm funding a relay or crafting sender and manually collecting its mail before sending items. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---recipient-balances-and-postage-funding)
+
+Verify live interrupted attachment or gold retrieval review after reload, changing indexes and duplicate envelopes. Confirm no request is submitted from review. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---interrupted-inbox-review)
+
+Verify mailbox inventory header and footer button hit regions and badge readability in-game on Inbox and Send Mail. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---mailbox-inventory-grid-and-badges)
+
+Verify the delivery buttons, centered recipient heading and badge tooltip placement in-game. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---recipient-skill-row-and-delivery-buttons)
+
+Verify live mailbox craft tiles and recipe activation with native bags and Baganator in Forever. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---crafts-in-mailbox-inventory)
+
+Verify profession icon alignment and tooltips in-game on current and offline recipient cards. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---mailbox-primary-profession-icons)
+
+Verify live gold counts, right-click clearing, Crafts and the larger tile spacing in both Account Inventory views. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---account-inventory-request-counts)
+
+Verify the split header at normal and low UI scale in Forever. Check long recipient names, larger icons, live stock clicks, the Crafts source with FluxLogistics, and appearance after repeated Native Mail switches. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---readable-mail-header-and-inventory-actions)
+
+
+Verify live Forever recipient card spacing, level and primary professions while browsing both inventory providers. Hover the pinned character to check the selected alt, then use an ordinary and a multi-parcel self relay. Check Stockpile order changes and the independent auction roles. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---recipient-cards-and-pinned-self-relay)
+
+In Forever, open an auction invoice and confirm the amount column, stationery, scrollbar and attachment tray fit without overlap. Check COD and money actions and restore the open message to Native Mail. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---fitted-open-mail-pane)
+
+In Forever, open an auction receipt and a COD message from the left-hand Inbox. Check that the right reader shows the native body and controls, switch Native Mail both ways with the same envelope open, then close and reopen the mailbox. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---opened-mail-in-the-expanded-inbox)
+
+Open Item details from a pooled tile in standalone Account Inventory and the mailbox. Check reservation ranges, zero-cost attribution, locations and expiry alongside the standard hover. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---account-inventory-item-details-action)
+
+In Forever, toggle Native Mail repeatedly from Inbox and Send Mail after reload. Check the original width, attachment spacing and title button visibility. Switch Blizzard tabs while native and check that Back to Flux Mail follows the selected tab. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---native-mail-geometry-restoration)
+
+Check role icons, hover descriptions and checkbox hit areas at Forever's live UI scale. Verify that Myself via an alt chooses the assigned General banker with bag space and falls back when that banker is ineligible. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---role-cards-and-general-banker-relays)
+
+Check the pinned My assignments cell and recipient alignment in a live Forever Send Mail panel, including search and a scrollable roster. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---pinned-my-assignments-cell)
+
+On the Forever relay character, reload and reopen the mailbox to check recovery of the saved wand and material relay. Confirm the destination receives one parcel and Pending clears. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---forever-relay-pickup-recovery)
+
+In Forever, hover Account Inventory items from the standalone viewer and mailbox pane to validate the standard tooltip. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---account-inventory-item-tooltips)
+
+Verify the mailbox Assignments editor in Forever, including checkbox focus, filtering the roster and item types, and the primary and fallback controls. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---direct-character-assignment-editor)
+
+Check the redesigned Send Mail pane in Forever after reload. Confirm header button clearance from To, Subject and Postage, then check compact recipient rows, search, and role badge tooltips. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---compact-searchable-recipient-rows)
+
+Check the recipient footer and assignment icons at Forever's live UI scale. Verify the saved delivery mode after reload and open the current character's assignments from the recipient panel. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---recipient-preferences-and-current-character-assignments)
+
+Verify native Send readiness after selecting an alt, the Alt List footer and its display after submission, native and queued slot shading, and a clean draft queue on reopening the mailbox or reloading Forever. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---persistent-alt-list-and-temporary-draft-queue)
+
+Verify direct alt delivery in Forever from an entirely virtual queue. Switch tabs with a parcel in flight, confirm that only that parcel completes, and check the remaining parcels in Transfers. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---direct-alt-sending-from-a-virtual-queue)
+
+Verify the mailbox Assignments page and the Send Mail recipient panel in Forever. Check the Account Inventory fallback on a character with no stored mail. Right-click an alt to change a role and item-type assignment, then check the corresponding route, the updated alt label, and the relay action above the recipient rows. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---mailbox-character-assignments)
+
+Verify a paused Forever Mail Storage deposit in **Mail Storage → Transfers** using the Prepare and Send Storage Parcel steps. Compare the portable receipt with the original batch in History. Cover a start from an entirely virtual selection and evidence-based reconciliation after an uncertain send. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---mail-storage-batch-recovery)
+
+After reloading Forever, compare Inbox and Send Mail at the player's UI scale and check that switching tabs preserves frame dimensions, Alt List stays within the sidebar, and Inventory opens unfiltered. Continue live multi-parcel sends and check recovery with a large queue. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---full-carried-stack-queue-and-fixed-mailbox-size)
+
+Compare the current Forever Send and Inbox against the latest screenshots. Check the smaller gaps, first twelve attachments, resize thresholds, scrolled attachment rows, inline alt list, Transfer entry in Mail Storage and Inventory controls at the player’s UI scale. Verify ordinary and alt sends across multiple parcels, Open All on the last eligible message, and the incoming and returned entries in History. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---compact-mailbox-and-incoming-receipts)
+
+Check a grouped outgoing batch in the Forever mailbox, including expansion, details and scrolling. Continue history filters and incoming receipt integration. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---grouped-transfer-history)
+
+Check the first and follow-up entries for a confirmed batch in Forever, including displayed postage. Continue grouped parcel details and incoming receipt history. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---confirmed-native-parcel-history)
+
+Verify a safe multi-parcel ordinary send and a Mail Storage alt send in Forever. Confirm exact postage per mail and test closing between confirmations. A reopened mailbox should show the pending parcel for review. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---queued-send-readiness-after-confirmation)
+
+Verify the 28-stack Send Mail draft displays three parcels and 8 silver 40 copper in the native postage header. Check queued copies in Baganator, Blizzard separate and combined bags, and the Flux Classic combined view where applicable. Check the right-side Mail Storage, Transfers and Inventory layout and the native footer at the player’s UI scale. Verify postage on each follow-up parcel. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---native-header-for-queued-postage)
+
+## 11 December 2026 - Highest priority for mailbox acceptance
+
+In Forever, first verify that the 13th and later bag right-clicks queue the exact stacks with no native attachment-limit error, in both Blizzard bags and Baganator. Check any explicit stack rejection, dimming, removal and promotion, compact scrolling and postage across the second parcel. Category filter acceptance is secondary. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---carried-bag-lookup-for-overflow)
+
+## 11 December 2026 - Drop target for mail overflow
+
+In Forever, fill the draft and scroll to its trailing slot. Drop a stack from Baganator and repeat with native bags. Check that the exact bag slot dims and the total postage reflects two parcels. Continue category-based incoming selection. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---drop-target-for-mail-overflow)
+
+## 11 December 2026 - Interrupted attachment collection
+
+Check native confirmation order for gold and the last item in a message. Close or reload at a pending take, reopen the Attachments pane and verify review leaves the native inbox and bags available to inspect. Continue category selection and evidence-based recovery after a client restart. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---interrupted-attachment-collection)
+
+## 11 December 2026 - Baganator full-draft click
+
+After reload in Forever, fill the native draft, then right-click another stack in Baganator and check slot 13, bag dimming and the total postage. Repeat with native bags. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---baganator-full-draft-click)
+
+## 11 December 2026 - Selected attachment collection
+
+Check the Attachments sidebar in Forever alongside Blizzard’s Inbox. Exercise protected parcels, COD, gold-only, an eligible partial stack and pause between native acknowledgements. Continue the receive category filter and durable unresolved collection reconciliation. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---selected-attachment-collection)
+
+## 11 December 2026 - Native mail with Flux tools on the right
+
+After reload in Forever, verify the native bottom tabs, the Inbox and Send placement, the recipient and postage clearance, and the 13th stack in Blizzard bags and Baganator. Verify the estimate against native postage after preparing the follow-up parcel. Continue the separate receipt-qualified batch receiving changes from the external checkpoint. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---native-mail-with-flux-tools-on-the-right)
+
+## 11 December 2026 - Queued Send Mail controls
+
+In Forever, verify the 13th right-click routes through the click region, grays the correct default bag and Baganator stack, and clears when removed. Verify replacing a native slot promotes only one stack. Exercise ordinary Send and Send to Alt with an authorized low-value batch, using the existing native client workflow. Check a failed follow-up remains at the correct parcel and dismissing the mailbox suspends continuation. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---queued-send-mail-controls)
+
+## 11 December 2026 - Unified Send Mail attachment strip
+
+Verify the single strip in Forever after reload. Right-click stacks 12 through 24 in both default bags and Baganator, and scroll beyond the first two rows. Verify returning to Native Mail restores the active native attachment buttons. Continue selection-based receiving and the queued Mail Storage delivery mode. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---unified-send-mail-attachment-strip)
+
+## 11 December 2026 - Compact MailFrame and outgoing overflow
+
+After reload in Forever, test the first 12 bag right-clicks and then the 13th and 14th in default bags and Baganator. Check that the queue retains the physical draft and that independent success for the original draft leaves the prepared queue index intact. Check narrow viewports, native fallback and UI scale. Continue batch receiving, multi-parcel Mail Storage deposits, complete transfer history and optional logistics actions. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---compact-mailframe-and-outgoing-overflow)
+
+## 11 December 2026 - One expanded Blizzard MailFrame
+
+After reload in Forever, check that only MailFrame appears, then exercise the native tabs, bag right-click, opening an envelope, switching modes and closing. Verify storage search and categories, the Send deposit controls and offline remembered storage. Check a narrow viewport and work through the remaining visual and client rows together with virtual outgoing selection, batch receiving and outstanding recovery. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---one-expanded-blizzard-mailframe)
+
+## 11 December 2026 - Blizzard mailbox expansion
+
+After reload in Forever, verify the expanded native Inbox with default bags and Baganator. Go to Send Mail, right-click a tradable bag item, inspect the native slot and Flux count, remove the attachment, and switch between Inbox and Send Mail without sending. Check width restoration when collapsing the expansion or opening an envelope. Continue the virtual queue, batch receiving and qualified parcel and history work. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---blizzard-mailbox-expansion)
+
+## 11 December 2026 - Flux Mail replacement and return control
+
+In Forever, verify the live return button from native Inbox, native Send Mail and an open envelope after reload. Check the right-side anchor, controller focus and mail window lifecycle on other client families. Continue the unified outgoing selection, qualified parcel recovery, batch receiving and complete history. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---flux-mail-replacement-and-return-control)
+
+## 11 December 2026 - Embedded Flux Inbox
+
+After reload in Forever, verify the default envelope view, portrait and footer clearance, native inbox preference, and return from an opened envelope. Verify the same layout on the other client families before distribution. Continue the unified outgoing composer, selection, receiving queue and history. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---embedded-flux-inbox)
+
+## 11 December 2026 - Shared FluxUI inbox
+
+The mailbox browser shares a snapshot across envelopes, exact-variant groups and physical items. Connect later shell and receiving views to this owner. Verify live paging, COD and mailbox-state transitions, and continue the per-client MailFrame audit and batch receiving work. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---shared-inbox-and-grouped-attachments)
+
+## 11 December 2026 - Full FluxUI mailbox
+
+Continue the existing transfer engine with qualified unresolved reconciliation and a history receipt projection. Audit the loaded MailFrame on each supported client before changing the visible shell. Continue the unified outgoing selection and shared inbox observation work. The sender's active storage transfer plan now restores across reload in desktop fixtures. [Mailbox requirements and state](docs/MAIL_INTEGRATION.md#complete-mailbox-overhaul-scope)
+
+## 11 December 2026 - Stockpile destination search
+
+Open Account Inventory with a Stockpile policy on one of two exact item variants. Search by preferred banker and overflow character. Change the destination while the search is open and verify the tooltip and filtered results. Verify the alternate variant follows its category route. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---stockpile-destination-search)
+
+Open Account Stock from both native bags and Baganator. Enter a search and launch Flux Account Inventory. Check the header button positioning and retained query in game. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---account-stock-launcher)
+
+## 11 December 2026 - Forever Mail Storage request recovery
+
+The Forever saved journal confirms the existing partial request completed after the original 20 had been collected. Verify a fresh request whose entire quantity requires multiple attachments. Include a second client with a native mail confirmation path. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---multi-stack-requests-from-mail-storage)
+
+## 11 December 2026 - Account Inventory gear-set protection
+
+Verify gear-set reasons and counts for grouped, carried, equipped, and bank copies. Move a protected item, change the selected set or protection setting, and check the open protected search. Repeat with an exact copy belonging to an offline character and with the closed bank. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---account-inventory-gear-set-protection)
+
+## 11 December 2026 - Account Inventory stock details
+
+Check exact and ranged quantities with a carried queue hold, an accepted bank order and a second variant of the same item. Compare native and Syndicator observations and verify companion-free tooltips, Mail Storage expiry, and both display modes. The source and desktop fixtures cover these additions in the Retail working trees. [Client evidence](docs/CLIENT_VALIDATION.md#11-december-2026---account-inventory-stock-details)
+
+## 11 December 2026 - Remaining storage and cost work
+
+Verify the ordinary transfer cost receipt, successive parcel confirmation, and restaging in a native mailbox. Check unfinished custody with a deliberately ambiguous or incomplete pickup. Verify actual reagent returns, fixed-input crafts, and the owned-auction sale witness in the native client. Verify native single-cast salvage debits. Verify the bag overlay disenchant debit in the native client, including click dispatch, one-unit removal, and receipt deduplication with the professions window open. Verify the legacy seller-invoice review with payment still attached, including duplicate review after reload. Verify the cross-character profession index after a normal character switch and SavedVariables reload. Verify native reagent types and the profession menu with a current observed recipe on the relevant clients. Verify the accepted personal-bank offer and grouped receipt after a live Stockpile policy change. Verify ordinary bank withdrawal against a live Stockpile reserve. Verify the Stockpile disenchant exception, protected hover, reserve, and junk rule restoration in game. Verify exact Stockpile approval and partial-stack attachment in the native client. [Implementation report](docs/ACCOUNT_STORAGE.md)
+
+The profession index uses complete recipes observed across the account's current-interface catalog. The Character details view shows qualified profession records, where available. Verify the dialog, native observations, and controller focus. Verify confirmed deletion of a stale character on both inventory providers, including refusal with an active dependency and preservation of history. Verify the Show soulbound items preference and a binding-only item transition on both providers. Verify the Syndicator handover after a native reload, including a confirmed zero gold balance and a separately newer provider value. The repaired Account Inventory menus are installed across Retail, Forever, Mists, Era, and Anniversary. Native confirmation remains pending after reload. The UI can match native reagent subtypes when FluxLogistics is disabled. The dedicated Mail Storage panel has search, sort, owner selection, and a shared item category filter. Verify the category submenu, combined search, and expiry display on live and remembered owners. Include controller focus.
+
+## 11 December 2026 - Account inventory and storage acceptance
+
+Use the paired Retail working trees and documented migration checkpoint. The
+remaining implementation and required native scenarios are listed in the
+[account inventory and storage report](docs/ACCOUNT_STORAGE.md).
+
 
 ## 7 December 2026 - Forever action bar cooldown and protected calls
 

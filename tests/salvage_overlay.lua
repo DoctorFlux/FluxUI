@@ -6,6 +6,15 @@ local function check(value, message)
 end
 local function near(a, b) return type(a) == "number" and math.abs(a - b) < 0.00001 end
 local noop = function() end
+local unpackArgs = table.unpack or unpack
+local function loadInEnvironment(code, name, env)
+    if setfenv then return setfenv(assert(loadstring(code, name)), env) end
+    return assert(load(code, name, "t", env))
+end
+local function loadFixtureFile(name, env)
+    if setfenv then return setfenv(assert(loadfile(name)), env) end
+    return assert(loadfile(name, "t", env))
+end
 local path = "Salvage/FluxSalvage_Overlay.lua"
 local file = assert(io.open(path, "r"))
 local source = file:read("*a")
@@ -16,7 +25,7 @@ local function fixture(branch, options, code)
     local env = setmetatable({}, { __index = _G })
     env._G, env.frames, env.atlasCalls = env, {}, 0
     env.combat, env.drivers, env.shines = false, {}, {}
-    env.unpack = table.unpack
+    env.unpack = unpackArgs
     env.WOW_PROJECT_MAINLINE, env.WOW_PROJECT_ID = 1, (branch == "live" or branch == "forever") and 1 or 2
     env.InCombatLockdown = function() return env.combat end
     env.CreateColor = function(r, g, b)
@@ -74,6 +83,7 @@ local function fixture(branch, options, code)
             for _, callback in ipairs(self.hooks[event] or {}) do callback(self, ...) end
         end
         function f:RegisterEvent(event) self.events[event] = true end
+        function f:UnregisterAllEvents() self.events = {} end
         function f:SetAttribute(key, value)
             mutate()
             if self.attrs[key] ~= value then
@@ -152,12 +162,12 @@ local function fixture(branch, options, code)
         ModifierReleased = function() return false end,
         RegisterModifierCallback = function(callback) env.modifierCallback = callback end,
     }
-    env.fire = function(event)
+    env.fire = function(event, ...)
         for _, f in ipairs(env.frames) do
-            if f.events[event] then f:RunScript("OnEvent", event) end
+            if f.events[event] then f:RunScript("OnEvent", event, ...) end
         end
     end
-    assert(load(code or source, "@" .. path, "t", env))()
+    loadInEnvironment(code or source, "@" .. path, env)()
     return env, env.FluxSalvage, env.FluxSalvage.Overlay
 end
 
@@ -193,7 +203,7 @@ local function exercise(branch, options, code)
             label .. "preserve native shine size")
     end
     for _, rgb in ipairs({ { 1, 0, 0 }, { 0, 1, 0 }, { 0.6, 0, 0.8 }, { 0, 0.5, 1 }, { 1, 1, 1 } }) do
-        local color = env.CreateColor(table.unpack(rgb))
+        local color = env.CreateColor(unpackArgs(rgb))
         S.ApplySpellToBagSlot(0, 2, 1804, color, env.owner)
         check(overlay:IsShown() and overlay:GetAttribute("target-bag") == 0
             and overlay:GetAttribute("target-slot") == 2, label .. "bag-slot overlay remains interactive")
@@ -274,7 +284,7 @@ for _, branch in ipairs({ "live", "forever" }) do
     end
     salvage.Data, salvage.Colors = {}, {}
     local classifyPath = arg[1] or "Salvage/FluxSalvage_Classify.lua"
-    assert(loadfile(classifyPath, "t", env))()
+    loadFixtureFile(classifyPath, env)()
     salvage.ResolveItemID = function() return 5000 end
     salvage.ApplySpell = function() error("an ordinary item unexpectedly armed a spell") end
     local tooltip = { IsForbidden = function() return false end, NumLines = function() return 0 end }
@@ -286,6 +296,209 @@ for _, branch in ipairs({ "live", "forever" }) do
     slots, incomplete = 0, true
     salvage.HandleTooltip(tooltip, {}, 0, 1, env.owner)
     check(slots == 4, branch .. ": an unavailable slot keeps the second lookup")
+end
+
+
+for _, branch in ipairs({ "live", "forever", "classic" }) do
+    local env, salvage, overlay = fixture(branch)
+    local itemID, reason, hint, message, gear, reserved = 5000, "stockpile"
+    local color = env.CreateColor(1, 0, 0)
+    local link = "item:5000:7"
+    env.Flux.Container = { GetItemLink = function() return link end }
+    env.Flux.RestockPolicy = { GetDisenchantProtection = function(id, actual)
+        check(id == 5000 and actual == link, branch .. ": policy receives the current bag link")
+        return reason
+    end }
+    env.C_Item = {}
+    env.IsPlayerSpell = function() return true end
+    env.UIErrorsFrame = { AddMessage = function(_, text) message = text end }
+    salvage.ResolveItemID = function() return itemID end
+    salvage.GetContainerItemID = function() return itemID end
+    salvage.IsSalvageable = function() return 13262, color end
+    salvage.NonDisenchantable = function() return false end
+    salvage.IsBagSlotProtected = function() return gear end
+    salvage.IsDisenchantReserved = function() return reserved end
+    local tooltip = { IsForbidden = function() return false end, NumLines = function() return 0 end,
+        AddLine = function(_, text) hint = text end }
+    salvage.HandleTooltip(tooltip, {}, 0, 2, env.owner)
+    check(not overlay:IsShown() and hint and hint:find("Stockpile", 1, true), branch .. ": explain protected hover")
+
+    reason = nil
+    salvage.HandleTooltip(tooltip, {}, 0, 2, env.owner)
+    check(overlay:IsShown() and overlay:GetAttribute("type1"), branch .. ": allow an explicit exception")
+    reason, link = "stockpile_reserve", "item:5000:8"
+    overlay:RunScript("PreClick", "LeftButton", false)
+    check(not overlay:IsShown() and overlay:GetAttribute("type1") == nil
+        and message and message:find("minimum reserve", 1, true), branch .. ": recheck reserve on hardware click")
+
+    reason = nil
+    for _, lock in ipairs({ "gear", "reservation", "unreadable" }) do
+        salvage.HandleTooltip(tooltip, {}, 0, 2, env.owner)
+        check(overlay:IsShown(), branch .. ": prepare before " .. lock)
+        gear, reserved = lock == "gear", lock == "reservation"
+        if lock == "unreadable" then itemID = nil end
+        overlay:RunScript("PreClick", "LeftButton", false)
+        check(not overlay:IsShown() and overlay:GetAttribute("type1") == nil, branch .. ": reject " .. lock)
+        gear, reserved, itemID = nil, nil, 5000
+    end
+end
+
+do
+    local env, salvage = fixture("live")
+    local flux, calls = env.Flux, 0
+    flux.Inventory = {IsReady = function() return true end, IsReliable = function() return true end}
+    flux.RestockPolicy, flux.Mail = {}, {}
+    local create = env.CreateFrame
+    env.CreateFrame = function(...)
+        local frame = create(...)
+        frame.SetText = noop
+        return frame
+    end
+    loadFixtureFile("Salvage/FluxSalvage_Logistics.lua", env)("_FluxUI", {Flux = flux})
+    local owner = flux.Disenchant
+    local target = {bag = 0, slot = 2, itemID = 5000, identity = "current-guid"}
+    local live = {itemID = 5000, link = "item:5000:7", guid = "current-guid", protected = true, craftProtected = true}
+    owner.LiveItem = function() return live end
+    salvage.ConfigureDisenchantAction = function(button)
+        button:SetAttribute("type", "spell")
+        return true
+    end
+    local button = owner.CreateAction(env.owner, nil, "Disenchant", function() return target end,
+        function() calls = calls + 1; return true end)
+
+    button:RunScript("PreClick", "LeftButton", false)
+    check(calls == 0, "a legacy generic protection still blocks the owner action")
+    flux.RestockPolicy.GetDisenchantProtection = function(id, link)
+        check(id == 5000 and link == live.link, "managed disenchant uses the live variant")
+        return "stockpile"
+    end
+    button:RunScript("PreClick", "LeftButton", false)
+    check(calls == 0, "denied owner action leaves the consumer journal untouched")
+    flux.RestockPolicy.GetDisenchantProtection = function() end
+    for _, field in ipairs({ "locked", "gearProtected", "noDisenchant" }) do
+        live[field] = true
+        button:RunScript("PreClick", "LeftButton", false)
+        check(calls == 0, field .. " still blocks the independently authorized disenchant")
+        live[field] = nil
+    end
+    button:RunScript("PreClick", "LeftButton", false)
+    check(calls == 1 and button:GetAttribute("type") == "spell", "the authorized owner click journals and arms once")
+    button:RunScript("PostClick")
+    check(button:GetAttribute("type") == nil, "owner removes action attributes immediately after the click")
+end
+
+for _, branch in ipairs({ "live", "forever", "classic" }) do
+    local env, salvage, overlay = fixture(branch)
+    local flux, storage, timers, timersAtEnd = env.Flux, {}, {}, {}
+    local itemLink, otherLink = "|Hitem:5000:0:1|h[Gear]|h", "|Hitem:5000:0:2|h[Gear]|h"
+    local function gear(guid, link)
+        return {guid = guid, hyperlink = link or itemLink, itemID = 5000, stackCount = 1, isLocked = false}
+    end
+    local items = {gear("Item-A"), gear("Item-B"), gear("Item-C", otherLink)}
+    local player = "Player-1-00000001"
+    env.UnitGUID = function() return player end
+    env.GetServerTime = function() return 1760000000 end
+    env.GetCurrentRegion = function() return 1 end
+    env.C_Timer = {After = function(delay, callback)
+        local queue = delay == 0 and timers or timersAtEnd
+        queue[#queue + 1] = callback
+    end}
+    local function nextFrame()
+        local callbacks = timers
+        timers = {}
+        for _, callback in ipairs(callbacks) do callback() end
+    end
+    flux.Client.branch, flux.Client.expansion = branch, "Mists"
+    flux.Mail = {}
+    flux.Inventory = {
+        Store = {GetSyncDB = function() return storage end},
+        Containers = {GetCarriedBagIDs = function() return {0} end},
+    }
+    flux.Container = {GetItemInfo = function(_, slot) return items[slot] end}
+    env.C_Container = {GetContainerNumSlots = function() return 4 end,
+        GetContainerItemID = function(_, slot) return items[slot] and items[slot].itemID end}
+    env.ItemLocation = {CreateFromBagAndSlot = function(_, bag, slot) return {bag = bag, slot = slot} end}
+    env.C_Item = {GetItemGUID = function(location) return items[location.slot].guid end}
+    env.C_TradeSkillUI = {CraftSalvage = noop}
+    salvage.IsCarriedBag = function(bag) return bag == 0 end
+    salvage.IsBagSlotProtected = function() return false end
+    salvage.GetContainerItemID = env.C_Container.GetContainerItemID
+    loadFixtureFile("Inventory/AcquisitionCosts.lua", env)("_FluxUI", {Flux = flux})
+    loadFixtureFile("Salvage/FluxSalvage_Logistics.lua", env)("_FluxUI", {Flux = flux})
+    local costs = flux.AcquisitionCosts
+    local exact, other = costs.GetIdentity(itemLink), costs.GetIdentity(otherLink)
+    local owner = costs.GetCurrentOwner()
+    for _, key in ipairs({exact, other}) do
+        assert(costs.RecordAcquisition({id = "purchase:" .. key, owner = owner, identity = key, quantity = 2,
+            copper = 13, confirmed = true, source = "manual", at = env.GetServerTime()}))
+    end
+    local function begin(guid)
+        salvage.ApplySpellToBagSlot(0, 1, 13262, env.CreateColor(1, 1, 1), env.owner)
+        overlay:RunScript("PreClick", "LeftButton", false)
+        if guid then env.fire("UNIT_SPELLCAST_SENT", "player", "", guid, 13262) end
+        overlay:RunScript("PostClick", "LeftButton", false)
+    end
+    local function success(guid)
+        env.fire("UNIT_SPELLCAST_SUCCEEDED", "player", guid, 13262)
+        nextFrame()
+    end
+    local function known() return costs.GetSummary(exact, owner).known end
+    begin()
+    env.fire("UNIT_SPELLCAST_SENT", "player", "", "late-cast", 13262)
+    items[1] = nil
+    success("late-cast")
+    check(known() == 2, branch .. ": a cast after the overlay click leaves attributed cost intact")
+
+    items[1] = gear("Item-A")
+    begin("failed-cast")
+    env.fire("UNIT_SPELLCAST_INTERRUPTED", "player", "failed-cast", 13262)
+    items[1] = nil
+    success("failed-cast")
+    check(known() == 2, branch .. ": a cancelled cast leaves attributed cost intact")
+
+    items[1] = gear("Item-A")
+    begin("moved-item")
+    items[4], items[1], items[2] = items[1], nil, nil
+    success("moved-item")
+    check(known() == 2, branch .. ": moving the selected GUID while losing another copy leaves cost intact")
+
+    items[1], items[2], items[4] = gear("Item-A"), gear("Item-B"), nil
+    begin("right-cast")
+    success("wrong-cast")
+    check(known() == 2, branch .. ": a different cast cannot acknowledge the receipt")
+    success("right-cast")
+    check(known() == 2, branch .. ": wait for the bag updates after cast success")
+    items[1] = nil
+    env.fire("BAG_UPDATE_DELAYED")
+    local remaining = costs.GetSummary(exact, owner)
+    check(remaining.known == 1 and remaining.remainingCopper == 7 and remaining.expenditure == 13,
+        branch .. ": spend one exact lot unit and preserve expenditure and rounding")
+    check(costs.GetSummary(other, owner).remainingCopper == 13, branch .. ": preserve other variants")
+    env.fire("BAG_UPDATE_DELAYED")
+    success("right-cast")
+    check(not costs.RecordDisposition({id = "salvage:" .. owner .. ":right-cast", owner = owner,
+        identity = exact, quantity = 1, confirmed = true, source = "salvage", at = env.GetServerTime()}),
+        branch .. ": the companion observer shares the same deduplication key")
+    check(known() == 1, branch .. ": replay cannot debit twice")
+
+    items[1] = gear("Item-D")
+    begin("expired")
+    for _, callback in ipairs(timersAtEnd) do callback() end
+    items[1] = nil
+    success("expired")
+    check(known() == 1, branch .. ": expiration drops the pending cast and its bag listeners")
+
+    items[1], items[2] = gear("Item-E"), gear("Item-B")
+    begin("two-lost")
+    items[1], items[2] = nil, nil
+    success("two-lost")
+    check(known() == 1, branch .. ": an ambiguous quantity change cannot spend a lot")
+
+    items[1] = gear("Item-F")
+    begin("owner-change")
+    player, items[1] = "Player-1-00000002", nil
+    success("owner-change")
+    check(known() == 1, branch .. ": a receipt cannot spend a previous character's lot")
 end
 
 -- Verify the behavioral checks catch regressions, including blank and miscolored fills.

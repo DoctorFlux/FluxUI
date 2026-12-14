@@ -7,6 +7,7 @@ Flux.Mail = Mail
 local defaults = {
 	OpenSpeed = 0, ChatOutput = 1,
 	Profile = { Default = false },
+	SendMail = { UseMailStorage = false },
 	Select = { KeepFreeSpace = 2, SpamChat = true },
 	Restock = { AutoCollect = true },
 	OpenAll = { KeepFreeSpace = 2, SpamChat = true, AHCancelled = true,
@@ -159,9 +160,23 @@ local function Toggle(add, group, key, text)
 end
 
 local function OpenAllCategories(add)
+	local phase, checked, total
+	if Mail.GetOpenAllProgress then phase, checked, total = Mail.GetOpenAllProgress() end
+	if phase then
+		if total > 0 then add(("%d / %d loaded messages checked"):format(checked, total), { title = true, noCheck = true }) end
+		if Mail.ControlOpenAll then
+			local action = phase == "paused" and "resume" or "pause"
+			add(action == "resume" and "Resume Open All" or "Pause Open All",
+				{ noCheck = true, func = function() Mail.ControlOpenAll(action) end })
+			add("Cancel Open All", { noCheck = true, func = function() Mail.ControlOpenAll("cancel") end })
+		end
+	end
 	add("AH-related mail", { noCheck = true, submenu = true, value = "AHMail" })
 	add("Non-AH related mail", { noCheck = true, submenu = true, value = "NonAHMail" })
 	add("Other options", { noCheck = true, submenu = true, value = "OpenAllOther" })
+	if not phase and Mail.CollectOpenAll and Mail.IsEnabled("OpenAll") then
+		add("Collect only", { noCheck = true, submenu = true, value = "OpenAllCollect" })
+	end
 end
 
 local function OpenAllOptions(add, value)
@@ -177,6 +192,15 @@ local function OpenAllOptions(add, value)
 	elseif value == "OpenAllOther" then
 		add("Keep free space", { noCheck = true, submenu = true, value = "OpenAllKeepFree" })
 		Toggle(add, "OpenAll", "SpamChat", "Verbose mode")
+	elseif value == "OpenAllCollect" then
+		add("Gold", { noCheck = true, func = function() Mail.CollectOpenAll("gold") end })
+		add("Auction sale proceeds", { noCheck = true, func = function() Mail.CollectOpenAll("proceeds") end })
+		add("Auction purchases", { noCheck = true, func = function() Mail.CollectOpenAll("purchases") end })
+		add("Auction returns", { noCheck = true, func = function() Mail.CollectOpenAll("returns") end })
+		add("Expires within 3 days", { noCheck = true, func = function() Mail.CollectOpenAll("expiring") end })
+		if Mail.HasTrackedDeliveryCollector and Mail.HasTrackedDeliveryCollector() then
+			add("Tracked logistics deliveries", { noCheck = true, func = Mail.CollectTrackedDeliveries })
+		end
 	end
 end
 
@@ -253,7 +277,7 @@ local function Fill(add, level, value, isOpenAll)
 		if value == "SelectKeepFree" or value == "OpenAllKeepFree" then
 			local group = value == "SelectKeepFree" and "Select" or "OpenAll"
 			for i = 1, #keepFreeChoices do Choice(add, group, "KeepFreeSpace", keepFreeChoices[i]) end
-		elseif value == "AHMail" or value == "NonAHMail" or value == "OpenAllOther" then
+	elseif value == "AHMail" or value == "NonAHMail" or value == "OpenAllOther" or value == "OpenAllCollect" then
 			OpenAllOptions(add, value)
 		elseif value == "AutoComplete" then
 			Toggle(add, "BlackBook", "UseAutoComplete", "Use Postal's auto-complete")

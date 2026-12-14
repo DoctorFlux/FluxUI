@@ -322,6 +322,77 @@ function Policy.GetDemands(opts)
     return result
 end
 
+-- Send Excess keeps observed carried stock for each exact and tier target.
+-- A closed bank snapshot cannot establish what will remain on the character.
+function Policy.NewMailRetentionCheck(staged)
+    local demands, issue = Policy.GetDemands({manual = true})
+    local read = Flux.Item and Flux.Item.GetCount
+    if issue or not read then return end
+    local openBank = Flux.Inventory and Flux.Inventory.IsBankOpen and Flux.Inventory.IsBankOpen()
+    local exact, carried, tiers, membership, used = {}, {}, {}, {}, {}
+    local function Target(rule)
+        return math.max(0, rule.target - (openBank and rule.countBank and Amount(rule.bank) or 0))
+    end
+    local function Count(itemID)
+        if carried[itemID] == nil then
+            local value = read(itemID, false, false, false, false)
+            carried[itemID] = not (issecretvalue and issecretvalue(value)) and type(value) == "number"
+                and value >= 0 and value < math.huge and value % 1 == 0
+                and math.max(0, value - (staged and staged[itemID] or 0)) or false
+        end
+        return carried[itemID]
+    end
+    for _, rule in ipairs(demands) do
+        if not rule.tierKind and rule.itemID then
+            exact[rule.itemID] = math.max(exact[rule.itemID] or 0, rule.units == "charge" and math.huge or Target(rule))
+        end
+    end
+    local tierOwner = _G.FluxRestockTiers
+    for _, rule in ipairs(demands) do
+        if rule.tierKind then
+            if type(rule.eligible) ~= "function" or not (tierOwner and tierOwner.GetTierCount) then return end
+            local count = tierOwner.GetTierCount(rule.tierKind)
+            if issecretvalue and issecretvalue(count) or type(count) ~= "number"
+                or count < 0 or count >= math.huge or count % 1 ~= 0 then return end
+            for itemID, quantity in pairs(staged or emptySettings) do
+                if rule.eligible(rule.tierKind, itemID) then count = count - quantity end
+            end
+            -- Existing exact targets keep first claim on matching carried stock.
+            for itemID, target in pairs(exact) do
+                if rule.eligible(rule.tierKind, itemID) then
+                    local observed = Count(itemID)
+                    if not observed then return end
+                    count = count - math.min(observed, target)
+                end
+            end
+            tiers[#tiers + 1] = {kind = rule.tierKind, matches = rule.eligible, remaining = count - Target(rule)}
+        end
+    end
+    local function Matching(itemID)
+        local matching = membership[itemID]
+        if not matching then
+            matching = {}
+            for _, tier in ipairs(tiers) do
+                if tier.matches(tier.kind, itemID) then matching[#matching + 1] = tier end
+            end
+            membership[itemID] = matching
+        end
+        return matching
+    end
+    local function Room(itemID)
+        local target = exact[itemID]
+        local count = target and Count(itemID)
+        local room = not target and math.huge or count and count - target - (used[itemID] or 0) or -math.huge
+        for _, tier in ipairs(Matching(itemID)) do room = math.min(room, tier.remaining) end
+        return room
+    end
+    local function Use(itemID, quantity)
+        used[itemID] = (used[itemID] or 0) + quantity
+        for _, tier in ipairs(Matching(itemID)) do tier.remaining = tier.remaining - quantity end
+    end
+    return Room, Use
+end
+
 function Policy.GetDemand(id)
     local results = Policy.GetDemands({ manual = true })
     for _, rule in ipairs(results) do
@@ -353,6 +424,103 @@ end
 
 function Policy.IsCraftMaterialProtected(itemID)
     return craftMaterialIDs[itemID] == true
+        or planner ~= nil and planner.IsStockpileProtected ~= nil and planner.IsStockpileProtected(itemID) == true
+end
+
+function Policy.GetDisenchantProtection(itemID, link)
+    if craftMaterialIDs[itemID] == true then return "craft_material" end
+    if not planner then return end
+    if planner.GetStockpileDisenchantProtection then return planner.GetStockpileDisenchantProtection(itemID, link) end
+    if planner.IsStockpileProtected and planner.IsStockpileProtected(itemID) == true then return "stockpile" end
+end
+
+function Policy.GetStockpileRestockProtection(itemID)
+    if planner and planner.GetStockpileRestockProtection then return planner.GetStockpileRestockProtection(itemID) end
+end
+
+local liveStockpileCounts = { allowCached = false }
+local livePersonalBankCounts = { bank = true, warband = false, allowCached = false }
+
+local function StockpileBankSupply(bank, itemID, craftUnits, refresh, committedUnits, personalOffer)
+    local allowed, reserve = Policy.GetStockpileRestockProtection(itemID)
+    if allowed == nil then return end
+    if not allowed and not personalOffer and Amount(craftUnits) == 0 then return 0 end
+    if not (bank and bank.GetCount) then return 0 end
+    if refresh then
+        if not (bank.IsLive and bank.IsLive() and bank.Refresh) then return 0 end
+        bank.Refresh({ force = true })
+    end
+    local count = bank.GetCount(itemID, personalOffer and livePersonalBankCounts or liveStockpileCounts)
+    if issecretvalue and issecretvalue(count) then return 0 end
+    local excess = math.max(0, Amount(count) - Amount(reserve) - Amount(committedUnits))
+    return (allowed or personalOffer) and excess or math.min(Amount(craftUnits), excess)
+end
+
+function Policy.GetStockpileBankSupply(bank, itemID, craftUnits, refresh, committedUnits)
+    return StockpileBankSupply(bank, itemID, craftUnits, refresh, committedUnits)
+end
+
+function Policy.GetExactBankStockpileSupply(bank, itemID, refresh)
+    -- The companion validates the order's intended use. The owner enforces the personal-bank reserve.
+    return StockpileBankSupply(bank, itemID, nil, refresh, nil, true)
+end
+
+function Policy.NotifyStockpileRestockChanged()
+    local tiers = _G.FluxRestockTiers
+    if tiers and tiers.InvalidateBankKindStacksIndex then tiers.InvalidateBankKindStacksIndex() end
+    local registry = _G.FluxRestockItemRegistry
+    if registry and registry.InvalidateBankTargetsCache then registry.InvalidateBankTargetsCache() end
+    local bank = _G.FluxBankRestock
+    if bank and bank.InvalidateCanRunCache then bank.InvalidateCanRunCache() end
+end
+
+function Policy.IsProtectedForTransfer(itemID, quantity, liveAllowance)
+    if craftMaterialIDs[itemID] == true then return true end
+    if liveAllowance then
+        local excess = liveAllowance[itemID]
+        if excess == nil then
+            local _, reserve = Policy.GetStockpileRestockProtection(itemID)
+            reserve = not (issecretvalue and issecretvalue(reserve)) and Amount(reserve) or 0
+            excess = false
+            if reserve > 0 then
+                local inventory, item = Flux.Inventory, Flux.Item
+                local carried = inventory and inventory.IsReliable and inventory.IsReliable()
+                    and item and item.GetCount and item.GetCount(itemID, false, false, false, false)
+                excess = -1
+                if not (issecretvalue and issecretvalue(carried)) and type(carried) == "number"
+                    and carried >= 0 and carried < math.huge and carried % 1 == 0 then
+                    excess = carried - reserve
+                end
+            end
+            liveAllowance[itemID] = excess
+        end
+        if excess ~= false then return quantity > excess end
+    end
+    local check = planner and planner.IsStockpileTransferProtected
+    return type(check) == "function" and check(itemID, quantity) == true
+end
+
+function Policy.NewTransferProtection(liveAllowance)
+    local variants = {}
+    local resolve = planner and planner.GetStockpileVariantTransferAllowance
+    return function(itemID, quantity, identity, variantQuantity)
+        if craftMaterialIDs[itemID] == true then return true end
+        local entry = variants[itemID]
+        if entry == nil then
+            local protected, read
+            if resolve then protected, read = resolve(itemID) end
+            entry = protected and {identity = protected, read = read} or false
+            variants[itemID] = entry
+        end
+        if not entry then return Policy.IsProtectedForTransfer(itemID, quantity, liveAllowance) end
+        if not identity or identity == "item:" .. itemID then return true end
+        if identity ~= entry.identity then return false end
+        if entry.excess == nil then
+            local excess = entry.read and entry.read()
+            entry.excess = type(excess) == "number" and excess or -1
+        end
+        return variantQuantity > entry.excess
+    end
 end
 
 function Policy.RegisterPlanner(provider)
@@ -570,22 +738,50 @@ function Policy.GetVendorPriceEstimate(itemID)
     }
 end
 
-function Policy.GetAcquisitions(itemID, actorKey)
+function Policy.BankSlotMatchesIdentity(bag, slot, identity)
+    local inv, costs = Inventory(), Flux.AcquisitionCosts
+    return inv and inv.GetContainerItemLink and costs and costs.GetIdentity
+        and costs.GetIdentity(inv.GetContainerItemLink(bag, slot)) == identity
+end
+
+function Policy.FindBankAcquisitionStacks(bank, itemID, identity, refresh)
+    local result = {}
+    if not bank.FindStacks then return result end
+    for _, stack in ipairs(bank.FindStacks(itemID, {warband = false, force = refresh}) or {}) do
+        if Policy.BankSlotMatchesIdentity(stack.bag, stack.slot, identity) then result[#result + 1] = stack end
+    end
+    return result
+end
+
+function Policy.GetAcquisitions(itemID, actorKey, requestedIdentity)
     local actor = CurrentActor()
     itemID = Amount(itemID)
     if not actor or actorKey and actorKey ~= actor or itemID <= 0 then return {} end
     local inv = Inventory()
     if not inv or not inv.IsReliable or not inv.IsReliable() then return {} end
+    if requestedIdentity ~= nil then
+        local costs = Flux.AcquisitionCosts
+        local identity = costs and costs.GetIdentity and costs.GetIdentity(requestedIdentity)
+        if not identity or identity ~= requestedIdentity or tonumber(identity:match("^item:(%d+)")) ~= itemID then return {} end
+    end
     local result = {}
     local vendor = _G.FluxVendorAuto
-    local offer = vendor and vendor.GetLogisticsOffer and vendor.GetLogisticsOffer(itemID)
+    local offer = not requestedIdentity and vendor and vendor.GetLogisticsOffer and vendor.GetLogisticsOffer(itemID)
     if offer then
         offer.actorKey = actor
         result[#result + 1] = offer
     end
     local bank = inv.Bank
     if bank and bank.IsLive and bank.IsLive() then
-        local available = Amount(bank.GetCount(itemID, { bank = true, warband = false, allowCached = false }))
+        local available = Policy.GetExactBankStockpileSupply(bank, itemID)
+            or Amount(bank.GetCount(itemID, livePersonalBankCounts))
+        if requestedIdentity then
+            local exact = 0
+            for _, stack in ipairs(Policy.FindBankAcquisitionStacks(bank, itemID, requestedIdentity)) do
+                exact = exact + Amount(stack.count)
+            end
+            available = math.min(available, exact)
+        end
         if available > 0 then
             local location = "bank:" .. actor
             result[#result + 1] = {
@@ -593,6 +789,7 @@ function Policy.GetAcquisitions(itemID, actorKey)
                 actorKey = actor, locationKey = location, qualified = true, unit = "item",
                 bundleSize = 1, bundlePrice = 0, availableUnits = available,
                 marketContext = location, revision = bank.GetGeneration and bank.GetGeneration(),
+                requestedIdentity = requestedIdentity,
             }
         end
     end
@@ -604,7 +801,7 @@ function Policy.AllowsAutomaticVendorPurchase()
     return not (vendor and vendor.AllowsLogisticsAutomaticPurchase) or vendor.AllowsLogisticsAutomaticPurchase() == true
 end
 
-function Policy.ExecuteAcquisition(offer, quantity, validate)
+function Policy.ExecuteAcquisition(offer, quantity, validate, onDeclined)
     if type(offer) ~= "table" or type(validate) ~= "function" or Amount(quantity) ~= quantity or quantity <= 0 then
         return false, Policy.Text.unsupported
     end
@@ -613,16 +810,17 @@ function Policy.ExecuteAcquisition(offer, quantity, validate)
         return false, Policy.Text.busy
     end
     if not validate(offer, quantity) then return false, Policy.Text.declined end
-    for _, current in ipairs(Policy.GetAcquisitions(offer.itemID, offer.actorKey)) do
+    for _, current in ipairs(Policy.GetAcquisitions(offer.itemID, offer.actorKey, offer.requestedIdentity)) do
         if current.offerId == offer.offerId and current.marketContext == offer.marketContext
             and current.bundleSize == offer.bundleSize and current.bundlePrice == offer.bundlePrice
+            and current.requestedIdentity == offer.requestedIdentity
             and (offer.exactQuantity ~= true or current.exactQuantity == true)
             and (not current.availableUnits or current.availableUnits >= quantity) then
             if current.kind == "vendor" and _G.FluxVendorAuto.BuyForLogistics then
                 return _G.FluxVendorAuto.BuyForLogistics(current, quantity, validate)
             end
             if current.kind == "bank" and _G.FluxBankRestock and _G.FluxBankRestock.StartLogistics then
-                return _G.FluxBankRestock.StartLogistics(current, quantity, validate)
+                return _G.FluxBankRestock.StartLogistics(current, quantity, validate, onDeclined)
             end
         end
     end

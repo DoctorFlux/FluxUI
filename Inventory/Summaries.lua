@@ -39,8 +39,8 @@ local function WalkSlots(slots, summary, field)
 	if type(slots) ~= "table" then
 		return
 	end
-	for _, rec in pairs(slots) do
-		if type(rec) == "table" then
+	for slot, rec in pairs(slots) do
+		if type(rec) == "table" and (field ~= "equipped" or slot ~= (_G.INVSLOT_AMMO or 0)) then
 			local link, id = rec.link or rec.itemLink, rec.itemID
 			local cached = itemKeys[rec]
 			local key
@@ -373,4 +373,46 @@ function Summaries.GetTooltipInfoByLink(link, connected, faction)
 	end
 	local key = Store.GetItemKey(link)
 	return Summaries.GetTooltipInfo(key, connected, faction)
+end
+
+local syndicatorHook
+local function HookSyndicatorSummary()
+	local mixin = _G.SyndicatorItemSummariesMixin
+	if syndicatorHook == mixin or not hooksecurefunc
+		or type(mixin) ~= "table" or type(mixin.OnLoad) ~= "function" then return end
+	syndicatorHook = mixin
+	-- Syndicator's own tooltips and API read this same result. Filter the
+	-- returned counts without editing its character data or summary cache.
+	hooksecurefunc(mixin, "OnLoad", function(summary)
+		local getInfo = summary.GetTooltipInfo
+		if type(getInfo) ~= "function" then return end
+		summary.GetTooltipInfo = function(self, key, ...)
+			local info = getInfo(self, key, ...)
+			local itemID = type(key) == "string" and tonumber(key:match("^item:(%d+)$"))
+			local syn = _G.Syndicator
+			local api = syn and syn.API
+			if not itemID or not info or not api or not api.GetCharacter then return info end
+			local offset = syn.Constants and syn.Constants.EquippedInventorySlotOffset or 1
+			local slot = (_G.INVSLOT_AMMO or 0) + offset
+			for _, row in ipairs(info.characters or {}) do
+				if (row.equipped or 0) > 0 and row.character then
+					local realm = row.realmNormalized
+					local name = row.character .. (realm and realm ~= "" and "-" .. realm or "")
+					local character = api.GetCharacter(name)
+					local ammo = character and character.equipped and character.equipped[slot]
+					if ammo and ammo.itemID == itemID then
+						row.equipped = math.max(0, row.equipped - (tonumber(ammo.itemCount or ammo.count) or 1))
+					end
+				end
+			end
+			return info
+		end
+	end)
+end
+
+HookSyndicatorSummary()
+if not syndicatorHook and Flux.Events and Flux.Events.Register then
+	Flux.Events.Register("ADDON_LOADED", function(_, name)
+		if name == "Syndicator" then HookSyndicatorSummary() end
+	end)
 end

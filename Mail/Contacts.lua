@@ -318,6 +318,18 @@ end
 
 function Mail.GetRecipients(byCategory)
 	local entries = RecipientRows(byCategory)
+	local storage = Flux.MailStorage
+	if not (storage and storage.IsOpen and storage.IsOpen() and storage.Recipients and FluxUI_GetMailAlts) then return entries end
+	local transfer = storage.Transfer
+	local carriesMoney = transfer and transfer.HasMoney and transfer.HasMoney()
+	local eligible = {}
+	for _, row in ipairs(storage.Recipients(carriesMoney and {} or nil, true)) do
+		if row.normalEligible or row.eligible and not carriesMoney then eligible[Key(row.address)] = true end
+	end
+	for index = #entries, 1, -1 do
+		local row = entries[index]
+		if row.source == "Alt" and not eligible[Key(row.address)] then table.remove(entries, index) end
+	end
 	return entries
 end
 
@@ -389,6 +401,10 @@ function FluxUI_GetMailAlts()
 		local details = entry.details
 		local cached = CachedProfileDetails(cachedProfiles, entry)
 		local profile = cached or details
+		local observedClient = details and CleanName(details.client) or cached and CleanName(cached.client)
+		local observedRegion = details and PositiveInteger(details.region) or cached and PositiveInteger(cached.region)
+		local unowned = details and details.sameAccount == false or cached and cached.sameAccount == false
+		local unverified = details and details.scopeVerified == false or cached and cached.scopeVerified == false
 		local realm = profile and (CleanName(profile.realm) or CleanName(profile.realmNormalized))
 		if regional then realm = realm or entry.ruleset
 		else realm = entry.address:match("^[^%s%-]+%-(.+)$") or realm end
@@ -399,8 +415,11 @@ function FluxUI_GetMailAlts()
 		entries[i] = {
 			key = entry.altKey, profileKey = entry.profileKey,
 			guid = guid and guid:match("^Player%-%d+%-%x+$") and guid or nil,
-			sameAccount = entry.sameAccount, source = entry.source, name = entry.name, address = entry.address,
-			client = client, region = details and PositiveInteger(details.region) or region,
+			sameAccount = entry.sameAccount and not unowned, ownershipDenied = unowned == true,
+			source = entry.source, name = entry.name, address = entry.address,
+			client = observedClient or client, region = observedRegion or region,
+			scopeVerified = not unverified,
+			selfFound = (cached and cached.selfFound == true or details and details.selfFound == true) == true,
 			realm = realm, ruleset = entry.ruleset, faction = faction,
 			race = profile and (CleanName(profile.race) or CleanName(profile.raceName)),
 			raceFile = (cached and CleanName(cached.raceFile)) or (details and CleanName(details.raceFile)),
@@ -629,8 +648,30 @@ frame:RegisterEvent("MAIL_CLOSED")
 frame:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
 frame:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE")
 frame:RegisterEvent("MAIL_SEND_SUCCESS")
+frame:RegisterEvent("MAIL_SUCCESS")
 frame:RegisterEvent("MAIL_FAILED")
 frame:SetScript("OnEvent", function(_, event, interactionType)
+	local account, storage = Flux.AccountInventory, Flux.MailStorage
+	local pendingGold = Flux.Inventory and Flux.Inventory.PendingGold
+	if pendingGold then
+		if event == "MAIL_SEND_SUCCESS" then pendingGold.ConfirmGoldSend(true)
+		elseif event == "MAIL_FAILED" and interactionType == nil then pendingGold.ConfirmGoldSend(false) end
+	end
+	local transit = Flux.Inventory and Flux.Inventory.MailTransit
+	if transit then
+		if event == "MAIL_SEND_SUCCESS" then transit.Confirm(true)
+		elseif event == "MAIL_SUCCESS" then transit.ConfirmGeneric()
+		elseif event == "MAIL_FAILED" and interactionType == nil then transit.Confirm(false) end
+	end
+	if storage and storage.ConfirmGoldRestockSend then
+		if event == "MAIL_SEND_SUCCESS" then storage.ConfirmGoldRestockSend(true)
+		elseif event == "MAIL_FAILED" and interactionType == nil then storage.ConfirmGoldRestockSend(false)
+		elseif event == "MAIL_CLOSED" then storage.ClearGoldRestockDraft() end
+	end
+	if account and account.ConfirmStorageTransferSend then
+		if event == "MAIL_SEND_SUCCESS" then account.ConfirmStorageTransferSend(true)
+		elseif event == "MAIL_FAILED" and interactionType == nil then account.ConfirmStorageTransferSend(false) end
+	end
 	if event == "PLAYER_LOGIN" then
 		local store = Flux.Inventory and Flux.Inventory.Store
 		local name = store and store.GetCharacterFullName and store.GetCharacterFullName()
@@ -648,6 +689,9 @@ frame:SetScript("OnEvent", function(_, event, interactionType)
 	elseif event == "MAIL_CLOSED" or event == "MAIL_FAILED" or
 		(event == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" and Enum and Enum.PlayerInteractionType
 			and interactionType == Enum.PlayerInteractionType.MailInfo) then
+		if event ~= "MAIL_FAILED" and account and account.DiscardMailboxQueue then
+			account.DiscardMailboxQueue()
+		end
 		pendingRecipient = nil
 		pendingDraft = nil
 		ClosePicker()
@@ -663,6 +707,14 @@ end)
 -- Capture the actual send argument before Blizzard clears the edit box on success.
 if hooksecurefunc then
 	hooksecurefunc("SendMail", function(recipient, subject, body)
+		local pendingGold = Flux.Inventory and Flux.Inventory.PendingGold
+		if pendingGold then pendingGold.ObserveGoldSend(recipient, subject) end
+		local transit = Flux.Inventory and Flux.Inventory.MailTransit
+		if transit then transit.ObserveSend(recipient, subject) end
+		local account = Flux.AccountInventory
+		if account and account.ObserveStorageTransferSend then account.ObserveStorageTransferSend(recipient, subject) end
+		local storage = Flux.MailStorage
+		if storage and storage.ObserveGoldRestockSend then storage.ObserveGoldRestockSend(recipient, subject) end
 		pendingRecipient = CleanName(recipient)
 		pendingDraft = pendingRecipient and { recipient = pendingRecipient,
 			subject = type(subject) == "string" and subject or "",

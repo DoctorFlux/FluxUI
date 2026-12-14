@@ -84,7 +84,9 @@ local function fixture(kind, deferred)
         local row = getRow(location.bag, location.slot)
         return row and row.guid
     end}
+    local queueBusy = true
     local flux = {
+        AccountInventory = {HasOutgoingBagMarks = function() return queueBusy end},
         Container = {GetItemInfo = getRow},
         Inventory = {Containers = {GetCarriedBagIDs = function() return bags end}},
         Mail = {
@@ -117,6 +119,10 @@ local function fixture(kind, deferred)
         return {guid = row.guid, count = row.stackCount, itemID = row.itemID, locked = false,
             transfer = "mailable", protected = false, variantKey = "item:" .. row.itemID}
     end
+    local staged, stagingIssue = owner.PrepareShipment(shipment, items, function() error("unexpected receipt") end)
+    assert(not staged and stagingIssue == "mail-draft-occupied" and name == "" and #attached == 0,
+        "ordinary virtual work owns the composer before a tracked shipment is prepared")
+    queueBusy = false
     assert(owner.PrepareShipment(shipment, items, function(id, evidence)
         assert(id == 42)
         if evidence.kind == "sent" then
@@ -127,6 +133,11 @@ local function fixture(kind, deferred)
         report = evidence
         return true
     end, function() return true end))
+    queueBusy = true
+    local sent, sendIssue = owner.SendPreparedShipment(shipment)
+    assert(not sent and sendIssue == "mail-draft-occupied" and sends == 0 and owner.IsManagedOutgoingDraft(),
+        "an ordinary queue prevents submission without changing the existing tracked draft")
+    queueBusy = false
     return {
         send = function() return owner.SendPreparedShipment(shipment) end,
         success = function() mailEvents:dispatch("MAIL_SEND_SUCCESS") end,
@@ -193,3 +204,126 @@ assert(not changed.send() and sends == 0 and proof.kind == "uncertain" and selec
     "a changed draft stops before attaching another reserved stack")
 
 print("Verified synchronous and deferred exact 12-attachment Classic and modern native drafts.")
+
+for _, returning in ipairs({false, true}) do
+    local env = setmetatable({}, {__index = _G})
+    env._G = env
+    local before, events, preClick = {}, {}, {}
+    local pending, modified, carried, proven = false, false, false
+    local reference = "FL-NET-42-1"
+    local first = {id = 42, itemID = 13465, quantity = 5, variant = "item:13465", identity = "first"}
+    local second = {id = 43, itemID = 13465, quantity = 5, variant = "item:13465", identity = "second"}
+    local slots = {first, second}
+    local shipment = {id = first.id, itemID = first.itemID, quantity = first.quantity, variant = first.variant,
+        identity = first.identity, kind = "material", state = returning and "returned" or "inbox", reference = reference,
+        sender = "sender", senderName = "Sender-TestRealm", recipient = "recipient", recipientName = "Recipient-TestRealm",
+        attachments = {first, second}}
+    local correspondent = returning and shipment.recipientName or shipment.senderName
+    local correspondentKey = returning and shipment.recipient or shipment.sender
+    local function shown() return true end
+    env.MailFrame, env.InboxFrame = {IsShown = shown}, {IsShown = shown}
+    env.MailItem1Button = {IsShown = shown, index = 1, HookScript = function(_, script, hook)
+        assert(script == "PreClick" and preClick.hook == nil)
+        preClick.hook = hook
+    end}
+    env.ATTACHMENTS_MAX_RECEIVE, env.INBOXITEMS_TO_DISPLAY = 2, 1
+    env.IsModifiedClick = function(key) return key == "MAILAUTOLOOTTOGGLE" and modified end
+    env.InCombatLockdown = function() return false end
+    env.C_Mail = {IsCommandPending = function() return pending end}
+    env.C_Timer = {After = function() end}
+    env.GetInboxNumItems = function() return 1, 1 end
+    env.GetInboxHeaderInfo = function()
+        return nil, nil, correspondent, reference, 0, 0, 3, #slots, nil, returning, nil, nil, false
+    end
+    env.GetInboxItem = function(_, slot)
+        local item = slots[slot]
+        if item then return "Herb", item.itemID, nil, item.quantity end
+    end
+    env.GetInboxItemLink = function(_, slot) return slots[slot] and "|H" .. slots[slot].variant .. "|h[Herb]|h" end
+    env.InboxFrame_OnModifiedClick = function() end
+    env.AutoLootMailItem = function() error("the receipt observer never dispatches a pickup") end
+    env.CreateFrame = function()
+        return {RegisterEvent = function() end, UnregisterEvent = function() end,
+            SetScript = function(_, _, callback) events[#events + 1] = callback end}
+    end
+    local flux = {Mail = {}}
+    assert(loadfile(ownerPath, "t", env))("_FluxUI", {Flux = flux})
+    local owner = flux.Disenchant
+    local captures, receipts = 0, 0
+    owner.RegisterNativeNetworkMail(function(ref, returned, itemID)
+        assert(ref == reference and returned == returning and itemID == nil)
+        return {shipment = shipment, correspondent = correspondent, batch = true,
+            capture = function(lead) assert(lead == first.id); captures = captures + 1; return before end,
+            report = function(lead, evidence)
+                assert(lead == first.id and evidence.before == before and evidence.sender == correspondentKey
+                    and evidence.kind == (returning and "batch-return-collected" or "batch-collected")
+                    and #evidence.collectedIDs == 1 and evidence.collectedIDs[1] == first.id)
+                receipts = receipts + 1
+                proven = carried
+                return carried
+            end}
+    end)
+    preClick.hook(env.MailItem1Button, "LeftButton", false)
+    modified = true
+    preClick.hook(env.MailItem1Button, "LeftButton", true)
+    assert(captures == 0, "ordinary clicks and mouse-down do not bind a receipt")
+    slots[2] = {itemID = 13465, quantity = 3, variant = "item:13465"}
+    preClick.hook(env.MailItem1Button, "LeftButton", false)
+    assert(captures == 0, "a different stack quantity cannot bind the parcel")
+    slots[2] = second
+    preClick.hook(env.MailItem1Button, "LeftButton", false)
+    assert(captures == 1 and owner.IsShipmentCollectionActive(), "native whole-mail click captures the verified batch once")
+    local event = events[#events]
+    pending = true
+    table.remove(slots, 1)
+    event(nil, "MAIL_INBOX_UPDATE")
+    event(nil, "MAIL_SUCCESS", first.itemID)
+    assert(receipts == 0, "no receipt while the native command is pending")
+    pending = false
+    event(nil, "MAIL_INBOX_UPDATE")
+    assert(receipts == 1 and not proven and owner.IsShipmentCollectionActive(), "wait for the exact carried gain")
+    carried = true
+    event(nil, "BAG_UPDATE_DELAYED")
+    event(nil, "BAG_UPDATE_DELAYED")
+    assert(proven and receipts == 2 and not owner.IsShipmentCollectionActive(),
+        "only the removed attachment settles and a repeated event does not credit it again")
+
+    local namedHook, bindCount, singleProof = nil, 0, nil
+    env.OpenMailFrame = {IsShown = shown}
+    env.OpenMailAttachment_OnClick = function() end
+    env.InboxFrame.openMailID = 1
+    local button = {IsShown = shown, GetID = function() return 1 end,
+        HookScript = function(_, script, hook)
+            assert(script == "PreClick")
+            namedHook, bindCount = hook, bindCount + 1
+        end}
+    env.OpenMailAttachmentButton1 = button
+    events[1](nil, "ADDON_LOADED", "UnrelatedAddon")
+    assert(bindCount == 0, "an unrelated addon load does not discover mailbox controls")
+    events[1](nil, "ADDON_LOADED", "Blizzard_MailFrame")
+    assert(bindCount == 1, "late Blizzard MailFrame loading finds a named attachment without a parent array")
+    env.OpenMailFrame.OpenMailAttachments = {button}
+    events[1](nil, "MAIL_SHOW")
+    assert(bindCount == 1, "reopening the mailbox leaves the existing attachment hook in place")
+
+    shipment.id, shipment.identity, shipment.attachments = second.id, second.identity, {second}
+    owner.RegisterNativeNetworkMail(function(ref, returned, itemID, variant, quantity)
+        assert(ref == reference and returned == returning and itemID == second.itemID
+            and variant == second.variant and quantity == second.quantity)
+        return {shipment = shipment, correspondent = correspondent,
+            capture = function(lead) assert(lead == second.id); return before end,
+            report = function(lead, evidence)
+                assert(lead == second.id and evidence.before == before and evidence.sender == correspondentKey
+                    and evidence.kind == (returning and "return-collected" or "collected"))
+                singleProof = evidence
+                return true
+            end}
+    end)
+    namedHook(button, "RightButton", false)
+    assert(owner.IsShipmentCollectionActive() and not singleProof)
+    table.remove(slots, 1)
+    event(nil, "MAIL_INBOX_UPDATE")
+    event(nil, "MAIL_SUCCESS", second.itemID)
+    assert(singleProof and singleProof.quantity == second.quantity and not owner.IsShipmentCollectionActive(),
+        "the named attachment button uses the same native receipt path")
+end

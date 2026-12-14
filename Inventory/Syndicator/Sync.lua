@@ -24,33 +24,52 @@ local function Equal(a, b)
 	return true
 end
 
-local function Slots(rows, offset, metadata)
+local function BindingFlag(value)
+	if not (issecretvalue and issecretvalue(value)) and type(value) == "boolean" then return value end
+end
+
+local function Slots(rows, offset, metadata, measure)
 	if type(rows) ~= "table" then return nil end
 	local out = {}
+	local seen, last, incomplete = 0, 0, false
 	for slot, row in pairs(rows) do
+		if measure and type(slot) == "number" then
+			if type(row) == "table" and slot >= 1 and slot % 1 == 0 then
+				seen, last = seen + 1, math.max(last, slot)
+			else
+				incomplete = true
+			end
+		end
 		if type(slot) == "number" and type(row) == "table" and row.itemID then
 			local value = metadata and Copy(row) or {}
 			value.itemID, value.count, value.link = row.itemID, row.itemCount or row.count or 1, row.itemLink or row.link
+			value.isBound, value.accountBound = BindingFlag(row.isBound), BindingFlag(row.accountBound)
 			value.itemCount, value.itemLink = nil, nil
 			out[slot - (offset or 0)] = value
+		end
+	end
+	return out, measure and not incomplete and seen == last and last or nil
+end
+
+local function Containers(rows, indexes, tabs, sizes)
+	if type(rows) ~= "table" then return nil end
+	local out = {}
+	for index, bag in ipairs(indexes or {}) do
+		local row = rows[index]
+		if row then
+			local slots = row
+			if tabs then slots = row.slots end
+			local capacity
+			out[bag], capacity = Slots(slots, nil, nil, sizes ~= nil)
+			if sizes then sizes[bag] = capacity end
 		end
 	end
 	return out
 end
 
-local function Containers(rows, indexes, tabs)
-	if type(rows) ~= "table" then return nil end
-	local out = {}
-	for index, bag in ipairs(indexes or {}) do
-		local row = rows[index]
-		if row then out[bag] = Slots(tabs and row.slots or row) end
-	end
-	return out
-end
-
-local function Field(record, field, constants, kind)
+local function Field(record, field, constants, kind, sizes)
 	if not record then return nil end
-	if field == "bags" then return Containers(record.bags, constants.AllBagIndexes) end
+	if field == "bags" then return Containers(record.bags, constants.AllBagIndexes, false, sizes) end
 	if field == "bank" then
 		if kind == "Warband" then return Containers(record.bank, constants.AllWarbandIndexes, true) end
 		if kind == "Guilds" then
@@ -59,7 +78,7 @@ local function Field(record, field, constants, kind)
 			return out
 		end
 		return Containers(constants.CharacterBankTabsActive and record.bankTabs or record.bank,
-			constants.AllBankIndexes, constants.CharacterBankTabsActive)
+			constants.AllBankIndexes, constants.CharacterBankTabsActive, sizes)
 	end
 	if field == "equipped" then return Slots(record.equipped, constants.EquippedInventorySlotOffset or 1) end
 	if field == "mail" or field == "auctions" then return Slots(record[field], nil, true) end
@@ -72,7 +91,7 @@ local function Field(record, field, constants, kind)
 	return record[field]
 end
 
-local function Normalize(record, constants, kind)
+local function Normalize(record, constants, kind, sizes)
 	local out = {}
 	local mapped = { bags = true, bank = true, bankTabs = true, equipped = true, mail = true, auctions = true, void = true, currencies = true, money = true }
 	for key, value in pairs(record) do if not mapped[key] then out[key] = Copy(value) end end
@@ -80,7 +99,7 @@ local function Normalize(record, constants, kind)
 	out.currencies = Copy(record.currencies)
 	if kind == "Characters" then
 		for _, field in ipairs(characterFields) do
-			if field ~= "money" and field ~= "currencies" then out[field] = Field(record, field, constants, kind) end
+			if field ~= "money" and field ~= "currencies" then out[field] = Field(record, field, constants, kind, sizes) end
 		end
 	elseif kind == "Warband" then
 		out.bank = Containers(record.bank, constants.AllWarbandIndexes, true) or {}
@@ -110,9 +129,15 @@ function Sync.Restore(db)
 	prepared[db] = true
 	local state = db.SyndicatorSync
 	if not (state and state.Version == 1 and state.active and Valid(state.data, state.constants)) then return end
+	if state.data == rawget(_G, "SYNDICATOR_DATA") then state.data = Copy(state.data) end
+	local capacities = {}
 	for _, kind in ipairs(RecordKinds()) do
 		local records = {}
-		for name, record in pairs(state.data[kind]) do records[name] = Normalize(record, state.constants, kind) end
+		for name, record in pairs(state.data[kind]) do
+			local sizes = kind == "Characters" and {} or nil
+			records[name] = Normalize(record, state.constants, kind, sizes)
+			if sizes and next(sizes) then capacities[name] = sizes end
+		end
 		if kind == "Characters" and state.deferredCharacters and Inv.Ledger then
 			local keys = Inv.Ledger.IndexGoldCharacters(records, true)
 			for name in pairs(state.deferredCharacters) do
@@ -127,9 +152,9 @@ function Sync.Restore(db)
 	for name in pairs(db.Characters) do db.Pending.Characters[name] = 1 end
 	for name in pairs(db.Guilds) do db.Pending.Guilds[name] = true end
 	db.Summaries = { Characters = { ByRealm = {} }, Guilds = { ByRealm = {} }, Warband = { Summary = {}, Pending = true } }
+	-- Retain the detached provider snapshot for the next three-way comparison.
 	state.active = false
-	state.data = nil
-	state.capacities = {}
+	state.capacities = capacities
 end
 
 -- Capture the capacity the existing scanner already read; no extra native query.
@@ -165,6 +190,8 @@ local function ExportSlots(rows, old, capacity, offset, metadata)
 		local same = prior and prior.itemID == row.itemID and (prior.itemLink or prior.link) == (row.link or row.itemLink)
 		local value = metadata and Copy(row) or (same and Copy(prior) or Copy(row))
 		value.itemID, value.itemCount = row.itemID, row.count or row.itemCount or 1
+		-- Identical links can describe differently bound copies of the same item.
+		value.isBound, value.accountBound = BindingFlag(row.isBound), BindingFlag(row.accountBound)
 		value.itemLink = row.link or row.itemLink
 		-- A cold native record must not erase a known link for this same item.
 		if not value.itemLink and prior and prior.itemID == row.itemID and prior.itemLink

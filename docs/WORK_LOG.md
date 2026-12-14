@@ -1,5 +1,726 @@
 # Work log
 
+## 14 December 2026 - Retail snapshot publication
+
+Prepared the current addon updates, tests and client evidence for GitHub main.
+Verified the external Git directory and source and history checkpoint.
+[Publication record](GITHUB_PUBLICATION.md#14-december-2026---retail-working-snapshot)
+
+Removed the completed-send mailbox reminders from Pending. Regression checks passed for parcel progression, cost receipts and gold reminders. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---sent-transfers-and-the-pending-button)
+
+Added closed-Auction-House Stockpile orders to the saved queue and verified that they can resolve to exact live offers. Made the Stockpile List movable and added direct navigation to Flux Account Inventory. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---saved-stockpile-fills-and-movable-list)
+
+Enabled uncapped Stockpile offers for cards, bulk fills and the Flux Shopping List. Replayed exact legacy listings, partially paid commodities, vendor quantities and separate spending limits. Forever quoted nine Linen Cloth at 24 copper each with the fields blank. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---optional-stockpile-maximum-price)
+
+Removed the redundant Stockpile add button. Replayed filtered reordering across pages, recycled cards, inline target edits and price changes during an accepted fill. The live Forever capture exposed an old budget in the Shopping List footer, so the footer now uses the current cap for direct fills while preserving the original approval. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---inline-stockpile-edits-and-card-order)
+
+Reworked Stockpile card spacing and viewport paging. Added a category selector and one scoped bulk fill action using each target's existing craft, vendor or auction plan. Verified both confirmations beside the Auction House in Forever. Desktop replay covered scoped orders, stale policies and sequential scans. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-cards-and-bulk-fills)
+
+Preserved the saved Mageweave fill in Flux Shopping List, restored its remaining-unit Find offer action, and accepted Forever's full commodity item link. A passive capture verified one live player purchase and pickup for 4 silver 89 copper. Added quote response details to `/fluxah debug` after targeted background tests failed before confirmation. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---auction-side-stockpile-and-active-fill-prices)
+
+Removed the Auction House Stockpile overlay after it covered the native Browse controls. Replayed scaled right and left placement, closing the Auction House, and restoring the original inventory anchor. Reproduced the blocked purchase after saving a new cap on an open fill. A fresh quote can now supersede the untouched purchase plan. The exact auction replay buys once at the updated price and carries 23 copper through delivery. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---auction-side-stockpile-and-active-fill-prices)
+
+Added the dedicated upper-right return button and verified that it restores the prior Account Inventory dimensions, filters, toolbar and drag area. The prior live Stockpile card capture showed the raw-copper dialog covering the left title area. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-card-prices-and-return-navigation)
+
+Replayed Stockpile role selection with and without a storage assignment, checked that the General banker preset still routes normally, and verified the compact registered editor opens from Restock and restores Account Inventory on return. Forever passed the preceding toolbar and bag-drop check with Leaded Vial. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-restock-targets-and-crafting-supply)
+
+A passive capture reproduced the missing button in the standalone Forever Account Inventory while /fluxstockpile opened an empty editor. Added the editor-owned registration and a toolbar launcher with direct item drop, then verified compatibility and the exact installed source. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-toolbar-and-item-drops)
+
+Replayed legacy transfer data with a waiting batch, repeat approval, stale slots, actor scoping, cancellation, reload after an unresolved send, and FIFO readiness without dispatch. The connected Stockpile replay preserved the first banker's 23 copper across two pickups while preparing the separate waiting batch only after explicit input. Vendor receipt tests covered exact price, actual zero, unknown price, wrong variant, denial and replay. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---approved-transfer-queue-and-vendor-acquisition-receipts)
+
+Replayed viewport changes, a WindowMover scale override, a denied restore, and a mailbox close during native placement. Tested current-character Logistics rows, stale order rejection before dispatch, and virtual queue exclusion in both directions. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---responsive-mailframe-and-logistics-actions)
+
+Replayed an exact native auction listing through Stockpile, a tracked banker transfer and two pickups. Separate replays covered interrupted ordinary mail, collection on return, historical recipe cost and verified craft settlement. The vendor regression required a matching Buyback entry, and the mailbox regression covered TSM taking and releasing ownership, narrow viewports, and restoring a draft with virtual attachments after resizing. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---tracked-stock-costs-and-mailbox-ownership)
+
+Replayed same-ID sibling items through request badges, staged shipments, personal bank splits, and inbox pickup. Exact and legacy orders did not both claim the same move. The connected Stockpile replay counted stock at its assigned banker across reordered observations and exact item overrides. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-stock-requests-and-assigned-bankers)
+
+Replayed cold merchant discovery, whole-copper rounding, changed offers, explicit execution and delayed exact-variant receipt. Tested native profession matches across both inventory providers, saved records, and recipe retirement. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-merchant-purchases-and-native-profession-rules)
+
+Replayed bank and backpack entry points, the embedded editor across both providers, and mailbox close when CURSOR_UPDATE is unavailable. The older Forever Logistics file reproduced Lua’s local-variable limit. The current installed file passed the Forever TOC load fixture. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---embedded-stockpile-and-forever-mailbox-fixes)
+
+Replayed exact merchant offer links, authorization before bag arrival, a wrong-variant bag gain, and partial then complete receipt of a shared purchase. The final implementation keeps the large Logistics module within Lua’s limit on local variables. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---local-vendor-acquisition-costs)
+
+Replayed editing defaults on an empty category, buyer and destination assignment, invalid quantity rejection, item overrides, and clearing an explicit category cap. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-category-defaults-editor)
+
+Replayed the Stockpile action, seven eligible units in two parcels, blocked preparation over a queued draft, Pending publication, and staged revalidation after the route or reserve changed. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-transfer-preparation)
+
+Reviewed Syndicator 295 purchase publication and replayed exact manual costs, a commodity receipt with unknown spend, duplicate native events, both provider handoff directions and managed purchase deduplication. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---manual-auction-costs-with-syndicator)
+
+Replayed confirmed commodity and exact legacy purchases, a changed policy revision, a policy for the wrong SKU, and a duplicate legacy acknowledgement. Stockpile History showed tagged purchases and included qualified manual auction receipts without inferring their price. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-purchase-receipt-provenance)
+
+Replayed category filtering and reassignment, scrolling to a later policy, choosing an eligible alt and rejecting checkout on another character. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-categories-and-purchasing-character)
+
+Replayed vendor and auction purchases, a Warband deposit, sent and received parcels, unknown variants and an unrelated realm. The Stockpile page switches back to the policy and pages the same filtered history. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-purchase-and-transfer-history)
+
+Replayed partial task progress, held intermediates, unreserved inputs, a linked ingredient shipment and an ambiguous item variant. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-crafting-commitments)
+
+Replayed duplicate observations, reservation coverage, a shared reserve, locked and bound stacks, queued mail and stale snapshots. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-transferable-carried-quantity)
+
+Replayed a paid receipt through forecast, observed mail and credited bags. Verified the target remained stable and the three incoming sources stayed separate. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-incoming-and-paid-receipt-counts)
+
+Verified source selection, saved category inheritance, rejection of foreign-provider and unknown-age quotes, and separation of planning cache from current auction offers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-market-reference-and-current-offers)
+
+Replayed observed historical pricing, excluded unrelated holdings and retained a verified paid shipment in budget before the recipient inbox observation. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-historical-price-and-budget-scope)
+
+Replayed distinct character and Warband cost rankings, unrelated cached ownership, duplicate stacks and recipient-qualified Mail Storage. The native send fixture exports its ledger reference. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-inventory-historical-cost-scope)
+
+Replayed exact variant stock evidence, reserved and eligible quantities, historical price coverage, stable tooltip refresh and the policy shortcut. Preserved the callback for graph hosts without a native tooltip. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---flowcraft-material-stockpile-tooltip)
+
+Replayed credited stock, already paid auction mail, linked incoming supply, vendor bundle increments, and completed casts. The workbench and queue agreed on the remaining estimate. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---flowcraft-remaining-cash-estimate)
+
+Replayed a grouped queue exceeding historical stock coverage, the workbench and queue switching to cash together, and a cross-character cost total. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---flowcraft-queue-tooltip-cost-basis)
+
+Replayed historical and mixed prices, a legacy accepted forecast, an unknown cost and a cash-mode switch in the queued workbench. The original accepted projection and budget remained intact. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---flowcraft-display-cost-basis)
+
+Replayed a confirmed bulk deposit followed by immediate close, an interrupted deposit followed by reopen, a provider change before close and a bulk deposit followed by a confirmed slot action. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---warband-bank-close-and-reopen)
+
+Replayed a bulk deposit arriving in stages, two variants of the same item, and an unmatched decrease. Rejected personal-bank bulk actions and incoherent provider counts. Verified the five installed and packaged observers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---bulk-warband-bank-cost-custody)
+
+Replayed a split deposit, a cross-character withdrawal and a quick deposit. Verified partial lot costs, duplicate settlement, unmatched snapshots and a wrong-variant move. Validated five installed copies and archives. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---warband-bank-cost-custody)
+
+Reproduced rejection of same-item variant debits. Replayed a confirmed mixed craft with resource returns and a same-total variant mismatch. Verified both addon packages. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---verified-mixed-craft-reagent-costs)
+
+Reproduced misapplied capacity from a same-numbered native bag and lost capacity during standalone import. Replayed sparse, full, unobserved, legacy and tabbed banks. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---bank-free-capacity-across-provider-handoff)
+
+Reproduced losing the incoming label after reconstructing both saved addon tables. Replayed matching, changed-variant and delivered states with separate cold module loads. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---syndicator-incoming-mail-reload-continuity)
+
+Reproduced hidden and duplicated same-second pending rows, then replayed replacement and in-place growth. Corrected the installed Syndicator fixture's unpack compatibility. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---same-second-mailbox-provider-handoff)
+
+Reproduced a hidden confirmed incoming stack under native inbox fallback. Exercised the installed Forever Syndicator purchase publisher, newer native observations and inbox replacement. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---syndicator-incoming-mail-append-coverage)
+
+Reproduced an unknown variant on a confirmed incoming commodity. Replayed receipt ownership, exact and linkless inventory rows, and the real Stockpile target against Account Inventory. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---incoming-commodity-identity-for-stockpile)
+
+Reproduced Stockpile target demand that ignored a 600-unit approved purchase. Verified exact variant accounting, the incoming toggle, checkout and partial mail receipts. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-pending-acquisition-and-target)
+
+Reproduced a duplicated storage supply header read and ran 200-stack whole-envelope and single-stack relay scenarios. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mail-storage-supply-dispatch-and-200-stack-relay)
+
+Reproduced a lost wallet observation on a fresh ledger. Replayed provider readiness, current and offline callbacks, sender debit, character switch and a newer provider timestamp. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---verified-syndicator-wallet-observations)
+
+Replayed installed Forever request expiry, a cold module load, a capped increment and an explicit decrement against the badge readers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---pending-expiry-and-saved-inventory-badges)
+
+Reproduced inflation when a stale provider wallet was used as the current balance, then replayed consecutive gold sends with unreadable wallet data. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---confirmed-mail-wallet-and-stale-provider)
+
+Replayed mixed normal and storage deliveries, variant-specific ordinary retirement, and a linkless Syndicator update that leaves the saved parcel in place. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mixed-mail-and-storage-variants)
+
+Replayed a legacy inbox clock offset with reversed same-count variant rows, missing link metadata and a conflicting variant. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---shifted-mail-variant-deduplication)
+
+Reproduced a wrong variant being retired from inventory when only the other variant in the same parcel became visible. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---managed-transit-exact-variant)
+
+Replayed a reduced header count and an unreadable link with the original slot still occupied. Verified forwarding after the actual stack was collected. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---managed-single-slot-receipt)
+
+Replayed a missing native header alongside an unrelated gain of both remaining items. The relay waited for the true envelope and forwarded one parcel after verified collection. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---managed-mail-unreadable-parcel)
+
+Replayed zero and nonzero transient undercounts with attachments left in the parcel. The relay waited, collected the remaining slots, and forwarded a single parcel. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---relay-undercounted-inbox-header)
+
+Added matching ordinary and managed fallback selection for linked crafts and verified that a provider returning the rejected stack cannot dispatch it. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---linked-craft-mail-stack-selection)
+
+Reproduced a native pickup from an invalidated selection. Replayed changed inbox order, same-ID variants, changed COD and unavailable managed proof. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---ordinary-requested-mail-pickup-proof)
+
+Reran all desktop fixtures, replayed Lua 5.1 fixtures with missing host helpers, compared the Lua 5.4 failures to the earlier checkpoint, and rebuilt and checked ten client archives. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---full-desktop-and-package-recheck)
+
+Reproduced a ten-item mail stack blocking a fitting three-item stack. Replayed reduced merge room, waiting with no fit, and selecting the larger stack after a slot became free. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---supply-pickup-stack-capacity)
+
+Reproduced a managed request dropping a selected stack after a new inbox row arrived. Replayed a variant change, reordered parcel and another requested stack in a later parcel. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---supply-pickup-parcel-identity)
+
+Replayed three inbox updates during an unconfirmed supply pickup. Measured 60 unrelated header reads before the fix and zero after it. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---supply-pickup-inbox-scan)
+
+Reproduced premature settlement when a temporarily unreadable returned parcel coincided with a bag gain. Replayed the header reappearing, then a confirmed disappearance. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---unreadable-inbox-header-cost-receipt)
+
+Reproduced a dropped partial cost after a sibling refusal and verified delayed slot data, idempotent partial settlement and a separate manual retry. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---manual-partial-mail-storage-cost-receipts)
+
+Reproduced loss of qualified delivery evidence after a late failure. Verified the first observation survives repeat delivery, reload and explicit review. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---late-send-failure-after-observed-delivery)
+
+Replayed final attachment recovery after reload and reran Pending request and inventory badge tests against the installed Forever companion. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---interrupted-final-attachment-recovery)
+
+Replayed gold-only recovery after the entire envelope disappeared and rejected duplicate originals and stale partial coverage. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---interrupted-gold-only-envelope-recovery)
+
+Replayed interrupted gold and item pickup with remaining envelopes, ambiguous copies, delayed slot metadata, and exact wallet evidence. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---interrupted-inbox-collection-review)
+
+Replayed incoming copies competing with the running craft's last partial-stack opening, including an unrelated merge and newly available room. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---reserve-stack-room-for-running-craft-output)
+
+Reproduced exact variant price leakage into a sibling material and verified market fallback, exact manual fallback, and shared commodity allowances. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---flowcraft-stockpile-cost-policy-identity)
+
+Replayed a confirmed manual pickup followed by a stale header, reload, and a later identical envelope. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stale-cash-header-after-confirmed-pickup)
+
+Reproduced missing previously observed cash on a partial inbox page. Replayed duplicate envelopes, manual pickup with delayed wallet evidence, and a complete empty inbox. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---partial-inbox-cash-retention)
+
+Replayed a second relay shortfall after the first parcel had been forwarded, including rejection of an old funding receipt for the same amount. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---repeat-relay-postage-after-collection)
+
+Replayed mixed and virtual-only Mail Storage budget shortfalls and exact postage. The 80-stack fixture still dispatches seven native parcels. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mail-storage-batch-postage-before-send)
+
+Replayed mixed queue sending with a one-copper shortfall, exact wallet coverage, and an unfamiliar postage quote. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mixed-queue-postage-before-send)
+
+Reproduced a misleading affordable color when postage fit the wallet but postage plus attached gold did not. Replayed exact wallet coverage and requested COD. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---queued-postage-affordability)
+
+Reproduced missing overflow replacement after a delayed native removal. Replayed duplicate events and send success and failure with a pending removal. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---overflow-replacement-after-delayed-removal)
+
+Reproduced a promoted overflow stack remaining in the queue when the native slot update was delayed. Replayed acceptance, native rejection, and the later slot update. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---overflow-promotion-before-slot-update)
+
+Reproduced an opening placeholder clearing saved stock and a purchase prediction. Replayed first update, early close, and confirmed empty mail. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---built-in-inbox-opening-placeholder)
+
+Reproduced second-page stock loss and replayed recovery across partial inbox updates, close and reload, and a later verified removal. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---built-in-partial-inbox-coverage)
+
+Reproduced missing native inbox storage filtering on a native-only open. Replayed both inbox update hook shapes, duplicate signals, and reopening with FluxLogistics absent. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-mail-storage-inbox-filtering)
+
+Reproduced missing interrupted-send review on a native-only reopen. Replayed recipient proof with a partial inbox, duplicate open, native close, and exact delivery. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-transfer-recovery-lifecycle)
+
+Rechecked the installed stock reminder and both Account Inventory surfaces after the latest request persistence report. The live client check remained pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---request-reminders-and-closed-mail-drafts)
+
+Reproduced a missing Mail Storage session when only the native interaction event opened the mailbox. Replayed both event families, duplicate open, unrelated interaction, the expanded panel, and closing with queued inbox work. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-mailbox-interaction-lifecycle)
+
+
+Reproduced a missing mail update with unchanged quantities. Replayed a mail-only Account Inventory refresh, a duplicate observation and an attachment metadata change under both provider modes. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---item-mail-arrival-publication)
+
+
+Reproduced a four-item envelope incorrectly reducing a separate ten-item send with the same sender and subject. Replayed partial and complete inboxes and verified collection reduces only the matching outstanding quantity with both providers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---same-subject-mail-quantities)
+
+
+Reproduced missing whole-envelope receipts for returned batches. Replayed partial sender pickup, delayed inventory proof, separate delivery and return evidence, duplicate events, and unchanged original requested quantities. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---returned-tracked-batch-receipts)
+
+
+Reproduced missing manual receipts when the mailbox attached controls by name after registration. Replayed unrelated addon loading, late mailbox loading, repeated open, and an exact attachment receipt. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-mail-receipt-button-discovery)
+
+
+Reproduced missing manual whole-envelope receipts. Replayed modifier handling, changed stack size, partial pickup, delayed inventory proof, original batch lead already collected, and duplicate receipt rejection. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-tracked-batch-receipts)
+
+
+Replayed FluxLogistics readiness, unsupported transport, standalone menu, explicit collection, concurrent native and Flux jobs, and a stale click after mailbox close. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---tracked-deliveries-in-open-all)
+
+
+Replayed direct exact-item and category collection from the attachment browser, including a different item variant, C.O.D., manual marks, search and an invalidated category awaiting refresh. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---direct-attachment-collection)
+
+
+Replayed collection at the three-day cutoff, over the cutoff and with unreadable or past expiry. Checked mixed contents, protected envelopes, a rebuilt list and a partial pickup. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---expiring-open-all-collection)
+
+
+Replayed scoped menu actions, mixed mail, full bags, changed auction classification, filtered inbox rebuilds and an active restock worker. The pre-change worker failed the new scope checks. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---scoped-open-all-collection)
+
+
+Reproduced a missing reminder for the remaining half of a request after adding another item. Replayed both deadlines and checked that expiry preserves quantities, order revision and the old receipt. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---pending-reminders-after-partial-delivery)
+
+
+Replayed unrelated and matching failure events, a blocked native gate, two rejected attachments from one bulk command, and continuation through an unrelated whole envelope. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---open-all-rejected-attachments)
+
+
+Replayed pausing a pending pickup, idle pause, changing inbox indices with C.O.D. present, resuming an early-zero attachment and cancelling an in-flight batch. Verified the footer labels and existing cancellation tests. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---open-all-pause-and-resume)
+
+
+Replayed a mailbox with one loaded and two waiting envelopes. Verified delayed refresh, fresh indexes, reapplication of storage and C.O.D. filters and bounded waiting when no page arrives. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---open-all-inbox-overflow)
+
+
+Reproduced an early zero count with all native slots still occupied, then replayed partial and final collection without reissuing a pending command. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---open-all-early-empty-header)
+
+
+Reproduced the skipped legacy root and rejection gap for malformed attachment data. Replayed both real addon modules using a 71-item synthetic portable parcel and restarted the storage owner standalone. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---legacy-mail-storage-saved-roots)
+
+
+Reproduced the late bridge during an open mailbox, then replayed a close with an unused owner, a new owner observation during the wait, a repeated import and standalone loading of the current Forever save. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---late-mail-storage-migration)
+
+
+Added and ran the FluxUI archive builder and rebuilt the standard FluxLogistics packages outside the addon folders. Verified archive contents, a repeatable Forever build, packaged companion loads and the full desktop suite. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---five-client-local-release-archives)
+
+
+Replayed the transfer preview with protected, reserved, bound and locked stacks. Checked approval of a mixed set, no approval for a fully excluded set, and preservation of the reviewed exclusions when a recipient changes. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---transfer-review-exclusions)
+
+
+Replayed a known recipient with recorded stacks and insufficient collection capacity, unknown and enough capacity, and expired, money-only or empty mail records. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---recipient-mail-collection-capacity)
+
+
+Reproduced the character's request badge showing one when two orders existed across bags and Mail Storage. Replayed both representative stacks, filtered and physical counts, right-click priority and Shift-right-click. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---aggregate-character-request-badges)
+
+
+Reproduced a saved Mail Storage request disappearing after switching from a character to All characters. Replayed the pooled badge, right-click decrement and release of the original reservation. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-inventory-request-badges)
+
+
+Replayed stock request expiry, shared timer extension, stale callbacks, reduction and reload through the installed companion. Replayed close and reload during a submitted parcel, late acknowledgement and failure, cost attribution and exact inbox evidence. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---request-reminders-and-closed-mail-drafts)
+
+
+Replayed the preset menu, a policy overridden by General banker, category-only Stockpile, a qualified Stockpile overflow and a saved banker role disappearing before preparation or dispatch. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---banker-and-stockpile-route-presets)
+
+Replayed shared tier room, exact overlap, an observed bank contribution, unreliable inventory, partial stack staging and retained stock falling before managed dispatch. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---send-excess-from-the-mail-queue)
+
+Replayed selecting the second recipient group, changing it to another eligible alt and accepting the revised preview. Checked missing-ID matching, changed unrelated routes and eligibility loss after staging. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---reviewed-storage-recipient-override)
+
+Replayed interleaved parcels for different recipients, exact variants under distinct rules, a stale queued selection and retry after a blank staging failure. Verified the preview lists capacity, postage and cost where observed. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mailbox-queued-storage-routing)
+
+Replayed both desktop suites, corrected two companion fixtures for the shared Mail Storage expiry behavior and verified all five rebuilt companion packages against their runtime sources and installed manifests. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---integrated-mail-and-inventory-regression)
+
+Replayed typed-recipient Send with an empty native attachment tray, a changed tray before click, a transfer outside the alt roster, a postage rejection before staging, and restoration across native or Inbox switching. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---typed-recipient-virtual-send)
+
+Replayed 13 virtual stacks, first-parcel staging with Send unavailable, early native draft clearing, and a subject-only follow-up. Checked insufficient funds, a conflicting recipient, legacy C.O.D. input and the Mail Storage item-only restriction. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---virtual-mail-batch-composition)
+
+Replayed early native draft clearing with COD and ordinary gold. Verified no automatic continuation after COD, no duplicate gold, pauses for edited subject and body, and explicit native Send for a staged edit. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---ordinary-mail-batch-composition)
+
+Reproduced remembered views retaining expired and relay parcels. Replayed expiry in an aggregated stack, an account-bound owner losing its last eligible parcel and owner fallback in the standalone and embedded views. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---offline-mail-storage-expiry)
+
+Reproduced a conflicting portable parcel entering ordinary collection. Replayed Open All, Select, supply pickup and a manual Mail Storage pickup after the legitimate and conflicting parcels swapped slots. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---portable-mail-id-conflicts)
+
+Replayed ordinary and relay parcels with portable subjects and no local send records. Verified an existing import loses automation eligibility, a new relay stays in the inbox and restored scope forwards it once. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---portable-mail-recovery-scope)
+
+Reproduced a previously visited relay appearing eligible with unverified scope. Replayed automatic selection, explicit relay and ordinary sending with all three restrictions and checked the draft stayed in place. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mail-relay-recipient-scope)
+
+Reproduced stale Mail Storage rows with auto-renew disabled. Replayed two deadlines and verified one display notification per deadline with no sends or collections. Also reran the durable account request reminder regression. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mail-storage-sidebar-expiry)
+
+Replayed ordinary mail expiry before stored mail, an unrelated bag refresh at the deadline, simultaneous open viewers and cancellation when the last view closed. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-mail-item-expiry)
+
+Measured 3,925 parcel-list reads before and 25 after for a 300-stack bag marker sweep. Verified marker release, live stack changes, and plan replacement. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---large-batch-bag-markers)
+
+Replayed a protected equipment slot, a reserve across separate manual selections, releasing that allowance by removing a stack and the protected drag feedback. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---overflow-stack-protection)
+
+Replayed the second stack being rejected and the first stack being accepted with delayed slot publication. Verified the untouched stacks remain selected and the in-flight stack is not added twice. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---bulk-mail-attachment-fallback)
+
+Replayed missing and restored native attachment controls on an open letter, checking its retained inbox selection, restored native geometry and embedded COD attachment action. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---open-mail-reader-recovery)
+
+Replayed same-faction and same-realm records with explicit foreign region, foreign client, external account and unverified route metadata. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---explicit-character-routing-scope)
+
+Replayed gold attachment clearing with immediate and delayed wallet reporting, rejected a different subject, and verified the gold capture runs through the existing Send pre-click. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-gold-send-capture)
+
+Replayed early native slot and money clearing for the initial parcel. Verified original gold and postage, attachment counts, rejection of a mismatched subject and continuation. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---first-native-batch-parcel)
+
+Replayed a follow-up parcel with native slots cleared before the send hook. Verified correct history and continuation, plus rejection when the callback subject differed. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---reviewed-native-send-capture)
+
+Replayed sibling-variant growth and partial exact arrivals, reloaded a saved journal, exercised linkless and old-record fallback, and refreshed the baseline from a complete native inbox. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---provider-mail-variant-counts)
+
+Replayed two envelopes with matching sender, subject and base item count but different linked variants. Verified the expected attachment keeps its original identity and only its matching envelope qualifies manual pickup. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---tracked-mail-envelope-variants)
+
+Replayed two stored variants overlapping linked and linkless inbox rows, a separate ordinary variant, and a partially overlapping stack. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---storage-attachment-deduplication)
+
+Reran both desktop suites after the mail and inventory fixes, rebuilt the five companion ZIPs, checked every packaged runtime module against source, and verified the installed manifests and selected module hashes. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---current-desktop-matrix)
+
+Replayed wallet-first pickup with identical ordinary gold letters, a repeated old header page and the remaining letter shifting into the original slot. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---manual-cash-pickup-observation)
+
+Replayed a 12-stack renewal that spent the original sender's wallet and a later one-stack return with the old provider balance still cached. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---staggered-mail-renewal-postage)
+
+Replayed mixed item identities with only one tracked lot, in both directions. Verified partial pickup, legacy send recovery and rejection of an altered proof. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mixed-mail-item-cost-custody)
+
+Replayed an own-bank request, a new alt request, the old deadline, final reminder expiry and adding more to the original request. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---local-stock-request-reminders)
+
+Replayed two open inventory views, closed one before expiry and verified gold-only updates at two successive expirations. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-inventory-gold-expiry)
+
+Replayed two rapid gold sends with a stale Syndicator wallet and an immediately visible second debit. Verified that a third send still projects its debit while native money is stale. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---consecutive-gold-send-debits)
+
+Replayed a newer provider wallet equal to the old cached amount, an outstanding debit, and observed mailbox cash under the canonical identity. Verified mailbox and standalone totals. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-wallet-observation)
+
+Replayed matching and sibling variants around the disenchant reserve, with a changed live link at click and a separate managed action check. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-disenchant-reserves)
+
+Replayed invalid quotes, unknown variant evidence, a mismatched item ID, and a sibling variant at offer and checkout. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---qualified-stockpile-market-quotes)
+
+Exercised Stockpile launch and drag handling, a default category target with an explicit item cap, and clearing and resaving an inherited buyer and destination. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-category-form)
+
+Compared the current FluxUI fixture run with the previous goal regression report, reran fixtures that required Lua 5.1 compatibility globals, and verified all five freshly built companion ZIPs. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---inventory-and-mail-regression-run)
+
+Replayed Stockpile demand with storage-only holds, combined mail and storage holds, and policies that intentionally count reserved stock. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-mailbox-holds)
+
+Replayed direct bag holds together with shared bag and bank holds under location and variant filters. Verified conservative results when bank hold evidence was missing. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---shared-bag-and-bank-reserve-bounds)
+
+Replayed eight mailbox holds across six storage units and four ordinary mail units, including a sibling variant. Verified the storage reserved search and both quantity ranges. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mail-storage-reservation-pool)
+
+Replayed mixed bound and unbound copies in a character tile, a representative change to equipped stock, and explicit source and owner restrictions. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mixed-character-request-tiles)
+
+Exercised request reduction from all-item, transit and incoming views. Verified that the order service still keeps sent orders and retains the Pending reminder behavior. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---reduce-requests-on-transit-tiles)
+
+Replayed same-link replacements and offline account-bound stock across native and Syndicator handoffs on five simulated client configurations. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---binding-provider-handoff)
+
+Replayed storage deposit history with the sender callback first, the ledger callback first, and a recipient-only acknowledgement. Verified partial known cost in all three orders. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---storage-history-acquisition-cost)
+
+Replayed recipient delivery evidence before and after explicit sender recovery and verified a single history record with the parcel reference. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---storage-receipt-reference)
+
+Replayed close and reopen during a reviewed send, a pending native command, a late acknowledgement, and explicit recovery of an unconfirmed record. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---review-after-mailbox-reopen)
+
+Reloaded a blocked staged batch, verified rejection of the higher reserve and acceptance of the original reserve, and replayed recovery of an unstaged batch through Pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---restore-parcel-review)
+
+Replayed the Pending review handler with Native Mail visible and a deferred native tab change. Verified the Transfers pane, the restored preference after reopening, and explicit re-review. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---recover-from-native-mail)
+
+Replayed a stale storage route with the mailbox closed, opened Transfers from Pending, and verified the send action remained under player control. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---pending-parcel-review)
+
+Moved a reviewed stack and changed its storage destination before staging. Verified that the revised route uses the new coordinates, retains the original quantity, and leaves the draft untouched. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---review-before-staging)
+
+Confirmed the first parcel of a mixed batch, blocked the second on a route change, and returned its items to different bag slots. Replayed incomplete supply and then rebuilt the unsent part with exact quantities. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---review-remaining-parcels)
+
+Replayed changed reserves and destination, the Transfers recovery message, and cancellation with retained recipient text, a native command pending, or attachments still staged. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---staged-parcel-recovery)
+
+Replayed changed reserves and a changed automatic destination after staging. Verified draft preservation, restored dispatch and cancellation of a delayed native Send click after review becomes invalid. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---reviewed-parcel-dispatch)
+
+Replayed a mixed-variant transfer, a changed exact reserve at staging, legacy item-ID protection, and an unavailable carried variant count. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-transfer-reserve)
+
+Exercised the registered Account Inventory routing callbacks with an unresolved policy, a resolved variant, a sibling variant, and a disabled policy. Verified the ordinary inventory and transfer fixtures. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-routing-identity)
+
+Replayed an unrelated bag increase, an inbox progress event and a delayed matching variant update. Verified that the next take waits for the exact gain and a later timeout leaves its receipt outstanding. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-pickup-receipt)
+
+Replayed wrong, unreadable, oversized and two partial auction attachments. Verified that a changed live link or reduced outstanding quantity vetoes a previously planned pickup. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-auction-mail-pickup)
+
+Replayed linkless and different-variant inbox stock before and after purchase. Verified that ambiguous rows neither fulfill the exact listing nor reopen an acknowledged purchase. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-auction-inbox-evidence)
+
+Replayed an exact listing with prior carried copies, an unrelated variant, unavailable link evidence, two partial pickups and a duplicate observation. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-auction-collection)
+
+Replayed a forecast with one variant followed by a native attachment with another and the same item ID. Verified quantity stability, missing-link recovery, link-only updates, and persistence through reload. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---auction-inbox-variant-evidence)
+
+Replayed matching and mismatched variants across bags, bank, Mail Storage and incoming mail, including linkless mail and a changed auction variant with the same quantity and price. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-variant-evidence)
+
+Replayed confirmed, ambiguous and unqualified Stockpile holds, with and without counting reservations toward the stock target. The pre-change source failed the new check. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-reservations)
+
+Replayed unreadable sender metadata, inbox count and attachment fields before and after submission. Verified safe resumption and the final mail removal. Re-ran the identical-mail restock receipt scenario. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---unreadable-mail-actions)
+
+Repacked two original self-relay parcels into one return. A native pickup restored 23 copper, and the managed pickup restored the remaining 59 copper. The relay alt’s separate 900-copper lot remained intact. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-self-relay-pickup-cost)
+
+Verified mixed managed and native pickups of the same original deposit across renewal. Replayed a partial native bulk pickup with delayed bag evidence, a duplicate event and a sibling sharing the cost reference. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-storage-pickup-cost)
+
+Replayed a 40-copper deposit over two managed pickups with a renewal between them. The sender bought replacement stock, and the recipient still received the original costs. Also covered a missing sender acknowledgement and an incomplete envelope that could not safely claim basis. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---storage-deposit-cost-custody)
+
+Replayed delivery evidence before and after the sender skipped a parcel. Verified exact copper in transit, recipient credit on witnessed pickup, ignored duplicate inbox events and refusal when the active character is the wrong recipient. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---ordinary-transfer-cost-recovery)
+
+Replayed a self-relay through two character switches with the first acknowledgement held back. Verified the original 40-copper split entered transit and was restored on pickup. A changed FIFO lot blocked the cross-character debit. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---self-relay-cost-after-lost-acknowledgement)
+
+Replayed a Mail Storage batch deposit with the sender acknowledgement held back. The recipient scanner rejected a duplicate, wrong item and partial inbox, then recorded the exact envelope once. A normally acknowledged deposit still produced one entry. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---storage-batch-delivery-evidence)
+
+Verified recipient evidence with a capacity-limited inbox, duplicated reference, wrong sender, variant, quantity and COD, then with the exact envelope before and after the sender’s manual review. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---unverified-recipient-delivery-evidence)
+
+Replayed a reload between submission and acknowledgement of the second parcel. Checked that stale reviews and a live draft block a skip, and that the third parcel stays available after another reload. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---unverified-transfer-recovery)
+
+Replayed a later parcel that was approved before the carried count fell. Verified refusal before attachment, one native count per protected item per attempt, and reliable-state gating. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---live-transfer-reserves)
+
+Verified distinct estimates for separate recipients, stable totals across parcel reviews, a full banker fallback, an unknown destination and an explicit recipient with zero observed free slots. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---transfer-collection-capacity)
+
+Compared a four-parcel storage preview against the confirmed mail debit for each parcel. The fixture covered a split lot, unknown cost, genuine zero cost and a qualified ordinary alias. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---transfer-preview-fifo-cost)
+
+Verified offline gear observations with both inventory providers, including closed-bank retention, a replaced variant, a newer bank observation, a set rename, changed allocation, and disabled protection. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---offline-gear-set-observations)
+
+Replayed two relayed item types across two repacked return envelopes, a renewal, and a reload. Verified exact copper conservation and protected the relay alt's own inventory lots. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---self-relay-cost-custody)
+
+Replayed a five-item stored pickup with two cost lots and a delayed bag update. The receiver gained 16 copper of historical cost, the sender retained four copper, and the same selection could not post another receipt. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---managed-storage-pickup-cost)
+
+Verified that a second request refreshes both reminder icons, the original timer does no work, and both requested quantities remain after the new deadline. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stock-request-reminder)
+
+Verified sender debit, partially delivered identical gold mails, and collection with native inventory and Syndicator. The shared tooltip applies the same observed-gold rule for Baganator. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-gold-excludes-transit)
+
+Replayed two renewal parcels containing 13 stacks. The receiving character collected the 370-copper top-up before resending. The fixture also checked an adequately funded character, a sender shortfall, delayed funding and a repeated mailbox visit. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-storage-renewal-postage)
+
+Replayed partial purchase, cancellation, duplicate receipt and consumption against the same Stockpile budget. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stockpile-purchase-budgets)
+
+Covered a 1,000-item Stockpile target with 50 in bags, 940 in Mail Storage and 10 incoming. The planner refuses another purchase at the target, and collection moves the stored count into bags once. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stockpile-counts-mail-storage)
+
+Verified that a request for five out of ten reaches ten through Shift-left-click in both request scopes. Repeating the click at the limit changes no order. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---shift-click-stock-request-limit)
+
+Removed active Auction House listings from the shared item view and retired the corresponding filter. Desktop coverage verifies both providers, cached rows and purchased mail. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-excludes-auction-listings)
+
+Added direct mailbox waves for oversized stock requests. Verified a 190-potion job across 38 stacks with native parcel limits, and covered staging when carrying capacity is exhausted. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---large-mailbox-stock-requests)
+
+Replayed three stale 60-potion ordinary mail projections from the latest Forever backup. The complete inbox evidence removes 180 projected units and preserves 186 physically recorded units. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stale-outgoing-item-mail)
+
+Connected Mail Storage stock clicks and their pending quantities to the existing order handlers. Fixed pooled craft cooldown binding and covered a recipe moving to a different tile when the user changes sort. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---inventory-cooldowns-and-stock-requests)
+
+Reproduced the doubled Mail Storage count from the Forever saved inbox and corrected it for Syndicator and built-in inventory. Eight focused suites passed on both Lua versions. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-storage-stock-count)
+
+Reduced repeated receipt-history sorting at the acquired-cost retention limit and verified active lot value, unresolved mail custody and duplicate handling. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---acquisition-history-compaction)
+
+Fixed the stalled Blackmouth Oil step in the Free Action Potion regression and verified that consuming the next batch opens space for ordinary and linked storage mail. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---craft-bag-space-after-profession-change)
+
+Unified Opening Speed across auction pickups, craft and stock mail, and relay forwarding. The shared cadence and relay timing fixtures pass. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---shared-mail-pickup-cadence)
+
+Persisted the mailbox Account Inventory options and protected the saved Crafts source when the companion is temporarily unavailable. Four suites passed on Lua 5.1 and 5.4. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-view-preferences)
+
+Added stock request step sizes and removed the extra mail-source hover text in both Account Inventory views. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-stock-request-controls)
+
+Fixed manual gold and item pickup reconciliation, stale Forever in-transit gold, and FluxLogistics bank and Warband refresh. Nine FluxUI suites passed on Lua 5.1 and 5.4. The full companion run passed 96 suites and five simulated client loads. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---manual-mail-and-stock-reconciliation)
+
+Removed the Mail, Sent and Mail+ tile labels from the shared Account Inventory renderer. The UI and mail transit suites passed on Lua 5.1 and 5.4. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-mail-item-tiles)
+
+Corrected the equipped-ammo overlap in stock queries and tooltip summaries. Combined compatible linked and linkless item rows in the shared viewer. Five suites passed on Lua 5.1 and 5.4. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---ammo-stock-and-item-aggregation)
+
+Unified Mail Storage and Account Inventory item slot art. Three regression suites passed on Lua 5.1 and 5.4. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---shared-mail-item-slot-art)
+
+Removed the Mail Storage count from Account Inventory tooltips. The mixed-source and storage-only fixture cases passed on Lua 5.1 and 5.4. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-storage-tooltip)
+
+Added the confirmed item-mail ledger, included Mail Storage in All Items, and added Mail and Sent tags with a source breakdown. Nine regression suites passed on both Lua versions. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---confirmed-item-mail-in-account-inventory)
+
+Reconciled the sender debit and recipient credit at mail confirmation and removed the display overlap during pickup. Wired the same result into account inventory and Baganator’s provider-backed gold totals. Eight regression suites passed on both Lua versions. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-gold-mail-reconciliation)
+
+Added self-relay postage funding, gold-first pickup and recovery for a newly observed shortfall. Seven suites passed on Lua 5.1 and 5.4. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---self-relay-postage-funding)
+
+Removed the Baganator Account Inventory footer registration and verified the late header API path on Lua 5.1 and 5.4. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---baganator-inventory-footer)
+
+Replaced inventory frame reparenting with concurrent standalone and mailbox views. Verified independent search, scrolling, closing and badge updates, plus one snapshot per coalesced inventory update on Lua 5.1 and 5.4. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---concurrent-account-inventory-views)
+
+Replaced the FluxLogistics inventory windows and Baganator stock row with shared-account launchers. Added confirmed crafting-order parcels to mailbox History. Ten regression suites passed on both Lua versions, and the installed Forever sources matched. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---shared-bag-bank-and-mail-inventory)
+
+Made the soulbound toggle character-specific and covered explicit show and hide choices, switching characters, mailbox handoff and preservation of the account-wide default. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---per-character-soulbound-inventory-filter)
+
+Confirmed the post-reload AuraContainer error in Forever's client log and verified the installed follow-up against the direct texture target regression on both Lua versions. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---forever-sao-secure-proc-animation)
+
+Unified the native Bank button, explicit character-bank shortcut and Baganator bank launcher with the shared viewer. Verified zero, known and unavailable capacity display and the current-bank soulbound behavior. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---character-bank-in-account-inventory)
+
+Reproduced the blocked spell-alert scripts in the desktop fixture and verified the patched Forever source, aura stack gates, badge handoffs and Extra Buttons on both Lua versions. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---forever-sao-secure-proc-animation)
+
+Rewired the native bag header icon to Flux Account Inventory and removed the duplicate launcher where the icon is available. Verified the legacy and Baganator fallback paths. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-bag-account-inventory-button)
+
+Reproduced the final multi-item Open All stall against the prior worker and verified the corrected native slot progress, temporary cache blank and reserve handling. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---open-all-final-multi-attachment-mail)
+
+Fixed the standalone Account Inventory drag target and verified position saving on release and close. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-window-dragging)
+
+Linked confirmed stockpile-routed parcels to their item policies and showed settled outbound acquisition cost in History. Tested policy qualification, fallback routes, collection after reload and unavailable companion policies. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stockpile-policy-links-in-mail-history)
+
+Added and regression-tested History search and filters while preserving parcel details and confirmed receipt cost. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-and-transfer-history-filters)
+
+Reproduced lingering question-mark icons with the external baseline, then verified filled slot compaction, the attachment count and the last empty row. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---open-mail-attachment-refresh)
+
+Reworked Mail Storage tooltips, layout and availability. Tested the normal hyperlink tooltip, six-by-eight storage grid, automatic tab removal and continued access to Transfers. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---compact-mail-storage-pane)
+
+Added account inventory launchers for native inventory and Baganator banks. Updated the standalone bag layout and verified viewport growth, paging, late registration, skin delegation and mailbox layout. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---shared-bag-and-bank-account-inventory)
+
+Reworked the mailbox inventory control layout and covered scope selection, filter reset, assignment return and compact grid geometry in the attachment UI fixture. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mailbox-inventory-controls)
+
+Updated self-mail relay priority and covered role ordering, missing mailbox history and relay forwarding in the shared Mail Storage fixtures. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---self-mail-relay-priority)
+
+Connected trainer prices to automatic gold restock and corrected automatic submission for a newly ready Send button, a staged FluxUI draft and an idle mailbox without an inbox update. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---automatic-training-gold-and-mail-submission)
+
+Connected the native send confirmation to the gold ledger and the inventory and status bar projections. Verified sends, failures, duplicate success, same-value envelopes, partial inboxes and collection after mailbox close with both provider modes. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---confirmed-gold-in-transit)
+
+Connected FluxUI's inventory, Status Bar gold ledger, stored mail, gold routing and recipient pickers with the FluxLogistics Account Stock and craft catalog through the shared exchange policy. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---client-aware-account-inventory-and-gold)
+
+Connected wallet limits and one-time requests to Pending. Added preferred banker routing, a timed maximum, and opt-in native gold submission. Tested request visibility, duplicate prevention, reserve protection, postage and expiration. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---pending-gold-and-temporary-limits)
+
+Added and regression-tested the matching-stack shortcut for native bags and Baganator, including a partially filled draft, one-slot test client, reserved stock and repeated clicks. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---attach-matching-mail-stacks)
+
+Adjusted mailbox inventory spacing and recipient headers. Added the existing assignment editor and default craft tiles to the standalone inventory experience and verified both bag provider paths. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---inventory-spacing-and-coin-balances)
+
+Added route fallback and the parcel contents, cost and postage summary to the storage transfer confirmation. Verified the installed Forever sources against the focused inventory and transfer fixtures. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---storage-transfer-review-and-routing)
+
+Added shared craft queue counts and click controls, increased mailbox grid capacity, and displayed current or aggregated wallet gold. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---inventory-craft-queues-and-gold)
+
+Replaced the general gold-send control with conditional postage funding and Gold banker balancing. Added the Restock options and native coin icons. Updated shared cooldown formatting for the one-hour boundary. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---gold-restock-and-contextual-postage)
+
+Connected Account Inventory to Account Stock's shared cooldown presentation. Verified the swipe, ticking countdown, clearing on filter and tooltip dispatch. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mailbox-craft-cooldowns)
+
+Tightened the recipient pane and added compact balances, funding estimates and gold draft staging. Tested against the shared Mail Storage owner and the companion crafting workflow. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---recipient-balances-and-postage-funding)
+
+Added evidence for reviewing an interrupted inbox collection across a reload and tested unique, ambiguous, missing and partially observed inbox states. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---interrupted-inbox-review)
+
+Repositioned the embedded inventory filters, search and Refresh to free space for more items. Checked the panels and badge styles in the installed-source fixtures. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mailbox-inventory-grid-and-badges)
+
+Corrected the First Aid artwork, updated delivery buttons and added a shared skill row in recipient cards. Verified assignment hover text and card heights. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---recipient-skill-row-and-delivery-buttons)
+
+Added gold Craft labels, mixed inventory results and a Show crafting option. The fixture verifies native bags, Baganator and the stock-only fallback when FluxLogistics is absent. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---crafts-in-mailbox-inventory)
+
+Replaced the primary profession text row with two clickable icon slots and verified their tooltips and offline icon persistence. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mailbox-primary-profession-icons)
+
+Added shared request counters, smaller stock quantities and larger mailbox inventory tiles. Installed and tested the corresponding FluxLogistics count reader. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-request-counts)
+
+## 11 December 2026 - Compose readability and inventory actions
+
+Adjusted the native compose anchors, enlarged role and inventory icons, and added compact recipient rows and secondary-skill assignments. FluxLogistics now supplies stock click and craft-list actions to both Account Inventory views. Seven installed-source fixtures passed on Lua 5.1 and 5.4. Source copies and settings were checked before the change. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---readable-mail-header-and-inventory-actions)
+
+
+Expanded recipient cards, fixed the pinned card tooltip title, recovered profession observations by qualified name, and added provider-independent level capture. Added Stockpile filter and reorder actions, Auction buyer, and the current-character relay card. Source checkpoints and fixture results are under `Flux-mail-character-cards-2026-12-11` and `Flux-mail-current-character-relay-2026-12-11` in the local temporary directory. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---recipient-cards-and-pinned-self-relay)
+
+Changed the opened-envelope presentation to a fitted sidebar. Used the reported stationery overflow to reproduce a reader layout with bounded width and separated attachment controls. Scoped source and passing Forever fixture output are in `Flux-mail-custom-reader-2026-12-11` under the local temporary directory. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---fitted-open-mail-pane)
+
+Embedded the native Open Mail reader in the expanded Inbox and added lifecycle coverage for mode changes, footer navigation and the protected-frame fallback. The scoped checkpoint and installed test output are under `Flux-mail-open-envelope-pane-2026-12-11` in the local temporary directory. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---opened-mail-in-the-expanded-inbox)
+
+Added Account Inventory Item details to the shared tile context menu. Scoped checkpoint, installed source hash, fixture output and direct manifest checks are under `Flux-account-item-details-2026-12-11` in the local temporary directory. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-item-details-action)
+
+Moved Native Mail to the title bar, gave footer labels measured padding and corrected mailbox mode restoration. Scoped source, failing baseline, passing candidate and installed source hash are under `Flux-mail-native-restore-2026-12-11` in the local temporary directory. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-mail-geometry-restoration)
+
+Redesigned the mailbox Roles page and added General banker preference to self-storage relays. Scoped baseline files, the failing old route, passing fixtures and installed hashes are under `Flux-mail-role-cards-banker-2026-12-11` in the local temporary directory. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---role-cards-and-general-banker-relays)
+
+Moved My assignments below recipient search, aligned the controls, and verified the copied Forever UI source against the workspace hash. Original file and test evidence are in `Flux-mail-assignment-row-2026-12-11` under the local temporary directory. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---pinned-my-assignments-cell)
+
+Traced a saved Forever relay that had collected a crafted wand and materials but could not compare the wand's inbox and bag links. The dated source checkpoint, failing baseline, passing candidate and installed source hashes are in `Flux-forever-relay-crafter-2026-12-11` under the local temporary directory. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---forever-relay-pickup-recovery)
+
+Removed the Account Inventory hover breakdown. The inventory UI fixture covers linked items, the name fallback and dismissal. Scoped sources and candidate hash are under `C:/Users/mario/AppData/Local/Temp/Flux-account-item-tooltip-2026-12-11`. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-item-tooltips)
+
+Added Disenchanter to the shared character registry and replaced the mailbox assignment menus with searchable lists, role checkboxes and direct category actions. Scoped sources and installed test readback are under `C:/Users/mario/AppData/Local/Temp/Flux-mail-assignment-editor-2026-12-11`. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---direct-character-assignment-editor)
+
+Added compact searchable recipient cells and badge tooltips, moved relay and current-character assignment to the upper-right header, and guarded recipient initialization. Scoped sources and installed test readback are under `C:/Users/mario/AppData/Local/Temp/Flux-mail-recipient-redesign-2026-12-11`. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---compact-searchable-recipient-rows)
+
+Added the saved delivery preference, recipient role icons and tooltips, current character settings and revised footer spacing. Scoped sources and installed test readback are under `C:/Users/mario/AppData/Local/Temp/Flux-mail-recipient-controls-2026-12-11`. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---recipient-preferences-and-current-character-assignments)
+
+Added the Alt List footer button, kept recipients visible after a send, qualified delayed native Send and extended bag shading to native attachments. Mailbox close now discards unsent draft stacks. Scoped sources and installed test readback are under `C:/Users/mario/AppData/Local/Temp/Flux-mail-alt-list-send-2026-12-11`. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---persistent-alt-list-and-temporary-draft-queue)
+
+Added direct alt sending from an empty native draft and stopped automatic parcel continuation on tab changes. Verified an 80-stack Mail Storage batch, Normal Mail and partial draft handling. Scoped sources and installed test readback are under `C:/Users/mario/AppData/Local/Temp/Flux-mail-virtual-deposit-2026-12-11`. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---direct-alt-sending-from-a-virtual-queue)
+
+Added the mailbox Assignments page, right-click alt editing, role labels, compact recipient rows and the pinned relay action. Empty current Mail Storage defaults to a labeled Account Inventory page, and the sidebar divider has a clearer edge. Scoped sources and installed test readback are under `C:/Users/mario/AppData/Local/Temp/Flux-mail-assignments-2026-12-11`. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mailbox-character-assignments)
+
+Added explicit Mail Storage batch recovery, qualified draft submission and parcel identity linking. Scoped source copies, service probe, readback and test output are under `C:/Users/mario/AppData/Local/Temp/Flux-mail-storage-resume-2026-12-11`. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-storage-batch-recovery)
+
+Removed the 240-stack queue ceiling and checked 300 eligible stacks through both queue entry points. Added a shared Inbox and Send Mail size, sidebar divider, Alt List toggle and mailbox-only Inventory defaults. Scoped source copies and readback are under `C:/Users/mario/AppData/Local/Temp/Flux-mail-uncapped-2026-12-11`. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---full-carried-stack-queue-and-fixed-mailbox-size)
+
+Adjusted the compact native Send and Inbox geometry, embedded the alt list, moved transfer controls into Mail Storage, and rearranged the Inventory sidebar. Added confirmed incoming and returned transfers to History. Scoped source copies, installed readback and test output are under `C:/Users/mario/AppData/Local/Temp/Flux-mail-incoming-history-2026-12-11-3d67033b`. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---compact-mailbox-and-incoming-receipts)
+
+Added and verified grouped Transfer History, in-place parcel details and pagination. The source checkpoint and installed hash are under `C:/Users/mario/AppData/Local/Temp/Flux-mail-grouped-history-2026-12-11-d2b9de5c`. Verified the paired history bundles and ten Forever settings paths. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---grouped-transfer-history)
+
+Added and verified the confirmed first native parcel, common batch numbering and postage in history. The failing baseline and installed readback are under `C:/Users/mario/AppData/Local/Temp/Flux-mail-history-2026-12-11-fbc73c44`. Verified the paired history bundles and ten Forever settings paths. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---confirmed-native-parcel-history)
+
+Added and verified bounded follow-up readiness and mailbox-close suspension. The failing baseline and installed readback are stored under `C:/Users/mario/AppData/Local/Temp/Flux-mail-continuation-2026-12-11-4700fec0`. Verified the paired history bundles and ten Forever settings paths. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---queued-send-readiness-after-confirmation)
+
+After the user confirmed the overflow strip contained 28 stacks, corrected the displayed parcel count, moved estimated postage into the native header, applied gray markers through the visible bag enumerators and tightened the embedded fit. Verified the paired history bundles, ten settings paths and the installed source readback. The external checkpoint is `C:/Users/mario/AppData/Local/Temp/Flux-mail-fit-2026-12-11-61c7c46c`. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-header-for-queued-postage)
+
+After the user supplied the carried-slot rejection screenshot, corrected the inventory service lookup in right-click, drag, carried selection and partial-stack receiving paths. The external checkpoint retains the failing source under `slot-lookup-baseline` and the final installation hashes in `installed-slot-lookup.json`. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---carried-bag-lookup-for-overflow)
+
+After the user reported a silent 13th click, routed the mouse release directly to the queue, surfaced validation failures and reused the scoped account identity for the active sender. The final installed hashes are recorded in `installed-queue-handoff.json` in the same external checkpoint. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---captured-overflow-handoff)
+
+## 11 December 2026 - Bind bag clicks before the first overflow
+
+Prioritized the reported repeat overflow failure and added a regression for the first click without hover. Completed the incoming category filter while preserving the original native Inbox. The paired history bundles, ten settings paths and readback of the three changed Forever files were verified. The dated external evidence is under `C:/Users/mario/AppData/Local/Temp/Flux-mail-incoming-category-2026-12-11-b41f69af`. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---bind-bag-clicks-before-the-first-overflow)
+
+## 11 December 2026 - Drop target for mail overflow
+
+Reviewed the three requested CurseForge references and read the installed Forever TradeSkillMaster sender. Added and tested a trailing empty slot for the full native draft. Verified both paired history bundles, ten Forever settings paths and the installed source hash. The external source checkpoint and readback are under `C:/Users/mario/AppData/Local/Temp/Flux-mail-category-2026-12-11-ec734416`. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---drop-target-for-mail-overflow)
+
+## 11 December 2026 - Interrupted attachment collection
+
+Persisted the exact attachment or money selection before issuing its native command and exposed the unresolved result in the Attachments sidebar. Verified both paired history bundles, ten Forever settings paths and readback of the installed sources. The source checkpoint and evidence are under `C:/Users/mario/AppData/Local/Temp/Flux-mail-receive-recovery-2026-12-11-40a648c7`. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---interrupted-attachment-collection)
+
+## 11 December 2026 - Baganator full-draft click
+
+Reproduced the reported overflow failure in the mailbox fixture using the pre-change QuickAttach from the dated external checkpoint. The checkpoint under `C:/Users/mario/AppData/Local/Temp/Flux-mail-overflow-2026-12-11-fad251f7` includes the source copies and installed hashes. Verified both paired history bundles and the presence of Forever settings files. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---baganator-full-draft-click)
+
+## 11 December 2026 - Selected attachment collection
+
+Integrated the saved receiving worker with the Attachments sidebar. Verified the pre-edit source copies, both history bundles and 55 on-disk settings paths. The working and installed evidence is under C:/Users/mario/AppData/Local/Temp/Flux-native-inbox-view-2026-12-11-09d9d447/native-inbox-receiving.
+
+## 11 December 2026 - Native mail with Flux tools on the right
+
+Restored Blizzard’s Inbox presentation and bottom tabs in the single expanded window. Moved the mailbox utility pages to the right, confined the Send attachment strip to its own half, and added quoted queued postage and a pre-native bag click path. The source checkpoint and Forever readback are under C:/Users/mario/AppData/Local/Temp/Flux-native-inbox-view-2026-12-11-09d9d447/native-left-postage. The unfinished batch receiving changes remain in the external receiving-selection checkpoint.
+
+## 11 December 2026 - Queued Send Mail controls
+
+Added full-draft click interception, bag dimming, removal and promotion, and continuation through the existing sender journal. Checked both history bundles and 55 on-disk settings paths. The original source copies and verified installed files are recorded under C:/Users/mario/AppData/Local/Temp/Flux-native-inbox-view-2026-12-11-09d9d447/queued-send-behavior.
+
+## 11 December 2026 - Unified Send Mail attachment strip
+
+Reworked Send Mail after the user's screenshots showed the full-draft warning without an added stack. Replaced the second grid with one strip and added the native container-use overflow path. Source copies and Forever readback are under C:/Users/mario/AppData/Local/Temp/Flux-native-inbox-view-2026-12-11-09d9d447/unified-send-slots. The in-progress receiving work is retained outside AddOns under receiving-selection.
+
+## 11 December 2026 - Compact MailFrame and outgoing overflow
+
+Narrowed the expanded mailbox, added the single-row navigation and split Inbox detail view, and embedded Account Inventory. Added a scrollable outgoing preview and native full-draft overflow. Verified both Git bundles and 55 on-disk settings paths. The original source copies and Forever readbacks are under C:/Users/mario/AppData/Local/Temp/Flux-native-inbox-view-2026-12-11-09d9d447/virtual-outgoing.
+
+## 11 December 2026 - One expanded Blizzard MailFrame
+
+Replaced the adjacent pane with child content inside the original MailFrame. Embedded the existing Mail Storage browser and Send shortcuts using the same storage owner. Checked both history bundles, 55 settings paths and the saved pre-edit sources. The scoped install receipts are under C:/Users/mario/AppData/Local/Temp/Flux-native-inbox-view-2026-12-11-09d9d447/single-mailframe.
+
+## 11 December 2026 - Blizzard mailbox expansion
+
+Reworked the Forever mailbox following the user’s comparison with FluxLogistics’ native profession window. Replaced the secondary composer with the live native composer, moved the Flux pane beside Blizzard’s Inbox and Send Mail, and reused mailbox parchment for the expanded browser. The pre-edit sources, both Git histories and 55 on-disk settings paths were verified before editing. The scoped backup and installation receipt are under C:/Users/mario/AppData/Local/Temp/Flux-native-inbox-view-2026-12-11-09d9d447/batch-receiving.
+
+## 11 December 2026 - Flux Mail replacement and return control
+
+Installed the Flux Mail replacement in Forever. The user then reported getting stuck after choosing Native Mail. Moved the return button out of the native title area and added `/fluxmail`. Verified the original sources, both history bundles and 55 on-disk settings paths against the dated checkpoint. The original replacement install and scoped return-control install receipts are under C:/Users/mario/AppData/Local/Temp/Flux-native-inbox-view-2026-12-11-09d9d447.
+
+## 11 December 2026 - Embedded Flux Inbox
+
+The user supplied a Forever screenshot of the old side-panel launcher. Replaced that launcher as the default with an embedded envelope list and direct view controls, then updated the matching installed file. Both main histories, scoped sources, the Forever file and 55 on-disk settings paths were verified before editing. The checkpoint and install receipt are in C:/Users/mario/AppData/Local/Temp/Flux-native-inbox-view-2026-12-11-09d9d447.
+
+## 11 December 2026 - Shared inbox and grouped attachments
+
+Moved browser discovery into the FluxUI inbox service and added envelope and grouped attachment views with live revalidation. Both main histories, three scoped source copies and 55 on-disk settings paths were verified at C:/Users/mario/AppData/Local/Temp/Flux-shared-inbox-2026-12-11-491bc3da.
+
+## 11 December 2026 - Persistent outgoing parcel plans
+
+Opened the additional mailbox scope and connected the existing FluxUI transfer plan to the account save. Added restore, sender and recipient dependency, unresolved send, and 200-stack fixtures. Both main histories, six scoped source copies and 55 on-disk settings paths were verified at C:/Users/mario/AppData/Local/Temp/Flux-mail-batch-2026-12-11-58b0f7e1.
+
+## 11 December 2026 - Stockpile destination search and Forever receipt
+
+Added preferred and overflow destination search and tooltip lines. Storage routing now uses the same exact-variant Stockpile policy, with the old callback available for earlier companion versions. Verified both main bundles, four pre-edit source copies and 55 on-disk settings paths at C:/Users/mario/AppData/Local/Temp/Flux-stockpile-destination-2026-12-11-187c0d55.
+
+Added the Account Inventory launcher to the two Account Stock windows. The same checkpoint contains the three verified pre-edit companion sources and fixtures for the launcher.
+
+Read the post-reload Forever saves and their backups. The current journal shows 71 collected, and the backup shows the three attachments before pickup. The read-only check and summary are in the same external checkpoint.
+
+## 11 December 2026 - Multi-stack requests from Mail Storage
+
+Read the Forever addon settings and their backup copies and matched the original 71-item request, a confirmed 20-item envelope and 51 remaining in the sender's bags. Reproduced the missing sender work and recovered the remaining three attachments by replaying the saved records in memory. Backed up both main histories and the installed file before the one-file Forever update. Source check, installed replay and the recovery report are in C:/Users/mario/AppData/Local/Temp/Flux-forever-mail-request-2026-12-11-bc767593. The game and SavedVariables were left under client ownership.
+
+## 11 December 2026 - Account Inventory gear-set protection
+
+Connected the existing gear-set lock owner to Account Inventory tooltip quantities and protected search. Verified both main bundles, five scoped source copies, and 55 on-disk SavedVariables paths before editing. The external checkpoint is C:/Users/mario/AppData/Local/Temp/Flux-account-gear-2026-12-11-16b855a3.
+
+## 11 December 2026 - Account Inventory stock details
+
+Added item tooltip quantity and protection details, mail expiry, and stock status searches. Connected the companion's qualified order and queue reads. Verified both main bundles, pre-edit source copies, and 55 on-disk SavedVariables paths at C:/Users/mario/AppData/Local/Temp/Flux-account-stock-details-2026-12-11-7ad16992. The source checkpoints were FluxUI 7a7a8d5737b3426de59940073b5bc83f1f479c90 and FluxLogistics 9d5ca290c40f78f9847383074d898445998ded70.
+
+## 11 December 2026 - Syndicator handover comparison snapshot
+
+Reproduced the comparison snapshot loss and an offline spend reverting from zero to 35 copper. Retained the comparison source, covered an in-memory provider root alias, and corrected the fixture loaders to bind the simulated environment on Lua 5.1. Verified both main bundles, scoped pre-edit sources, and 55 on-disk SavedVariables paths at C:/Users/mario/AppData/Local/Temp/Flux-provider-transition-2026-12-11-57dcf75c.
+
+## 11 December 2026 - Account Inventory soulbound filter
+
+Added the saved soulbound filter and preserved observed slot binding through native inventory and Syndicator handover. Verified both main bundles, scoped pre-edit sources, and 55 on-disk SavedVariables paths at C:/Users/mario/AppData/Local/Temp/Flux-soulbound-filter-2026-12-11-abef499f. The source checkpoints were FluxUI 7a7a8d5737b3426de59940073b5bc83f1f479c90 and FluxLogistics 9d5ca290c40f78f9847383074d898445998ded70.
+
+The user reproduced native first-open errors with the owner, source, and options dropdowns. Moved menu setup after the first snapshot and made the fixture evaluate its callbacks immediately. A repeated trace came from the earlier installed copy. Updated the six verified source files in Forever, Mists, Era, and Anniversary, with pre-change backups and readback hashes at C:/Users/mario/AppData/Local/Temp/Flux-account-ui-installed-2026-12-11-f76551b2. The Retail copy already matched.
+
+## 11 December 2026 - Stale character removal
+
+Added confirmed deletion of cached character observations through the native or delegated inventory owner. Verified both main bundles, scoped pre-edit sources, and 55 on-disk SavedVariables paths at C:/Users/mario/AppData/Local/Temp/Flux-stale-character-2026-12-11-c04ddbfa. The source checkpoints were FluxUI 7a7a8d5737b3426de59940073b5bc83f1f479c90 and FluxLogistics 9d5ca290c40f78f9847383074d898445998ded70.
+
+## 11 December 2026 - Account Inventory character details
+
+Added the selected character details view and connected observed native and optional companion profession data. Verified both main bundles, scoped pre-edit sources, and 55 on-disk SavedVariables paths at C:/Users/mario/AppData/Local/Temp/Flux-character-details-2026-12-11-b00ee3f0. The source checkpoints were FluxUI 7a7a8d5737b3426de59940073b5bc83f1f479c90 and FluxLogistics 9d5ca290c40f78f9847383074d898445998ded70.
+
+## 11 December 2026 - Legacy auction sale cost review
+
+Connected the existing legacy seller-invoice read and live recheck to the Account Inventory review and acquisition ledger. Verified both main bundles, scoped pre-edit sources, and 55 on-disk SavedVariables paths at C:/Users/mario/AppData/Local/Temp/Flux-legacy-sale-2026-12-11-affea4df. The source checkpoints were FluxUI 7a7a8d5737b3426de59940073b5bc83f1f479c90 and FluxLogistics 9d5ca290c40f78f9847383074d898445998ded70.
+
+## 11 December 2026 - Account-wide profession storage rules
+
+Expanded the optional storage profession index to use qualifying alternate-character catalog observations from the same interface. Verified both main bundles, scoped pre-edit source hashes, and 55 on-disk SavedVariables paths at C:/Users/mario/AppData/Local/Temp/Flux-account-profession-2026-12-11-ff5758e0. The source checkpoints were FluxUI 7a7a8d5737b3426de59940073b5bc83f1f479c90 and FluxLogistics 9d5ca290c40f78f9847383074d898445998ded70.
+
+## 11 December 2026 - Bag overlay disenchant costs
+
+Connected the existing bag overlay click to the acquisition ledger through the FluxUI disenchant owner. Verified both main bundles, scoped pre-edit sources, and 55 on-disk SavedVariables paths at C:/Users/mario/AppData/Local/Temp/Flux-overlay-cost-2026-12-11-36e50d9d. The source checkpoints were FluxUI 7a7a8d5737b3426de59940073b5bc83f1f479c90 and FluxLogistics 9d5ca290c40f78f9847383074d898445998ded70.
+
+## 11 December 2026 - Mail Storage category filter
+
+Added shared category filtering to the existing Mail Storage views and a panel fixture that covers remembered and live parcels, owner changes, search, expiry, item metadata, and rule changes. Verified both main bundles, scoped pre-edit sources, and all 55 recorded settings paths at C:/Users/mario/AppData/Local/Temp/Flux-mail-storage-category-2026-12-11-25b77fbc. The source checkpoints were FluxUI 7a7a8d5737b3426de59940073b5bc83f1f479c90 and FluxLogistics 9d5ca290c40f78f9847383074d898445998ded70.
+
+## 11 December 2026 - Profession and reagent storage rules
+
+Connected the observed profession catalog and native reagent subtype to Account Inventory rule authoring, search, Stockpile categories and banker routing. Verified both main bundles, source copies, and all 55 recorded settings paths at C:/Users/mario/AppData/Local/Temp/Flux-storage-category-evidence-2026-12-11-c813723a. Tests cover legacy and modern evidence, alternate inputs, shared items, and changed category results.
+
+## 11 December 2026 - Accepted bank offer protection
+
+Connected exact bank offer quotes and movement to the existing reserve check and added per-order permission validation. Verified both main bundles, scoped source copies, and all 55 recorded settings paths at C:/Users/mario/AppData/Local/Temp/Flux-stockpile-bank-offers-2026-12-11-4f972e6c.
+
+## 11 December 2026 - Stockpile bank restock limits
+
+Connected the saved Stockpile permission to the FluxUI bank plans and executor. Verified both main bundles, source copies and 55 on-disk settings paths at C:/Users/mario/AppData/Local/Temp/Flux-stockpile-restock-2026-12-11-3b937f64. Focused bank, tier, charge, follow-up, and policy fixtures passed.
+
+## 11 December 2026 - Stockpile disenchant protection
+
+Added the Stockpile policy option and the FluxUI policy checks. Verified both main bundles, the scoped pre-edit source copies and 55 on-disk settings paths at C:/Users/mario/AppData/Local/Temp/Flux-stockpile-protection-2026-12-11-d6d92c5b. The tests cover the overlay click, direct action, reserve floor, independent selling permissions and junk rule restoration.
+
+## 11 December 2026 - Confirmed personal salvage costs
+
+Added the cost debit to FluxLogistics' existing personal professions receipt. Verified both main bundles, the scoped pre-edit sources, and the 55-file settings inventory at C:/Users/mario/AppData/Local/Temp/Flux-salvage-cost-2026-12-11-72969770.
+
+
+## 11 December 2026 - Confirmed crafted costs and auction sales
+
+Verified both Git bundles and all 55 recorded SavedVariables paths before editing. The external source checkpoint is C:/Users/mario/AppData/Local/Temp/Flux-crafted-cost-2026-12-11-56xg7kpm. Tested a three-unit net craft with a native return, a fixed-input Classic cast, an inconsistent input observation, and a sold row with and without its item link. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---confirmed-crafted-costs-and-auction-sales)
+
+## 11 December 2026 - Manual acquisition costs
+
+Verified both Git bundles and all 55 recorded SavedVariables paths before editing. The external source checkpoint is C:/Users/mario/AppData/Local/Temp/Flux-manual-cost-2026-12-11-b2ghwma_. Received a two-pickup mail parcel from exact and canonical ordinary lots in the fixture. The paired Flowcraft fixture valued manually assigned ordinary stock across two linked graph nodes and kept separate variant coverage. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---manual-acquisition-costs)
+
+## 11 December 2026 - Cost basis through ordinary storage mail
+
+Verified both Git bundles and all 55 recorded SavedVariables paths before editing. The external source checkpoint is C:/Users/mario/AppData/Local/Temp/Flux-transfer-cost-2026-12-11-2nacjt2c. Exercised a five-unit ordinary shipment with 17 copper attributed across two pickups, as well as a returned two-unit variant. Both tested Lua engines passed the focused fixtures. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---cost-basis-through-ordinary-storage-mail)
+
+## 11 December 2026 - Successive storage parcels
+
+Verified the two Git bundles, byte-matched source copies, and all 55 recorded SavedVariables paths before editing. The external checkpoint is C:/Users/mario/AppData/Local/Temp/Flux-transfer-sequence-2026-12-11-tcjsgjho. The transfer fixture covers two consecutive parcels, a partial attachment and exact draft matching. The contacts fixture checks event dispatch and excludes item-specific failures from send failure. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---successive-storage-parcels)
+
+## 11 December 2026 - Exact listings and partial-stack drafts
+
+Verified both main bundles, the scoped working-tree copies and 55 on-disk SavedVariables paths before editing. The external follow-up checkpoint is C:/Users/mario/AppData/Local/Temp/Flux-account-stockpile-2026-12-11-iy91w1t8. Exercised exact shopping approval, changed price and seller, scan cancellation, reserves, split quantities, attributed copper, and category rules using observed crafting reagent metadata. The companion passed 95 desktop suites and five simulated package loads. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---exact-stockpile-checkout-and-stack-splitting)
+
+## 11 December 2026 - Account inventory and storage implementation
+
+Verified external Git bundles and byte-checked working tree checkpoints before
+editing both Retail addon directories. Verified metadata for 55 SavedVariables
+files across the five installed client families. Moved Mail Storage ownership,
+added the inventory and attachment windows, and integrated Stockpile policies
+and Flowcraft display costs. [Implementation report](ACCOUNT_STORAGE.md)
+
 ## 11 December 2026 - Retail snapshot publication
 
 Prepared all current addon updates for the existing GitHub main branch.

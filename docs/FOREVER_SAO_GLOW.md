@@ -1,5 +1,42 @@
 # Forever SpellActivationOverlay button glow — 6 November 2026
 
+## 11 December 2026 secure proc animation
+
+After the first patch, the live client reported `GetForbiddenObjectTable`
+during `AddAuraSlot` at 19:16:26. The first script-free loop assigned its
+texture through an addon-written Lua child key. Blizzard validates the group
+and resolves each region target inside the AuraContainer environment. Bind
+the alpha and flipbook animations directly to their texture with `SetTarget`
+before handing the group to Blizzard. The native start/stop path and proc
+art are preserved. [AuraContainer target validation](https://raw.githubusercontent.com/Gethe/wow-ui-source/733304ddcbc8d5253be566457fd2e95f59985d76/Interface/AddOns/Blizzard_AuraContainer/Blizzard_AuraContainerUtil.lua#L336)
+
+Updated source SHA-256 `1b9762aa0a7563f33a33a04e947b3c67995468b6864e6ee0daee6435f463e76e`
+matches the installed Forever file. The immediately prior file was copied to
+`forever-sao-target-source-20261211T181718Z` and the underlying history bundle
+was verified again. The restricted target model rejects that first script-free
+build and passes the direct-target build on Lua 5.1.5 and 5.4.6.
+
+With SpellActivationOverlay 3.1.5 on Forever 1.60.1.71346, the client log
+recorded pairs of blocked `OnHide` assignments from `ActionButtonSpellAlerts.xml`.
+FluxUI had inherited that template under Blizzard's aura-controlled button or
+stack bar. The Forever XML binds both script entries to `OnHide`. That placement
+inherits secret aspects and the registrations can be rejected.
+[Forever alert XML](https://raw.githubusercontent.com/Gethe/wow-ui-source/forever/Interface/AddOns/Blizzard_ActionBar/Shared/ActionButtonSpellAlerts.xml)
+
+The restricted display now uses a script-free FluxUI child with the same
+Blizzard atlas, 6×5 flipbook, one-second loop and 1.4× size. Blizzard still
+starts and stops it through `AddAuraShownAnimation`. Existing aura rules,
+stack gates, face routing, ordinary procs and SAO preferences keep their owners.
+[Forever aura button source](https://raw.githubusercontent.com/Gethe/wow-ui-source/733304ddcbc8d5253be566457fd2e95f59985d76/Interface/AddOns/Blizzard_AuraContainer/Blizzard_CustomAuraButton.lua)
+
+Baseline `Glow.lua` SHA-256 `8e3cf3b5c622a219455039d9f3e1e8415d07568eea23c7ab50fa7efeb832bab2`.
+The first script-free candidate was `ed3cbec62d53831c898df79f4a82f6116719db6c01e8915074cb7e6ddcfeed84`.
+The verified external checkpoint
+`forever-sao-source-history-20261211T181122Z` holds both original copies and
+the Git history from main `7a7a8d5737b3426de59940073b5bc83f1f479c90`.
+Five FluxUI and one SAO saved-variable files were available for verification.
+[Client validation](CLIENT_VALIDATION.md#11-december-2026---forever-sao-secure-proc-animation)
+
 ## Combat-safe SAO glow visibility
 
 The user reported that `Glow.lua:1686` called `IsVisible` on a forbidden

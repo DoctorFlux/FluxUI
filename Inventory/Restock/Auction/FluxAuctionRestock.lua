@@ -15,7 +15,7 @@ local bookScan
 local BOOK_ITEM_LIMIT, BOOK_PAGE_LIMIT, BOOK_ROW_LIMIT, BOOK_SCAN_SECONDS = 24, 12, 600, 60
 local attemptID = 0
 A.state, A.status = "idle", "intro"
-A.debugBuild = "AH-restock-explicit-start-20261114-r27"
+A.debugBuild = "AH-restock-quote-debug-20261212"
 
 local function Now() return GetTime() end
 local function Paint()
@@ -64,6 +64,10 @@ function A.PrintStatus()
         emit(("Last %s: item=%s quantity=%s buttonEnabled=%s frameFunctions=%s secureExecution=%s blocked=%s"):format(
             attempt.phase, tostring(attempt.itemID), tostring(attempt.quantity), attempt.buttonEnabled,
             attempt.frameFunctions, attempt.secureExecution, tostring(attempt.blocked)))
+        if attempt.phase == "quote" then
+            emit(("Quote: status=%s response=%s shown=%s native=%s"):format(tostring(attempt.result),
+                tostring(attempt.response), tostring(attempt.reviewedTotal), tostring(attempt.nativeTotal)))
+        end
     end
 end
 local function Active()
@@ -94,6 +98,8 @@ local function SameLogistics(request, entry, quantity)
         and request.entry.itemID == entry.itemID and request.entry.jobId == entry.jobId
         and request.entry.id == entry.id and request.entry.planRevision == entry.planRevision
         and request.entry.groupRevision == entry.groupRevision
+        and request.entry.stockpilePolicy == entry.stockpilePolicy
+        and request.entry.stockpileCommodity == entry.stockpileCommodity
         and request.entry.kind == entry.kind and request.entry.quantity == entry.quantity
         and request.entry.actorKey == entry.actorKey and request.entry.craftingOrder == entry.craftingOrder
         and request.entry.allowSurplus == entry.allowSurplus
@@ -218,6 +224,9 @@ function A.Invalidate(reason, paintMode)
         -- A submitted purchase must retain its reservation until its outcome is known.
         Paint()
         return
+    end
+    if A.state == "quoting" and A.lastAttempt and A.lastAttempt.phase == "quote" then
+        A.lastAttempt.result = reason or "changed"
     end
     local scanningBooks = bookScan ~= nil
     serial = serial + 1
@@ -682,6 +691,7 @@ local function ReadModern(event, key)
     local commodity = event:find("COMMODITY", 1, true) ~= nil
     if commodity and key ~= search.itemID then return end
     if not commodity and not SameKey(key, search.key) then return end
+    if not commodity and logistics and logistics.entry.stockpileCommodity then A.Invalidate("changed"); return end
     local row, reason, need = SearchRow(search)
     if not row then A.Invalidate(reason); return end
     CancelTimer()
@@ -1221,6 +1231,17 @@ end
 local function EndTransaction(status, release)
     local t = A.transaction
     if not t then return end
+    local costs = Flux.AcquisitionCosts
+    if status == "bought" and costs and t.costID then
+        local entry = t.logistics and t.logistics.entry
+        costs.RecordAcquisition({
+            id = t.costID, owner = t.costOwner, identity = t.costIdentity,
+            quantity = t.quantity, copper = t.total, at = GetServerTime(),
+            source = "auction", market = t.auctionID, job = entry and entry.jobId,
+            policy = entry and entry.stockpilePolicy,
+            evidence = t.kind, confirmed = true,
+        })
+    end
     if status == "bought" and not t.logistics then
         A.AcceptReservation(t)
         if A.Followup then A.Followup.Purchased(t) end
@@ -1244,15 +1265,21 @@ end
 
 local function Submit(row, offer, kind)
     local t = { itemID = row.itemID, quantity = offer.quantity, auctionID = offer.auctionID, kind = kind,
-        itemLink = offer.link, seller = offer.owner }
+        itemLink = offer.link, seller = offer.owner, total = offer.total }
     if logistics then
         if not Authorized(logistics, offer.quantity, offer.total, offer) then A.Invalidate("changed"); return end
         attemptID = attemptID + 1
-        t.logistics, t.attemptID, t.total, t.dispatching = logistics, attemptID, offer.total, true
+        t.logistics, t.attemptID, t.dispatching = logistics, attemptID, true
     else
         if A.Followup then t.followup = A.Followup.Capture(row) end
         if A.RecordCraftSpend then t.craftSpend = A.RecordCraftSpend(row, offer.total, offer.quantity) end
         t.units = A.Reserve(row, offer.quantity)
+    end
+    local costs = Flux.AcquisitionCosts
+    if costs and GetServerTime then
+        t.costIdentity = kind == "commodity" and ("item:" .. row.itemID) or costs.GetIdentity(offer.link)
+        t.costOwner = t.costIdentity and costs.GetCurrentOwner()
+        t.costID = t.costOwner and costs.NewTransactionID()
     end
     ForgetPriceBook(row.itemID)
     A.transaction, A.state, A.status = t, "buying", "buying"
@@ -1432,12 +1459,14 @@ local function Primary(logisticsPress, requireVendorDiscount, exactID)
     if offer.commodity then
         -- Exactly one intent, created only by this button press. Quote callbacks
         -- can confirm this item/quantity once; they cannot start another purchase.
-        A.intent = { craftingTotal = IsCraftingOrder(logistics) and offer.total or nil, itemID = row.itemID, quantity = offer.quantity, cap = cap, at = Now(),
+		A.intent = { reviewedTotal = (IsCraftingOrder(logistics) or logistics and logistics.entry.stockpilePolicy)
+			and offer.total or nil, itemID = row.itemID, quantity = offer.quantity, cap = cap, at = Now(),
             requireVendorDiscount = requireVendorDiscount, exactRestock = exactID ~= nil }
         if exactID then A.restockRequested = false end
         A.state, A.status, A.ownsQuote = "quoting", "quoting", true
         Later(15, function() A.Invalidate("timeout") end)
         RememberAttempt("quote", row, offer)
+        A.lastAttempt.reviewedTotal = A.intent.reviewedTotal
         issuing = true
         -- All three pinned modern native UIs pass the displayed unit price as
         -- the third argument, although the generated declaration lists two.
@@ -1556,7 +1585,7 @@ local function CopyBookDepth(book, complete, reason, exactOffers)
         complete = complete, reason = reason }
 end
 
-local function ScanLogisticsBooks(itemIDs, callback, exactOffers)
+local function ScanLogisticsBooks(itemIDs, callback, exactOffers, replaces)
     if type(itemIDs) ~= "table" or #itemIDs == 0 or type(callback) ~= "function" then return false, "invalid" end
     if #itemIDs > BOOK_ITEM_LIMIT then return false, "limit" end
     local legacy = A.IsLegacy()
@@ -1567,8 +1596,13 @@ local function ScanLogisticsBooks(itemIDs, callback, exactOffers)
     -- A ready standalone offer retains search results but has no query or
     -- purchase in flight. Explicit pricing may replace that unsubmitted offer.
     local replaceOffer = A.active and A.state == "ready" and A.offer ~= nil
-    if bookScan or logistics or A.queue or A.transaction or A.ownsQuote
-        or not replaceOffer and (A.search or A.offer or A.state ~= "idle")
+	local prior = logistics and logistics.entry
+	local replaceStockpile = exactOffers and type(replaces) == "table" and prior and logistics.preparedOnly
+		and prior.stockpilePolicy and prior.stockpilePolicy == replaces.stockpilePolicy
+		and prior.jobId == replaces.jobId and prior.planRevision == replaces.planRevision
+		and prior.itemID == itemIDs[1] and #itemIDs == 1
+	if bookScan or logistics and not replaceStockpile or A.queue or A.transaction or A.ownsQuote
+		or not replaceOffer and not replaceStockpile and (A.search or A.offer or A.state ~= "idle")
         or policy and policy.IsWorkflowBusy and policy.IsWorkflowBusy("planner") then return false, "busy" end
     ReleaseFinishedForeignQuote()
     local nativeDialog = not legacy and owner.BuyDialog
@@ -1595,6 +1629,7 @@ local function ScanLogisticsBooks(itemIDs, callback, exactOffers)
         else FinishBookScan() end
     end
     bookScan, A.legacy = scan, legacy
+	if replaceStockpile then FinishLogistics("changed") end
     InstallHooks()
     Listen(true)
     Advance()
@@ -1607,8 +1642,8 @@ function A.ScanLogisticsBooks(itemIDs, callback)
     return ScanLogisticsBooks(itemIDs, callback)
 end
 
-function A.ScanLogisticsEquipmentBooks(itemIDs, callback)
-    return ScanLogisticsBooks(itemIDs, callback, true)
+function A.ScanLogisticsEquipmentBooks(itemIDs, callback, replaces)
+	return ScanLogisticsBooks(itemIDs, callback, true, replaces)
 end
 
 local function RunLogistics(entry, quantity, authorize, observe, execute, explicit)
@@ -1620,6 +1655,11 @@ local function RunLogistics(entry, quantity, authorize, observe, execute, explic
         or (issecretvalue and (issecretvalue(entry.allowSurplus) or issecretvalue(entry.craftingOrder)))
         or entry.allowSurplus ~= nil and type(entry.allowSurplus) ~= "boolean"
         or entry.craftingOrder ~= nil and type(entry.craftingOrder) ~= "boolean"
+        or (issecretvalue and issecretvalue(entry.stockpilePolicy))
+        or entry.stockpilePolicy ~= nil and (type(entry.stockpilePolicy) ~= "string" or entry.groupRevision ~= nil
+            or entry.craftingOrder == true
+            or not entry.stockpilePolicy:match("^stockpile/" .. entry.itemID .. "/[1-9]%d*$"))
+        or entry.stockpileCommodity ~= nil and (entry.stockpileCommodity ~= true or not entry.stockpilePolicy or entry.exactItemLink)
         or entry.craftingOrder ~= true and (not PositiveInteger(entry.maxUnitPrice)
             or (entry.vendorBundlePrice ~= nil or entry.vendorBundleSize ~= nil)
                 and (not PositiveInteger(entry.vendorBundlePrice) or not PositiveInteger(entry.vendorBundleSize))
@@ -1633,6 +1673,7 @@ local function RunLogistics(entry, quantity, authorize, observe, execute, explic
             or (not PositiveInteger(entry.exactAuctionID) and (type(entry.exactSeller) ~= "string" or entry.exactSeller == "")))
         or type(authorize) ~= "function" or type(observe) ~= "function" then return false, "invalid" end
     local legacy = A.IsLegacy()
+    if legacy and entry.stockpileCommodity then return false, "invalid" end
     local owner = legacy and _G.AuctionFrame or not legacy and _G.AuctionHouseFrame
     if not A.houseOpen or not owner or not owner:IsShown() then return false, "openAH" end
     if InCombatLockdown() then return false, "combat" end
@@ -1675,7 +1716,8 @@ local function RunLogistics(entry, quantity, authorize, observe, execute, explic
     A.Invalidate("changed")
     local accepted = {}
     for _, key in ipairs({"itemID", "quantity", "jobId", "id", "kind", "planRevision", "groupRevision", "actorKey",
-        "exactItemLink", "exactAuctionID", "exactSeller", "allowSurplus", "craftingOrder"}) do
+        "exactItemLink", "exactAuctionID", "exactSeller", "allowSurplus", "craftingOrder", "stockpilePolicy",
+        "stockpileCommodity"}) do
         accepted[key] = entry[key]
     end
     if not accepted.craftingOrder then
@@ -1849,6 +1891,10 @@ local function QuoteEvent(event, unitPrice, totalPrice)
     end
     if A.foreign and A.foreign.kind == "quote" and event == "COMMODITY_PRICE_UNAVAILABLE" then A.foreign = nil end
     if not A.ownsQuote or not Active() or not A.houseOpen or A.state ~= "quoting" then return end
+    if A.lastAttempt and A.lastAttempt.phase == "quote" then
+        A.lastAttempt.response = event
+        A.lastAttempt.nativeTotal = Number(totalPrice)
+    end
     if event == "COMMODITY_PRICE_UNAVAILABLE" then RejectQuote("noOffer"); return end
     local offer = A.offer
     local intent = A.intent
@@ -1869,7 +1915,7 @@ local function QuoteEvent(event, unitPrice, totalPrice)
         total = totalPrice, unitPrice = unitPrice }, intent.requireVendorDiscount) then
         RejectQuote("overCap", unitPrice, totalPrice); return
     end
-    if intent.craftingTotal and intent.craftingTotal ~= totalPrice then
+	if intent.reviewedTotal and intent.reviewedTotal ~= totalPrice then
         RejectQuote("changed", unitPrice, totalPrice)
         return
     end

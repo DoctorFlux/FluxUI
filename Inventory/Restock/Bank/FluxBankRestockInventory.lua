@@ -58,7 +58,7 @@ local function sortSlotsAsc(slots)
 end
 
 --- Build a snapshot keyed by itemID string.
---- matchFn(itemID) -> true when this slot should be included.
+--- matchFn(itemID, bag, slot) -> true when this slot should be included.
 function Inventory.SnapshotContainers(containerIDs, matchFn, resolveMaxStack)
     local inv = Inv()
     local summary = {}
@@ -72,7 +72,7 @@ function Inventory.SnapshotContainers(containerIDs, matchFn, resolveMaxStack)
             local info = inv.GetContainerItemInfo(bag, slot)
             if info and info.itemID and (info.count or 0) > 0 then
                 local itemID = info.itemID
-                if matchFn(itemID) then
+                if matchFn(itemID, bag, slot) then
                     local key = tostring(itemID)
                     summary[key] = (summary[key] or 0) + (info.count or 0)
                     slots[key] = slots[key] or {}

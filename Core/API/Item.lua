@@ -17,6 +17,12 @@ function Item.GetInfo(item)
 	return nil
 end
 
+function Item.GetBoundState(location)
+	if not location or not (C_Item and C_Item.IsBound) then return end
+	local ok, bound = pcall(C_Item.IsBound, location)
+	if ok and not (issecretvalue and issecretvalue(bound)) and type(bound) == "boolean" then return bound end
+end
+
 function Item.GetIcon(item)
 	if C_Item and C_Item.GetItemIconByID then
 		return C_Item.GetItemIconByID(item)

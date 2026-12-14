@@ -1,5 +1,663 @@
 # FluxUI and FluxLogistics performance review
 
+Stockpile price inputs reuse the eight visible cards. Account Inventory positions the return control during existing view changes. Returning restores the existing filter and size state. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-card-prices-and-return-navigation)
+
+Account Inventory uses the compact size supplied by the registered Stockpile editor and restores the previous size on return. Its Restock shortcut reuses the same dock. Eight reusable cards share a single account snapshot and recalculate account quantity totals on existing inventory or policy changes. Paging and item metadata updates repaint the visible cards. Default Stockpile routing sorts candidates from the existing reachable-character list and uses no extra scans or timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-restock-targets-and-crafting-supply)
+
+The Stockpile toolbar updates through the existing Account Inventory registration notification. Item drop reads cursor metadata on the native interaction and resolves a missing link from its cursor item location when available. It adds no polling to either viewer. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-toolbar-and-item-drops)
+
+Waiting transfers index their reserved slots on demand and rebuild the index on queue changes. The waiting list has no worker or timer. Ordinary vendor restock takes at most one exact baseline per distinct attempted item in the existing command pass and uses one shared confirmation read per merchant bag pulse for outstanding receipts. In-game timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---approved-transfer-queue-and-vendor-acquisition-receipts)
+
+Mailbox fit uses existing lifecycle events and coalesces display and anchor changes. The fit reads at most two layouts after a native placement update. Logistics rows are built when first opened, and the companion qualifies at most eight rows for each phase. Companion order notifications refresh the visible Transfer or Logistics page once per update. Live frame timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---responsive-mailframe-and-logistics-actions)
+
+Tracked shipment cost uses a parcel’s saved attachment journal and existing cost ledger. The vendor checks extra bag and Buyback evidence only for sale candidates with historical lots. The mailbox ownership check runs only during an open visit with TSM’s public API available. Viewport checks reuse one pending layout update for display and scale events. Desktop fixtures verified cadence and event deduplication. Live frame timing and taint still require an in-game run. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---tracked-stock-costs-and-mailbox-ownership)
+
+Variant-aware request badges use the existing revisioned order projection. Exact pickup observations can resolve several requests in one native inbox traversal. Stockpile assignment display uses shared candidate ordering and its existing snapshot rows. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-stock-requests-and-assigned-bankers)
+
+Stockpile checks cold merchant inventory through FluxUI’s existing index and merchant notifications. Merchant checkout takes a carried variant baseline only for an authorized purchase. Native profession associations are built lazily from cached recipes and reused until existing recipe writes invalidate them. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-merchant-purchases-and-native-profession-rules)
+
+The embedded Stockpile editor reuses the companion’s editor and gates refreshes on effective visibility. The Baganator bank attaches no additional footer. Mail Storage records its successful open-only subscriptions for close cleanup. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---embedded-stockpile-and-forever-mailbox-fixes)
+
+Vendor cost attribution captures the exact carried variant at final purchase validation and verifies it when the total carried increase equals the authorized purchase. The same receipt is shared across grouped jobs. No vendor poll or separate history was added. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---local-vendor-acquisition-costs)
+
+The Stockpile browser includes known category names when it refreshes its existing policy list. Category settings are generated when the dropdown builds and reuse the qualified character roster. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-category-defaults-editor)
+
+Preparing from Stockpile reads fresh Account Inventory and existing bag eligibility on click. It uses the same parcel planner and coalesced transfer events as Account Inventory. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-transfer-preparation)
+
+The provider-independent acquisition observer uses the existing native purchase callbacks and bounded receipt context. The simulation found zero additional frames, timers or inbox scans during publication. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---manual-auction-costs-with-syndicator)
+
+Stockpile purchase attribution adds data to the existing native purchase request and receipt. It adds no auction searches, receipt polling or retained history journal. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-purchase-receipt-provenance)
+
+The Stockpile browser reuses five category rows and eleven item rows. The list sorts on policy revision or explicit open and requests item names for visible rows. Inventory refreshes that preserve the policy selection and filter reuse the list. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-categories-and-purchasing-character)
+
+Stockpile reads retained history only when the History page is active. The page reuses the filtered result across paging and unchanged cost revisions, and refreshes on qualified mail journal updates and provider handover. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-purchase-and-transfer-history)
+
+Craft commitment reads run for the selected Stockpile policy. The material hover and purchase planner skip this read. Exact-variant attribution reuses the inventory snapshot’s stock index. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-crafting-commitments)
+
+Only the open Stockpile panel checks transfer eligibility. It verifies matching carried stacks and coalesces inventory and queue updates. Purchase planning and material hover skip the new read. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-transferable-carried-quantity)
+
+The Stockpile display reuses existing inventory rows and only runs auction receipt matching when the queue contains a matching confirmed receipt. It adds no mailbox scan or polling loop. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-incoming-and-paid-receipt-counts)
+
+Stockpile reads current auction depth and the selected quote adapter. The change adds no scan, timer or purchasing loop. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-market-reference-and-current-offers)
+
+The Stockpile display reuses observed costs. The budget reads the specific item’s owner lots and checks any held shipment by reference. Material hover skips the scope and budget read. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-historical-price-and-budget-scope)
+
+Historical sorting caches one summary per visible item identity and ledger owner for the query. A scoped ledger read visits the requested owner’s lots directly. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-inventory-historical-cost-scope)
+
+Stockpile tooltip lookup runs only on hover, briefly reuses the Account Inventory snapshot and skips pending purchase and budget reconciliation. No polling timer or live scan was added. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---flowcraft-material-stockpile-tooltip)
+
+Remaining cash uses accepted requirements and the existing purchase journal. It does not open a market or inventory scan and reads linked supply through the existing queue path. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---flowcraft-remaining-cash-estimate)
+
+Hovered local queue jobs reuse one historical lookup per exact identity within the group. The change adds no separate inventory read, market query or timer. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---flowcraft-queue-tooltip-cost-basis)
+
+The selected cost basis reuses the workbench valuation and accepted yield forecast. Repricing adds no inventory or market scan and no timer. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---flowcraft-display-cost-basis)
+
+On bank close, the cost observer runs a final reconciliation only for a pending action. It reuses the retained snapshots and adds no scan request or idle timer. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---warband-bank-close-and-reopen)
+
+Bulk deposit reads existing snapshots at the native click and once at the bounded settlement. It adds no idle listener, per-frame work or provider scan. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---bulk-warband-bank-cost-custody)
+
+The observer reuses completed bag and bank snapshots. It scans for the affected variant only while handling a bank action or a pending move and releases the inventory listener on settlement or timeout. No live profiling was performed. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---warband-bank-cost-custody)
+
+The existing before and after craft reads carry per-variant counts for mixed carried rows. Added pricing work occurs only at settlement and creates no second slot scan. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---verified-mixed-craft-reagent-costs)
+
+Dense capacity is recorded during existing slot normalization without extra native scans. Baseline and candidate both had an 8 ms median standalone restore in five synthetic samples covering 103 characters. Raw samples are in the external bank-capacity checkpoint. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---bank-free-capacity-across-provider-handoff)
+
+Reload continuity verifies saved markers once when the provider binds. Only newly appended rows are recorded during the existing cache callback. The change adds no native reads or timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---syndicator-incoming-mail-reload-continuity)
+
+Same-second provider reconciliation checks the saved native list reference and size. It adds no native reads, timers or full scans. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---same-second-mailbox-provider-handoff)
+
+Incoming mail provenance records the appended tail of the current list in the existing Syndicator callback. It adds no native reads or timers and copies rows only when a mailbox projection applies a pending label. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---syndicator-incoming-mail-append-coverage)
+
+The incoming commodity flag travels through the existing purchase receipt and inventory projection. Projection resolves the canonical identity with Flux's item API only for confirmed incoming commodities. The observer replay found no new scans, frames or timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---incoming-commodity-identity-for-stockpile)
+
+Stockpile calculates pending acquisition during its existing budget pass over acquisition jobs. The change adds no Auction House queries, mail scans or timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-pending-acquisition-and-target)
+
+The same-envelope dispatch fixture reduced native header reads from two to one. The 200-stack mocked relay used 17 whole-envelope commands or 200 single-attachment commands, with a matching send result. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mail-storage-supply-dispatch-and-200-stack-relay)
+
+Wallet verification reuses the provider’s currency callback and stores one observation per scoped character. It adds a native wallet read for a provider value that differs from the last verified observation. The handoff replay found zero currency work on handed-off built-in events. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---verified-syndicator-wallet-observations)
+
+The stock reminder replay left the saved order revision unchanged on expiry. This verification made no runtime changes. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---pending-expiry-and-saved-inventory-badges)
+
+The wallet path compares existing observation times and the saved confirmation. It does not add provider enumeration, mail scans or timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---confirmed-mail-wallet-and-stale-provider)
+
+Variant-specific retirement reuses Account Inventory’s provider quantities. Syndicator publication computes its variant and item maps in the same pass over the existing inbox. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mixed-mail-and-storage-variants)
+
+Shifted inbox reconciliation sorts local records by expiry and walks per-count and per-variant groups. It adds no native inbox reads. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---shifted-mail-variant-deduplication)
+
+The storage forecast reconciliation builds one per-parcel quantity map and uses bounded passes over its native attachment list. It adds no mailbox or bag reads. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---managed-transit-exact-variant)
+
+Single-stack receipt validation uses the existing targeted slot read. Additional native occupancy is read only when attachment metadata is empty. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---managed-single-slot-receipt)
+
+Managed mail absence proof uses the existing parcel search. The cached-index path keeps one header lookup and the uncovered path reuses its native count query. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---managed-mail-unreadable-parcel)
+
+Managed bulk pickup verification checks at most the native attachment limit for the active envelope. It uses no additional full inbox scans or independent timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---relay-undercounted-inbox-header)
+
+The linked craft acquires a second mailbox selection only after the preferred attachment fails capacity evaluation. The fallback caches the existing planner result per exact link and quantity for that selection. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---linked-craft-mail-stack-selection)
+
+Ordinary mail pickup proof adds the chosen slot's item link and a live single-row validation. Count-only mailbox scans keep their existing bounded reads. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---ordinary-requested-mail-pickup-proof)
+
+The full desktop and package recheck passed the synthetic mailbox and stock fixtures. These results establish fixture correctness. Native mailbox throughput, FPS and render timing are still pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---full-desktop-and-package-recheck)
+
+The supply selection calculates capacity once per candidate variant and avoids carrying-slot enumeration when the available empty slots cover its largest candidate. The selected attachment gets a fresh check at dispatch. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---supply-pickup-stack-capacity)
+
+A moved parcel uses the existing live parcel index lookup. Its cached position avoids a traversal when still valid. The worker does not need to rebuild the request for a changed inbox index. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---supply-pickup-parcel-identity)
+
+A desktop replay with 20 unrelated envelopes and three inbox updates during one pending supply pickup measured 60 unrelated header reads before the change and zero after it. The stock refresh ran once the pickup settled. Native throughput remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---supply-pickup-inbox-scan)
+
+Receipt settlement identifies unreadable headers during the existing native lookup and stops early until an inbox or bag update. It adds no native reads or timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---unreadable-inbox-header-cost-receipt)
+
+Manual partial Mail Storage receipts reuse event-driven settlement and the existing timeout. The slot occupancy check reads the native flag only when attachment metadata is empty. No periodic scan was added. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---manual-partial-mail-storage-cost-receipts)
+
+Late failure resolution uses the existing receipt and parcel journal. It adds no mailbox scans, timers or bag enumeration. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---late-send-failure-after-observed-delivery)
+
+The last-attachment recovery reads carried slots only at eligible selected pickups and explicit review. Open All, passive inbox events and the request reminder timer do not call this scan. Native timings are pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---interrupted-final-attachment-recovery)
+
+The check for a unique gold-only envelope uses the existing complete inbox snapshot and does not add a mailbox scan or polling. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---interrupted-gold-only-envelope-recovery)
+
+Additional envelope and wallet checks run on request from the recovery dialog. The send and receive workers gain no polling. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---interrupted-inbox-collection-review)
+
+Active output uses the existing capacity calculation only when intake changes a relevant stack or compatible room. The correction adds no native reads or timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---reserve-stack-room-for-running-craft-output)
+
+The Flowcraft change applies identity checks while building the existing display projection and adds no timers or inventory scans. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---flowcraft-stockpile-cost-policy-identity)
+
+Recent pickup receipts are checked in the existing gold inbox scan. The check adds no native reads or timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stale-cash-header-after-confirmed-pickup)
+
+Cash reconciliation matches the existing row cache only on partial scans and makes no additional native header reads. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---partial-inbox-cash-retention)
+
+Repeat relay funding uses the existing mailbox scan and postage worker. The new funding reference adds no scanner or timer. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---repeat-relay-postage-after-collection)
+
+The Mail Storage budget runs on dispatch preparation using the existing native postage quote. It adds no timers or background scans. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mail-storage-batch-postage-before-send)
+
+The mixed draft checks affordability on dispatch. It uses the existing queue repaint and does not add a timer. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mixed-queue-postage-before-send)
+
+Wallet events refresh the postage color of a visible quoted queue without repainting attachment rows or adding a timer. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---queued-postage-affordability)
+
+Delayed native removal uses the existing draft refresh and adds no polling or new timer. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---overflow-replacement-after-delayed-removal)
+
+Queue promotion uses the existing attachment return value with no extra native read or retry timer. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---overflow-promotion-before-slot-update)
+
+The built-in opening placeholder uses the existing coverage check and adds no scan or timer. Repeated placeholders do not republish saved item rows. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---built-in-inbox-opening-placeholder)
+
+The built-in mail scan exits before attachment reads when the loaded count is below the native total. Repeated partial updates skip publication until completeness can change. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---built-in-partial-inbox-coverage)
+
+The native inbox filter installs one update hook and runs at most one initial filter pass per visible visit. Native redraws continue to use that hook. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-mail-storage-inbox-filtering)
+
+The transfer observer reuses the shared inbox scan and keeps its candidate set through duplicate mailbox opens. Closing detaches the observer. No recurring work was added. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-transfer-recovery-lifecycle)
+
+The Select fixture now exercises actual inbox invalidation events during an open session. This verification change adds no runtime work. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-mailbox-interaction-lifecycle)
+
+Mailbox lifecycle uses event callbacks and the existing queue. Duplicate opens keep one pending view sync and closing cancels the queued inbox scan before native reads. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-mailbox-interaction-lifecycle)
+
+
+The arrival change uses captured parcels and their normalized rows. An unchanged scan emits no additional notification, and no new native calls or timers are introduced. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---item-mail-arrival-publication)
+
+
+The two match passes reuse the delivered inbox snapshot and issue no new native calls. The partial match pass skips exact matches already assigned, and a zero expiry distance ends the current search. The built-in publication replay retained its 46-call peak. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---same-subject-mail-quantities)
+
+
+Manual returned batches use the existing bounded manifest proof and receipt wakes. The ordinary inbox burst retains 40 coalesced timers and 40 pending header reads across 40 modeled profiles. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---returned-tracked-batch-receipts)
+
+
+Receipt button discovery uses the native slot limit and the existing per-button hook tracking. Unrelated addon loads do not scan mailbox controls. The ordinary inbox burst retains 40 coalesced timers and 40 pending header reads across 40 modeled profiles. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-mail-receipt-button-discovery)
+
+
+The native batch receipt uses the existing click hook and receipt wakes. Proof work starts only after the referenced inbox manifest qualifies. The ordinary inbox burst retains 40 coalesced timers and 40 pending header reads across 40 modeled profiles. Native timings remain pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-tracked-batch-receipts)
+
+
+The tracked delivery menu action restarts the existing bounded collector on request, preserving its pending receipt and skipped identities. The ordinary inbox burst retains 40 coalesced timers and 40 pending header reads across 40 modeled profiles. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---tracked-deliveries-in-open-all)
+
+
+The attachment browser determines direct collection availability during its existing filter pass. It builds the physical slot map at click time and uses the existing inbox snapshot. The fixture confirms no additional native inbox scans for category changes. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---direct-attachment-collection)
+
+
+The expiration action uses the days field from existing header reads. The ordinary inbox burst retains 40 coalesced timers and 40 pending header reads across 40 modeled profiles. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---expiring-open-all-collection)
+
+
+Gold-only pickup avoids attachment slot reads in the collection step. Scoped category checks run only for explicit auction actions. The ordinary inbox burst retains 40 coalesced timers and 40 pending header reads across 40 modeled profiles. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---scoped-open-all-collection)
+
+
+Stock remainders with a settled parcel use the existing shared Pending wake. The desktop regression verifies that expiry leaves the order revision intact. No native timing was measured. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---pending-reminders-after-partial-delivery)
+
+
+Open All inspects bulk candidates for rejected stacks only after a qualified failure. Tests still recorded 40 coalesced burst timers and 40 pending header reads across 40 modeled profiles. Native throughput remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---open-all-rejected-attachments)
+
+
+A settled paused Open All worker has no active timers. Explicit resume can rebuild one eligible list. The ordinary burst still coalesces to one progress timer and one pending header read per modeled profile. Native throughput remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---open-all-pause-and-resume)
+
+
+The Open All overflow path adds an event-driven deadline while waiting for the native page. It builds a new eligible list only when more rows become readable. The ordinary inbox burst still coalesces to one progress timer and one pending header read per modeled profile. Native throughput remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---open-all-inbox-overflow)
+
+
+The early-empty header fix reuses the bounded native slot checks and current Open All wake. The scheduling burst still coalesces to one progress timer and one pending header read per modeled profile. Native throughput remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---open-all-early-empty-header)
+
+
+Legacy nested mailbox validation runs on the one-time in-memory copy before import. Current layouts and stored inventory reads use their existing paths. No extra mailbox scan or polling was added. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---legacy-mail-storage-saved-roots)
+
+
+A deferred Mail Storage import uses the existing close event. The legacy journal copy is created only after the open-mailbox and destination validation gates pass. No timer or inventory polling was added. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---late-mail-storage-migration)
+
+
+This checkpoint builds and inspects archives and reruns the full desktop suites. Packaged assets and code match the five installed targets. It adds no client runtime code and establishes no in-game timing result. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---five-client-local-release-archives)
+
+
+Exclusions are grouped by item identity and reason while visiting the selected stacks. Transfer Review prints their full details once per explicit review and caps the list shown in the popup. No recurring work or additional inventory scans were introduced. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---transfer-review-exclusions)
+
+
+Transfer review reads the existing selected-provider mail cache once per recipient per preview. It walks the current attachment rows and stores a scalar count with each parcel. No native mailbox scans, new observers or recurring timers were added. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---recipient-mail-collection-capacity)
+
+
+Aggregate character request totals are built in the existing revision-scoped order pass and read once per owner per grid paint. The change adds no native scans or idle callbacks. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---aggregate-character-request-badges)
+
+
+Pooled direct-request totals use the existing order revision cache and the same open-order pass. The badge reader adds no inventory or mail scans and no polling. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-inventory-request-badges)
+
+
+The stock request replay checks that an old Pending callback after a new addition performs zero refreshes. The current callback performs one refresh. Closing an expanded draft can record one already-issued parcel through the existing history writer. The receipt change adds no poller, no extra native scans and no recurring timer. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---request-reminders-and-closed-mail-drafts)
+
+
+General banker skips category and Stockpile policy lookups. Stockpile skips building and sorting the general banker fallback. Both reuse the shared per-preview route cache. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---banker-and-stockpile-route-presets)
+
+Send Excess keeps per-item carried counts and tier membership for each explicit planning or dispatch check. It uses existing restock targets and native bag counts. No recurring scans or timers were added. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---send-excess-from-the-mail-queue)
+
+An explicit override rebuilds the preview from reviewed stack positions and reuses the planner's item-and-destination route cache. Open transfers continue to use existing staging and dispatch checks. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---reviewed-storage-recipient-override)
+
+Grouped routing summaries are built when a player requests a preview. They visit the remaining plan and use cached character and postage observations. No additional inventory or native inbox scan runs on repaint. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mailbox-queued-storage-routing)
+
+The companion fixture verifies an unchanged expiry wake and zero background header or attachment reads during an idle replay. An unrelated item notification leaves the expiry timer in place. This replay measures mocked reads. Native timings are pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---integrated-mail-and-inventory-regression)
+
+The queued Send control uses the draft count and active plan already read by the attachment strip. Recipient keystrokes update only the control, and the click rechecks the native tray before staging. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---typed-recipient-virtual-send)
+
+All-virtual composition uses the existing staging and confirmation work. It reads a small native draft snapshot at validation and at first-parcel dispatch. There is no new timer or mailbox scan. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---virtual-mail-batch-composition)
+
+Automatic ordinary batch dispatch checks the existing native subject and message fields only while a staged parcel is ready to send. The change adds no timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---ordinary-mail-batch-composition)
+
+Remembered storage uses the existing display timer for the next visible parcel expiry. The selector checks cached observations and stops at the first qualifying parcel per character. No native mailbox scans are scheduled by the offline view. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---offline-mail-storage-expiry)
+
+Portable ID-conflict protection reuses the result of the existing subject and address validation. The physical lookup uses its existing inbox search and requires a matching journal parcel. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---portable-mail-id-conflicts)
+
+Portable parcel scope lookup uses one roster and captured-login index per existing inbox scan. The recovery change introduces no new poll or native inbox scan. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---portable-mail-recovery-scope)
+
+Recipient scoping reads three scalar restrictions during the existing roster pass. The regression exercises new relay and normal-mail selection against the same roster. No native timing was measured. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mail-relay-recipient-scope)
+
+Mail Storage uses the existing mailbox wake at the earliest visible parcel deadline. The time-only refresh reads cached parcel rows and publishes one refresh per observed expiry, without rescanning the native inbox. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mail-storage-sidebar-expiry)
+
+One shared attachment timer refreshes the mail and storage regions at the next observed deadline. It is cancelled when the last view closes and does not poll. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-mail-item-expiry)
+
+A desktop sweep over 300 queued stacks and one empty bag position read 25 parcel lists, down from 3,925. The sampled bag lookups after confirming the first parcel read zero parcel lists. Native frame time is pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---large-batch-bag-markers)
+
+Manual admission checks queued quantities from the current selection. The matching-stack gesture reuses its existing preflight and avoids repeating the reserve scan for each accepted stack. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---overflow-stack-protection)
+
+Bulk attach fallback stays within the existing bag selection pass. It adds no polling or retries after an unconfirmed native attachment. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---bulk-mail-attachment-fallback)
+
+The expanded reader reuses the existing deferred refresh on native mail events. It schedules no periodic retries. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---open-mail-reader-recovery)
+
+Routing restrictions use scalar metadata in the existing roster and snapshot passes. They add no client calls, scans or scheduled work. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---explicit-character-routing-scope)
+
+Attached-gold capture shares the existing native Send pre-click and only builds a wallet checkpoint for a qualified draft. It adds no timers or inventory scans. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---native-gold-send-capture)
+
+The first parcel uses the existing pre-click callback when the expanded queue has pending attachments. The short-lived captured facts add no polling or saved draft fields. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---first-native-batch-parcel)
+
+Reviewed send capture reuses the established native click hook once per eligible parcel. It adds no timers and leaves batch pacing on the existing confirmation path. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---reviewed-native-send-capture)
+
+The account mail forecast builds variant counts in its existing provider count pass. It stores baselines for item IDs in active sends and adds no native reads or timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---provider-mail-variant-counts)
+
+Tracked-envelope variant validation runs after the existing sender, subject, expiry and item-count qualification. It reuses the loaded attachment rows. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---tracked-mail-envelope-variants)
+
+Storage deduplication orders only provider rows sharing an item ID with storage. It reuses the loaded observations and copies the provider table only on a deduction. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---storage-attachment-deduplication)
+
+The current desktop matrix includes bounded acquisition and inbox regression fixtures. Native throughput and frame-time for the current expanded mailbox are pending. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---current-desktop-matrix)
+
+Manual pickup resolves the cached cash observation once at click and reuses the already observed inbox slot during a repeat scan. It adds no timers or native header reads. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---manual-cash-pickup-observation)
+
+The renewal wallet is captured around the existing send and confirmation calls. The change adds no timers, inbox scans or balance polling. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---staggered-mail-renewal-postage)
+
+Parcel cost allocation first visits the exact custody buckets and then the needed alias buckets. It uses existing FIFO cursors and only runs legacy proof verification on an observed proof mismatch. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mixed-mail-item-cost-custody)
+
+Local stock reminders reuse the existing Pending wake and one shared activity read per action pass. There is no per-item timer or inventory polling. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---local-stock-request-reminders)
+
+Account Inventory uses one cancellable wake per open view and repaints the gold caption without rebuilding the item snapshot. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-inventory-gold-expiry)
+
+Consecutive send reconciliation uses the current character's existing wallet checkpoint in the send hook. It adds no polling or inventory work. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---consecutive-gold-send-debits)
+
+Wallet evidence adds one small record per character to the existing inventory snapshot. Gold-only refreshes reuse that evidence and add no mailbox or bag reads. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---account-wallet-observation)
+
+Disenchant hover and click qualify the selected bag link. An exact reserve uses the existing carried-variant scan only when the policy permits disenchanting and requires a minimum reserve. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-disenchant-reserves)
+
+Stockpile qualifies the existing market quote when computing an offer or checkout cap. The change adds no independent search or polling. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---qualified-stockpile-market-quotes)
+
+Stockpile reads category defaults on the explicit item selection or drag. The form adds no polling or inventory refresh events. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-category-form)
+
+The current desktop regression run includes fixture-based work counters. It provides no live frame-time or mail-throughput measurement. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---inventory-and-mail-regression-run)
+
+Stockpile uses the existing reservation index for matching mailbox stacks during target calculation. It adds no mailbox scans or timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-mailbox-holds)
+
+Shared hold bounds use capacity totals from the existing reservation traversal. They add no provider reads or timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---shared-bag-and-bank-reserve-bounds)
+
+Storage rows use the existing inventory reservation index and one mailbox bucket per owner. Plain text search still skips the reservation read. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mail-storage-reservation-pool)
+
+Request eligibility only checks a tile's assembled stacks when its character-specific representative is unusable. It adds no provider reads or timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---mixed-character-request-tiles)
+
+Transit tile reduction uses the existing click handler and order reducer. It adds no stock scans or timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---reduce-requests-on-transit-tiles)
+
+Binding flags are copied in the existing handoff traversal. The 10,000 live-provider update fixture still shows no extra mirror traversals or synchronization notifications. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---binding-provider-handoff)
+
+Storage history cost uses the existing ledger settlement and bounded history. It adds no mailbox reads or timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---storage-history-acquisition-cost)
+
+Storage receipt reconciliation checks the active batch only after the existing exact inbox match. It adds no scans or timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---storage-receipt-reference)
+
+The missing-acknowledgement review uses MailFrame open and close events and only publishes when the in-flight reviewed transfer changes recovery state. It adds no polling. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---review-after-mailbox-reopen)
+
+Persisting parcel review uses the existing batch record with one reason and the current parcel's reserve snapshot. It adds no timers or inventory scans. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---restore-parcel-review)
+
+Native-mode transfer recovery uses the existing expansion path. It adds no timers and skips deferred Send tab synchronization when the tab opened in Native Mail. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---recover-from-native-mail)
+
+Pending reads the cached parcel issue during its existing publication. The action opens the existing Transfers pane and adds no timers or inventory scans. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---pending-parcel-review)
+
+Review-before-staging uses the existing live preview and a local review status. It adds no mailbox calls or timers. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---review-before-staging)
+
+Review remaining scans carried slots on the explicit review action and passes matching rows through the existing transfer preview. Panel refresh adds no carrying inventory scan. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---review-remaining-parcels)
+
+Transfers renders the last dispatch issue from local parcel state. The live draft attachment read added for cancellation runs on the explicit Cancel action. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---staged-parcel-recovery)
+
+Reviewed dispatch probes policy floors once per item and current routing once per identity. The preflight runs only at addon submission and reuses the existing deferred Send timer. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---reviewed-parcel-dispatch)
+
+A transfer review caches the reserve lookup by item and reads the carried variant count only if a matching row reaches the guard. Staging starts a fresh guard for each parcel. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-transfer-reserve)
+
+Stockpile route qualification reuses the saved policy and shared item identity resolver. It adds no mailbox or inventory scans. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-routing-identity)
+
+Exact pickup verification uses the shared event and timeout scheduler. It reads a carried variant baseline at dispatch and checks the variant after mailbox progress. The mocked cadence suite passed 947 checks across 20 profiles on each Lua runtime. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-pickup-receipt)
+
+Exact auction pickup filters the existing attachment list and uses the existing whole-stack selection, bag snapshot and dispatch pacing. The collector reads no additional mailbox slots. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-auction-mail-pickup)
+
+Exact auction arrivals use an index of the provider’s published inbox generation. The first variant query indexes the rows and subsequent queries reuse it without native mailbox calls. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-auction-inbox-evidence)
+
+Exact auction settlement reuses the inventory adapter’s carried variant observer. An inventory event reads a variant only when a listing receipt awaits collection, at most once per matching variant in that pass. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---exact-auction-collection)
+
+The ordinary built-in inbox fixture allocated no rows on an unchanged 1,600-attachment scan. A separate 128-attachment watched auction fixture made one link read per attachment and peaked at 48 native reads per frame, inside the existing scan budget. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---auction-inbox-variant-evidence)
+
+Stockpile resolves the policy identity once per inventory pass and uses the existing inventory rows and auction listings. The extra checkout check is one identity comparison. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-variant-evidence)
+
+Stockpile reuses the inventory snapshot’s item index and resolves reservation data once per policy evaluation with matching physical stock. The query skips gear inspection, and the change adds no timers or inventory scans of its own. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---stockpile-reservations)
+
+Unreadable inbox state uses the existing bounded mail scheduler. The Open All fixture still reads and classifies each readable header once. Mail scheduling passed 4,740 checks and restock passed 5,040 checks per Lua version. Lua 5.1 checked 180 prototypes with at most 25 upvalues. [Client evidence](CLIENT_VALIDATION.md#12-december-2026---unreadable-mail-actions)
+
+Native self-relay attribution reuses the active pickup observer and the stored parcel source list. Each verified pickup checks the contributing source lots for its items, and neither pickup path starts a separate scan. Lua 5.1 checked 268 prototypes with at most 56 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-self-relay-pickup-cost)
+
+Native cost recovery extends the existing short-lived receipt observers. Only a qualified collection attempt checks envelope changes and matching bag counts. No recurring scans were added. Lua 5.1 checked 311 prototypes with at most 56 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-storage-pickup-cost)
+
+Attributed Mail Storage deposits reuse the existing transfer ledger and native storage scanner. A missing acknowledgement only rereads the candidate envelope. A managed collection performs one transfer receipt after the existing bag-delta check. Lua 5.1 checked 364 prototypes with at most 56 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---storage-deposit-cost-custody)
+
+Ordinary cost recovery saves the FIFO source evidence for one submitted parcel. It reuses the candidate-only inbox observer and performs no additional inbox scan. Lua 5.1 checked 165 prototypes with at most 13 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---ordinary-transfer-cost-recovery)
+
+Self-relay submission records the source lot prefix used for the parcel. Recipient qualification uses the existing sliced storage scanner and rechecks the candidate envelope. The ledger reads only enough lots to cover the parcel when computing allocations. Lua 5.1 checked 332 prototypes with at most 56 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---self-relay-cost-after-lost-acknowledgement)
+
+Mail Storage delivery evidence runs within the existing sliced scanner. The proof rereads only the candidate envelope and removes its saved details when recorded. Lua 5.1 checked 479 prototypes with at most 56 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---storage-batch-delivery-evidence)
+
+Recipient delivery evidence subscribes to the existing sliced inbox scan only for characters with candidate records. Each shared snapshot indexes candidate subjects once. The native recheck covers one candidate envelope at a time, and the observer detaches after resolution. Lua 5.1 checked 573 prototypes with at most 35 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---unverified-recipient-delivery-evidence)
+
+A manual skip records at most the selected parcel’s items in a separate history capped at 100 entries. History merges the bounded lists when opened. No new inbox scans, event handlers or timers were added. Lua 5.1 checked 833 prototypes with at most 49 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---unverified-transfer-recovery)
+
+Live reserve checks occur on parcel staging. Cumulative stack checks reuse one live carried count per protected item per stage attempt. No scans or timers were added. Lua 5.1 checked 286 prototypes with at most 13 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---live-transfer-reserves)
+
+Capacity review sums stack counts on the existing parcel plan. An explicit recipient resolves once per preview through the shared character roster. The change adds no events, recurring work or inbox scans. Lua 5.1 checked 902 prototypes with at most 49 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---transfer-collection-capacity)
+
+The transfer preview aggregates the identities in each parcel, then advances temporary cursors in existing cost lots. It reads only the needed lot prefix and reuses alias resolution across parcels. Lua 5.1 checked 219 prototypes with at most 13 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---transfer-preview-fifo-cost)
+
+Gear-set observations reuse protected slots from the existing allocation pass. Offline inventory reads look up the matching character and provider. The sorted set signature is cached until the gear-set index rebuilds. Lua 5.1 checked 517 prototypes with at most 49 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---offline-gear-set-observations)
+
+The relay cost ledger reads the native draft on submission and at most the origins of the single attachment on confirmed pickup. The fixture uses the existing bulk relay path. Lua 5.1 checked 301 prototypes with at most 56 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---self-relay-cost-custody)
+
+Managed storage pickups reuse the indexed storage selection and existing receipt scheduling. Cost allocation checks at most two qualified identities. Lua 5.1 checked 585 prototypes with at most 56 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---managed-storage-pickup-cost)
+
+The Pending projection reads one activity timestamp per requester. It uses the existing earliest-expiry wake. Lua 5.1 checked 571 prototypes with at most 26 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stock-request-reminder)
+
+Gold Ledger tooltips read confirmed inbox cash and reuse one expiry timer. Hovering no longer asks for an auction-owner observation. Lua 5.1 checked 835 prototypes with at most 49 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-gold-excludes-transit)
+
+Renewal postage groups active returned parcels by recipient after the existing return pass and uses the existing inbox header scan for collection. Lua 5.1 checked 303 prototypes with at most 56 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-storage-renewal-postage)
+
+Stockpile reads the existing active acquisition list when evaluating a policy. Lua 5.1 checked 560 prototypes with at most 36 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stockpile-purchase-budgets)
+
+Stockpile counts Mail Storage in the existing snapshot pass. The 1,000-item regression checks that transfer to bags preserves target coverage. Lua 5.1 checked 243 prototypes with at most 16 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stockpile-counts-mail-storage)
+
+The bulk click clamps against the same availability read used to reserve the items. Lua 5.1 checked 481 prototypes with at most 23 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---shift-click-stock-request-limit)
+
+The shared snapshot skips listed-auction records entirely and discards any old cached listing during an incremental update. Lua 5.1 checked 451 prototypes with at most 49 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-excludes-auction-listings)
+
+Direct mail requests prefer the indexed storage lookup and process one verified outgoing parcel per wave. The 190-potion replay uses four parcels. The checked companion code contains 687 Lua prototypes with at most 26 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---large-mailbox-stock-requests)
+
+The outgoing stock overlay uses the current inbox proof and counts for the existing item pass. The checked FluxUI sources and fixtures contain 404 Lua prototypes with at most 27 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stale-outgoing-item-mail)
+
+The shared tile pool reuses its existing countdown and stops it when reassigned to stock. Stock request badges still use one source reader per refresh. Lua 5.1 checked 779 prototypes with at most 49 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---inventory-cooldowns-and-stock-requests)
+
+In a 12,000-receipt desktop replay, completed-history sorts fell from 2,000 to eight for steadily arriving receipts and from 2,000 to one for receipts recorded in the same server second. The history cap and current-second replay checks still passed. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---acquisition-history-compaction)
+
+Mail counts reconcile within the inventory snapshot using indexed item IDs. The Forever compatibility match sorts a candidate set only when the old built-in cache and storage both contain that item. Lua 5.1 checked 342 prototypes with at most 27 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-storage-stock-count)
+
+Intermediate recovery checks one output and the saved input IDs through the existing reliable carried snapshot. Linked storage checks reuse the capacity simulation on an exact attachment candidate. Lua 5.1 checked 801 prototypes with at most 36 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---craft-bag-space-after-profession-change)
+
+Managed mail shares a pickup timestamp. Receipt events wake the existing schedulers, and cooldowns coalesce duplicate wakes. Mail Storage retains its bounded inbox scans. Lua 5.1 checked 425 prototypes with at most 56 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---shared-mail-pickup-cadence)
+
+Account Inventory binds each view to its saved preferences on open. The render path uses a filter override only when a saved owner or source is unavailable or a soulbound override applies. Lua 5.1 checked 325 prototypes with at most 49 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-view-preferences)
+
+Inventory tiles omit the per-tile mail count pass. A stock decrease sorts only matching editable orders and publishes one request update. Lua 5.1 checked 661 prototypes with at most 48 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-stock-request-controls)
+
+Gold reconciliation uses the current sliced inbox scan and local wallet events. A verified pickup from a partial item inbox briefly listens for the existing bag publication and checks only the item IDs in that envelope. FluxLogistics uses its coalesced stock refresh for bank and Warband movements. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---manual-mail-and-stock-reconciliation)
+
+Inventory tiles omit the mail label font string and paint calls. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-mail-item-tiles)
+
+Aggregate queries build a single item-to-variant lookup over the current snapshot. Tooltip summaries check the provider’s ammo slot only for characters with a positive equipped count for the hovered item. Lua 5.1 checked 521 prototypes with at most 48 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---ammo-stock-and-item-aggregation)
+
+Shared item slot art uses the existing tile pools in both grids. Lua 5.1 checked 410 prototypes with at most 48 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---shared-mail-item-slot-art)
+
+Account Inventory no longer builds the Mail Storage tooltip count for its item tiles. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-storage-tooltip)
+
+Item mail uses the existing inventory event batch, the shared inbox scanner only when the current character has tracked ordinary mail, and the Mail Storage scan for managed mail. The Lua 5.1 check covered 695 prototypes with a maximum of 56 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---confirmed-item-mail-in-account-inventory)
+
+Gold-mail reconciliation stores one wallet checkpoint per sending character. Account displays use keyed lookups, and existing native money events and sliced mail reads reconcile the checkpoint and receipt. Lua 5.1 checked 448 prototypes with at most 48 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-gold-mail-reconciliation)
+
+Relay postage is matched during the existing sliced inbox scan. The shared mail worker serializes gold and item commands and retains the funding state in the existing parcel data. Lua 5.1 checked 452 prototypes with at most 56 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---self-relay-postage-funding)
+
+Removed the duplicate Baganator inventory footer control and its fallback layout refresh. Lua 5.1 checked 240 prototypes with at most 48 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---baganator-inventory-footer)
+
+Concurrent inventory uses one bounded tile pool per presentation and one coalesced snapshot per inventory event batch. Each visible view applies its own filters. The Lua 5.1 check covered 410 prototypes and found a maximum of 48 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---concurrent-account-inventory-views)
+
+The shortcuts reuse the account viewer and its selected-source filter. Baganator callback updates are tied to the existing header arrangement and combat-end events. Crafting-order history is recorded at confirmed mail operations and uses the existing bounded parcel history. Lua 5.1 checked 1,071 prototypes with at most 44 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---shared-bag-bank-and-mail-inventory)
+
+Character-specific soulbound visibility adds a scoped preference lookup to the existing inventory filter. It uses the same item query and tile pool. Lua 5.1 checked 218 prototypes with at most 44 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---per-character-soulbound-inventory-filter)
+
+The character-bank launcher reuses the scoped roster and existing snapshot capacity reads. It changes the soulbound query only for the current character's standalone bank. Lua 5.1 checked 488 prototypes with at most 49 upvalues. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---character-bank-in-account-inventory)
+
+The native bag Account Inventory handoff reuses the bag header update and the existing shared view. Lua 5.1 checked 485 prototypes with at most 49 upvalues. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-bag-account-inventory-button)
+
+Open All checks a client-limited set of slots and scans carried bag stacks only at the reserve. The 40 scheduling profiles kept one coalesced burst wake and one pending header read each. Lua 5.1 checked 52 prototypes with at most 23 upvalues. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---open-all-final-multi-attachment-mail)
+
+The title drag region uses widget drag callbacks. Position is saved on release or close, and no polling is needed. Lua 5.1 checked 212 prototypes with a maximum of 40 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-window-dragging)
+
+History reads the current stockpile policy only for a recorded item in the selected parcel. Outbound cost display sums the existing ledger moves. Lua 5.1 checked 352 prototypes with a maximum of 35 upvalues. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stockpile-policy-links-in-mail-history)
+
+History filters use the existing bounded ledger. A filter pass resolves each distinct item identity at most once and scrolling reuses the built rows. Lua 5.1 checked 162 prototypes with a maximum of 35 upvalues. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-and-transfer-history-filters)
+
+Open-mail reader updates stay coalesced and check the existing bounded native attachment list. The reader reuses its tile pool. Lua 5.1 checked 150 prototypes with a maximum of 35 upvalues. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---open-mail-attachment-refresh)
+
+The storage grid keeps its existing pooled viewport. The compact fixture displays 48 tiles, and tab anchors update only when storage availability changes. Lua 5.1 checked 514 prototypes with a maximum of 40 upvalues. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---compact-mail-storage-pane)
+
+The standalone viewer grows the existing item tile pool only when the viewport needs more tiles and reuses them after shrinking. The compact mailbox grid still shows 48 tiles in the layout fixture. Lua 5.1 checked 211 prototypes with a maximum of 40 upvalues. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---shared-bag-and-bank-account-inventory)
+
+The mailbox inventory control layout reuses the existing dropdowns and tile pool. The layout fixture still fits 48 tiles in the compact pane. Lua 5.1 checked 348 prototypes with a maximum of 38 upvalues. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mailbox-inventory-controls)
+
+Self-mail relay selection checks the existing eligible roster once. It uses persisted mailbox observations and adds no polling or native position reads. The relay and forwarding fixtures pass. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---self-mail-relay-priority)
+
+Trainer price reads coalesce native updates and stop on trainer close. Gold-only automation has bounded retry attempts while its unchanged draft awaits the native Send button. Lua 5.1 checked five modules and 366 prototypes with a maximum of 53 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---automatic-training-gold-and-mail-submission)
+
+The in-transit gold ledger reuses the bounded inbox scan. Account Inventory repaints its balance directly for a pending-gold-only update, without rebuilding the item grid. Lua 5.1 checked six modules and 473 prototypes with a maximum of 38 upvalues. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---confirmed-gold-in-transit)
+
+Account stock applies one exchange policy per snapshot and invalidates retained inventory regions when the reachable owner set changes. FluxLogistics filters before aggregating stock and recipe rows. Lua 5.1 checked 12 modules and 988 prototypes with a maximum of 52 upvalues. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---client-aware-account-inventory-and-gold)
+
+Pending gold planning shares the existing recipient and wallet observations. It skips roster reads for characters without relevant limits or banker assignments. Lua 5.1 reports a maximum of 52 upvalues across the changed runtime modules. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---pending-gold-and-temporary-limits)
+
+The matching-stack shortcut scans carried slots on demand and validates the matching rows before staging. Modifier events for click capture are registered only during the mailbox session. The category attachment work fixture still reports 25,060 availability reads across its existing scenarios. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---attach-matching-mail-stacks)
+
+The inventory redistributes spacing within its existing tile pool. Lua 5.1 checks across the six changed modules found a maximum of 38 upvalues. Native rendering and timing remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---inventory-spacing-and-coin-balances)
+
+Transfer review reuses the native draft reader, caches destination resolution by item identity as before, and keeps the confirmation list to eight stacks. Lua 5.1 reports a maximum of 36 upvalues across the three changed modules. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---storage-transfer-review-and-routing)
+
+The expanded inventory density reuses its existing tile pool. Visible craft counts use one account queue projection per refresh, and live gold changes update the footer without rescanning item observations. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---inventory-craft-queues-and-gold)
+
+Gold offers use the known recipient roster, observed wallet amounts and current native postage. Cooldown labels reuse the shared ticker. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---gold-restock-and-contextual-postage)
+
+Mailbox cooldowns share the existing Account Stock ticker. Hidden or reassigned tiles release their cooldown watch. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mailbox-craft-cooldowns)
+
+Gold formatting uses the recipient roster's existing balance observations. Funding estimates are evaluated on hover or target selection and use the existing order view. No native timing was measured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---recipient-balances-and-postage-funding)
+
+Interrupted collection review uses the existing inbox snapshot and revalidates matching candidates only when the player opens review. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---interrupted-inbox-review)
+
+The moved controls expose more rows from the same fixed item frame pool. Native frame time remains unmeasured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mailbox-inventory-grid-and-badges)
+
+Recipient cards use a fixed pool of up to five skill badges per card. Skill and role lists are prepared when the roster is refreshed. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---recipient-skill-row-and-delivery-buttons)
+
+The mailbox combines search results from the existing stock snapshot and cached craft catalog. Both use the same fixed tile pool. No native timing was measured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---crafts-in-mailbox-inventory)
+
+Primary profession icons reuse two fixed widgets per pooled recipient card. No new polling or catalog scan was added. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mailbox-primary-profession-icons)
+
+Ordinary item request updates redraw gold badges in the visible frame pool. The companion reads cached request maps. No native frame time was measured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-request-counts)
+
+Recipient rows reuse a bounded pool and recalculate visible rows when the mailbox changes size. The optional Crafts source uses the companion snapshot cache. Seven desktop fixtures passed on both Lua versions. This pass did not measure native frame time. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---readable-mail-header-and-inventory-actions)
+
+
+Send Mail uses a fixed pool of up to seven alt cards and repacks its visible rows after a sidebar size change. Recipient metadata uses cached observations and the relay preview runs on hover. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---recipient-cards-and-pinned-self-relay)
+
+The Open Mail right pane allocates a fixed attachment tile pool. Reader updates use the current envelope and Blizzard's attachment list, and coalesce following native mail refreshes. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---fitted-open-mail-pane)
+
+The expanded Inbox reuses Blizzard's Open Mail frame and its native mail refresh. It adjusts the frame when the message opens or the presentation changes. The reader has no new scan or frame update loop. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---opened-mail-in-the-expanded-inbox)
+
+The Account Inventory tile menu computes item details only when explicitly opened. It consolidates observed stacks by owner and location and caps the displayed location list at five entries. The fixed item-button pool is reused. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-item-details-action)
+
+Mailbox button labels are measured during construction. Returning to Native Mail schedules one Blizzard refresh after the captured geometry is restored. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-mail-geometry-restoration)
+
+Send Mail builds the ten role cards once per assignment pane. General banker ranking reads the shared roster when creating a self-storage relay. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---role-cards-and-general-banker-relays)
+
+The Send Mail recipient panel uses one fixed assignments cell alongside the existing pooled alt rows. The cell remains in place during filtering and scrolling. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---pinned-my-assignments-cell)
+
+Forever relay recovery queues the existing worker on mailbox open for a saved empty-envelope receipt. It reuses the bag stock reconciliation in the worker. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---forever-relay-pickup-recovery)
+
+The mailbox assignment editor reuses six visible rows in each searchable list and uses profile and category reads for the selected character. It adds no account item enumeration. Native timings remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---direct-character-assignment-editor)
+
+The recipient panel reuses five rows and their role badges. Search filters only when its input or recipient source changes. Scroll and delivery mode reuse the filtered results. Native timings remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---compact-searchable-recipient-rows)
+
+Each recipient refresh resolves roles and category assignments once before repainting its five pooled rows. Recipient tooltips use the cached assignments. Native timings remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---recipient-preferences-and-current-character-assignments)
+
+Bag shading indexes live native attachments once per refresh by link and quantity before visiting visible buttons. Deferred native Send checks only the captured draft and stops on a tab change. Native timings remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---persistent-alt-list-and-temporary-draft-queue)
+
+Direct virtual sends reuse the current planner and single native draft. They stage one parcel per confirmation, and tab changes invalidate an existing continuation wake. Native timings remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---direct-alt-sending-from-a-virtual-queue)
+
+The Assignments page reads character profiles and category rules without enumerating account item observations. Alt List reads role labels when its recipient source refreshes and reuses five rows. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mailbox-character-assignments)
+
+Mail Storage batch recovery reuses the sender's pending draft and deposit operation. Linking a parcel uses a single lookup by the pending deposit ID and adds no inbox scan. Native timings remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-storage-batch-recovery)
+
+The expanded mailbox no longer resizes on Inbox and Send tab changes. The Alt List populates its existing reusable rows when opened. The attachment display keeps its bounded tile pool while planning accepts every eligible carried stack, including the 300-stack fixture. Native timings remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---full-carried-stack-queue-and-fixed-mailbox-size)
+
+The compact mailbox keeps the existing attachment tile pool. At the Forever fixture width it starts with seven columns in two rows and fits up to 30 slots after scaling down. Native draft updates reuse tile anchors and unchanged artwork. The inline recipient list reuses four rows and existing draft invalidation. Open All uses the shared bounded timer to confirm an outstanding command on the final message. Incoming History merges two bounded journals only when requested. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---compact-mailbox-and-incoming-receipts)
+
+Grouped history reuses twelve rows for the batch list and parcel details. It groups the bounded journal in memory and resolves item names only for the open detail. It adds no mailbox scan. Native timings remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---grouped-transfer-history)
+
+Capture the native draft once at submission and retain at most 100 confirmed send records. History rendering still uses its fixed pool of labels. Live frame timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---confirmed-native-parcel-history)
+
+Queued send readiness uses the existing 150 ms delay and bounded retry count. It inspects only the reviewed parcel’s carried slots and performs no inventory-wide scan. Native timings remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---queued-send-readiness-after-confirmation)
+
+Gray markers reuse pooled button textures. Visible bag enumeration for marking runs while an outgoing queue or journal exists, and a native postage repaint reuses the coalesced draft update. The desktop checks cover repeated paints and restoration. Live frame timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-header-for-queued-postage)
+
+The overflow handoff uses the existing cached carried-bag membership lookup and reads only the selected slot. The receiving capacity path enumerates that same carried-bag list when an exact selection cannot use free slots above the reserve. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---carried-bag-lookup-for-overflow)
+
+## 11 December 2026 - Bind bag clicks before the first overflow
+
+Visible bag button traversal runs on the full-draft transition and coalesced bag layout changes during a full draft. Category filtering caches one result per item variant and shares the existing inbox snapshot. The fixture verifies that category changes, search and metadata refresh add zero native inbox reads. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---bind-bag-clicks-before-the-first-overflow)
+
+## 11 December 2026 - Drop target for mail overflow
+
+The drop target uses an existing pooled slot and reads a single carried stack before and after the cursor clears. It adds no polling or inventory scan. Native timings remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---drop-target-for-mail-overflow)
+
+## 11 December 2026 - Interrupted attachment collection
+
+Recovery keeps at most one submitted action per character and clears the entry after confirmation or explicit review. The sidebar reads the saved record when painting an attachment page. Recovery does not schedule another scan or native mail command. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---interrupted-attachment-collection)
+
+## 11 December 2026 - Selected attachment collection
+
+The default native Inbox adds no attachment scan. The Attachments sidebar starts observation when opened and uses a 49-slot display pool. The collection worker processes one native command at a time and inspects up to 12 envelopes per pass when it needs to skip rows. Partial-stack capacity is calculated once per pass when free slots are unavailable. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---selected-attachment-collection)
+
+## 11 December 2026 - Native mail with Flux tools on the right
+
+The default native Inbox uses Blizzard’s observations. The separate attachment observer stays inactive during the native Inbox presentation. The Send Mail strip pools its visible slots inside the left column. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---native-mail-with-flux-tools-on-the-right)
+
+## 11 December 2026 - Queued Send Mail controls
+
+The overflow input region follows the hovered bag button only during a full expanded draft. It checks at most once per 0.05 seconds while the mailbox is open. Bag dimming refreshes existing marked slots on queue changes and bag updates. Client timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---queued-send-mail-controls)
+
+## 11 December 2026 - Unified Send Mail attachment strip
+
+The strip uses at most 32 visible slot widgets. Additional stacks extend the scroll range and reuse the same widgets. Only the displayed native draft slots are represented by native slot proxies. Desktop contract tests passed. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---unified-send-mail-attachment-strip)
+
+## 11 December 2026 - Compact mailbox queue
+
+The 24 visible queue buttons became 21 after the final width reduction. Scrolling reuses those buttons and the flattened parcel plan. The bag picker enumerates carried slots on entry and bag changes while visible. Native frame time and visual checks remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---compact-mailframe-and-outgoing-overflow)
+
+## 11 December 2026 - One expanded Blizzard MailFrame
+
+The expanded content reuses the shared inbox observation and the existing pooled Storage grid. MailFrame geometry changes on mode transitions. The parchment pieces are reused when the content size is unchanged. Current tests verify lifecycle and placement contracts in desktop mocks. Native rendering and timing remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---one-expanded-blizzard-mailframe)
+
+## 11 December 2026 - Blizzard mailbox expansion
+
+The Send view reads occupied native attachment slots on view entry and native draft updates. The pane reserves its layout width only while expanded. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---blizzard-mailbox-expansion)
+
+## 11 December 2026 - Flux Mail return control
+
+The return control follows the existing mailbox visibility events and shares the inbox observer when Flux Mail opens. The installed-source fixture confirms that another consumer reads the same snapshot with zero additional header or link reads. Native timing remains pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---flux-mail-replacement-and-return-control)
+
+## 11 December 2026 - Shared inbox observation
+
+Five mocked workloads used 200 envelopes and 1,600 attachments each. Each performed 200 header reads and 3,400 direct mailbox API reads in total, with at most 24 reads per observer slice. Three consumers shared the snapshot. Thirty redisplays performed zero additional reads. The five simulated runs each took 2 ms at the fixture clock's resolution. Native latency and frame-time measurements remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---shared-inbox-and-grouped-attachments)
+
+## 11 December 2026 - Stockpile destination search
+
+The Stockpile query reuses each identity's policy within one pass. Five alternating Lua 5.4 pairs used 12,000 rows over 120 distinct identities. Both revisions returned 60 groups and 6,000 items. Policy lookups fell from 12,000 to 120 per pass. The median was 4 ms for each revision, with ranges of 3–5 ms and 2–4 ms. This was a synthetic query with a simple policy fixture. Native latency remains unmeasured. The raw samples are in `stockpile-query-benchmark.json` in the destination checkpoint. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stockpile-destination-search)
+
+## 11 December 2026 - Mail-source request packing and gear-set details
+
+The Forever mail retry reuses the bounded attachment planner and its existing reconciliation pass. The Account Inventory gear evidence reads the existing lock maps and qualifies the live link only at a positive slot. Only an open protected search refilters on gear lock refresh. The existing inventory scan, slot allocation, and rebuild timers still own their cadence. Native latency and frame time remain pending. [Mail replay](CLIENT_VALIDATION.md#11-december-2026---multi-stack-requests-from-mail-storage) · [Gear-set checks](CLIENT_VALIDATION.md#11-december-2026---account-inventory-gear-set-protection)
+
+Five alternating Lua 5.4 pairs used the same saved fixture with 12,001 observations. Snapshot medians were 55 ms and 56 ms, both with a range of 54–60 ms. Plain search medians were 55 ms and 54 ms, with ranges of 51–62 ms and 52–64 ms. This comparison covers the existing desktop snapshot and search path. The raw samples are in `plain-search-timing.json` in the gear checkpoint.
+
+## 11 December 2026 - Account Inventory stock details
+
+Stock tooltips and quantity searches lazily index the current snapshot by item ID. Each quantity search takes one companion hold snapshot. Plain search and expiry, policy and protection searches do not request the hold maps. While the window is open, related companion updates coalesce and refilter the applicable searches or the Stockpile tab. The 12,000-row fixture still uses 72 item buttons. Native latency, frame time and memory measurements remain pending. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-stock-details)
+
+Five alternating Lua 5.4 pairs used the same saved fixture with 12,001 observations. Snapshot medians were 64 ms and 62 ms, with ranges of 60–79 ms and 58–85 ms. Plain search medians were both 63 ms, with ranges of 60–73 ms and 61–72 ms. The raw samples are in `stock-desktop-measurement.json` in the external checkpoint. The ranges overlap and the samples cover synthetic inventory only.
+
+## 11 December 2026 - Syndicator handover comparison snapshot
+
+The transition keeps the existing comparison snapshot across standalone sessions. A full copy occurs only if that snapshot still aliases the provider's live root at restore. The handover adds no per-event traversal or callback. Five desktop samples recorded 6–11 ms of restore time and 13–17 ms of reconciliation time on the synthetic account. Native latency, saved file size, and peak memory remain unmeasured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---syndicator-handover-comparison-snapshot)
+
+## 11 December 2026 - Account Inventory soulbound filter
+
+The binding filter reads the slot flags already available in the provider and applies a per-row predicate before grouping. The native bag scanner uses the container binding flag and reads the item location only when the flag is unavailable. Equipment binding is read during its existing snapshot refresh. The toggle re-filters the existing Account Inventory snapshot without a new inventory scan. Native timings remain unmeasured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-soulbound-filter)
+
+## 11 December 2026 - Stale character removal
+
+The cached-character deletion checks the roster and open dependencies only at confirmation. It makes one provider deletion request and refreshes the account inventory views after completion. The native store clears the exact character's derived summary and preserves the pending rebuild of any other observed character sharing that summary key. Native deletion latency remains unmeasured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---stale-character-removal)
+
+## 11 December 2026 - Account Inventory character details
+
+Account Inventory reads the selected character's profession metadata and category assignments when the player opens Character details. The companion reads saved profession summaries without building the recipe planner's item projection. The native record captures level through its existing character observation. The dialog adds no background callbacks. Native input latency and frame time remain unmeasured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-inventory-character-details)
+
+## 11 December 2026 - Legacy auction sale cost review
+
+The legacy sale review checks the open seller invoice and eligible lots only when the Account Inventory options are opened with the relevant mailbox letter active. Confirmation rechecks the native invoice and the selected lot before committing. The review adds no background work. Native mailbox latency and CPU costs remain unmeasured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---legacy-auction-sale-cost-review)
+
+## 11 December 2026 - Account-wide profession storage rules
+
+The storage classifier builds its item-to-profession index on first use and reuses it across item rows and searches. It rebuilds when the local catalog snapshot or account catalog container changes. An index build visits the saved profession buckets for the active interface. It performs no native scan and does not request the account crafting planner's recipe projection. Native memory and frame times remain unmeasured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---account-wide-profession-storage-rules)
+
+## 11 December 2026 - Bag overlay disenchant costs
+
+The bag overlay performs a carried-bag scan after a permitted disenchant click and rechecks the exact item after a matching successful cast. The bag event listener starts at cast success and the receipt listeners end at settlement, cancellation, or expiry. Hover and passive inventory updates do not start a cost scan. Native CPU, memory, and frame-time effects remain unmeasured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---bag-overlay-disenchant-costs)
+
+## 11 December 2026 - Mail Storage category filter
+
+Mail Storage classifies each distinct item in the displayed owner's storage snapshot on demand when a category is selected. Search changes and category switches reuse those results. Relevant item metadata and shared rule changes invalidate the results and schedule one coalesced refresh when the filtered panel is visible. The filter uses the existing Mail Storage snapshot and adds no per-frame callback. Native CPU, memory, and frame-time effects remain unmeasured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---mail-storage-category-filter)
+
+## 11 December 2026 - Confirmed crafted costs and auction sales
+
+The crafting ledger takes one carried-bag scan for the selected item IDs at craft preparation and rechecks the carried snapshot when the batch settles or enters terminal partial reconciliation. Shipments and craft debits reuse the same FIFO cost lots. Sales reuse the existing owned-auction observer and its requested rows. Native CPU, memory, and event latency remain unmeasured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---confirmed-crafted-costs-and-auction-sales)
+
+## 11 December 2026 - Manual acquisition costs
+
+Native carried-bag verification runs from the manual cost command and its confirmation. It is absent from passive inventory refreshes. Historical Flowcraft memoizes each identity lookup within a projection and shares the quantity allowance across qualified aliases. Replacement estimates reuse cached auction observations and the existing search bounds. Native CPU and frame-time effects remain unmeasured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---manual-acquisition-costs)
+
+## 11 December 2026 - Cost basis through ordinary storage mail
+
+The ordinary native loot path checks the transfer subject at the action boundary. Receipt listeners and bag scans run only for a qualified Account Inventory transfer. The selected-mail worker waits on the receipt before the next tagged attachment. The pending-action panel shows up to five outstanding custody entries. Native CPU, memory, and frame-time effects remain unmeasured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---cost-basis-through-ordinary-storage-mail)
+
+## 11 December 2026 - Successive storage parcels
+
+Native Send Mail observation exits immediately when a transfer plan is inactive. Active plans compare the reviewed attachment set only when the player invokes Send Mail. Pending-action publication coalesces changes and runs outside the send hook. Native frame time and mailbox latency remain unmeasured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---successive-storage-parcels)
+
+## 11 December 2026 - Scoped listing scans and transfer staging
+
+The Stockpile button makes one bounded scan through the existing owner. The queue retains only one selected listing per accepted purchase. The split runs only from a reviewed transfer draft. Desktop fixtures verified behavior and all companion packages loaded. Native frame time and mailbox latency were unmeasured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---exact-stockpile-checkout-and-stack-splitting)
+
+## 11 December 2026 - Account Inventory and Mail Storage desktop scale
+
+The Lua 5.1.5 synthetic account contains 36 populated characters, 12,000
+distinct item observations and one shared bank observation. Across five
+replays, building the snapshot took 50–54 ms and a broad name search took
+66–70 ms. Median process times were 54 ms and 67 ms. The viewer used 72
+reusable item buttons independent of the number of records. A two-region
+notification burst coalesced to one refresh with both regions preserved.
+The existing Mail Storage fixtures now run against the FluxUI owner and
+exercise bounded scanning, repeat inbox updates and idle behavior.
+
+These are desktop process timings and counts. Native action, frame,
+heap, and background-client results are pending.
+[Account scale](../tests/account_inventory_storage_costs.lua) · [Window and mailbox fixture](../tests/account_inventory_attachment_ui.lua)
 5 December 2026. The external `Flux-performance-2026-12-05-l3sk8vrk` checkpoint contains both complete Git bundles, byte-verified archives of 3,511 FluxUI files and 192 FluxLogistics files, working-tree status, and metadata for 47 available settings files. The FluxUI and FluxLogistics checkouts were on main at `920d0d8c4fb203673190bf532b38d744084f2534` and `5b3f87ae9e9441330baa8eb2e8f12db699c149a1`. The per-file archive manifests represent the dirty working trees. These revisions alone represent the committed code.
 
 ## Window resizing
@@ -5650,3 +6308,32 @@ The batch ran 240 below-normal desktop samples. Empty, one-slot and active Era/S
 Retail, Mists, Era and Anniversary `SpellLibrary.lua` moved from `57ffea8a70ff8fb0e24023d838f59523b3a369ec2c3b04bbf8457a436573e4e5` to `fb3fb2596720f153338ca9d637800c41c71d9f358f598a8b964de39f1921b735`. The Forever variant moved from `edb6be83af89755e00a9bb01a9a832297cd319d7351a8111f19e278357f3a68a` to `7165fab989bdc1ab1e57e784446de16e9f4fd9638e3ffb1e32da22a5b338c348`. All five `Engraving.lua` copies moved from `e27fae33a93fe544758b3a1ce967256fe1daba7bbcb846fafaee243cf703b6b3` to `b88749f10ecb8e69c809f6ad1ef7a49bb62f6aeedce4165ad6d3084447c19ea1`. The actual installed verification checked 45 source identities, including the ten changed files, and passed 62 paired controls plus ten maintained suite runs across both engines. Both Git histories and metadata for 62 available settings files were checked before replacement.
 
 The external `performance-2026-12-07-binding-engraving-availability/before-and-replays.zip` contains exact prior and new source, the five source declaration receipts and raw timing. SHA-256 `a6bf9706d3b5a3888c1f2993191683cacf42e93298c27b9dd025ae0e13e3c894`. Installed checks and flag readback are in `performance-2026-12-07-binding-engraving-availability/installed-readbacks.zip`. SHA-256 `055b77062584877492d394e001de9375100c9eb26ae26be0b09790cc607a3205`.
+
+## Personal professions salvage cost capture
+
+The cost receipt adds one scoped carried snapshot at a qualified single-cast submission and one at its existing receipt settlement. Native CPU, allocation, and event timing remain pending.
+
+## Stockpile protection at the disenchant click
+
+The bag overlay checks policy on a disenchant hover and on the hardware click. Only enabled policies that permit disenchanting and have a positive reserve request a live carried count. Frame updates retain their existing cadence. Native input, count timing and performance remain pending.
+
+## Stockpile bank restock checks
+
+The ordinary bank move planner resolves one policy limit per item in a need. Only protected moves request a fresh source count at dispatch and wait for independent whole-stack acknowledgement. The simulated unmanaged path keeps issuing whole stacks in a single burst. Native timing, allocations and latency remain pending.
+
+## Accepted exact bank offer checks
+
+The existing quote caps protected personal-bank offers. The mover takes a fresh eligible count for a protected dispatch and waits for acknowledgement. The companion rechecks policy once per pending member of the approved group. Native timing and allocation measurements remain pending.
+
+## Storage rule metadata in Account Inventory
+
+Seven paired Lua 5.4 desktop samples used 12,001 observations and the same mocked native class IDs. Median cold snapshot time moved from 41 ms to 44 ms. Median item search moved from 49 ms to 50 ms. A warm fixture with 2,988 items associated with two professions took 35 ms to build the snapshot and 23 ms to search in its recorded run. That pass read the profession index once. Native effects remain unmeasured.
+
+## 11 December Forever restricted proc display resources
+
+Each restricted button glow now constructs one texture and one animation group.
+The previous template constructed three textures and two groups, including the
+unused proc intro and alternate artwork. Aura-driven playback and the shared
+ordinary display sampler retain their prior cadence. Direct texture binding
+removes the Lua child-key lookup during native registration. Native frame time and
+resource usage were not measured. [Client evidence](CLIENT_VALIDATION.md#11-december-2026---forever-sao-secure-proc-animation)

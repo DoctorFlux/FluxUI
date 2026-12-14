@@ -364,7 +364,7 @@ Start = function(companion, automatic)
             return CanTakePlanned(planned, index, slot, id, quantity)
         end or nil,
         OnTake = function(id, quantity, index, slot)
-            local accepted
+            local accepted, verify
             if companion then
                 accepted = quantity <= (Items(true)[id] or 0) and BuyerMail(index)
                 paidBefore, carriedBefore = PaidItems(true)[id], accepted and CarriedCount(id) or nil
@@ -372,13 +372,18 @@ Start = function(companion, automatic)
                     local row = planned[index]
                     local attachment = row and row[slot]
                     accepted = attachment ~= nil and attachment.itemID == id and attachment.quantity == quantity
+                    if accepted and logisticsCollector.BeginMailReceipt then
+                        local ok, result = pcall(logisticsCollector.BeginMailReceipt, id, quantity, attachment)
+                        if ok and type(result) == "function" then verify = result
+                        elseif not ok or result ~= nil then accepted = false end
+                    end
                     -- A compacted envelope can move an identical stack into this position.
                     if accepted then row[slot] = nil end
                 end
             else accepted = f.MailTakeStarted(id, quantity) end
             session.issued = accepted ~= false
             if companion or accepted ~= false then Invalidate() end
-            return accepted
+            return accepted, verify
         end,
         OnTaken = function(id, quantity)
             if companion then NoteCompanionTake(id, quantity)

@@ -120,7 +120,7 @@ end
 
 do
     local A, st, _, F = fixture(false, "ready")
-    st.flux.Client = { isForever = true }
+    st.flux.Client = { branch = "forever", isForever = true }
     local ready, presses = selection(), 0
     ready.quantity, ready.outputQuantity = 2, 2
     ready.resume, ready.carriedOutput, ready.remainingOutput = "saved-attempt:2", 2, 2
@@ -343,7 +343,7 @@ for _, legacy in ipairs({true, false}) do
 end
 do
     local A, st, env, F = fixture(false, "ready")
-    st.flux.Client = { isForever = true }
+    st.flux.Client = { branch = "forever", isForever = true }
     local settleInventory
     st.flux.Inventory.RegisterStormSettled = function(key, callback)
         if key == "AuctionRestock.Followup" then settleInventory = callback end
@@ -490,7 +490,7 @@ do
 end
 do
     local _, st, _, F = fixture(false, "ready")
-    st.flux.Client = { isForever = true }
+    st.flux.Client = { branch = "forever", isForever = true }
     local ready, processed = selection(), {}
     check(F.RegisterLogisticsCraft({
         GetReady = function() return ready end,

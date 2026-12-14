@@ -1911,6 +1911,43 @@ local function NewSaoAlert(parent, widget)
 	return alert
 end
 
+local function NewSaoAuraLoop(parent, widget)
+	-- The aura button owns visibility and drives this animation. A child of
+	-- that button inherits secret aspects, so the Blizzard alert template's
+	-- frame scripts cannot be installed here.
+	local alert = CreateFrame("Frame", nil, parent)
+	local width, height = widget:GetSize()
+	alert:SetSize(width * 1.4, height * 1.4)
+	alert:SetPoint("CENTER", widget, "CENTER")
+	alert:EnableMouse(false)
+	local texture = alert:CreateTexture(nil, "ARTWORK")
+	texture:SetAllPoints()
+	texture:SetAtlas("UI-HUD-ActionBar-Proc-Loop-Flipbook")
+	texture:SetAlpha(0)
+
+	local loop = alert:CreateAnimationGroup()
+	loop:SetLooping("REPEAT")
+	-- AuraContainer resolves targets from its restricted environment. Bind the
+	-- region directly so it never has to resolve an addon-written child key.
+	local alpha = loop:CreateAnimation("Alpha")
+	alpha:SetTarget(texture)
+	alpha:SetDuration(0.001)
+	alpha:SetOrder(1)
+	alpha:SetFromAlpha(1)
+	alpha:SetToAlpha(1)
+	local flipbook = loop:CreateAnimation("FlipBook")
+	flipbook:SetTarget(texture)
+	flipbook:SetDuration(1)
+	flipbook:SetOrder(2)
+	flipbook:SetFlipBookRows(6)
+	flipbook:SetFlipBookColumns(5)
+	flipbook:SetFlipBookFrames(30)
+	flipbook:SetFlipBookFrameWidth(0)
+	flipbook:SetFlipBookFrameHeight(0)
+	alert:Show()
+	return loop
+end
+
 local function CreateSaoSecureArm(widget, rule)
 	if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.LoadAddOn
 		and not C_AddOns.IsAddOnLoaded("Blizzard_AuraContainer") then
@@ -1947,8 +1984,7 @@ local function CreateSaoSecureArm(widget, rule)
 					})
 					parent = stackBar
 				end
-				local alert = NewSaoAlert(parent, widget)
-				auraButton:AddAuraShownAnimation(alert.ProcLoop)
+				auraButton:AddAuraShownAnimation(NewSaoAuraLoop(parent, widget))
 				initialized = true
 			end,
 		})

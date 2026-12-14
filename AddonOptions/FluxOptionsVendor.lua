@@ -447,6 +447,133 @@ local function AddSectionToggles(args, sectionKey, orderBase)
     end
 end
 
+local function GoldLimitOption(field, label, order)
+    return {
+        type = "input", name = label, order = order,
+        desc = "Enter whole gold for this character. Leave blank to disable this limit.",
+        get = function()
+            local account = ns.Flux and ns.Flux.AccountInventory
+            if not account then return "" end
+            local minimum, maximum = account.GetGoldRestockLimits()
+            local value = field == "goldMinimum" and minimum or field == "goldMaximum" and maximum
+            return value and tostring(value / 10000) or ""
+        end,
+        validate = function(_, text)
+            local number = text:match("^%s*(%d+)%s*$")
+            if not number and text:find("%S") then return "Enter a whole gold amount." end
+            local account = ns.Flux and ns.Flux.AccountInventory
+            local value = number and tonumber(number) * 10000
+            if value and (value >= math.huge or value > 99999999999) then return "Enter an amount within the gold cap." end
+            if account and value then
+                local minimum, maximum = account.GetGoldRestockLimits()
+                if field == "goldMinimum" and maximum and value > maximum
+                    or field == "goldMaximum" and minimum and value < minimum then
+                    return "Minimum gold cannot exceed maximum gold."
+                end
+            end
+            return true
+        end,
+        set = function(_, text)
+            local account = ns.Flux and ns.Flux.AccountInventory
+            local value = tonumber(text)
+            if account then account.SetGoldRestockLimit(field, value and value * 10000) end
+        end,
+    }
+end
+
+local function GoldAutomationToggle(field, label, order, help)
+    return {
+        type = "toggle", name = label, order = order, desc = help,
+        get = function()
+            local account = ns.Flux and ns.Flux.AccountInventory
+            if not account then return false end
+            local value = account.GetGoldRestockOptions()[field]
+            if field == "goldAutoTraining" then return value ~= false end
+            return value == true
+        end,
+        set = function(_, value)
+            local account = ns.Flux and ns.Flux.AccountInventory
+            if account then account.SetGoldRestockOption(field, value) end
+        end,
+    }
+end
+
+local function GoldAutomationAmount(field, label, order, help)
+    local hours = field == "goldTemporaryHours"
+    local function settings()
+        local account = ns.Flux and ns.Flux.AccountInventory
+        return account, account and account.GetGoldRestockOptions()
+    end
+    return {
+        type = "input", name = label, order = order, desc = help,
+        get = function()
+            local _, profile = settings()
+            local value = profile and profile[field]
+            if hours then return tostring(value or 2) end
+            if field == "goldTemporary" and value then
+                local now = GetServerTime and GetServerTime() or time()
+                value = value.expires > now and value.amount or nil
+            end
+            return value and tostring(value / 10000) or ""
+        end,
+        validate = function(_, text)
+            local number = text:match("^%s*(%d+)%s*$")
+            if not number then return not text:find("%S") or "Enter a whole number." end
+            local value = tonumber(number)
+            if value < 1 or value > (hours and 168 or 9999999) then
+                return hours and "Enter a duration between 1 and 168 hours." or "Enter an amount within the gold cap."
+            end
+            local _, profile = settings()
+            local maximum = profile and profile.goldMaximum
+            if field == "goldTemporary" and maximum and value * 10000 <= maximum then
+                return "The temporary maximum must exceed your regular maximum."
+            end
+            if field == "goldRequest" and maximum then
+                local temporary = profile.goldTemporary
+                local now = GetServerTime and GetServerTime() or time()
+                if temporary and temporary.expires > now then maximum = math.max(maximum, temporary.amount) end
+                if value * 10000 > maximum then return "Raise your temporary maximum before requesting this balance." end
+            end
+            return true
+        end,
+        set = function(_, text)
+            local account = settings()
+            local value = tonumber(text)
+            if account then account.SetGoldRestockOption(field, value and value * (hours and 1 or 10000)) end
+        end,
+    }
+end
+
+local function GoldBankerOption()
+    local automatic = "priority"
+    return {
+        type = "select", name = "Preferred Gold banker", order = 8,
+        desc = "Choose which assigned Gold banker receives your excess and handles your requests.",
+        values = function()
+            local values = {[automatic] = "Use assignment priority"}
+            local account = ns.Flux and ns.Flux.AccountInventory
+            if account then
+                for _, row in ipairs(account.GetReachableCharacters()) do
+                    if not row.current and not row.manual and row.roles.gold and not row.roles.hidden then
+                        values[row.id] = row.key or row.name
+                    end
+                end
+                local saved = account.GetGoldRestockOptions().goldBanker
+                if saved and not values[saved] then values[saved] = "Unavailable Gold banker" end
+            end
+            return values
+        end,
+        get = function()
+            local account = ns.Flux and ns.Flux.AccountInventory
+            return account and account.GetGoldRestockOptions().goldBanker or automatic
+        end,
+        set = function(_, value)
+            local account = ns.Flux and ns.Flux.AccountInventory
+            if account then account.SetGoldRestockOption("goldBanker", value ~= automatic and value or nil) end
+        end,
+    }
+end
+
 local function BuildVendorOptions()
     local salvage = _G.FluxOptionsSalvageGroup and _G.FluxOptionsSalvageGroup() or {
         name = "Salvage",
@@ -639,6 +766,28 @@ local function BuildVendorOptions()
                 order = 1,
                 args = vendorArgs,
             },
+            goldRestock = {
+                name = "Gold limits", type = "group", order = 3,
+                args = {
+                    minimum = GoldLimitOption("goldMinimum", "Minimum gold", 1),
+                    maximum = GoldLimitOption("goldMaximum", "Maximum gold", 2),
+                    autoSend = GoldAutomationToggle("goldAutoSend", "Send gold automatically", 3,
+                        "At an idle mailbox, send excess gold to a Gold banker or fund a pending request if this is a Gold banker."),
+                    autoRequest = GoldAutomationToggle("goldAutoRequest", "Request gold below minimum", 4,
+                        "Show a pending request for a Gold banker when this character falls below its minimum."),
+                    temporary = GoldAutomationAmount("goldTemporary", "Temporary maximum gold", 5,
+                        "Keep more gold for an auction purchase, training or other planned spending. Leave blank to clear it."),
+                    duration = GoldAutomationAmount("goldTemporaryHours", "Temporary limit (hours)", 6,
+                        "The temporary maximum expires after this many hours. The default is 2."),
+                    request = GoldAutomationAmount("goldRequest", "One-time target balance", 7,
+                        "Request enough gold to reach this balance. Leave blank to cancel. Raise the temporary maximum first if needed."),
+                    banker = GoldBankerOption(),
+                    training = GoldAutomationToggle("goldAutoTraining", "Request gold for training", 9,
+                        "Reserve gold for available spells and profession training shown by a trainer. Request the shortfall from your Gold banker."),
+                    help = {type = "description", order = 10, width = "full",
+                        name = "Assign a Gold banker in character assignments. Gold transfers and requests appear under Pending."},
+                },
+            },
             restock = {
                 name = "Restock",
                 desc = "Item targets to buy from vendors and pull from the bank.",
@@ -663,6 +812,21 @@ local function BuildVendorOptions()
                         func = function()
                             local auction = _G.FluxAuctionRestock
                             if auction and auction.Toggle then auction.Toggle() end
+                        end,
+                    },
+                    accountStockpile = {
+                        type = "execute",
+                        name = "Account Stockpile",
+                        desc = "Set account-wide restock targets and review available crafting stock.",
+                        order = 1.55,
+                        width = "full",
+                        hidden = function()
+                            local account = ns.Flux and ns.Flux.AccountInventory
+                            return not (account and account.HasStockpileEditor and account.HasStockpileEditor())
+                        end,
+                        func = function()
+                            local account = ns.Flux and ns.Flux.AccountInventory
+                            if account and account.OpenStockpile then account.OpenStockpile() end
                         end,
                     },
                     auctionCrafting = {

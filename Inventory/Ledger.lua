@@ -70,9 +70,12 @@ function Ledger.GetCurrentRuleset()
 	local rule = Enum and Enum.GameRule
 	local active = C_GameRules and C_GameRules.IsGameRuleActive
 	if not (rule and active and rule.PvPRuleset and rule.RPRuleset and rule.HardcoreRuleset) then return nil end
-	if active(rule.PvPRuleset) then return active(rule.RPRuleset) and "RPPvP" or "PvP" end
-	if active(rule.RPRuleset) then return "RP" end
-	if active(rule.HardcoreRuleset) then return "HC" end
+	local pvp, rp, hardcore = active(rule.PvPRuleset), active(rule.RPRuleset), active(rule.HardcoreRuleset)
+	if issecretvalue and (issecretvalue(pvp) or issecretvalue(rp) or issecretvalue(hardcore))
+		or type(pvp) ~= "boolean" or type(rp) ~= "boolean" or type(hardcore) ~= "boolean" then return nil end
+	if pvp then return rp and "RPPvP" or "PvP" end
+	if rp then return "RP" end
+	if hardcore then return "HC" end
 	return "PvE"
 end
 
@@ -212,7 +215,7 @@ function Ledger.ObserveCurrentGold(money, enteringWorld)
 	return true
 end
 
-function Ledger.GetGoldRows(includeHidden)
+function Ledger.GetGoldRows(includeHidden, exchange)
 	local db = Store.GetSyncDB()
 	Ledger.ImportLegacyGold(db)
 	local provider = Store.UsesSyndicator()
@@ -237,10 +240,23 @@ function Ledger.GetGoldRows(includeHidden)
 			realm = GetRealmName(), className = class, race = race, sex = UnitSex("player"),
 			faction = UnitFactionGroup("player") } }
 	end
+	if exchange then
+		for full, record in pairs(records) do
+			local details = record.details or {}
+			local _, _, physicalRealm = Ledger.GetCharacterIdentity(full, details)
+			local allowed = exchange({
+				current = full == currentKey, realm = physicalRealm, faction = details.faction,
+				ruleset = details.goldRuleset or physicalRealm, selfFound = details.selfFound,
+				provider = record,
+			})
+			if not allowed then records[full] = nil end
+		end
+	end
 	local keys, aliases = Ledger.IndexGoldCharacters(records, provider, currentKey)
 	local settings = GoldSettings()
 	local deleted = type(settings.deleted) == "table" and settings.deleted or {}
 	local liveMoney = Ledger.ReadCurrentMoney()
+	local account, pending = Flux.AccountInventory, Inv.PendingGold
 	local rows = {}
 	for id, full in pairs(keys) do
 		-- Old Forever data sometimes only recorded the given name.
@@ -251,12 +267,15 @@ function Ledger.GetGoldRows(includeHidden)
 			local hidden = settings.hiddenIdentities[id]
 			local visible = hidden == false or (hidden == nil and (isCurrent or
 				(not deleted[full] and (not details.show or details.show.gold ~= false))))
-			local money = isCurrent and liveMoney or tonumber(char.money)
-			if (visible or includeHidden) and money then
+			local exchangeID = account and account.GetObservedCharacterID and account.GetObservedCharacterID(full, details)
+			local money = Ledger.GetDisplayWallet(exchangeID, char.money, isCurrent, liveMoney, char.goldSeenAt)
+			local observedMail = not money and pending and pending.GetObservedGold(exchangeID, id)
+			if (visible or includeHidden) and (money or observedMail and observedMail > 0) then
 				local _, display, normalized = Ledger.GetCharacterIdentity(full, details)
 				rows[#rows + 1] = { key = id, name = display, realm = details.realm or normalized,
 					realmN = details.goldRuleset or normalized, faction = details.faction, classFile = details.className,
-					raceFile = details.race, sex = details.sex, m = money, isCurrent = isCurrent, hidden = not visible }
+					raceFile = details.race, sex = details.sex, m = money or 0, exchangeID = exchangeID,
+					isCurrent = isCurrent, hidden = not visible }
 			end
 		end
 	end
@@ -271,6 +290,17 @@ function Ledger.ReadCurrentMoney()
 	if not GetMoney then return nil end
 	local money = GetMoney()
 	if Ledger.IsMoney(money) then return money end
+end
+
+function Ledger.GetDisplayWallet(owner, cached, current, live, observedAt)
+	if current and live == nil then live = Ledger.ReadCurrentMoney() end
+	if issecretvalue and issecretvalue(cached) then cached = nil end
+	local hasLive = current and Ledger.IsMoney(live)
+	local wallet = hasLive and live or tonumber(cached)
+	if not Ledger.IsMoney(wallet) then return end
+	local pending = Inv.PendingGold
+	if pending and pending.GetDisplayWallet then return pending.GetDisplayWallet(owner, wallet, hasLive, observedAt) end
+	return wallet
 end
 
 function Ledger.GetCurrentMoney()

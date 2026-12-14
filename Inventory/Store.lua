@@ -86,6 +86,10 @@ local function EnsureDB()
 	end
 	db.Summaries.Characters = db.Summaries.Characters or { ByRealm = {} }
 	db.Summaries.Characters.ByRealm = db.Summaries.Characters.ByRealm or {}
+	if not db.Summaries.Characters.excludesSelectedAmmo then
+		for key in pairs(db.Characters) do db.Pending.Characters[key] = PENDING_ALL end
+		db.Summaries.Characters.excludesSelectedAmmo = true
+	end
 	db.Summaries.Guilds = db.Summaries.Guilds or { ByRealm = {} }
 	db.Summaries.Guilds.ByRealm = db.Summaries.Guilds.ByRealm or {}
 	db.Summaries.Warband = db.Summaries.Warband or { Summary = {}, Pending = true }
@@ -272,6 +276,56 @@ function Store.GetAllCharacters()
 	return out
 end
 
+function Store.SupportsCharacterRemoval()
+	if not usesSyndicator then return true end
+	local api = SynAPI()
+	return api and type(api.DeleteCharacter) == "function"
+end
+
+local function RemoveLocalCharacter(db, key, record)
+	db.Characters[key], db.Pending.Characters[key] = nil, nil
+	local details = record.details or {}
+	local realm, name = details.realmNormalized, details.character
+	local summaries = db.Summaries.Characters.ByRealm[realm]
+	if summaries and name then
+		summaries[name] = nil
+		for otherKey, other in pairs(db.Characters) do
+			local otherDetails = other.details
+			if otherDetails and otherDetails.character == name and otherDetails.realmNormalized == realm then
+				db.Pending.Characters[otherKey] = PENDING_ALL
+			end
+		end
+	end
+	local sync = db.SyndicatorSync
+	if sync and sync.capacities then sync.capacities[key] = nil end
+	if sync and sync.deferredCharacters then sync.deferredCharacters[key] = nil end
+end
+
+function Store.RemoveObservedCharacter(key, expected)
+	local current = Store.GetCurrentCharacterName()
+	if not current or key == current or key == currentNativeKey then return false, "current" end
+	if not expected or Store.GetCharacter(key) ~= expected then return false, "changed" end
+	local db = EnsureDB()
+	local saved = db.Characters[key]
+	if usesSyndicator then
+		local api = SynAPI()
+		if not (api and type(api.DeleteCharacter) == "function") then return false, "provider" end
+		local guid = expected.details and expected.details.guid
+		local savedGUID = saved and saved.details and saved.details.guid
+		local same = saved and (saved == expected or not (issecretvalue and (issecretvalue(guid) or issecretvalue(savedGUID)))
+			and type(guid) == "string" and guid ~= "" and guid == savedGUID)
+		pcall(api.DeleteCharacter, key)
+		-- The provider may fire its callbacks after mutating the cache.
+		if Store.GetCharacter(key) ~= nil then return false, "provider" end
+		if same and db.Characters[key] == saved then RemoveLocalCharacter(db, key, saved) end
+	elseif saved == expected then
+		RemoveLocalCharacter(db, key, saved)
+	else
+		return false, "changed"
+	end
+	return true
+end
+
 function Store.HasCharacter(fullName)
 	return Store.GetCharacter(fullName) ~= nil
 end
@@ -387,6 +441,10 @@ function Store.EnsureCurrentCharacter()
 	char.details.realmNormalized = realm
 	char.details.realm = (GetRealmName and GetRealmName()) or realm
 	char.details.character = name
+	if C_PlayerInfo and C_PlayerInfo.IsSelfFoundActive then
+		local restricted = C_PlayerInfo.IsSelfFoundActive()
+		if not (issecretvalue and issecretvalue(restricted)) then char.details.selfFound = restricted == true end
+	end
 	if Ledger and not char.details.goldRuleset then char.details.goldRuleset = Ledger.GetCurrentRuleset() end
 	char.details.show = char.details.show or { inventory = true, gold = true }
 	if UnitClass then
@@ -403,6 +461,14 @@ function Store.EnsureCurrentCharacter()
 	end
 	if UnitSex then
 		char.details.sex = UnitSex("player")
+	end
+	local level = UnitLevel and UnitLevel("player")
+	if not (issecretvalue and issecretvalue(level)) and type(level) == "number" and level > 0 then
+		char.details.level = level
+	end
+	local professions = Inv.Professions
+	if not char.details.professionKey and professions and professions.GetCharacterKey then
+		char.details.professionKey = professions.GetCharacterKey()
 	end
 	char.bags = char.bags or {}
 	char.bank = char.bank or {}
@@ -458,6 +524,15 @@ function Store.BindLive(field, tbl)
 		return
 	end
 	char[field] = tbl
+	if GetServerTime then
+		char.details.observed = char.details.observed or {}
+		local at = GetServerTime()
+		char.details.observed[field], char.details.lastObserved = at, at
+	end
+	if not char.details.guid and UnitGUID then
+		local guid = UnitGUID("player")
+		if not (issecretvalue and issecretvalue(guid)) and type(guid) == "string" then char.details.guid = guid end
+	end
 end
 
 function Store.BindWarbandBank(tbl)
@@ -715,9 +790,9 @@ function Store.HydrateSnapshots()
 		local snap = Inv.snapshots.equip
 		snap.bySlot = char.equipped
 		local counts = {}
-		for _, rec in pairs(char.equipped) do
+		for slot, rec in pairs(char.equipped) do
 			local id = rec and tonumber(rec.itemID)
-			if id then
+			if id and slot ~= (_G.INVSLOT_AMMO or 0) then
 				counts[id] = (counts[id] or 0) + (tonumber(rec.count or rec.itemCount) or 1)
 			end
 		end

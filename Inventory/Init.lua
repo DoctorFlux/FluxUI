@@ -1759,17 +1759,22 @@ function Inv.Start()
 	end
 
 	local syn = Flux.Optional and Flux.Optional.Get("Syndicator")
-	if syn and syn.loaded and Inv.Syndicator.Start then
+	local account = Flux.AccountInventory
+	local preferNative = account and account.GetProviderPreference() == "builtin"
+	if not preferNative and syn and syn.loaded and Inv.Syndicator.Start then
 		Inv.Syndicator.Start()
 	end
 	-- The adapter claims ownership only after validating the provider.
 	if not Inv.source and Inv.Builtin.Start then
 		Inv.Builtin.Start()
 	end
+	if Inv.Builtin.AuctionPurchases then
+		Inv.Builtin.AuctionPurchases.Start()
+	end
 	if Inv.Tooltip and Inv.Tooltip.Start then
 		Inv.Tooltip.Start()
 	end
-	if Flux.Events then
+	if Flux.Events and not preferNative then
 		Flux.Events.Register("ADDON_LOADED", function(_, name)
 			if name == "Syndicator" and Inv.Syndicator.Start then
 				Flux.Timer.After(0, Inv.Syndicator.Start)

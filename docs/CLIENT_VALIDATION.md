@@ -1,5 +1,2272 @@
 # Client and reference validation — 29 October 2026
 
+## 12 December 2026 - Sent transfers and the Pending button
+
+The Pending button stops listing **Check mailbox on … for … transferred items** from the acquisition cost ledger. Pending parcel actions, Mail Storage relay steps and gold restock continue to use their existing status.
+
+The transfer preview, cost custody and gold restock fixtures passed on Lua 5.1 and Lua 5.4. The new assertion catches the old reminder. The installed `Mail/StoragePending.lua` matched across Retail, Forever, Mists Classic, Anniversary and Era at SHA-256 `77440707C8CF99F26E7BE3E1DA942B114EF2940B309A8D8AEA7222E2024CD6CC`. Native verification remains pending.
+
+## 12 December 2026 - Saved Stockpile fills and movable list
+
+Single and bulk Stockpile orders can save an eligible auction shortage while the Auction House is closed. Existing craft and merchant routes retain their own requirements. The saved row appears in Stockpile List with **Find offer**. Its purchase terms use an exact listing or a verified commodity quote, and the player still confirms the live total.
+
+The Stockpile list has a draggable title bar and a **Flux Account Inventory** button. Native browse navigation retains the list and any quote it is already reviewing. The shared pane still uses the embedded layout for Crafting Shopping.
+
+The legacy checkout fixture reopened a saved queue, found the exact listing, rejected stale purchase terms, collected the purchase and preserved its cost through the banker handoff. Shopping UI fixtures covered dragging, returning to Account Inventory and retaining the native auction search. All 96 fixture scripts passed on Lua 5.1 and Lua 5.4. The visible button caption was also checked in the focused Shopping regression.
+
+On Forever 1.60.1.71346 a request for five Linen Cloth placed with the Auction House closed appeared in Stockpile List after reload. The list moved when dragged, and its navigation button opened Flux Account Inventory while the Auction House stayed open. The final client capture showed the labeled **Flux Account Inventory** button. The test request was canceled and the test spent no gold. Native checks on the other client families remain pending.
+
+| Runtime file | SHA-256 |
+|---|---|
+| `FluxCraft/Stockpile.lua` | `DDDF7CF55B944FE80D8F4613DB4664C12707C283C476CC6D51A7AD3A593429D8` |
+| `FluxCraft/Logistics.lua` | `854A5EDE004EA71050BD03C47C49FE44AD8F7D5439A7F329BB054482262A7492` |
+| `FluxCraft/UI.lua` | `7F61F717F654F3AF945162B45A6B64872A64A11414D2C256727231C94191D77B` |
+
+## 12 December 2026 - Optional Stockpile maximum price
+
+Stockpile **Max per item** treats blank and zero as uncapped for new targets and existing fills. Single and bulk orders use existing auction, merchant and crafting paths. Available gold, configured spending limits and independent reference pricing still apply. Clearing the cap on an accepted fill refreshes the remaining purchase terms, retains paid receipts and requires a separate Buy click on the new live quote.
+
+All 96 companion fixture scripts passed on Lua 5.1 and Lua 5.4. Simulated package loads passed on both versions for Retail, Forever, Mists Classic, Anniversary and Era. The four installed files match all five packaged builds.
+
+In background Forever 1.60.1.71346, the existing uncapped Linen Cloth target at 41 / 50 opened a live quote for nine at 24 copper each, with a total of 2 silver 16 copper and the text **No maximum price**. The test stopped at the offer. Live confirmation of an uncapped order and in-game checks on the other clients remain pending. The passive capture is `unlimited-stockpile-linen-quote.png` in the external Stockpile diagnostic folder.
+
+| Runtime file | SHA-256 |
+|---|---|
+| `FluxCraft/Stockpile.lua` | `34185801FBD32F1B9574EF94032C896FE8739F2FA8521879643D98E108B3ADED` |
+| `FluxCraft/Logistics.lua` | `E020D149AC7F83647A66FF3D894E5D73A521D97DCC4B1F4477CC756A920785E8` |
+| `FluxCraft/Queue.lua` | `A93F4BE046DF7C2FA635854B7BF7B9E19EC2B1B7AF91BD8AFB1E01E39808A28C` |
+| `FluxCraft/UI.lua` | `ED56532E06896F319F4B79A9E2741AAEB2ABD932867D40801A7492AC8EC7D0D7` |
+
+## 12 December 2026 - Inline Stockpile edits and card order
+
+Stockpile accepts a bag item anywhere in its grid and omits the Add item button. A card's current and target count opens a native inline target field. The window saves a confirmed target using the existing limits and pending-purchase guard. Canceling the edit restores the current and target display.
+
+The card list saves a manual display order without changing purchase priority or policy revisions. Filtered drag moves the visible category cards in their existing global slots. The full mouse-transparent card follows the cursor while dragging, including its item, counts, actions and price fields. Drop, cancel and browser reflow clear the preview and stop its cursor updates.
+
+The gold, silver and copper boxes save each valid user edit. Flux Shopping List shows the current direct-fill cap and the enforceable limits for craft materials. Its direct-fill budget reflects the live cap. Paid and issued receipts remain in the original order, and a fresh quote still requires explicit review.
+
+In Forever 1.60.1.71346, the Linen Cloth target opened in place and Escape restored 41 / 50. The Mageweave Cloth Shopping List row and footer changed from 4 silver to 4 silver 1 copper while the price field still had focus. The 4-silver cap was restored. The 14:50 UTC capture shows the full Mageweave Cloth card during a drag and confirms the preview cleared on release over an empty part of the grid. No new order or purchase was submitted. Desktop tests exercised the full-card preview, filtered reorder across pages, recycled fields, the pending-purchase guard and direct and crafting budget refresh.
+
+| Runtime file | SHA-256 |
+|---|---|
+| `Stockpile.lua` | `396644ACC2131C5E54D746683A3866729217F531B6ABE78265D8058561BA03D0` |
+| `FluxCraft/UI.lua` | `C6A28CBBCD27EC9B8D7574918B331E036544EE3B9B3D23BB516B9500B5B16C40` |
+| `Logistics.lua` | `CE5E96EA2ABC290397244A46949D4A06371201705FB8B3F7DBB0E20A391879F8` |
+
+## 12 December 2026 - Stockpile cards and bulk fills
+
+The Stockpile editor keeps its companion window beside the Auction House. Cards reserve separate rows for the item and Actions, current and target count with Order fill, and the coin inputs. The card grid computes its visible rows from the viewport and switches to one column when the window is too narrow for two. The footer follows the bottom of the visible grid.
+
+The category selector sits beside **Order fill all** or **Order fill category**. Confirmation keeps the chosen scope. Eligible targets reuse the single-item craft or purchase plan with their own caps, buyer and storage assignment. Bulk planning serializes auction lookups and skips outstanding, disabled, manual-only and ineligible targets. Purchases remain explicit in the Flux Shopping List or the existing merchant flow.
+
+In Forever 1.60.1.71346 the two loaded cards fit beside the Auction House with clear button and coin input spacing. Both the All categories and Uncategorized confirmations opened in the background game and were canceled. No live bulk order was submitted. Desktop tests verified accepted whole-account, named-category and Uncategorized plans, use of available crafting routes, stale price and policy rejection, and serialized auction searches. All 97 companion suites passed on Lua 5.1 and Lua 5.4. The Lua 5.4 run used the existing WoW compatibility globals. Retail, Forever, Mists Classic, Anniversary and Era archives and installed source matched. `FluxCraft/Stockpile.lua` SHA-256 `A0E136FF686269E2EDDA621FCA4733DAC02429871305EA877E198526EB61198C`.
+
+## 12 December 2026 - Auction side Stockpile and active fill prices
+
+The user's Forever screenshot showed Stockpile cards covering the Auction House Browse results and a pending-fill rejection on price editing. The Auction House launcher now opens the editor in the independent Flux Account Inventory host. A scaled viewport calculation tries either side and then the available vertical space. If the windows cannot fit together, the inventory uses its ordinary movable position. Closing the Auction House leaves Stockpile open. Back or Close restores the prior inventory position unless the player moved the window.
+
+The current quantity and target share one card line with **Order fill**. The scoped Stockpile List includes approved reagent purchases for eligible crafting fills. A confirmed finished-item pickup off the assigned Stockpile character prepares one tracked handoff to that character. An inline price edit preserves the fill identity and invalidates its displayed quote. The user confirmed the separate window and saving a price during a fill in Forever 1.60.1.71346. Their next screenshot showed that increasing Mageweave Cloth from 6 to 10 silver still left the list checking the original offer. The explicit **Find offer** action now refreshes that matching untouched fill with live offers, replaces the exact queued offer when a new one qualifies, and displays a separate **Buy** action. A scan without an eligible offer keeps the existing fill. Payment, exact item identity and delivery receipts retain their original terms.
+
+The inventory fixture passed scaled side placement, independent ownership and restoration on Lua 5.1.5 and 5.4.6. The native auction and banker replay kept an untouched 19-copper plan when a lower cap yielded no offer, found a 23-copper replacement after a cap increase, rejected the old Buy action, and settled one delivery after the new Buy action. The crafted fill fixture deducts issued and settled sibling purchases from the current cap. Shared merchant transactions also deduct any earlier share prepared for the same fill. Source preimages are retained in the local dated `Flux-stockpile-ah-side-window-2026-12-12`, `Flux-stockpile-beside-auction-2026-12-12`, `Flux-active-stockpile-pricing-2026-12-12`, `Flux-stockpile-refresh-quote-2026-12-12` and `Flux-stockpile-craft-cap-2026-12-12` directories.
+
+The next Forever check still reported no offer. The freshly flushed save showed the 10-silver policy next to an untouched two-unit commodity plan still limited to 4 silver 49 copper per item. Explicit Find offer now refreshes any eligible untouched direct purchase when it needs an offer. The commodity search uses the current cap and available budget, even if the price moves from the original sample. The live Buy total stays fixed through confirmation. The native-owner fixture showed 9 silver 50 copper for two units and rejected a changed 10-silver total after Buy. Preimages are in `Flux-stockpile-commodity-requote-2026-12-12`.
+
+The later Forever save at 13:03:47 UTC showed that the old Mageweave plan had been replaced. One unit was charged and collected for 487 copper. The second attempt for 401 copper had an uncertain result. Saved bags had 39 of 40 cloth and the recorded balance difference accounted for the first purchase alone. That offline evidence could not qualify the second attempt as failed. **Check result** exposes the uncertain attempt and restores the explicit Find action after the player verifies it did not go through. A fixed commodity now uses one native search for its remaining quantity. The revised ceiling adds verified prior spend to the new allowance for unpaid units so existing receipts retain their original copper. The captured approval still requires a separate Buy. Preimages are in `Flux-stockpile-partial-recovery-2026-12-12` and `Flux-stockpile-direct-commodity-terms-2026-12-12`.
+
+A read-only capture at 13:19:01 UTC confirmed that Forever itself showed a generic **Search** row in Stockpile Shopping List, while Flux Account Inventory showed the same Mageweave target at 39 of 40 and 10 silver. The 13:15:56 UTC save still contained the uncertain attempt. The side window and native Auction House were both visible. Capturing the verified game window left the foreground application unchanged.
+
+The Stockpile list now projects the current character's direct auction fills and their unsettled actions from the saved queue. It gives that entry priority over a same-item catalogue-only search. Both the list and the card use one review action. The fixture reproduced the captured 467-copper catalogue row with the saved job omitted from ordinary shopping data, then verified that the 401-copper recovery and the remaining unit stayed visible.
+
+The installed Forever result used a full item hyperlink for Mageweave Cloth. Commodity review now compares the numeric base item ID even when the link carries additional fields. Individual auctions still require their exact listing identity. Stockpile and crafting orders use the same Flux Shopping List checkout, and Stockpile retains its own quantity and price cap.
+
+Background-window input reached **Find offer** and **Buy ×1**. Forever reported **Internal auction error** before confirmation and the wallet stayed at 38 gold 72 silver 32 copper. The native diagnostic showed the quote-request phase with no recorded addon-action block. Testing the documented two-argument quote request produced the same error. The original shared native call was restored. The existing `/fluxah debug` command now records the returned quote event, reviewed copper total, native copper total and reason when available.
+
+The player then confirmed the successful purchase from Flux. The passive capture at 13:59:30 UTC showed the auction win and pickup of one Mageweave Cloth. Bank Flux's bags increased from 39 to 40 and the wallet decreased from 38 gold 72 silver 32 copper to 38 gold 67 silver 43 copper, a charge of 4 silver 89 copper against the 10-silver cap. The player had also raised the target to 41 by the time of capture. The recording did not send input or change foreground focus.
+
+Eight scoped FluxUI fixtures and all 97 companion suites passed on both Lua versions. The Lua 5.1 auction-generation fixture used compatibility wrappers for its desktop loader. The companion loaded from all five simulated client packages. Updated sources were checked against the built archives and installed files on Retail, Forever, Mists Classic, Anniversary and Era.
+
+| Runtime file | SHA-256 |
+|---|---|
+| `AccountInventoryUI.lua` | `A8E0177E75AC9C3EB82CF1599313C8E58D5C0C9ACD94E518F2B131BA95DF1B77` |
+| `FluxAuctionRestock.lua` | `45339F0ED0DA49FC53496A5087740F24382B3DDCCA0F01FF3720E7B5635F09B8` |
+| `AuctionPurchases.lua` | `2767097FBD5374A99B1C03E0CB4AF15857AF9B87CBEB04DAE71E322FA387E7CF` |
+| `FluxCraft/UI.lua` | `FB03275BC95E26D4866547AFC845583767415C6135E000C36CB1AAACFB1AC933` |
+| `Stockpile.lua` | `F9F38ED9B5E90962D2B85A523A81B555CB29D30FACC798E8129E295DE247A438` |
+| `Logistics.lua` | `077CD4A1CDA914EEB02EB0644E0D60767F4AF006689FA33D82F99B76F8B8307A` |
+| `Queue.lua` | `C0068310C98F8C18F8D0FB28360EAB919176DB97BA72563F4F7A0D08363E0FE5` |
+| `Procurement.lua` | `F74A3CBD0820DE23E47F022A1BEF763B0EF2CFE479F1E1FD7EECBBE6CE65CAFF` |
+| `NetworkOrders.lua` | `31890F0CFCE98E4E5D8C89F1A6084108E461F279B0EF95D416F818F1CD269F68` |
+
+The Forever auction purchase and mailbox pickup are live verified. Native cross-character banker delivery, craft cost, frame timings and checkout on the other clients remain pending.
+
+## 12 December 2026 - Stockpile card prices and return navigation
+
+A passive Forever capture showed the confirmed two-column cards, item amounts and Actions buttons. The maximum-copper popup covered the left title area. Stockpile puts maximum per-item price on each card as gold, silver and copper. The fields update the same copper cap used by purchase validation. The covered left-side return slot moves to a dedicated top-right **Back to inventory** button whenever Stockpile is embedded. The inventory fixture exercises the return action, restores the exact former view dimensions and search, and verifies toolbar and title drag restoration. The default inventory toolbar still contains the separate Stockpile and Assignments actions. After reloading in Forever 1.60.1.71346, the user confirmed that an edited price persisted and Back to inventory restored the item list. Six scoped FluxUI fixtures and all 97 companion suites passed on both Lua versions. The current Stockpile and Account Inventory runtime SHA-256 values are `757F8E3E3C6072B1DC8124B8E5CA1036C55ECDE70E0C8D1C2FD2292325CCA53E` and `B8201A62242687585D1937502D0A0E6ACB571EC6C0AAA2D79B687012107C3C60`. Dated preimages are retained in the local temporary directories `Flux-stockpile-copper-input-2026-12-12` and `Flux-stockpile-back-2026-12-12`.
+
+## 12 December 2026 - Account restock targets and crafting supply
+
+The Stockpile screen shows eight compact item cards per page. Each card displays the item name and quality, observed account quantity, target, and an Actions button. Dropping a carried item or selecting an existing card opens the quantity prompt. The Actions button and right-click use the same item menu. Remove from Stockpile or a zero target clears the card. Prior policy preferences and ledger records remain available. Outstanding Stockpile purchase approvals prevent removing or editing that target. The card menu contains purchase, transfer, settings, stock details and history. The top menu contains account-level controls.
+
+Account Inventory and Restock open the same editor. The companion supplies the compact content size and older registrations retain the previous dock size. The account count uses shared observations for bags, banks, applicable Warband storage, and Mail Storage. Stockpile transfers now use the assigned role ahead of a General banker when an item has no configured destination.
+
+Crafting prefers qualified carried stock, then usable stock from the target’s assigned owner before other remote stock. The planner records exact material dependencies, combines aggregate and variant reservations, and rejects stale variant replacements. The bank, inbox and sending fixtures exercised the requested identity. The shared auction and banker replay preserved 23 copper through two pickups with the default Stockpile role as destination. The craft preview accepts exact verified receipts without deducting a Stockpile reserve again when no protected copies remain in the crafter's bags. When the client may choose a protected sibling, the existing eligibility restriction applies.
+
+In Forever 1.60.1.71346, the user confirmed that an item cell showed the newly entered target and disappeared after using Remove from Stockpile. The user also confirmed a live auction offer was visible. The user stopped before buying in the earlier separate Shopping List flow and requested all actions on the item cells. The subsequent desktop cell checkout test used the existing auction owner, prepared the exact job without buying, rejected a stale quote and different job, and then recorded one confirmed purchase. The user reloaded in Forever and confirmed that the item menu and its Buy price worked. They then requested a card presentation. The card fixtures cover the visible quantities, equivalent Actions and right-click behavior, and paging to the last target. After reloading in Forever, the user confirmed that the final cards and Actions button worked. A completed live purchase, collection, transfer and crafting cost have not been verified.
+
+Six scoped FluxUI fixtures and all 97 companion suites passed on Lua 5.1.5 and 5.4.6. The wider FluxUI Lua 5.4 run with the game clock stub passed 607 of 612 suites. The five failures matched the earlier chat startup, minimap flyout, passive raid aura, raid settings and aura timer failures. All five target packages passed simulated client loading. The ten changed runtime files matched both their archive entries and installed files across all five clients.
+
+Candidate runtime SHA-256 values are retained in the package report. The edited companion files are `FluxCraft/Stockpile.lua` `B9ACAF203F2B702309E82A35F0026CCBFBB90CB517AEB19B09F192290E86C2DF` and `FluxCraft/Logistics.lua` `E40E708EB46945153A9C6F720FD1C604679C49B19B053CFBEF1733E74A52107A`. Preimages are in the dated `Flux-stockpile-cards-2026-12-12`, `Flux-stockpile-cell-checkout-2026-12-12` and `Flux-craft-stockpile-sourcing-2026-12-12` directories under the local temporary directory.
+
+## 12 December 2026 - Stockpile toolbar and item drops
+
+A passive capture of Forever 1.60.1.71346 verified Bank Flux in the standard standalone Flux Account Inventory. The prior toolbar showed Search, Aggregate, Sort and Refresh with no Stockpile entry. Separately, the user opened the live Stockpile window with /fluxstockpile. Both captures preserved the foreground window and used no client input. The open Stockpile editor had no saved policies. The installed offline startup replay at the same build registered the legacy bridge, so the exact cause of the missing button in the prior live session remains undetermined.
+
+The revised editor registers directly at READY. Its Stockpile button appears beside Search and opens the same embedded editor used by the mailbox option. The fixture verifies a direct editor registration while the broader logistics action bridge is absent. Dropping an item onto that button opens the editor and passes the held item through the same exact-link validation as dropping onto its item field or **Drop item** button. Invalid and incompatible drops leave the cursor and the edited policy intact. The optional cursor-location fallback uses the native cursor item location and its exact link. [Forever cursor API](https://raw.githubusercontent.com/Gethe/wow-ui-source/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_APIDocumentationGenerated/CursorDocumentation.lua) [Forever item API](https://raw.githubusercontent.com/Gethe/wow-ui-source/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_APIDocumentationGenerated/ItemDocumentation.lua)
+
+Six scoped FluxUI suites and all 97 companion suites passed on Lua 5.1.5 and 5.4.6. Source, installed files and package entries were verified. After reloading on Forever, the user confirmed that the Stockpile button appeared and a bag item dropped onto it opened the editor with the item selected. A passive capture verified Leaded Vial in the embedded item field on Bank Flux. The Auction House was closed and the purchase fields were empty. The live purchase, banker receipt and crafting cost reconciliation remain pending.
+
+- _FluxUI/Inventory/AccountInventory.lua  `1E379E2E1271F5387C5143CF4981B610F440C501833FFFD11338327CCDAEE890`
+- _FluxUI/Inventory/AccountInventoryUI.lua  `AF6A1C51F6F878C174E1C6DB76536C1694BD9D88D561C21ADD97262A75BFEB82`
+- FluxLogistics/FluxCraft/Stockpile.lua  `D0D21EF64FAA768FFE875C51DDE1976CE03914259E7C903CBDF1B4FB9FA443CE`
+
+External preimages are retained in `%TEMP%/Flux-live-stockpile-entry-2026-12-12` and `%TEMP%/Flux-stockpile-drag-2026-12-12/before`.
+
+## 12 December 2026 - Approved transfer queue and vendor acquisition receipts
+
+A version 1 active transfer retained its batch identity and unresolved-send evidence while two distinct approved plans waited. The fixtures rejected repeated approval of the same stack, stale carried slots, approval on an incompatible actor, and a stale cancellation after a batch became current. They verified stock availability with the active stack still in the snapshot after moving to the draft, waiting slot marks, exact-ID cancellation, preservation of the first batch after reload, and recovery of a waiting plan after the ordinary session-local draft disappeared. Readiness never attaches items or schedules a native send. The connected Stockpile replay preserved the exact 23-copper five-unit purchase through two banker pickups. The separate waiting variant attached only on explicit Prepare and did not send.
+
+Ordinary restock now captures a native merchant quote and qualifies the acquired quantity with both the item-ID and exact-variant carried gain. Exact whole prices and confirmed zero remain known. Extended costs and unsupported quotes retain unknown copper. Wrong variant, incomplete or expired observation, denied command and duplicate publication cannot settle a new charged lot. The vendor fixture passed 979 checks on Lua 5.1.5 and 5.4.6. Fourteen assertions reproduced before the change. [Retail merchant quote fields](https://raw.githubusercontent.com/Gethe/wow-ui-source/ab5cb850a3f65e742959e379c4689353a2f4549f/Interface/AddOns/Blizzard_APIDocumentationGenerated/MerchantFrameDocumentation.lua#L119-L134)
+
+Twenty-one relevant FluxUI suites and all 97 companion suites passed on Lua 5.1.5 and 5.4.6. The wider FluxUI Lua 5.4 sweep passed 607 of 612 suites. The exact failures match the earlier reports for chat startup, minimap flyout visibility, passive raid auras, raid settings and unit aura timer policy. The package checks cover both addons across the five installed clients and verify the primary manifests, ZIP integrity and installed byte identity. Desktop fixtures do not certify game rendering, protected actions, actual merchant billing, server timing, controller interaction or native runtime performance. No game client was running for in-game acceptance.
+
+- _FluxUI/Mail/AccountTransfer.lua  C87EE99902D25691A1A0F0DEE54745D291A7C9C2AF6B0DFD0C04EEDFE3F980FD
+- _FluxUI/Mail/AttachmentBrowser.lua  2FB366F848E1828A98BCCECA1900DBF157544EF7A369183A8F200912CA2ACE25
+- _FluxUI/Inventory/AccountInventoryUI.lua  7C62847457614F3792E2EF1AC6D2D007E06B7D708D36DB0BF91D9BDDF8B014DA
+- _FluxUI/Mail/StoragePending.lua  0FC5CE4A6E3E2E20EB7259408B08FB0391ED4202840900F4730E788825416BCF
+- _FluxUI/Inventory/Restock/Vendor/FluxVendorBuy.lua  1BF5017BC65847C926BBE8202E5E38B9A1D42709FAEF6349E1F39EB139FC6A3F
+- FluxLogistics/Tests/stockpile_banker_workflow_test.lua  4D0EA6274E1E5CCF743BAE75245C0AA60D49493D2ACA799374B2E5942B3BBD9B
+
+The external full-source checkpoint and remaining live scenarios are in `Flux-checkpoint-2026-12-12-before-native-testing`. Earlier source captures for the individual changes remain under `%TEMP%/Flux-approved-transfer-queue-2026-12-12`, `%TEMP%/Flux-ordinary-vendor-acquisition-2026-12-12/before`, `%TEMP%/Flux-mailbox-waiting-transfers-ui-2026-12-12` and `%TEMP%/Flux-stockpile-waiting-banker-replay-2026-12-12`.
+
+## 12 December 2026 - Responsive MailFrame and logistics actions
+
+The fixture keeps both native and virtual attachments when the shared 630 × 512 logical mailbox fits at 0.893 scale. It restores the saved 1.15 WindowMover scale in Native Mail, preserves scaling across Inbox and Send, and uses top clearance to keep the native bottom tabs in bounds. Below the fit floor the existing fallback blocks partial Send. A denied restore retries on the next allowed lifecycle event. A close inside native position updates recovers the dimensions and scale before releasing ownership. The native panel manager consumes the unscaled width reservation and multiplies it by the local frame scale. [Forever panel manager](https://raw.githubusercontent.com/Gethe/wow-ui-source/734f065329cff4992835b01a84f210a297db91b6/Interface/AddOns/Blizzard_UIParentPanelManager/Shared/UIParentPanelManager.lua#L888-L924)
+
+The optional Logistics pane hides its entry until the current character has an accepted mailbox action. It keeps the selected order visible while Prepare opens Blizzard’s Send Mail tab, and the companion rechecks the full order identity against live work. Tests cover expired Pending reminders, stale actions, the limits on projected rows and an ordinary virtual queue taking precedence over a tracked Prepare or Send. An active tracked draft also blocks bulk and overflow additions. Both presentations continue to use FluxUI’s native mail owner and the existing companion journal.
+
+Fourteen scoped FluxUI suites and all 97 companion suites passed on Lua 5.1.5 and 5.4.6. Source, installed files, and ZIP entries matched on Retail, Forever, Mists Classic, Anniversary and Classic Era. Both addon archive manifests and ZIP integrity checks passed. The companion target loader passed all five archives and the installed universal Forever manifest on both Lua versions. The frozen mailbox and mail owner reproduced all three new regressions. Native visuals, input and gamepad behavior, interaction timing and the live purchase-to-craft acceptance flow remain pending because no game client was running.
+
+- _FluxUI/Mail/AttachmentBrowser.lua  0496EC4F8900593D1414DB44FD41AB97BF676641090B2E8D865C3A14EA0B94DC
+- _FluxUI/WindowMover/Engine.lua  B458D886779C2548BD61E0AB18BF1C67E9A46BE44118036636F6B9EEA49D49A2
+- _FluxUI/Mail/AccountTransfer.lua  7DB0E9B1EF9AD7B3722E31C5AC2342D61A44FF148DB17F5DB9AE71D1B4810727
+- _FluxUI/Salvage/FluxSalvage_Logistics.lua  B78142D69095ACBA01C5DD281BABB53E60A5397B9C3604C438C87E077578DA67
+- FluxLogistics/FluxCraft/NetworkFollowup.lua  414ED8CE04FF46DFBE094D1020C9E8ACEDB15AC4167CEC5DA808A4EE1B90E491
+- FluxLogistics/FluxCraft/NetworkUI.lua  B42730AA93216465C9091A5004E5E72D7A766AE0F5655285BBC6C9F7E0BBD2AA
+
+The external source checkpoints are `%TEMP%/Flux-mailbox-responsive-2026-12-12` and `%TEMP%/Flux-mailbox-logistics-actions-2026-12-12/companion/before`. The tracked main history is `7a7a8d5737b3426de59940073b5bc83f1f479c90` for FluxUI and `9d5ca290c40f78f9847383074d898445998ded70` for FluxLogistics.
+
+## 12 December 2026 - Tracked stock costs and mailbox ownership
+
+The desktop purchase replay selected an exact five-unit Stockpile listing costing 23 copper over a cheaper same-ID incompatible variant. The real auction receipt and transfer services sent those units to the configured banker. Two exact pickups after reopening the recipient ledger preserved all 23 copper. Separate fixtures used the real ledger for ordinary Flowcraft shipments, verified recovery of an interrupted send, partial receipt and return, and kept Mail Storage settlement with its own owner. The crafting fixture preserved a 373-copper weighted historical estimate for four units, left the accepted 800-copper market estimate and zero cash requirement intact, and assigned 320 copper of verified FIFO inputs to two crafted outputs. The vendor fixture tests delayed, ambiguous, failed and repeated sales and debits only matched lots.
+
+The TSM fixture uses the public `TSM_API.IsUIVisible("MAILING")` contract found in installed TSM 4.15.12. It checks restoration of original geometry and tabs, suspension while TSM owns the mailbox, and restoration of the saved Flux mode when TSM yields. The viewport fixture keeps native attachments and virtual selection through a temporary Native Mail fallback, blocks the partial Send while the expanded layout cannot fit, and restores the normal Send action when it fits again. It also checks effective scale, position, explicit native preference and TSM ownership precedence. Native ownership races, layout, protected actions and live performance are pending. The desktop process audit found no running game client.
+
+Eighteen scoped FluxUI suites and all 97 companion suites passed on each of Lua 5.1.5 and 5.4.6. The wider Lua 5.4 sweep passed 607 of 612 suites. The exact failures match the earlier reports for chat startup, minimap flyout visibility, passive raid auras, raid settings and unit aura timer policy. The latest viewport changes also passed their scoped fixtures on both Lua versions. Frozen cost, Planner, vendor, and mailbox baselines reproduced the targeted failures. ZIP integrity and each primary TOC’s references passed across both addons and all five installed clients. The companion target loader also passed each archive and the installed universal Forever manifest on both Lua versions. The following SHA-256 values match source, installed and packaged bytes.
+
+- _FluxUI/Inventory/AcquisitionCosts.lua  4EC5B60A77254BA3B33443360E3D78D6BDFB09AE501D25F734AFA333DF8F14F8
+- _FluxUI/Inventory/Restock/Junk/FluxSellJunk.lua  28DC4D164EC2A17BF11EE75F8F3061696BDA45661E30CC81A7957E5EF2E8D43A
+- _FluxUI/Mail/Inbox.lua  C09A9C0F2CE042ED6A99903ED3D6C1CB8A2FB41C58122495D84491BB16E29A06
+- _FluxUI/Mail/AttachmentBrowser.lua  78DAF9990A9BC0EC4BA0A8872119EAFBC3D2081C4010EFBCB615CE16DAD53E23
+- _FluxUI/Mail/OpenAll.lua  981B515D43D70246EEB13B458C695992D7E12741FB6CD383CC126B2117115BD7
+- _FluxUI/Mail/Select.lua  4BEAE14811ABE257AF29B441EC89A998F889062DD04BB1141F43E90BF657CC1E
+- _FluxUI/Mail/MailStorage.lua  4D413CE189EAF509EA1FF8BD884DF9DA4601F664733286FDCA76C60B0C624536
+- _FluxUI/Mail/AccountTransfer.lua  5E96D4895E3F340D0CF40A19EC714453AFCBBE29A4BC5CA8168FCEC271191F02
+- _FluxUI/Mail/QuickAttach.lua  9531B93CE78294BBF538E70CF0B81A1C8309ACF662E351D02AA933506D8B5EBB
+- FluxLogistics/FluxCraft/NetworkOrders.lua  FD7713A583EF1389E87F49EC8E4AC08F7C073C3A86B460E11E3F616F78D6B7FE
+- FluxLogistics/FluxCraft/Planner.lua  2476092379097B4DD32849FDDE707F8500C3FDABAE6725FFBB7504A6DBF4745E
+
+Source history was checked against the dated external bundles. FluxUI main was `7a7a8d5737b3426de59940073b5bc83f1f479c90`. FluxLogistics main was `9d5ca290c40f78f9847383074d898445998ded70`. Preimages remain outside AddOns under `%TEMP%/Flux-tracked-supply-cost-2026-12-12/before`, `%TEMP%/Flux-vendor-sale-cost-receipts-2026-12-12`, `%TEMP%/Flux-mailbox-external-owner-2026-12-12`, and `%TEMP%/Flux-mailbox-viewport-2026-12-12`.
+
+## 12 December 2026 - Exact stock requests and assigned bankers
+
+The Account Inventory fixture exercises separate same-ID badges, pooled and character scopes, +1 and −1, Shift clicks, and deferred item loads. The journal and dispatch fixtures exercise exact carried selection, stale slot proof, ordinary and storage mail, exact bank capacity, and a changed split destination. A legacy order and two exact orders can coexist. Only one order receives each observed pickup. A missing item link cannot establish variant identity.
+
+The connected Stockpile replay exercises an item already on its category banker, two observation orders, excluded sibling stock, a full owner, an empty policy, and an exact-item override. The saved source reproduced a missing assigned count. The current source shows 58 assigned items and counts 22 when the exact override selects another owner. Full-capacity checks still guard physical transfers.
+
+Fifteen FluxUI suites and all 96 FluxLogistics suites passed on Lua 5.1 and 5.4. The five companion archive manifests and installed Forever universal manifest also passed the runtime loader. The following SHA-256 identities match the source, ZIPs, and installed copies for Retail, Forever, Mists Classic, Anniversary and Classic Era.
+
+- _FluxUI/Inventory/AccountInventory.lua  DAB09972E7C71FF6F36AE86513AF1B556FBFF855BB53E2C1BA6B903257A8B5CA
+- _FluxUI/Inventory/Restock/Core/FluxRestockPolicy.lua  877D306CE69628D8E1F594060748BEB1B2B3F11C861D921BB0AC397B549BE5A3
+- _FluxUI/Inventory/Restock/Bank/FluxBankRestock.lua  EE1DE5F51B1F0425D8D652E4730AEFD8078E38A7B805E0564F88B5DE39F2D6F0
+- _FluxUI/Inventory/Restock/Bank/FluxBankRestockMoveExec.lua  26B0250A137724AA0C4D1CCF99BD65DF0DA6F583E5D0F0105410C6BE8B98C176
+- _FluxUI/Inventory/Restock/Bank/FluxBankRestockInventory.lua  3707F7E36418D2A7BFB9FE300A09AD26916AEEC02B402027A96C040CB8D08D9E
+- FluxLogistics/FluxCraft/Stockpile.lua  72F61CE762B25B4A55444E1A33334E2F569B54F266A0874D5B3BBA668AC0B9B9
+- FluxLogistics/FluxCraft/NetworkOrders.lua  D06E3DA3E40F57A6EED955DC2B0C53B7F2CE82CA66A45E18775324F21ACE16F8
+- FluxLogistics/FluxCraft/NetworkInventory.lua  DD36CD407CC10E72BF9EA9881A2BB101D1285386EFE805AE3296BF4EF8DC0B06
+- FluxLogistics/FluxCraft/Network.lua  C063BCA7D1824D50859DB8318B1D34F68586937946C9B907520F98690B7CAE94
+- FluxLogistics/FluxCraft/NetworkFollowup.lua  0F34773F38E0BBAEE11FB6C184A44C22E19A16E3221242C08952A16662F9A192
+- FluxLogistics/FluxCraft/NetworkUI.lua  1C19867BB356453B11E1466A1E246103EB37A053CE96AD07722F61CB4B9777EF
+
+Exact source checkpoints are under Flux-stock-request-variants-2026-12-12, Flux-exact-stock-requests-2026-12-12, Flux-exact-stock-request-followup-2026-12-12 and Flux-stockpile-assigned-destination-2026-12-12. Native bank and mail interaction, rendering, taint, and the complete live acquisition-to-craft workflow remain pending.
+
+## 12 December 2026 - Stockpile merchant purchases and native profession rules
+
+Desktop purchase fixtures exercised current merchant discovery with restock off, a native purchase limit, an approved four-unit offer at 14 copper, a changed price or item variant, insufficient quote capacity, duplicate dispatch, and delayed and wrong-variant bag gains. A composed replay exercised the Stockpile policy, the existing logistics queue, and the shared restock provider together. Explicit vendor execution posted one confirmed vendor cost tagged with the Stockpile policy and safely declined when the cost ledger was unavailable. The existing pending and uncertain stages keep reserving the approved spend until they settle. Policies with a live Auction House reference need a separately qualified provider or a different price mode for merchant checkout.
+
+The FluxUI-only storage rule fixture covers both inventory providers on Retail, Forever, Mists Classic, Anniversary and Classic Era. It exercises observed outputs and reagents, cached and partially observed data, recipe retirement, and the optional companion index. The earlier file fails the classification assertion after a known profession is observed. No new profession scan was registered.
+
+Twelve FluxUI and all 96 FluxLogistics desktop suites passed on both Lua 5.1 and 5.4. The five companion archive manifests and installed Forever universal manifest also passed the runtime loader. The static scanner returned the same 69 file and media findings and 34 warnings for the previous and current Forever FluxUI archives. The following SHA-256 identities match the source, ZIPs, and installed copies for all five clients.
+
+- _FluxUI/Inventory/Restock/Vendor/FluxVendorBuy.lua  9FA1C6A6BCA16084E16C706784FD10D9C83498563F7EC5AFD0128C9BC5309BAD
+- _FluxUI/Inventory/AccountInventory.lua  1F014A732165B6313EF323AF167A3BFF8E9E8C7073F8877C3E61F92BFC1CA285
+- _FluxUI/Inventory/Professions.lua  AB441AC87B260253828893E2D5185FB6D5BF0CEEA3A8F8DDB8477A9FFC349016
+- FluxLogistics/FluxCraft/Stockpile.lua  F6E47E24668B270CDDB96D9E7C0389D4F4E68ED7F665BE6BD3C00688D00233EF
+- FluxLogistics/FluxCraft/Logistics.lua  C14362694986CAD8719AEF4ADAE24C8AD096BB1831B091EF5BF42BCEFCDE6216
+- FluxLogistics/FluxCraft/AdaptersInventory.lua  E5F066638024C895D181DFB8168D933FCDC82BC2A9A94B838FCB289CEB9E531D
+
+Exact source checkpoints are under Flux-stockpile-vendor-sourcing-2026-12-12 and Flux-storage-profession-associations-2026-12-12. Native merchant interaction, rendering, receipt timing and profession display remain pending.
+
+## 12 December 2026 - Embedded Stockpile and Forever mailbox fixes
+
+The Account Inventory fixture covers the Stockpile launcher with Baganator present or absent and with the built-in and Syndicator providers. It also covers returning to the same search and window dimensions, selecting a policy by item, cleanup on close, and leaving the mailbox inventory visible. The companion fixture exercises the same editor in its embedded and standalone parents and defers refresh while the parent is hidden. Bank tests verify the absent footer when Baganator creates its bank and continued All Characters, Bank and Mail access from the backpack.
+
+The Forever mailbox fixture reproduces failure on the earlier source when a client rejects CURSOR_UPDATE. The fixed version releases only subscriptions that succeeded. The archived early vendor deployment of Logistics.lua with SHA-256 B7CE054D235C117FF4F6601F1B973FCECCC923957736EA37410D9358B51F7255 reproduces the reported error at line 6953. Both the installed universal manifest and the Forever-only archive load the inventory adapter, Logistics and dependent UI successfully under the desktop loader.
+
+Eight focused FluxUI and all 96 FluxLogistics suites passed on both Lua 5.1 and 5.4. The following SHA-256 identities match the working source, archives and installed copies for Retail, Forever, Mists Classic, Anniversary and Classic Era.
+
+- _FluxUI/Inventory/AccountInventoryUI.lua  14FD9854655436AC20D1F824FC06605C3F994D05C5BC7C32EC0A5543F5A6B882
+- _FluxUI/Mail/MailStorage.lua  97BF628A19028BB0C8B99C074BE45FCBC08DA3CE1C62E82A007E8029D6897EA5
+- FluxLogistics/FluxCraft/Stockpile.lua  23A56EA3FFDBF0734315580A8037C81E46189AC67E152EE574525FEF070CE870
+- FluxLogistics/FluxCraft/NetworkUI.lua  7B3810ED9B844F137674FDA69458C0E576C699E726B4984F292FEF07FB06472A
+- FluxLogistics/FluxCraft/Logistics.lua  D0025485956F14144D46CBF27204B3C7AB7DD72787638375C4D77182C4F9935E
+
+External FluxUI checkpoints include Flux-embedded-stockpile-2026-12-12, Flux-baganator-bank-button-2026-12-12 and Flux-mail-cursor-event-2026-12-12. Native layout and mailbox-close behavior in a fresh game session remain pending. The installed-copy checks cover files on disk.
+
+## 12 December 2026 - Local vendor acquisition costs
+
+Desktop fixtures cover the exact merchant link, an authorized five-unit purchase charged at 40 copper, an unrelated variant’s bag gain, and a four-unit purchase shared by two jobs. The shared cost appears once after the complete observed gain. The build recheck caught Lua’s limit on locals in Logistics and its fixture. Exact observations now live in the inventory adapter, and the fixture scopes its test state.
+
+Six FluxUI and all 96 companion suites pass on Lua 5.1 and 5.4. The three changed runtime files matched both packages and all five installed client copies.
+
+- `Inventory/Restock/Vendor/FluxVendorBuy.lua` 68538EF1BC9C142B478916F83619D6A89DCBEF610F3D808711153579BD1C7149
+- `FluxCraft/Logistics.lua` D0025485956F14144D46CBF27204B3C7AB7DD72787638375C4D77182C4F9935E
+- `FluxCraft/AdaptersInventory.lua` 0B85E5583AE6320AC204ED9CED7FD04282742C956E95262766C3003A1B135424
+
+External source checkpoint `Flux-local-vendor-cost-2026-12-12`. Live merchant and bag timing remain pending. A local purchase without a qualified variant and exact observed receipt has no attributed vendor price. Direct vendor sourcing from the Stockpile policy remains open.
+
+## 12 December 2026 - Stockpile category defaults editor
+
+The desktop UI fixture configures an empty category with quantity, price, budget, reserve, buyer and destination. It rejects a minimum above the target. A new item inherits the settings and an item-specific cap and reserve override them. Copying a policy retains the explicitly configured category cap. Clearing the cap leaves earlier item policies intact and requires a cap for the next new policy.
+
+Four FluxUI and all 96 companion suites pass on Lua 5.1 and 5.4. The changed companion source matched the archives and installed copies for Retail, Forever, Mists Classic, Anniversary and Classic Era. Stockpile SHA-256 `EA6772681BD0E894C774D6CEE3B4C3DFF30BC4A297A8C868199C27CB16F7EA97`. External checkpoint `Flux-stockpile-category-defaults-2026-12-12`.
+
+Native menu layout and interaction remain pending.
+
+## 12 December 2026 - Stockpile transfer preparation
+
+The Stockpile UI fixture invokes the FluxUI preview with the selected item identity. The transfer fixture limits seven eligible units to two parcels, preserves the integer copper remainder, verifies the draft stays untouched until approval, and checks that an existing outgoing selection blocks a competing preview. The approved batch appears in Pending, advances only after a matching confirmed send and revalidates the route and reserve.
+
+Seven FluxUI and all 96 companion suites pass on Lua 5.1 and 5.4. All three runtime files match the installed sources and packaged copies for Retail, Forever, Mists Classic, Anniversary and Classic Era.
+
+- `Inventory/AccountInventoryUI.lua` C2781751B0331D192B0B162C287AB5F83E9E2A18607CE876FEEC498CC715996A
+- `Mail/AccountTransfer.lua` 882A057882EB1F620298C971402076163D3840AB32AB934DA8D794C4DC21EAB8
+- `FluxCraft/Stockpile.lua` 14BBC409982EA58CA69BD42A65371E4011CC57061C57634BC6E56F68DD22961C
+
+External source checkpoint `Flux-stockpile-transfer-entry-2026-12-12`. The shortcut uses eligible carried stock of the selected variant rather than trying to identify specific physical units from the last purchase. Native layout, approval and send timing remain pending.
+
+## 12 December 2026 - Manual auction costs with Syndicator
+
+Reviewed the installed Forever Syndicator 295 receipt handlers. They publish expected mail from matching native legacy bids and modern purchase receipts. FluxUI now uses the same native purchase context for its acquisition journal independently of inventory ownership.
+
+The auction incoming-mail fixture passed 806 checks across 15 simulated profiles. It verifies confirmed legacy stack and modern item costs, unknown manual commodity spend, duplicate and failed receipts, preservation across both provider handoffs, and a single acquisition entry for a managed purchase. The ready provider path produced no built-in mail writes. The native publication path continued to credit verified deliveries immediately.
+
+Eight FluxUI and all 96 companion suites pass on Lua 5.1 and 5.4. Lua 5.1 uses compatibility shims where the fixtures call newer load signatures. Package contents matched the three runtime files on all five installed clients.
+
+- `Inventory/Init.lua` 09291F24DC4B676DF869FD2F606B03C496D56BE9D7259DC075D6010D142F313D
+- `Inventory/Builtin/AuctionPurchases.lua` 141A50280417A68C922C99E0F562D7FBF534BAD70ACDBA401B9206FA613FC4A3
+- `Inventory/Builtin/Auctions.lua` BFA352B64C361CCC54BB4ACF76E5FA740938098BD9AB4284CEF548556CA4A53A
+
+External source checkpoint `Flux-manual-auction-provider-2026-12-12`. Live auction confirmation timing and provider callback order remain pending.
+
+## 12 December 2026 - Stockpile purchase receipt provenance
+
+Desktop checkout replay carried the approved Stockpile policy key into the real acquisition journal for a commodity receipt and a legacy variant. Changing the key invalidated a ready quote, a policy for another SKU was rejected, and repeating a successful native acknowledgement left one legacy ledger entry. The purchase-history fixture distinguishes tagged purchases, earlier auction receipts and qualified manual purchases whose costs are unknown.
+
+Seven FluxUI and all 96 companion suites pass on Lua 5.1 and 5.4. The auction fixture passed 13,260 checks across 55 simulated profiles. The Lua 5.1 test runner used its compatibility shim for the fixtures that call the newer load signature. The four runtime files matched both packages and all five installed client copies.
+
+- `Inventory/Restock/Auction/FluxAuctionRestock.lua` DB5119A99AA40836E23BF05D44CF6C1A9D9DB81803EED951D661F8ED62A5CCC4
+- `Inventory/AcquisitionCosts.lua` 7B13DEA8B908444518430D8AF7EC5259AAFA1BEFBD0E36387DFCCB18422D800E
+- `FluxCraft/Stockpile.lua` E1C35C8AED7B3EE22C5DCBAFB4870CADED9863B6A57699635F8AC78B4E1A40DA
+- `FluxCraft/Logistics.lua` 478DB7255FCEE944FDE6E86E2FF801BE541B51EE75549BB8196E4247A7FFCDC8
+
+External companion source checkpoint `Flux-stockpile-purchase-provenance-2026-12-12`. Native auction checkout and receipt timing remain pending. A legacy receipt without recorded policy provenance is shown by acquisition source.
+
+## 12 December 2026 - Stockpile categories and purchasing character
+
+Desktop fixtures exercise category filtering and reassignment, scrolling through 25 additional policies, the eligible-buyer menu, stable character keys, and wrong-character checkout rejection. Existing policy and history interactions passed.
+
+Three FluxUI and all 96 companion suites pass on Lua 5.1 and 5.4. The revised companion file matched the installed sources and archives for Retail, Forever, Mists Classic, Anniversary and Classic Era. Stockpile SHA-256 `1DA96602BECE95514E368DDC7A16B9E319A36956897FE825E0D8F69855F956CD`. External source checkpoint `Flux-stockpile-category-buyer-2026-12-12`.
+
+The buyer menu requires a qualified reachable character and a recorded character GUID for an alt. Native sidebar rendering, input and checkout remain pending.
+
+## 12 December 2026 - Stockpile purchase and transfer history
+
+Desktop fixtures exercise a genuine zero-copper vendor receipt, a commodity alias, a sibling exact variant, an unrelated owner, a Warband bank deposit, sent and received mail, and an unverified parcel. The page fixture opens History from the selected policy, reuses the same results for paging and returns to Overview.
+
+Six FluxUI and all 96 companion suites pass on Lua 5.1 and 5.4. Recent source files matched the five installed builds and both packages.
+
+- `Inventory/AccountInventory.lua` 766B76DBDB57CFBC775736D592D5F7A2F62F2A5F40C75FD421897878F134771B
+- `Inventory/AcquisitionCosts.lua` CCCA9BDFC8638F5A6C067657A8EA0679E1A3BDD021DA0403475F92EE456C88DE
+- `Mail/AccountTransfer.lua` 86184FDD7E6BECC1CBE53F4A47E9D80417D27868C021A1D6A169ADD6FC28F213
+- `FluxCraft/Stockpile.lua` C70C0329AD29610BE86C2AD507F9AD5E59F29111A253FD1A3F45AB9DDC166A56
+
+External Stockpile source checkpoint `Flux-stockpile-history-2026-12-12`. History follows existing retention. Mail rows whose endpoints cannot be resolved from recorded ownership or exact known character keys are omitted. Native rendering and confirmation timing remain pending.
+
+## 12 December 2026 - Stockpile crafting commitments
+
+Desktop fixtures cover partial task completion, reserved intermediate output, ingredients still awaiting stock, confirmed cross-character ingredient holds and unrelated reservations. The inventory fixture keeps a range when the held item ID could describe another variant. The Stockpile panel reads the range while preserving purchase demand, reserved and available totals.
+
+Six FluxUI and all 96 companion suites pass on Lua 5.1 and 5.4. The five installed client copies matched both archives. Exact source SHA-256 values follow.
+
+- `Inventory/AccountInventory.lua` 9436CE944E79C7F4C987920E2EF4579011A449B1DBF00DA1A1F1CD74114A7D24
+- `FluxCraft/Queue.lua` 37F3672E7BB5D0C64148CE8140DDA1D2A80FCBA4C474969A7D8FCB6186B52C6D
+- `FluxCraft/NetworkOrders.lua` F19EB3C5F22DD72582B741F9386327FF834AF74487AB7DAAAC4F1814188D0021
+- `FluxCraft/NetworkUI.lua` 94ADA480B5EF74E217F127A680D02701BDBE42B0F15DB2240F80617C03172A59
+- `FluxCraft/Stockpile.lua` D4DFBCB5D22C58413CFF40E788179D7FE0175A526F1A21B6CCA3E2C4C8115312
+
+External source checkpoint `Flux-stockpile-craft-commitments-2026-12-12`. Native Stockpile rendering and queue-update timing are pending. Generic shipments without verified craft linkage remain in the general reserved count.
+
+## 12 December 2026 - Stockpile transferable carried quantity
+
+The fixture reduced twelve carried units to seven using reservation coverage, capped a second scenario at nine with the minimum reserve, and excluded queued, locked and bound stacks. Changed slot quantities and an unreliable inventory stayed unknown. The Stockpile panel test kept the eligible count distinct from the total physical stock and skipped the read in planning and material hover.
+
+Eight FluxUI and all 96 companion suites pass on Lua 5.1 and 5.4. Revised source files matched the five installed builds and corresponding packages for both addons. AccountTransfer SHA-256 9C281B1F5F5C25B3C6CDE899F7C8DC5A7E8EA57313AD1F8685F4F0B518F43395. Stockpile SHA-256 73116B1232625B9D6298CF9CD7AED42BCBF8270D67C1806E663675ADD51AFFEC. External file checkpoint Flux-stockpile-transfer-quantity-2026-12-12. Native bag timing and presentation remain unverified. The count excludes offline and bank stock because it is limited to current bags.
+
+## 12 December 2026 - Stockpile incoming and paid receipt counts
+
+The fixture retained a one-unit shortage as a 20-unit purchase moved from confirmed receipt to provider prediction, observed mail and carried stock. A predicted exact listing did not duplicate the paid receipt. An unrelated ordinary mail and a tracked shipment remained separate. The queue fixture exposed its confirmed receipt with an empty inbox. Disabling incoming stock still excludes ordinary and tracked mail from the target.
+
+All 96 companion suites pass on Lua 5.1 and 5.4. Both revised files matched all five installed builds and companion packages. Stockpile SHA-256 C74D93B73EAD9B9B9DAFD83CB25069A57820EA5610D28A72A417198045E80202. Logistics SHA-256 A186F7EE6DF22C1DE52C1EB7F4833CB1C05F8FFA1F47FFA9AE529E833F9CB362. External checkpoint Flux-stockpile-incoming-breakdown-2026-12-12. Native timing remains pending. The display calculates available bags and bank quantity from existing reservation data. It does not infer send eligibility from that quantity.
+
+## 12 December 2026 - Stockpile market reference and current offers
+
+The saved Auctionator choice inherited through category defaults. Selecting that source rejected a TradeSkillMaster reply and an unknown-age quote. A 20-copper reference with a configured discount yielded a 14-copper effective limit under the hard cap. Editing the provider invalidated the earlier policy revision. After closing the auction house, retained planning data did not qualify as a current Stockpile offer.
+
+All 96 companion suites pass on Lua 5.1 and 5.4. Both revised files matched all five installed builds and companion packages. Stockpile SHA-256 877767FEFA3851D027D63B0F59FBE5A1A12F7100A0423B066E9C7754D39AE046. Logistics SHA-256 92621BE9F4268F654FD8EF0E0D9B9FE8A8AF43F0212BE9794299A5C843C3D67B. External checkpoint Flux-stockpile-market-source-2026-12-12. Native presentation and checkout remain pending. The existing TradeSkillMaster DBMarket adapter reports unknown age, so its quotes do not qualify for a Stockpile discount through that adapter.
+
+## 12 December 2026 - Stockpile historical price and budget scope
+
+The observed reference set a 70-copper price cap while the lifetime summary reported 600 copper. A separate reachable-cost reading left 160 copper of a 1,000-copper budget. The ledger replay excluded unrelated ownership, retained the Warband cost and charged a 100-copper paid shipment before its inbox observation. A recipient eligible only for account-bound items required a matching stock observation. Material hover did not read the spending budget.
+
+Ten FluxUI and all 96 companion suites pass on Lua 5.1 and 5.4. Revised source files matched the five installed builds and corresponding packages for both addons. AccountInventory SHA-256 530F9967F2483FDDAB3B2FC2284B4179459E39D897D5622EA4BF5D9D1A4C4189. AcquisitionCosts SHA-256 1109AF61D1D698DE22BAEC66EE0722ADB5B2AF9122D0C79F146001335A600824. Stockpile SHA-256 EFFE94D8C601CD600F0ECC0A6482A62CCE0D9C89B599A247F9BA09E13CD43F90. External file checkpoint Flux-stockpile-budget-scope-2026-12-12. Native budget and delivery timing remain unverified.
+
+## 12 December 2026 - Account Inventory historical cost scope
+
+A character view ranked the 60-copper item above the 10-copper item. The Warband view reversed that ranking with the bank’s own 120- and 10-copper amounts. A bank-only aggregate used the two observed character pools and excluded unrelated ownership. Two stacks from the same tracked Mail Storage deposit showed their four attributed units once at 25 copper per unit. A different recipient could not use that deposit’s cost reference. The Mail Storage lifecycle fixture verified the reference appears in the inventory export.
+
+Ten FluxUI and three companion suites pass on Lua 5.1 and 5.4. The revised files matched all five installed sources and packages. External file checkpoint Flux-scoped-inventory-costs-2026-12-12. Inventory/AccountInventory.lua SHA-256 0392CAA57762C01A198065E8DBA4FE1886D518A2F690E8C539B92CF0D5E7FE73. Inventory/AccountInventoryUI.lua SHA-256 43453BD7E71FFA12C74DB810BFB7759E150495DEBA31A7065192AE38C67B723D. Inventory/AcquisitionCosts.lua SHA-256 68C5C0F04A3D3F5182A4864394C4D4212BC00161C6B2C0AA6E973510A60F8EA3. Mail/MailStorage.lua SHA-256 55529C77C12040B65D3AF609C36623CDC69EAF8D20A8282108889CC8BED46322. Native presentation remains pending. Character stock costs are held at the owner level. Legacy parcels without a verified cost reference have unknown custody.
+
+## 12 December 2026 - Flowcraft material stockpile tooltip
+
+The exact variant fixture displayed 109 observed items, 12 already reserved, 85 eligible from bags and bank after the reserve, and 31 of 40 attributed units with known cost. It showed an exact market quote and the last observed HerbBank location. A sibling variant and a linkless row could not inherit the configured policy. The workbench fixture verified idempotent hover refresh and the stockpile shortcut. The regression pass preserved custom tooltip callbacks.
+
+All 96 companion suites pass on Lua 5.1 and 5.4. The revised runtime files matched all five installed sources and packages. Stockpile SHA-256 CAB865CABB937677ACA7C9A093AAEDAC7AA1E81CA1D36019DF2C0FBCEBEDD586, Graph 6E381D4A4CED0F66F4D92F57F17D70D0D02AFB8A57201BAC45D153C3E2BCB32F, Locale F0BAA0212B6624B86BCEC28E705AFA2F22240A170A4E6529485F1578B157E13F. External file checkpoint Flux-material-stockpile-tooltip-2026-12-12. Native rendering and shortcut verification remain pending.
+
+## 12 December 2026 - Flowcraft remaining cash estimate
+
+The workbench fixture used a 320-copper requirement for four auction units. After one was credited and two were paid for in auction mail, it showed 80 copper in both the workbench and queue while the accepted cap stayed at 320. The pricing replay retained full vendor bundle charges, credited linked supply once, kept outstanding manual purchases unknown and reached zero after completion. Vendor purchases awaiting an observed receipt retain their estimated spending until credited.
+
+All 96 companion suites pass on Lua 5.1 and 5.4. The revised runtime files matched all five installed sources and packages. Pricing SHA-256 4CB3B5A131F09D7C0C4C05806C5FD3E621D875D3287AC442B6E2824477301353, UI F4347AAEC7CEDD90E14B800003A34133E06AD358AA1301E6C24FDDFDCBE76ED7. External checkpoint Flux-remaining-craft-cash-2026-12-12. Native timing remains pending.
+
+## 12 December 2026 - Flowcraft queue tooltip cost basis
+
+Grouped local crafts requiring 30 units shared 20 units of recorded cost coverage. The remainder used the chosen market fallback and the accepted total remained 300,000 copper. The cash-mode tooltip matched the workbench forecast while omitting production unit cost and profit. A combined local and remote queue row included each owner's recorded cost without using the local ledger for remote materials.
+
+All 96 companion suites pass on Lua 5.1 and 5.4. Both revised runtime files matched installed sources and packaged copies for all five clients. Pricing SHA-256 6B9910EB6302B8D3D4A07508A5E35F7E73DB31250F854800590F1763E7F1B2D4, UI 9FAC457A07A35682625ED82C17D17F3612E6BCFE60E8DF34C188C96019D89036. External file checkpoint Flux-queue-display-basis-2026-12-12. Native styling and an in-game mixed-character queue remain unverified.
+
+## 12 December 2026 - Flowcraft display cost basis
+
+With six expected outputs, changing displayed material cost from 120 to 60 copper changed expected cost per item from 20 to 10 copper and expected profit from 450 to 510 copper. The workbench retained the queued average yield in cash mode, omitted production cost and profit from its average-yield section and restored the original accepted forecast when switched back. Legacy accepted forecasts with a saved profit and original cost reprice without a new quote.
+
+All 96 companion suites pass on Lua 5.1 and 5.4. The revised workbench regression passed on both runtimes. Installed files and companion archives matched for five clients. Pricing SHA-256 F2CF42279C9B9B99C33BD25FA6E6078668031C30A83C9A884EE0934699CD581B, UI 612B53FE83856A6F1D19AC3A390C27D8A5A53E6128F55AA11690DBF6D95A9588, Locale E572B50E110DD9CF885138442F69784789CA9ABFAE96FB8FEA8C66D3F1BF38C9. External file checkpoint Flux-flowcraft-display-basis-2026-12-12. Native visual checks and cross-character queue cost summaries remain pending.
+
+## 12 December 2026 - Warband Bank close and reopen
+
+Closing before the timer settled moved the already confirmed two-unit portion. A later timer replay caused no duplicate. A paired snapshot published after reopening and a provider change before close both left the earlier deposit unconfirmed. A quick slot move immediately after a confirmed bulk deposit received its own cost settlement.
+
+Eight focused suites pass on Lua 5.1 and 5.4. The observer matched the five installed source copies and their archives. Observer SHA-256 F3745AFD74EE274A559A9802E8FB4B1048859109BDAA9693EED5901CD897D872. External file checkpoint Flux-warband-close-custody-2026-12-12. Native timing and simultaneous unresolved moves remain pending. A close with only one observed side leaves that quantity unconfirmed.
+
+## 12 December 2026 - Bulk Warband Bank cost custody
+
+The account-bank bulk action now observes one paired snapshot window. In the fixture, two variants sharing an item ID transferred four and two units respectively. A third variant with an unmatched decrease retained its original costs. Replaying the settlement made no additional changes. Personal-bank bulk actions and incoherent aggregate metadata did not qualify.
+
+Eight focused suites pass on Lua 5.1 and 5.4. The observer matched the five installed sources and packages. Observer SHA-256 8BA8445DA9EB9A0DB0A8204206A23D5D842F23B7ECEAD955B5B5EB0274C03723. External file checkpoint Flux-warband-bulk-custody-2026-12-12. Native timing, early bank closure and overlapping actions remain pending. The observer is gated on Warband Bank support and the native bulk action. [Blizzard bank API documentation](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/BankDocumentation.lua)
+
+## 12 December 2026 - Warband Bank cost custody
+
+A split deposit moved 3 of 7 tracked units and 9 of 23 copper into the Warband Bank in the ledger. A different character using the Syndicator fixture withdrew those 3 units and their 9 copper. A quick deposit settled after both snapshots updated. A personal-bank action, an unpaired inventory update and a different variant could not change Warband cost ownership. Purchase history remained at 7 units and 23 copper throughout.
+
+Eight FluxUI and three companion suites pass on Lua 5.1 and 5.4. The observer, ledger and inventory UI matched all five installed sources and packaged copies. Observer SHA-256 2F1EC4D2036AE04593600BF6870794442E49B0E982FD3E409C50A3BB0101E170, AcquisitionCosts 837F78AAE7C4186D3772DD65CD8B885893967FFABCF92E1095B2EBB680E7AB8B, AccountInventoryUI EDCABE09579AD16DBC024317C57519075362635AD5B3D07277B7A628DEF23A25. External file checkpoint Flux-warband-cost-custody-2026-12-12.
+
+Native timing, bulk deposits and overlapping actions remain unverified. Only clients exposing supported Warband containers can run the observer. The post-hooks use existing container actions. [Blizzard container API documentation](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/ContainerDocumentation.lua)
+
+## 12 December 2026 - Verified mixed craft reagent costs
+
+The baseline rejected verified costs when a craft consumed distinct variants with the same item ID. The candidate confirms each selected variant from the carried stock observation. The batch replay charged 15 copper for two units of one variant and one unit of the other after an aggregate one-unit resource return. A same-total decrease above the submitted variant quantity left balances unchanged and gave the output unknown cost. A separate ledger replay shared compatible base lots without double-debiting them and rejected a duplicate receipt.
+
+All 96 companion suites and five FluxUI regression suites passed on Lua 5.1 and 5.4. The installed files matched all five package targets for both addons. AcquisitionCosts SHA-256 D51A8FB4060892C854A5C4CB2B0EA63F202B18CCC7CB984E620163CA7ADA7A58, AdaptersInventory AF9282AF022E2BE00BB7CD5B29CBD57E498A18150D21506F23403995E8414715, Execution E9336540817352A304003A73F2A14449260F84AF1884787CB57031620D9D805B. External checkpoint Flux-crafted-variant-debits-2026-12-12. Native mixed-reagent craft and Warband cost custody remain unverified.
+
+
+## 12 December 2026 - Bank free capacity across provider handoff
+
+A native capacity indexed by bag ID previously affected unrelated Syndicator array entries. The bank source now shows exact free slots from its own observations. A completely full tab shows zero. An unvisited bank or a metadata-only tab remains Unknown. The standalone restore retains dense legacy and tabbed capacity for offline characters in native IDs. Sparse rows preserve the item records, and a later independent provider resize takes precedence.
+
+Seven FluxUI and three companion suites passed on Lua 5.1 and 5.4. The sync suite passed 338 checks. Installed sources and ZIP entries match across all five builds. AccountInventory SHA-256 3C9E776F1358F668A6F3068146811D9F189B0945E66E32D98CB6A8D66BA01429. Sync SHA-256 CF5DA4D14E9193127F7AA4E7C0DF90F240472520C9C3C0E1A6147048916B389F. External baseline and raw desktop timings are in Flux-bank-capacity-provider-handoff-2026-12-12. Native bank and provider-switch verification remains pending.
+
+
+## 12 December 2026 - Syndicator incoming mail reload continuity
+
+A detached reload of FluxUI and Syndicator retains the incoming marker for the matching provider row. A changed link cannot inherit the marker, and a later reload cannot recover evidence discarded by a mismatch or provider inbox replacement. The marker changes classification only. The provider cache retains ownership of quantities and FluxUI requires separate evidence for physical collection. The exact native fallback association is still session-local.
+
+Seven suites passed on Lua 5.1 and 5.4, including 124 mailbox assertions using both installed Forever Syndicator publishers. Installed sources and ZIP entries match Adapter SHA-256 E0850E37B834081AA464371F64032637900904EDD4258EB7566397971716F73B for all five builds. External baseline Flux-syndicator-mail-append-reload-2026-12-12. Native SavedVariables serialization, purchase timing and physical pickup remain pending.
+
+
+## 12 December 2026 - Same-second mailbox provider handoff
+
+The baseline hid a confirmed Syndicator append with the same timestamp as the native fallback. It also duplicated stock when the native fallback changed under an older timestamp. The candidate supplements the native list that existed at publication and stops using that supplement after a replacement list or a size change. The provider append provenance remains session-local.
+
+Seven suites passed on Lua 5.1 and 5.4, including 118 mailbox assertions using both installed Forever Syndicator publishers on each version. The optional Lua 5.1 fixture issue came from calling table.unpack on a Lua version that provides unpack globally. The fixture now accepts both. Installed source and ZIP entries match Adapter SHA-256 E40C8245F02D21F01797EB1043B1006756ACEEE8183311863B31FE5AEC41AB99 for all five builds. External baseline Flux-syndicator-mail-sequence-2026-12-12. Native timing remains pending.
+
+
+## 12 December 2026 - Syndicator incoming mail append coverage
+
+A confirmed purchase added in place to the current Syndicator cache was hidden by an earlier complete native inbox. The candidate retains that native inbox and adds the dated pending row once. A newer native snapshot supersedes the pending append, and a provider inbox replacement retires its previous provenance. The projection neither modifies provider records nor treats the append as live pickup evidence. Same-second or older append timestamps cannot supplement a complete native fallback. The append provenance is session-local.
+
+Seven focused suites passed on Lua 5.1 and 5.4. The installed Forever Syndicator commodity publisher passed the mocked append path on both versions. The larger optional installed MailCache wrapper replay passed on Lua 5.4 with 110 checks. Its Lua 5.1 wrapper encounters the same host-fixture errors as the saved baseline, so the Lua 5.1 focused run used the 69-check mailbox fixture with the installed purchase publisher. Native client receipt timing remains pending.
+
+All five installed copies matched the package ZIPs. Adapter SHA-256 68C63D91AC57C2977620E916B8E8611A8F726D077D193C831F538AD195416538, MailTransit 4B3D6CAE87E426B288CC3D4D3B1BD81BAAF2558163080FFE5FF0667203BFD0DF, AccountInventory 66F040F21AB8A85C3E6CE63703E6BDA06FF8002A7D3FA087C2568EF2CAA628DA. External baseline Flux-syndicator-mail-append-2026-12-12.
+
+
+## 12 December 2026 - Incoming commodity identity for Stockpile
+
+A confirmed built-in commodity receipt without an attachment link retains its identity in Account Inventory. The projection uses a canonical link identity when available and the confirmed base item ID otherwise. A linkless non-commodity row stays unknown, and a linked variant retains its exact identity. The real Stockpile and Account Inventory integration replay reduced remaining stockpile demand by exactly the three confirmed incoming units.
+
+Seven suites and the cross-addon replay passed on Lua 5.1 and 5.4. The auction receipt suite passed 753 checks across 15 client and provider profiles. All five installed copies matched the package ZIPs. AccountInventory SHA-256 7C5EBB3C69056401FD3E642D5E86EA677A8A2ACDE59203B6B6A150F913378585, built-in Mail 62AE894381E0151C683DB255FA9128360666FC408E947671C7C2104714905782, and AuctionPurchases F36CF73AC28F5D4BCBB470EA957A49854AFC46ACAE664F0590FC3E03648D5E9D. External baseline Flux-commodity-inbound-identity-2026-12-12. This change uses built-in receipts. Live receipt timing and ready-Syndicator coverage before its own observation remain pending.
+
+
+## 12 December 2026 - Stockpile pending acquisition and target
+
+The baseline kept 932 units of target demand despite a 600-unit approved acquisition. The candidate shows 600 pending and 332 needed. Receipt of 200 into the simulated inbox leaves 400 pending and the same 332 needed. Checkout can use its own reserved capacity. When incoming stock is excluded, the quantity still appears separately. A same-ID sibling listing does not cover the selected variant.
+
+All 96 companion suites passed on Lua 5.1 and 5.4. The five installed sources and ZIP entries match Stockpile SHA-256 FF321E1A3BAEE5A33217DF19CEAA28A93638940667745218858B927CC8D0A31C. The external baseline is Flux-stockpile-pending-target-2026-12-12. Native Stockpile rendering, checkout and receipt timing remain pending.
+
+
+## 12 December 2026 - Mail Storage supply dispatch and 200-stack relay
+
+The baseline issued two native header reads while dispatching a known requested storage attachment. The candidate issues one. It verifies the current slot identity and count before collecting, rejects a same-ID variant change, and can find the original envelope after an index shift.
+
+The relay fixture forwarded 200 distinct stacks in 17 parcels with both whole-envelope and single-stack pickups. It charged postage once per stack, used the modeled 24-slot relay bags, and sent no additional parcel after reopening the mailbox. Eight focused suites passed on Lua 5.1 and 5.4. The restock replay passed 947 cadence checks and the mail scheduling replay passed 7,140 checks. Native throughput and live delivery remain pending.
+
+Installed source and ZIP entries matched for all five targets. MailStorage SHA-256 59894E7409D3D0CE817C5B351E5555137D9E7C690CA78EF930DC1662109A83BD. The external baseline checkpoint is Flux-storage-supply-dispatch-2026-12-12.
+
+
+## 12 December 2026 - Verified Syndicator wallet observations
+
+The baseline replay returned stale 27,000 copper after a confirmed send because the initial provider observation occurred before the gold ledger existed. The candidate reports 24,970 copper from the confirmation and preserves that result through a character switch. An explicit newer provider timestamp takes precedence. An unknown undated value keeps the existing reconciliation behavior. The receiving wallet has no balance contribution from the uncollected transfer.
+
+Seven focused suites passed on Lua 5.1 and 5.4, including 308 ledger assertions, 165 currency handoff checks and 332 provider sync checks. The provider handoff fixture exercises readiness and both current and offline character currency events. Five package archives passed ZIP integrity and the archived files matched all five installed sources. PendingGold SHA-256 2E0CF57D982CA469D8CEF412D506C69297F77D4825496EC23DFA578355AEEBF9. Syndicator Adapter SHA-256 E830A852CD335E66404C60E8C730AB5A0D355DEAC4AF0C3CCDDE94A61F4AA18B. External source checkpoint Flux-syndicator-wallet-observation-2026-12-12. Native cross-character and provider verification remains pending.
+
+
+## 12 December 2026 - Pending expiry and saved inventory badges
+
+Lua 5.1 and 5.4 replays used the installed Forever NetworkOrders and NetworkFollowup modules, including a cold load with a copied saved journal. The all-character, character and source badge readers kept both quantities after the 30-second reminder expired. A successful capped increment restored both reminders with the same deadline. A decrement to zero removed only the edited request without restarting Pending. The request, inventory integration and sender/receiver follow-up suites also passed on both versions. Live client verification remains pending.
+
+The request, follow-up and UI module hashes matched across all five installed targets. NetworkFollowup SHA-256 5CC80D5DB26CD567DAD973293274C92E07D8BC644C8744E74390306D0DBA15B7. Temporary replay evidence is in the external Flux-pending-stock-replay-2026-12-12 directory.
+
+
+## 12 December 2026 - Confirmed mail wallet and stale provider
+
+The baseline showed a stale cached wallet of 30,000 copper after a confirmed debit left 24,970 copper, when the current wallet became unreadable. The replay now preserves the confirmed balance, applies a second debit to that balance, and lets a newer provider observation supersede the earlier confirmation. The recipient's undelivered cash remains excluded.
+
+The pending gold ledger passed 301 checks on Lua 5.1 and 5.4. The account gold ledger, Baganator tooltip, pending gold restock and trainer gold suites also passed on both. The installed and packaged Ledger SHA-256 `263344B2FE382553CC37F211188F7A6480C42F88E1BB78E1C6EFED1185595EEA` and PendingGold SHA-256 `79CB10B78DBACC09590AF80FB773071D035648D51E8EC4B9B72F90012D0266FC` matched in all five clients. All five archives passed integrity verification. The source checkpoint is `Flux-wallet-dated-checkpoint-2026-12-12`. Native sending and provider update timing remain pending.
+
+## 12 December 2026 - Mixed mail and storage variants
+
+The baseline switched both pending parcels to item-ID matching when one parcel used Mail Storage. It applied the observed managed variant to the ordinary parcel and duplicated the managed variant. The corrected replay keeps the two variants independent. It also confirms that a complete inbox after the delivery allowance retires the absent ordinary variant from the saved journal, while a linkless observation cannot establish that absence.
+
+The Account Inventory mail transit, storage costs, gold ledger, built-in inbox and self-relay fixtures passed on Lua 5.1 and 5.4. The installed and packaged MailTransit source matched SHA-256 `30D24E6CF9E357879051D3F7B26EAADCA2F0AD5F771FF5CBCA043F8FE4C2D391` in all five clients. All five archives passed integrity verification. The source checkpoint is `Flux-mixed-parcel-variant-2026-12-12`. Native inventory and provider handover verification remain pending.
+
+## 12 December 2026 - Shifted mail variant deduplication
+
+The baseline counted both provider and Mail Storage rows when two variants tied by expiration and quantity appeared in reversed order and the legacy clocks differed by 14 seconds. The candidate matches by variant and whole stack. A linkless row uses only the remaining possible match. A known conflicting variant leaves the shifted group intact.
+
+The Account Inventory mail transit, storage costs, gold ledger, built-in inbox and self-relay fixtures passed on Lua 5.1 and 5.4. The installed and packaged MailTransit source matched SHA-256 `BF1381821D0B884D2669CDE339DCA6F9971CEF2D90B10A969BF1FC52BF12BFB0` in all five clients. All five archives passed integrity verification. The source checkpoint is `Flux-shifted-mail-variants-2026-12-12`. Native item totals and provider handover remain pending.
+
+## 12 December 2026 - Managed transit exact variant
+
+With two variants under the same item ID in one sent parcel, the baseline retired whichever stack appeared first in the journal when the second stack became visible in Mail Storage. The candidate shows four units of the observed variant and keeps four units of the other variant pending. The fixture also exercises a smaller linkless observation and expired stock.
+
+The Account Inventory mail transit, storage costs, gold ledger, built-in inbox and self-relay fixtures passed on Lua 5.1 and 5.4. The installed and packaged MailTransit source matched SHA-256 `682DDD50949E78EE4E16C6C16243F29D36F78D34EEAE6EFA3ACFA9BF6A036402` in all five clients. All five archives passed integrity verification. The source checkpoint is `Flux-storage-transit-variant-2026-12-12`. Native inventory checks remain pending.
+
+## 12 December 2026 - Managed single slot receipt
+
+A reduced attachment count or briefly unavailable link could previously qualify an occupied slot as removed when the bags gained the same item independently. The single-stack replay verifies that the pending withdrawal survives both conditions and forwards once after the actual native pickup. Single and bulk pickup verification now share the readable-slot check. The single-stack retry clears its saved proof only when a live observation verifies the original slot is unchanged.
+
+The self-relay, mail cadence, acquisition cost receipts, installed Forever Mail Storage and Network Followup fixtures passed on Lua 5.1 and 5.4. The installed and packaged MailStorage source matched SHA-256 `56D1567A35489BE94F8147CD2F634D992A2A203FC68E6079318BC34F1450F50C` in all five clients. All five archives passed integrity verification. The source checkpoint is `Flux-single-slot-receipt-2026-12-12`. Native mailbox timing remains pending.
+
+## 12 December 2026 - Managed mail unreadable parcel
+
+The relay baseline treated an unreadable header as an empty envelope after a native success and a matching unrelated bag gain. Existing lookup now reports readable or incomplete coverage. An unreadable loaded row holds bulk and single pickup recovery, and a return must also qualify the parcel's absence. The regression retains the parcel, restores its header, and forwards all three verified stacks once.
+
+The self-relay, mail cadence, acquisition cost receipts, installed Forever Mail Storage and Network Followup fixtures passed on Lua 5.1 and 5.4. The installed and packaged MailStorage source matched SHA-256 `81516F31E3A4763457B395986BFC043C9D69352CE6907AC8AC658BC8B4AF646F` in all five clients. All five archives passed integrity verification. The source checkpoint is `Flux-relay-unreadable-parcel-2026-12-12`. Native mailbox timing remains pending.
+
+## 12 December 2026 - Relay undercounted inbox header
+
+The baseline trusted a transient zero header and latched an empty receipt. A separate replay showed that a positive undercount could also advance the receipt if the bags already contained an unrelated gain matching the still-visible stack. The candidate waits in both cases. When the live header catches up, it collects the remaining slots and forwards all three stacks once.
+
+The self-relay, mail cadence, acquisition cost receipts, installed Forever Mail Storage and Network Followup fixtures passed on Lua 5.1 and 5.4. The installed and packaged MailStorage source matched SHA-256 `A8A548D351DE415774D21F9B799886A74BDE0711D5745FEA3ADDFD3413DDDA4E` in all five clients. All five archives passed integrity verification. The source checkpoint is `Flux-relay-early-empty-header-2026-12-12`. Native mailbox timing remains pending.
+
+## 12 December 2026 - Linked craft mail stack selection
+
+A linked craft whose preferred mail attachment would consume reserved output space can select a fitting alternative. The ordinary and managed fixtures exercise the alternate ranking and exact links. The follow-up fixture verifies the preferred rejection, a provider that ignores the filter, a successful smaller pickup and serial receipt ownership. The existing Flowcraft acquisition fixtures exercise reserved output space and carried stack room.
+
+All 96 installed Forever companion suites and three focused FluxUI fixtures passed on both Lua versions. The ten rebuilt archives passed ZIP integrity and the changed modules match the source across the five installs and archives. The source checkpoint is `Flux-linked-craft-mail-fit-2026-12-12`. Native pickup and crafting sequence verification remain pending.
+
+## 12 December 2026 - Ordinary requested mail pickup proof
+
+The baseline dispatched a native pickup when the ordinary selection failed revalidation. The follow-up replay now shows no native pickup for an invalidated row or an unverified managed parcel. The inventory fixture independently tests a shifted row with a matching quantity, an exact variant change and a COD change. The crafting queue and remote procurement fixtures supply the new validation contract and cover continued pickup and shipping.
+
+All 96 installed Forever FluxLogistics desktop suites passed on Lua 5.1 and 5.4. The first broad pass exposed two fixture stubs that lacked the new validation operation. Both passed after their mocks modeled the live slot. The five packages passed simulated manifest loading and ZIP integrity. The installed and packaged source matches SHA-256 `75364CD09FACFDC4ACA0597DB2D66F09576E8839C14E308EB849864E674BE914` for NetworkInventory and `B2255003210CB906363B54223416F97C9D17EDF86E24C2DDB8D7F000DD5FB5DF` for NetworkFollowup. The source checkpoint is `Flux-ordinary-mail-proof-2026-12-12`. Native event timing remains pending.
+
+## 12 December 2026 - Full desktop and package recheck
+
+| Scope | Lua 5.1 | Lua 5.4 |
+| --- | --- | --- |
+| FluxUI desktop fixtures | 591 of 610 after adapting the fixtures' load and table helpers. 19 remain failing under this harness. | 605 of 610 |
+| Installed Forever FluxLogistics desktop fixtures | 96 of 96 | 96 of 96 |
+| Packaged Retail Lua sources for both addons | 707 parsed, with file-reader BOM normalization | 707 parsed |
+
+The Lua 5.4 failures match the earlier desktop checkpoint exactly. They are chat startup, minimap flyout visibility, passive raid aura snapshots, raid owned settings and unit aura timer policy. The 19 remaining Lua 5.1 fixture failures include these five and 14 version-specific outcomes. The run did not attribute the 14 to product defects. The affected fixtures, exact errors, initial attempts and retry results are recorded in the external verification output.
+
+Both addons were rebuilt for Retail, Forever, Mists, Anniversary and Era. All ten ZIPs passed integrity and declared-file checks. The five companion targets also passed simulated manifest loading on Lua 5.1. The FluxUI archives include physical Mail Storage and the companion contains its integration bridge. Retail package coverage shares installed interface 120105. The companion separately advertises 120107, which remains outside the verified paired scope.
+
+Account inventory and provider handover, stockpile cost basis, Mail Storage bridge, receipt settlement, request reminders, relay and transfer tests ran through both addon suites. Live mailbox interactions, visual checks, retail 120107 and throughput are still pending. Host process and window discovery found no WoW client. Detailed run logs and archive SHA-256 values are in the external `Flux-packages-2026-12-12/full-desktop-recheck` directory.
+
+## 12 December 2026 - Supply pickup stack capacity
+
+With no empty slots and three units of merge room, the baseline picked a ten-unit attachment instead of the available three-unit attachment. The regression verifies the smaller selection, reduces the space before dispatch to reject the outdated choice, and shows the larger attachment eligible again when a slot opens. The same capacity helper uses native bag families and existing partial stacks, with native validation when the stack limit is unavailable.
+
+Three focused FluxUI suites and the installed Forever companion's Mail Storage and Network Followup suites passed on Lua 5.1 and 5.4. The installed and packaged source matches SHA-256 `A770CFF42694CE3616AE6E05144ED2F037F11B97E6F3038CEDFF1CF39AF1AD24` for MailStorage and `FE8D08729466819D82241E58B5518A409840604ABBC8A5ED8B0FCE570FE8DACE` for MailStorageTransfer in all five clients. All five archives passed integrity verification. The source checkpoint is `Flux-supply-fit-2026-12-12`. Native bag placement and the linked craft's separate capacity checks remain pending.
+
+## 12 December 2026 - Supply pickup parcel identity
+
+The baseline rejected the selected managed stack when unrelated mail took its old inbox index. The regression changes the selected slot to another variant of the same item, verifies that no take is issued, restores the exact variant, and collects it from its new inbox position. A later parcel then supplies another copy. The unrelated mail at the old index holds the same item and remains untouched.
+
+Three focused FluxUI suites and the installed Forever companion's Mail Storage and Network Followup suites passed on Lua 5.1 and 5.4. The installed and packaged Mail Storage source matches SHA-256 `BAF7C05D046579B9A4AAE53DA6B02C645CD5EC1E6102A224310A57B6B31663AC` in all five clients. All five archives passed integrity verification. The source checkpoint is `Flux-supply-pickup-parcel-id-2026-12-12`. Native multi-parcel collections and timings remain pending.
+
+## 12 December 2026 - Supply pickup inbox scan
+
+The synthetic inbox contained a tracked two-stack parcel and 20 unrelated envelopes. Three inbox updates fired while the selected supply command was unconfirmed. Using the source checkpoint, the worker read all 20 unrelated headers after each update. The candidate read zero unrelated headers during the same wait. After settlement it refreshed the inbox and published the remaining stack.
+
+The self-relay, request cadence and receipt fixtures and the installed Forever companion's Mail Storage and Network Followup suites passed on Lua 5.1 and 5.4. The cadence fixture passed 947 checks across 20 profiles on each Lua runtime. All five installed and archived copies match for MailStorage SHA-256 `3B6E008CC894A7D19A5340ABE4DE1717E7682BE7481444F1D16BA6AD68496FC6`, and all archives passed integrity verification. The source checkpoint and replay are in `Flux-supply-pickup-scan-2026-12-12`. Native throughput and visual verification remain pending.
+
+## 12 December 2026 - Unreadable inbox header cost receipt
+
+The baseline settled the returned parcel's full cost when the inbox still counted the envelope but its native header temporarily returned no data. The regression combines the same bag gain and success event with an unreadable header, the same header coming back, and the parcel eventually disappearing. The lot stays in transit until verified removal, then the original sender gets one cost receipt.
+
+Four focused FluxUI suites and the installed Forever FluxLogistics Mail Storage suite passed on Lua 5.1 and 5.4. The installed and packaged receipt module matches SHA-256 `7ACC7C15B24D5D794D463B3CB61B12C0440FF40B58063A4BAFD4F0262C543441` in all five clients. Each archive passed ZIP integrity verification. The source checkpoint is `Flux-receipt-header-proof-2026-12-12`. Host process and window discovery found no WoW client, so native receipt timing remains pending.
+
+## 12 December 2026 - Manual partial Mail Storage cost receipts
+
+The baseline discarded the entire observation after a refusal, even when the mailbox subsequently confirmed that another stack was collected. The updated fixture checks that the original ledger stays unchanged while a reported attachment slot is unreadable, verifies one partial debit and credit after the bags and inbox agree, and rejects duplicate events. A separate manual retry waits for its own confirmation. A sibling parcel sharing the original cost reference retains its attribution.
+
+The four focused FluxUI suites and the installed Forever FluxLogistics Mail Storage suite passed on Lua 5.1 and 5.4. The five installed and archived copies match for Receipt SHA-256 `F78C86BDC0C005AAECA54FD30EEE07BF85180A4AABBF820A4AC7AD4B8295F988`. Each ZIP passed integrity verification. The external source checkpoint is `Flux-manual-storage-partial-custody-2026-12-12`. Native event timing remains pending. Host process discovery found no WoW client.
+
+## 12 December 2026 - Late send failure after observed delivery
+
+The baseline regression failed because a late failure removed both the wire reference and the verified recipient observation. The patched fixture keeps that parcel blocked, retains the first receipt timestamp through reload, and leaves one history row with its original batch and ordinal after explicit review. Relative order coverage includes observation before failure, after reload, and after the sender reviews an unresolved send.
+
+The account transfer, cost receipt, account inventory mailbox UI and Mail Storage lifecycle fixtures passed on Lua 5.1 and 5.4. The installed files and five archives match by SHA-256. All archives passed ZIP integrity checks. The external source checkpoint is `Flux-observed-delivery-late-failure-2026-12-12`. Host process and window discovery found no WoW client for the native check.
+
+- AccountTransfer.lua `C5E88F030744EEB7ED6918C9FA98DD145D391242324B48CED3CB1F0AE826CD41`
+- AttachmentBrowser.lua `6B14F979D413879EBD6C990D16C8BBB6E3B43759054930D38F53258ADA22FF8F`
+
+## 12 December 2026 - Interrupted final attachment recovery
+
+The selected-collection fixture passed 94 checks on Lua 5.1 and 5.4. It covers the vanished envelope, exact bag gain, a sibling item variant, unreadable carried data and identical envelopes. Review and acknowledgement issue no native collection. The Account Inventory fixture and the installed Forever FluxLogistics request and inventory UI fixtures passed on both Lua versions. They verify that Pending can expire while quantities remain, additions reset the shared deadline, and a later addition restores the reminders.
+
+All five installed and packaged FluxUI copies match for both changed Mail modules. Package byte and ZIP integrity checks passed. The external source checkpoint is `Flux-selected-item-recovery-2026-12-12`. Native timing, UI interaction and visual checks are pending. A client with incomplete carried-slot evidence keeps the result unresolved.
+
+- Select.lua `DE4BCC64BFA2E77FEA1D49FC3DBD2EB78EA09CFC4EF8EE172A381B7F6785139D`
+- AttachmentBrowser.lua `3081963C4C19E751D898CD7B12D229D6219F283BAE2B6968261C0088F2FEDDDA`
+
+## 12 December 2026 - Interrupted gold-only envelope recovery
+
+The baseline could not distinguish a disappeared completed gold-only pickup. The fixture checks recorded uniqueness, a complete inbox losing one envelope, and exact wallet gain after reload. It leaves duplicate originals and outdated partial snapshots unverified, and reviewing the attempt never repeats the pickup. Five suites passed on Lua 5.1 and 5.4. The five installed copies and archives match Select SHA-256 `40257784A107F42981115A167131D6BDB30358B15DDCFDCB40C16549DD7953B9` and AttachmentBrowser SHA-256 `3E71D36B341BDF12C3EF77F1219FC33454A70E4B753B4A4A672F996F2C83FC10`. External checkpoint Flux-money-envelope-recovery-2026-12-12. Native event timing and item custody after disappearance remain pending.
+
+## 12 December 2026 - Interrupted inbox collection review
+
+The baseline reported missing evidence when the exact remaining message was present. The replay verifies a unique remainder after a removed attachment or money pickup, delayed native item metadata that still reports the slot occupied, mixed original and changed envelopes, wallet evidence after reload, and explicit acknowledgement without dispatch. Five suites passed on Lua 5.1 and 5.4. The five installed copies and archives match Select SHA-256 `9C1D5D6A3BB27C5E9A73DD04A49A4973D9DFD93E16AC2D1384D0860BDE463E42` and AttachmentBrowser SHA-256 `82A1CAF9EA06805682CFE09154E0606C6864EE50393DFF8ED27634CECC5D31FD`. External checkpoint Flux-inbox-interrupted-recovery-2026-12-12. Native timing, disappeared-envelope verification and item custody proof after reload remain pending.
+
+## 12 December 2026 - Reserve stack room for running craft output
+
+The baseline let an incoming copy of the output fill the last opening in the output stack because the number of free bag slots did not change. The fixture verifies vendor sizing and both mailbox acquisition checks, permits an unrelated merge, and permits the same incoming copy once a compatible slot is available. All 96 FluxLogistics suites passed on Lua 5.1 and 5.4. The five installed copies and archives match Logistics SHA-256 `AEBC49522AAFB0B1E4FE0A3DDAE58281FCBC72ABA4A1FCD44A623C377DACA644`. External checkpoint Flux-craft-output-stack-room-2026-12-12. Native intake and crafting timing remain pending.
+
+## 12 December 2026 - Flowcraft Stockpile cost policy identity
+
+The baseline applied the configured variant's manual historical price to a sibling variant. The replay verifies that historical value is unknown for the sibling, Mixed uses its market value, the configured exact variant retains its manual fallback, and known commodity aliases share one allowance. The companion full run passed 95 of 96 suites on both Lua versions. The remaining pre-existing inbox fixture needed the FluxUI lifecycle loaded before the filter. With that fixture corrected, all 96 suites passed through the full run and targeted rerun. The five installed copies and archives match Pricing SHA-256 `C75A6029DEF2927A76F83417376349F57D43CB2448A7A19C6A619AE3B8195321`. External checkpoint Flux-craft-cost-policy-identity-2026-12-12. Native graph display and accepted queue verification remain pending.
+
+## 12 December 2026 - Stale cash header after confirmed pickup
+
+The baseline restored a collected 100-copper envelope after the wallet had already gained it. The fixture replays a late header and reload with an unchanged total, then verifies a separate identical envelope remains counted and a later arrival is counted after the inbox updates. Five suites passed on Lua 5.1 and 5.4. The five installed copies and archives match PendingGold SHA-256 `668B5657A4DA5EE22C4467FFBABB10701361DEFEA5E5EE0188AF606BBB3A2133`. External checkpoint Flux-cash-pickup-stale-header-2026-12-12. Native event ordering and tooltip timing remain pending.
+
+## 12 December 2026 - Partial inbox cash retention
+
+The baseline dropped 200 previously observed copper when a partial page showed only the 100-copper envelope. The ledger now retains unseen observed cash, matches each currently loaded envelope once, and retires a manual pickup after wallet confirmation. The fixture also verifies duplicate-content envelopes count individually and a complete empty inbox clears retained cash. Five suites passed on Lua 5.1 and 5.4. The five installed copies and archives match PendingGold SHA-256 `7ECB96A6CA78674A77B70DCFAAA4C17AF8965B7156145DAA49D7BDA93370CAE6`. External checkpoint Flux-partial-inbox-cash-2026-12-12. Native paging, manual pickup and wallet timing remain pending.
+
+## 12 December 2026 - Repeat relay postage after collection
+
+The baseline left the relay waiting after an earlier top-up had already been collected. The fixture restores a two-parcel journal with its first parcel forwarded and checks that the original sender dispatches a second funding envelope for the remaining parcel. The new reference rejects the old receipt even when the amounts match. The relay collects the new funding first and then forwards the item. Six suites passed on Lua 5.1 and 5.4. The five installed copies and archives match MailStorage SHA-256 `0AE59DC8A6B92575455ED7EE0E5F92CDE8D0493E78EF7C6D16C9F1EECF4FD8BF`. External checkpoint Flux-relay-second-top-up-2026-12-12. Native gold collection and relay timing remain pending.
+
+## 12 December 2026 - Mail Storage batch postage before send
+
+The baseline skipped the shared budget check for mixed and virtual-only Mail Storage deposits. The mixed fixture preserves both parts of the draft at 59 copper and dispatches at 60. The virtual fixture preserves all 80 stacks at 2,399 copper and sends seven parcels at the exact 2,400-copper budget. Six suites passed on Lua 5.1 and 5.4. The five installed copies and archives match AccountTransfer SHA-256 `AC42D52E77FC1441C89B67AC38AC346E3DE0F93091E30A59B4ABBB17B82845EE`. External checkpoint Flux-storage-batch-postage-2026-12-12. Native input, postage and physical deposit remain pending.
+
+## 12 December 2026 - Mixed queue postage before send
+
+The baseline let the visible Send action submit the first parcel without checking the remaining queue against the wallet. The mixed draft and Normal Mail alt actions now use the same known postage check as virtual-only sends. The fixture verifies a one-copper shortfall preserves the native draft and virtual queue, an exact balance reaches native Send once, and an unfamiliar rate stays subject to native validation. Six suites passed on Lua 5.1 and 5.4. The five installed copies and archives match AttachmentBrowser SHA-256 `00DEB48C1C8683FA0638FA280758E70DDF188934486656D1843C4BED3A1A4232` and AccountTransfer SHA-256 `A1FDA5FCCC1ADB1349A8FD18744261BB62B99167B469AE7012CA93CFE843F67A`. External checkpoint Flux-mixed-queue-postage-2026-12-12. Native input, currency and payment remain pending.
+
+## 12 December 2026 - Queued postage affordability
+
+The baseline colored an 840-copper queue as affordable with 1,000 copper in the wallet and 300 copper attached. The fixture verifies the red state, a wallet increase to the exact total, and that requesting 300 copper COD leaves the sender's postage affordable. The header still displays 840 copper of postage. Five suites passed on Lua 5.1 and 5.4. The five installed copies and archives match AttachmentBrowser SHA-256 `16D010C04EBCB74F49E1A77C8DCF08E7EAEA32556C1BFD1E199BA2B7C8EB1D94`. External checkpoint Flux-queued-postage-affordability-2026-12-12. Native currency rendering and payment remain pending.
+
+## 12 December 2026 - Overflow replacement after delayed removal
+
+The baseline left the next stack queued when the native removal settled after the click handler. The UI fixture verifies synchronous removal, delayed removal, an occupied slot, repeated updates, and cancellation on native success or failure. Five suites passed on Lua 5.1 and 5.4. The five installed copies and archives match AttachmentBrowser SHA-256 `F44E4FB300E28E37646ED3EE8A24CFFAA40A70F6B23C1C50AEE9E49959CF350B`. External checkpoint Flux-overflow-delayed-removal-2026-12-12. Native timing, bag shading and physical mail remain pending.
+
+## 12 December 2026 - Overflow promotion before slot update
+
+The baseline left the promoted stack in the virtual queue when the native action consumed the cursor before the slot appeared. The fixture verifies delayed slot visibility, keeping the next virtual stack, and preserving the queue on native rejection. Six suites passed on Lua 5.1 and 5.4. The five installed copies and archives match AccountTransfer SHA-256 `4EC4DABAC5C8EC34E29E5D2F71CDE16BD7ECF05C9560465909AF084DA58D1F3E`. External checkpoint Flux-overflow-promotion-2026-12-12. Native attachment timing, bag shading and physical mail remain pending.
+
+## 12 December 2026 - Built-in inbox opening placeholder
+
+The baseline erased both saved physical mail and incoming purchase predictions when an opening scan saw an unqualified empty inbox. The fixture verifies that expectations and last observed stacks survive opening, closing before the first update, and a missing inbox total. A complete empty update can still clear the physical counts. The explicit out-of-session refresh remains covered by the auction fixture, which verifies that the private purchase reservation survives until physical arrival. Seven suites pass on Lua 5.1 and 5.4. The five installed copies and archives match Inventory/Builtin/Mail.lua SHA-256 `929DE69EBF210FB05BEA1264BE118F990A177CBDCE563C9C1FA9A0B7F7E96B2D`. External checkpoint Flux-builtin-inbox-opening-2026-12-12. Native opening and collection timing remain pending.
+
+## 12 December 2026 - Built-in partial inbox coverage
+
+The baseline replaced the last observed contents with the first loaded page, and the missing stack stayed absent after reload. The built-in provider now retains the last observed inventory and clears its completeness flag when the native loaded count is below the advertised total. The fixture verifies partial and repeated updates, close, reload, and removal verified by a subsequent complete observation. Seven suites pass on Lua 5.1 and 5.4. The Lua 5.1 runner aliases table.unpack for the shared handoff fixture. The five installed copies and archives match Inventory/Builtin/Mail.lua SHA-256 `235DACCF25D608605289C8BD7C7D3A6367BEF387B68165DADDCDF44F51811DE2`. External checkpoint Flux-builtin-partial-inbox-2026-12-12. Native paging and timing remain pending.
+
+## 12 December 2026 - Native Mail Storage inbox filtering
+
+The baseline failed to install and apply the storage filter on a native-only mailbox open. The fixture verifies both inbox update hook shapes and opening signals, keeps ordinary mail visible, and uses the FluxUI storage classifier with FluxLogistics absent. Duplicate opens keep one hook and one initial pass. An unrelated interaction leaves the visit in place, and the next mailbox visit reapplies filtering. Seven suites pass on Lua 5.1 and 5.4. The five installed copies and archives match MailStorageInbox SHA-256 `7359FCF405CC6F33C4329C75B0512C0BC81F02B30BDAEFA629054520AE2C4F95` and load the shared inbox lifecycle first. External checkpoint Flux-storage-inbox-native-open-2026-12-12. Native rendering and interaction checks remain pending.
+
+## 12 December 2026 - Native transfer recovery lifecycle
+
+The baseline kept an unresolved send blocked after a native-only close and reopen. The transfer fixture now verifies that reopening offers review and a native open registers the recipient's observer. An unrelated interaction leaves the observer inactive. A duplicate open preserves its proof scan, and native close releases it. Five suites passed on Lua 5.1 and 5.4. The installed files and five archives match AccountTransfer SHA-256 `B9C585EF3AB8B4C8A40DC8284A6524FEC377643CDBF67279A1B9FDEAD3B32FD0`. The external source checkpoint is Flux-transfer-interaction-lifecycle-2026-12-12. Native command and receipt timing remain pending.
+
+## 12 December 2026 - Native mailbox interaction lifecycle
+
+The full replay found that Select's fixture used duplicate MAIL_SHOW callbacks to replace inbox snapshots. The fixture now uses MAIL_INBOX_UPDATE during an open session and emits MAIL_SHOW at open and reopen. All 65 Select assertions passed on Lua 5.1 and 5.4. The full run and corrected fixture replay passed 603 of 608 FluxUI suites and all 96 FluxLogistics suites. The five existing failures matched the previous baseline after normalizing executable path separators. Syntax checks parsed 1,362 FluxUI and 173 FluxLogistics files. No runtime source changed in this recheck.
+
+The captured prior Mail Storage runtime stayed closed on a native interaction-only open. The candidate handles the interaction and legacy paths, leaves unrelated interactions alone, preserves a pending transit capture on duplicate open, restores the expanded frame on close, and ignores a queued scan after close. The fixture checks that the legacy client shape does not register the extra Mail Storage events. Twelve focused suites passed on both Lua 5.1 and 5.4.
+
+The installed files and five archives match the following modules. The external source checkpoint is `Flux-mailbox-interaction-lifecycle-2026-12-12`. Native event ordering, visual restoration and pickup timing remain pending.
+
+- Inbox.lua `8D234116442D7C37D78973A9EB9B787F96B92CD876125A9110848B790D0F12A8`
+- AttachmentBrowser.lua `CB8D64BEADF66D362E3D3FF7EEB27F373619F541E0A19A9C41C500B83F88C3C9`
+- MailTransit.lua `E8A02435C2BD91E9AA5B063E3CB430C0FFA7A62186AEFD9D4D8E1FAD6FA7E3EF`
+- MailStorage.lua `47293A881B5A42BB9CE3B38E72D99E9D0F60E848CD535AACBDF3AF6A4BB1095B`
+
+
+## 12 December 2026 - Item mail arrival publication
+
+The captured prior runtime missed the notification when six sent items arrived unchanged. The current fixture produces one arrival notice in both provider modes, moves the same six units to ordinary mail on a mail-only Account Inventory refresh, suppresses the repeated observation, and refreshes changed item metadata. Six focused suites passed on both Lua 5.1 and 5.4.
+
+The installed files and five archives match MailTransit.lua SHA-256 `BE34015921D5DD4EC3593982AE2F658A4F96329B8840C01188EE5664735772E4`. The external source checkpoint is `Flux-mail-arrival-publication-2026-12-12`. Native arrival, provider timing and viewer updates remain pending.
+
+
+## 12 December 2026 - Same-subject mail quantities
+
+The captured prior runtime reduced a separate ten-item forecast when only a four-item envelope with the same subject and sender loaded. The current fixture preserves 14 in both provider modes, keeps the sum when both envelopes load, and reports seven after the larger parcel is partially collected. Six focused suites passed on both Lua 5.1 and 5.4, including the built-in publication and Syndicator synchronization suites.
+
+The five installed copies and archives match MailTransit.lua SHA-256 `FA981738E9B7CD68D0AB0F6C48AC0DA9813E08FB95B86126346ADAB807B8543E`. The external source checkpoint is `Flux-same-subject-mail-2026-12-12`. Real same-subject inbox ordering and pickup timing remain pending.
+
+
+## 12 December 2026 - Returned tracked batch receipts
+
+Six FluxUI and four FluxLogistics suites passed on both Lua 5.1 and 5.4. The captured prior runtime failed to bind the returned batch on the native click. The fixture checks the returned flag and correspondent, a partial pickup, delayed carried gain, the native acknowledgement and command gate, separate return and delivery evidence, and duplicate receipt handling. The order fixture preserves recipient demand and rejects sender-side procurement credit. The companion target-load fixture passed for five rebuilt packages on Lua 5.1.
+
+The changed modules match all five installed clients and ten rebuilt archives. The external source checkpoint is `Flux-returned-tracked-batch-2026-12-12`. The command-pending API is required for native whole-envelope proof. Real returned mail, timing and cost behavior remain pending.
+
+- FluxSalvage_Logistics.lua `4768D20B7E967B8758C6B68C1705716070ED10C1E73BC5A17EE3DC32EBCDDEF4`
+- NetworkOrders.lua `F6EC8F7F4B903AF3D6D36796A9162330C3D03135D188639A17877B11584AB3C3`
+
+
+## 12 December 2026 - Native mail receipt button discovery
+
+The captured prior runtime missed the named attachment control when the Blizzard module loaded after the receipt resolver. The candidate binds the named button once, ignores unrelated addon loads, and completes the tracked receipt through the existing native attachment path after reopening. Six focused suites passed on Lua 5.1 and 5.4. The installed files and five archives match FluxSalvage_Logistics.lua SHA-256 `103DFDA5D95503846E10D1A563EB106DB5BAC7EBA5580727A2AF61EA5897CB3C`. The external source checkpoint is `Flux-native-mail-receipt-buttons-2026-12-12`. Native behavior remains pending. [Pinned MailFrame named controls](https://raw.githubusercontent.com/Gethe/wow-ui-source/734f065329cff4992835b01a84f210a297db91b6/Interface/AddOns/Blizzard_MailFrame/MailFrame.xml)
+
+
+## 12 December 2026 - Native tracked batch receipts
+
+Six FluxUI and four FluxLogistics focused suites passed on both Lua 5.1 and 5.4. The captured FluxUI baseline failed to capture a tracked batch on the native modifier click. The fixture checks manifest qualification, a partial pickup, the native acknowledgement and command gate, delayed carried gain, and duplicate events. The companion fixture also verifies recovery after the original lead is complete, with both a multi-stack remainder and a last remaining stack. The companion target-load fixture passed for all five rebuilt packages on Lua 5.1.
+
+The changed modules match all five installed clients and ten rebuilt archives. The external source checkpoint is `Flux-native-tracked-batch-receipt-2026-12-12`. Native timing, modifier input, and live receipt and cost behavior remain pending.
+
+- FluxSalvage_Logistics.lua `FF7AC8875BC77E88AF1531D4404904D9522CCC742E4D1A667A30239FACA42507`
+- NetworkOrders.lua `5D690875673309F7292A08431A008AAB4F9FDAD15D0C1AE544C7C107187E6117`
+
+
+## 12 December 2026 - Tracked deliveries in Open All
+
+Seven FluxUI and five FluxLogistics focused suites passed on both Lua 5.1 and 5.4. The captured FluxUI baseline has no tracked-delivery registration. Coverage includes absence without the companion or transport, registration after readiness, explicit dispatch to the tracked collector, and rejection of concurrent inbox pickup and stale close clicks. The companion target-load fixture passed for all five rebuilt packages on Lua 5.1.
+
+The changed modules match the five installed clients and ten rebuilt archives. The external source checkpoint is `Flux-tracked-delivery-collection-2026-12-12`. Native menu visibility, real deliveries and pickup timing remain pending.
+
+- OpenAll.lua `E1711054D3DE2EE71AC7C58DBE065973A2B41C8C9F89E44083A3553CF38FBB4C`
+- Settings.lua `43F9DEBB62E4C35AB8C3F0C0D8798847A79275AE2596BE1E05CA760845B08942`
+- NetworkUI.lua `AF79DDE9B258AF59CF9D088936590A9AB585508C35730AE337B3DECC30B28FBC`
+
+
+## 12 December 2026 - Direct attachment collection
+
+Eight focused suites passed on both Lua 5.1 and 5.4. The captured previous attachment browser failed the regression that requires a direct exact-item action. The fixture checks physical slot targets, exclusion of a distinct variant and C.O.D., manual mark priority, search, and category invalidation before the delayed refresh. Category interaction uses the existing snapshot without extra native reads.
+
+All five installed copies and archives match AttachmentBrowser.lua SHA-256 `FA400DEFE711F300571D46A65305B09F80DE45671F8E7AAC37BA53D8B89E4C6E`. The external source checkpoint is `Flux-direct-category-collection-2026-12-12`. Native layout, click behavior and collection remain pending.
+
+
+## 12 December 2026 - Expiring Open All collection
+
+The Open All regression passed 77 checks and scheduling passed 7,140 checks across 40 client, provider and timer profiles. Nine focused suites passed on both Lua 5.1 and 5.4. The captured prior worker failed the two new positive expiration checks per profile. Coverage includes the exact cutoff, unreadable and past expiry, protected mail, partial receipts, and live expiry revalidation.
+
+The runtime files match all five installed clients and five archives. The external source checkpoint is `Flux-open-all-expiring-2026-12-12`. Native mail visibility, behavior and pacing remain pending.
+
+- OpenAll.lua `9F7D6C384581FC84DCCE13D73D7A47283CC417674B78347AA49CA1E3B2D46427`
+- Select.lua `33F29A3049AC536790FA7E8F470DAB0BF133B28BF52216D0F75163CC9DC077CD`
+- Settings.lua `433B4276FC8FFF51A175F8BF70A9F0532D274EEBD67B1EB36A0B5E33C478E691`
+
+
+## 12 December 2026 - Scoped Open All collection
+
+The Open All regression passed 73 checks. The mail scheduling fixture passed 6,980 checks across 40 client, provider and timer profiles. Nine focused suites passed on both Lua 5.1 and 5.4. The captured prior worker failed the new checks for scope enforcement and changed auction categories. Tests cover retained money and items in mixed envelopes, gold pickup with full bags, active job protection, and the scoped list builder used after inbox refresh. Native menus, live auction messages, and throughput remain pending.
+
+The three runtime files match all five installed clients and five archives. The external source checkpoint is `Flux-open-all-scopes-2026-12-12`.
+
+- OpenAll.lua `24F15A23F5C99B667B2673D6137DF47D9B150DA53814143252333B0E37153CB1`
+- Select.lua `180C5E2E31351B37C274FA1C81F461B1C95C519658BD3491AF1C757CEBD1EF0C`
+- Settings.lua `122038883CF26A06D5242D330B738BD8AEF0A3DF597E823E99BE208F8172415A`
+
+
+## 12 December 2026 - Pending reminders after partial delivery
+
+The pre-fix fixture lost the reminder for two outstanding units once a different stock item was requested. The candidate refreshes both deadlines together. After expiry the two requests and the previous parcel receipt remain in the journal and the order revision stays unchanged.
+
+All 96 companion suites passed on Lua 5.1. On Lua 5.4, 95 passed together and the relay-choice fixture passed on replay with a compatibility shim for the fixture's Lua 5.1 environment API. All five packaged target loads passed on Lua 5.1. Installed runtime and ZIP entries matched NetworkFollowup SHA-256 F5DEDEC6045F179F295657F09966DA1988EF5A8E61A317A6D783133336BDFCFD. The dated external source checkpoint is Flux-pending-stock-expiry-2026-12-12. Native Pending and inventory verification is pending.
+
+
+## 12 December 2026 - Open All rejected attachments
+
+The baseline waited for an individual failed item to time out and could retry the failed item on a bulk fallback. The candidate matches readable failure IDs to the current command, waits for the native command gate and skips those items for the rest of the job. It continues collecting unrelated items with the original pacing. The scheduling replay passed 6,540 checks across 40 profiles, the lifecycle replay passed 960 checks, and the native-command replay passed 14,800 checks. Eight suites passed on both Lua versions.
+
+The native event carries an optional item ID. Blizzard's Forever Open All also remembers failed item IDs during the job. [Mail event declaration](https://github.com/Gethe/wow-ui-source/blob/ab5cb850a3f65e742959e379c4689353a2f4549f/Interface/AddOns/Blizzard_APIDocumentationGenerated/MailInfoDocumentation.lua#L85-L93) · [Forever failure handling](https://github.com/Gethe/wow-ui-source/blob/734f065329cff4992835b01a84f210a297db91b6/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua#L1549-L1558)
+
+Five installed and rebuilt FluxUI copies match Select SHA-256 C2519AF6D19F214C67E8C6CD9EBA2692280AF3CD50A7D300306633DB4895F8F6. The dated external source checkpoint is Flux-open-all-rejected-items-2026-12-12. Native failures, timing and physical collection remain pending.
+
+
+## 12 December 2026 - Open All pause and resume
+
+The existing native-style menu shows progress, Pause or Resume, and Cancel. Fixtures confirm the current receipt can settle while paused, no active timers remain during a settled pause, a resumed list uses current indices and excludes C.O.D., and the earlier primary button still cancels immediately. The partial-envelope fixture also keeps an occupied slot when the resumed header reports zero. The scheduling replay passed 5,820 checks across 40 modeled profiles, the lifecycle replay passed 960 checks, and the native-command replay passed 14,800 checks. Eight suites passed on both Lua versions.
+
+The five installed and archived copies match Select SHA-256 F22D8635F2AACFF63415C7461D6669EA0FB0EC23245087955C59500B00918AA3, OpenAll SHA-256 DD5F6108197E5E78D9C881F44AA42DA43425F5E74D632ADA7CEEA3DA1941C74C, and Settings SHA-256 0B401BAD37F0327323BCE158B83220B4AD8A461BDF993336586930045303E727. The dated external source checkpoint is Flux-open-all-pause-2026-12-12. Native clicks, controller menu access and physical collection remain pending.
+
+
+## 12 December 2026 - Open All inbox overflow
+
+The baseline completed after only its initial inbox list. The candidate waits through a modeled native refresh cooldown, rebuilds fresh indices on MAIL_INBOX_UPDATE, reapplies the storage and C.O.D. exclusions, and stops if no new page arrives. Eight suites passed on both Lua versions. The scheduling replay passed 5,460 checks per runtime across 40 modeled profiles, with the original 40 coalesced burst timers and 40 pending header reads.
+
+Blizzard's published Retail and Forever inbox paths use the loaded count and total count to trigger a native inbox refresh when there is room. FluxUI observes that update. [Retail MailFrame](https://github.com/Gethe/wow-ui-source/blob/ab5cb850a3f65e742959e379c4689353a2f4549f/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua#L166-L184) · [Forever MailFrame](https://github.com/Gethe/wow-ui-source/blob/734f065329cff4992835b01a84f210a297db91b6/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua#L295-L300)
+
+Five installed and rebuilt FluxUI copies match Select SHA-256 07B59BF7BDEE1AC2544779CC2941C71CBBC479464F5F4E7C2A24163768B6D3B4 and OpenAll SHA-256 65B790FF2BF053426E1D352DBC7A389AF0511F016C00E0B2D79B04F8C14132FF. The dated external source checkpoint is Flux-open-all-overflow-2026-12-12. Native overflow refresh, throughput and physical collection remain pending.
+
+
+## 12 December 2026 - Open All early empty header
+
+The old worker stopped the final multi-attachment envelope when its header reached zero before the native slots cleared. The candidate waits while the recorded slots remain occupied, then takes the two remaining attachments and finishes once. Eight suites passed on both Lua versions. The scheduling fixture passed 5,060 checks per runtime across 40 modeled client, inventory-provider and timer profiles, retaining 40 coalesced burst timers and 40 pending header reads.
+
+All five installed and rebuilt FluxUI copies match Select SHA-256 1C071E156CB0EEE2335FC2FEB2176A05889C4217D44D0984A0D1BDBBBBC73D66. The dated external source checkpoint is Flux-open-all-early-zero-2026-12-12. Native event timing, throughput and physical collection remain pending.
+
+
+## 12 December 2026 - Legacy Mail Storage saved roots
+
+The baseline skipped FluxCraftDB when the newer companion root held settings and no journal. It also accepted a malformed nested mailbox entry. The candidate selects the legacy journal when necessary, honors an explicitly present newer journal and rejects unsupported source schemas or malformed attachment data. Incomplete older envelope records stay recoverable with an empty attachment list in the imported copy. An in-memory replay loaded the actual bridge and owner modules, imported a 71-item fixture, and reopened the same parcel identity, quantity and expiry without the companion. Six FluxUI and four FluxLogistics desktop suites passed on both Lua versions.
+
+The updated modules match all five installed and archived copies. StorageContext SHA-256 5005D9982C251F844042432FC535FC773667DC8F8ED54D391B67097AF18B1967. MailStorageBridge SHA-256 D2C83B31C596D75831AA8E4F2952CCDC46CF6EF6C050DA2DB7BDF0B52C61FDDA. All five rebuilt companion packages passed simulated loading on both Lua versions. The dated external source checkpoint is Flux-legacy-storage-root-2026-12-12. Native upgrade and physical mail checks remain pending.
+
+
+## 12 December 2026 - Late Mail Storage migration
+
+The regression loads the companion contract after MAIL_SHOW. An unused FluxUI store imports on MAIL_CLOSED and preserves the parcel identity, expiry and layout. A repeated attachment leaves the newer copy intact. An intervening mailbox observation blocks the import, and the fixture issues no mail command. Seven FluxUI suites and two FluxLogistics suites passed on both Lua versions.
+
+The Forever account SavedVariables and its checked backup had no legacy companion mailStorage journal. A read-only replay of the current owner loaded its real records in standalone FluxUI and matched all seven eligible remembered parcels and 1,438 items across one visible owner. The active SavedVariables hash stayed unchanged. This establishes current storage loading. The old-to-new import uses the separate desktop fixture.
+
+Five FluxUI archives were rebuilt with the fix. All five installed and archived copies match MailStorage SHA-256 C3644E353F7E922A8398BA8E741892A4F9F15DC0051CEDB0B55A53ED18DA3C87 and StorageContext SHA-256 2DB0C8DCBECBE47DC51CFB5BE89F72DC0E7C9525F9C5B4340F37B6A8E0A1CCFB. The external source checkpoint is Flux-storage-migration-retry-2026-12-12. Native late loading, rollback and physical mail remain pending.
+
+
+## 12 December 2026 - Five-client local release archives
+
+Ten ZIPs were built outside the addon folders. Each FluxUI ZIP contains 923 files including 584 direct runtime paths, bindings, nested XML includes, assets and notices. A second Forever build produced the same SHA-256. All 635 packaged FluxUI Lua files compiled in Lua 5.1 with the ten existing BOMs skipped in memory and in Lua 5.4 without preprocessing. The FluxLogistics packages contain 72 runtime paths plus the target TOC. Every extracted companion package passed the simulated target-load fixture on both Lua versions. Archive payloads match the five installed clients, with the expected per-target manifest metadata and companion target guards.
+
+The full desktop run compiled 1,362 FluxUI and 173 FluxLogistics Lua files, then passed 603 of 608 FluxUI suites and all 96 FluxLogistics suites. The exact outputs for chat_startup, minimap_flyout_visibility, passive_raid_aura_snapshots, raid_owned_settings and unit_aura_timer_policy matched the prior run. The local archive hashes and reports are recorded in Flux-packages-2026-12-12. Native install, visual, physical mail and timing checks remain pending.
+
+
+## 12 December 2026 - Transfer Review exclusions
+
+The previous source omitted itemized exclusions and stopped the explicit mailbox route when a mixed selection contained an excluded stack. The candidate reports protected quantities, bound and locked stacks, a protected item in a mixed exchange, and a fully excluded selection without a sendable plan. Eight FluxUI suites passed on both Lua 5.1 and 5.4. The five installed copies match AccountTransfer SHA-256 79C133E68F0FFC22AFD015E499F365937A346DB1C62A4B505CA4C9CAF71CF305, AttachmentBrowser SHA-256 664AB5D5B4E19F747C9C51623EEEF30D18D5675D54F9DECF0D18DA19F1927ADD and AccountInventoryUI SHA-256 61F444C1388AAFE40E5CC389F1EB28D457570C4020E6D2659EE709E829FF3B81. The external source checkpoint is Flux-transfer-exclusions-2026-12-12. Native review layout, staging and send remain pending.
+
+
+## 12 December 2026 - Recipient mail collection capacity
+
+The baseline transfer preview omitted recorded attachments. The candidate reports a shortfall of five slots when a three-stack batch joins two recorded stacks and the recipient had zero free slots. The fixtures cover known and unknown capacity, enough space, expired attachments, money-only rows, and cache reuse across parcels. Eight FluxUI suites passed on both Lua 5.1 and 5.4. The five installed copies match AccountInventory SHA-256 EA75745A3929E261C80991F25CDE71460A02A1CA565D5EB6541FF4209B5A908C, AccountTransfer SHA-256 00514A224DD758171BEF6F25C310ADECF8E1F1E11A4361147D38044D0D46EBE3 and AccountInventoryUI SHA-256 A54666A5DCB17DA1B1AFEF113530DFBA75F23B4255258027FD91A3B8F8CB83B0. The external source checkpoint is Flux-stockpile-mail-capacity-2026-12-12. Native collection, layout and timing remain pending.
+
+
+## 12 December 2026 - Aggregate character request badges
+
+The baseline failed when the selected character had saved requests from bags and Mail Storage on the same aggregated tile. The updated fixture passed with either source as the tile's representative, with separate physical or filtered counts, and with one-unit and ten-unit reductions. Four FluxUI and five FluxLogistics suites passed on both Lua 5.1 and 5.4. The five installed copies match AccountInventoryUI SHA-256 BC544C8832F472AE537DA08CB192177463D3C7220DFE3EDC43CC20B727D99703, NetworkOrders SHA-256 E0DE2FD9F0B0861F029C321C171151B8C00EB4B9620F48180F54DB00B55F58CD and NetworkUI SHA-256 412DD7E82D72D6156B90E9EFAD00F082C2EB0C32769069D32BFB33F9EA1D57B8. The external source checkpoint is Flux-character-request-aggregate-2026-12-12. Native view switching, inputs and timing remain pending.
+
+
+## 12 December 2026 - Account Inventory request badges
+
+The regression failed on the previous source when reading a saved exact-character request from the pooled view. The candidate passed the same badge check in the unfiltered and Mail Storage views and a right-click reduction of the original reservation. All 96 FluxLogistics desktop fixtures passed on Lua 5.1. On Lua 5.4, 95 passed in the full run and the remaining legacy relay fixture passed separately with a compatibility implementation for setfenv. The five installed copies match NetworkOrders SHA-256 BC3E4F5BDC5012EB5CE888A8FBCA0907A87DA7089C0A20E05F8929815CEF9768 and NetworkUI SHA-256 490CE4D4F7548F883FDE7C0610E922E908A9047B69BDD4C02429723B60B021ED. The external source checkpoint is Flux-stock-view-request-scope-2026-12-12. Native view switching, Pending and interaction timing remain pending.
+
+
+## 12 December 2026 - Request reminders and closed mail drafts
+
+The current installed reminder recheck passed both Account Inventory suites and all 96 FluxLogistics suites on Lua 5.1 and 5.4. The Account Inventory reader, order journal, reminder and companion UI match by SHA-256 across the five installs. The reminder fixture covers renewal before and after expiry, cancellation of the superseded effect, and retaining partial stock quantities. Host process inspection found no WoW client window for the native check.
+
+Four installed FluxLogistics suites and the additional saved-order reload replay passed on Lua 5.1 and 5.4. The replay observed expiry of the Pending signal, preserved request counts, a shared new deadline after an addition, and no refresh from an obsolete callback. The five installed FluxLogistics copies matched by SHA-256 for NetworkOrders, NetworkFollowup and NetworkUI.
+
+Eight FluxUI suites passed on both runtimes. Covered close and logout with an issued parcel, duplicate close and acknowledgement, late failure, no journal for unsent stacks, tracked acquisition cost attribution, recipient evidence after reload, and display of an unverified receipt with unknown quantity. The five installed FluxUI copies match AccountTransfer SHA-256 D72B847657BDDD1788B7BBD8A92EEE1636F1B99D237021981B0181E46FF9A69D and AttachmentBrowser SHA-256 378FFE0E3B92F63BB8FE3C9157E65EB218419BDDC384260B13CA5BD361E0FE77. The dated external source checkpoint is Flux-closed-draft-receipts-2026-12-12. Native Pending, physical mail and timing checks remain pending.
+
+
+## 12 December 2026 - Banker and Stockpile route presets
+
+Fixtures verify the Route options menu, banker priority over a Stockpile policy for the explicit banker preset, category-only Stockpile, configured Stockpile overflow, rejection when no qualified destination remains, and preservation of the approved preset across reload and dispatch. Eight suites passed on Lua 5.1 and 5.4. The five installs match AccountInventory SHA-256 BC3B42F13FBD4CB46A07A33948F0D10609EA65EDEA772648F47DE28C69EFEB70, AccountTransfer SHA-256 DBB2FCE3B6344235EC451C98F29AB53B00E00641DA0C638269DA132CC12D0C68 and AttachmentBrowser SHA-256 9D9E274CA9CECBF57134E35AF65FB5D25F8F3A59DFB922371337BC0A1FABCAF6. The external source checkpoint is Flux-storage-route-presets-2026-12-12. Native menu, staging and receipt checks remain pending.
+
+## 12 December 2026 - Send excess from the mail queue
+
+The desktop fixtures verify exact targets, shared tier allowance, exact overlap, open-bank coverage, withholding configured charge items, unknown inventory, partial stack staging, a raised target, and a retained balance changing while an attachment slot is locked. The empty preview preserves the original selected stacks. Eight suites passed on Lua 5.1 and 5.4. The five installs match AccountTransfer SHA-256 CA65EE259EC75867B8B4F3FFCDA33B34F2E85DCD66B5CFE5BCD395DE343C2A92, AttachmentBrowser SHA-256 F9CFD70594655E188473E4B474530B1B1497BADAAFDACA8FAC5E49406BCBF60C and FluxRestockPolicy SHA-256 CA012D4C81813F83BAF711F63CC8DBC5DF9A178BE36FF70627DD90611EE5736B. The external source checkpoint is Flux-send-excess-2026-12-12. Native bag-count timing, splits and dispatch remain pending.
+
+## 12 December 2026 - Reviewed storage recipient override
+
+The preview can redirect one recipient group while preserving exact quantities, unaffected destinations and a qualified acquisition cost owner. Fixtures exercise two-stage popup selection, unknown recipients, no match from missing IDs, unrelated route changes, and eligibility loss before staging and managed dispatch. Eight suites passed on Lua 5.1 and 5.4. The five installs match AccountTransfer SHA-256 BC02407E5F80362CE9524616D37620DB49AB168C21C8FFBEAA6968D726565136, AttachmentBrowser SHA-256 00B13CDC13156BFACE41342539953844A68F020E2F57BD815BCA9458C6B92A23 and AccountInventoryUI SHA-256 8F31F45C02CE4A46257698ABB6E1AE669C31973298C7BB8C536F507533FEE0E0. The external source checkpoint is Flux-reviewed-route-override-2026-12-12. Native dialog activation and receipt attribution remain pending.
+
+## 12 December 2026 - Mailbox queued storage routing
+
+The mailbox now invokes the shared transfer preview for a virtual queue. Fixtures group interleaved parcels under different recipients, preserve exact variants and per-stack route reasons, and cover observed and unknown capacity, stale acceptance, retained queue after staging failure and explicit staging after approval. Eight suites passed on Lua 5.1 and 5.4. The five installs match AccountTransfer SHA-256 5FB350608A55372EF925DBFEE271114FC97DD5821415952D5271C04C93671C59, AttachmentBrowser SHA-256 AB60FB3EBFD9D1570EE9DFACBEC5B44333F7450EC8D27A97E35AA7F43816DE10 and AccountInventoryUI SHA-256 D4148ACE814B79FEEFDEA5A2B8491BC1AB49AF716930A4795313500C30A3787E. The external source checkpoint is Flux-mailbox-smart-routing-2026-12-12. Native multi-recipient staging and receipt attribution remain pending.
+
+## 12 December 2026 - Integrated mail and inventory regression
+
+FluxUI parsed 1,362 Lua files and passed 603 of 608 scripts on Lua 5.4. The failure outputs matched the earlier baseline for chat_startup.lua, minimap_flyout_visibility.lua, passive_raid_aura_snapshots.lua, raid_owned_settings.lua and unit_aura_timer_policy.lua. FluxLogistics parsed 173 Lua files and passed 96 of 96 suites on Lua 5.1 after updating the two companion fixtures for expired offline contents and one-shot expiry scheduling.
+
+All five rebuilt FluxLogistics ZIPs passed integrity, expected interface, 72 runtime file comparisons and simulated target loads. Installed Retail, Forever, Mists Classic, Anniversary and Era manifests resolve all 584 FluxUI and 72 FluxLogistics paths. Sixteen FluxUI modules and five FluxLogistics modules match the working source across those installations. The host query found no WoW client window. Native input, timing, artwork and mailbox operations remain pending.
+
+Evidence is stored in the external temporary directory Flux-integrated-desktop-regression-2026-12-12. SHA-256 values are 33E84DE439A92083DC0A7A76567DA6AAB1AD1F51CB0A53D9AB0F4C8C1B768A65 for FluxUI-tests.json, BC3E9C8D58F52B570CC7B62AE118321985E770AE065DF52270265352A495D172 for FluxLogistics-tests.json, 85A816567F4700DBE0B453D29E9B1945535C263AE79103CEE02217BDB0891325 for packages.json and 07730A986815EBF4E3127F97BE53456455DEC2F2172CC9D49417E1385D8A3E8A for installed-manifests.json.
+
+## 12 December 2026 - Typed recipient virtual Send
+
+The baseline exposed no Send action for a typed recipient with a virtual-only attachment selection. The fixture verifies the typed address only enables the control, a click uses the shared native send path, a rejection leaves the queue in place, a newly attached native stack invalidates a stale click, and tab switching and Native Mail restore the original button. Eight suites passed on Lua 5.1 and 5.4. The five installs match AccountTransfer SHA-256 714F54CB23607A9B75956AD180A8CE883751E0CCB49B44B340DEBD3A219C4AFC, AttachmentBrowser SHA-256 F9C3B6990F57F523D3E62BF46BA55A9B317C7FFEA6A5892B6DF9078EC70CC3AA, and MailStorage SHA-256 BA3FF1D88ADE08DB6BC21CAC39DA6B158F167E202F3E56642E069BA373F324FC. External source checkpoint Flux-typed-virtual-send-2026-12-12. Native appearance, keyboard and gamepad behavior, and protected-action behavior remain pending.
+
+## 12 December 2026 - Virtual mail batch composition
+
+The baseline rejected an authored ordinary draft when all 13 attachments were queued. The regression verifies the first 12 stacks use the existing subject, body and attached gold, the last stack repeats the subject alone, and successful native acknowledgements advance each parcel once. It also checks conflicting recipients, cost of gold plus total quoted postage, legacy C.O.D. input and rejection of ordinary composition by Mail Storage. Eight suites passed on Lua 5.1 and 5.4. The five installs match AccountTransfer SHA-256 1DF3665B06DE6632EB5138B2B63EDD77CA4FAA64A11D431D6493C95E35163D54, MailStorage SHA-256 A1C22905697AD4583FBFCADFEBB32033906FB5C4E8B9897960D919DA9D0FF48C, MailStorageTransfer SHA-256 9E684F6A7D7BE832A18B453CDF5852D3A246B230CF99E45A8058A81B95677FAE, and StorageLocale SHA-256 3A69255DAB3EC5CBA23BD697ED51C4BB46D62EE6B8B72420253A03F1024831CB. External source checkpoint Flux-virtual-batch-compose-2026-12-12. Native compose and send checks remain pending.
+
+## 12 December 2026 - Ordinary mail batch composition
+
+The baseline automatically staged ordinary follow-ups after a confirmed first COD parcel. The fixture verifies the amount survives early native draft clearing, COD pauses remaining parcels, attached gold appears only on the first parcel, and changes to a staged subject or body require an explicit native Send. Eight FluxUI suites passed on Lua 5.1 and 5.4. All five installs match AccountTransfer SHA-256 C0783B30E160B24F2AD20AAADB395190AFD079AA02D82FE8285CF4DA7C10E6DA and AttachmentBrowser SHA-256 5ABC77C6601F938B2790F74C45D4567E999F19953551D12A8A5751A189A9C7BC. External source checkpoint Flux-ordinary-batch-compose-2026-12-12. Native compose and confirmation checks remain pending.
+
+## 12 December 2026 - Offline Mail Storage expiry
+
+The baseline kept expired and relay-only parcels in remembered storage. The replay verifies visible quantities at two deadlines, account-bound filtering, unknown and returned deadlines, automatic owner fallback in both presentations and preservation of the saved observations. Eight FluxUI suites passed on Lua 5.1 and 5.4. All five installs match MailStorage SHA-256 7DA0749E81B04AA79853783C4E648D87D4F7F757739765A50BE56825517CC14F and MailStorageUI SHA-256 00B10153E70C7102033E11D6A2C7E406C37F2294918FAA9879D497A12FE11A64. External source checkpoint Flux-offline-storage-expiry-2026-12-12. Native timer and menu behavior remain pending.
+
+## 12 December 2026 - Portable mail ID conflicts
+
+The baseline treated a validated portable subject as ordinary when the ID belonged to a different journal route. The regression covers a different sender, a different delivery kind, an unrelated invalid subject stamp, Open All selection, expanded Select, supply pickup refusal and physical pickup of the correct parcel after an inbox shift. Eight FluxUI suites and the FluxLogistics wire suite passed on Lua 5.1 and 5.4. MailStorage SHA-256 435D6DC1F754A4FD9152534D0B81FBF8860F6CABE713BD14483DB797622F42EE matches all five installs. External source checkpoint Flux-portable-mail-collision-2026-12-12. Native manual review remains pending.
+
+## 12 December 2026 - Portable mail recovery scope
+
+The baseline kept an imported stored parcel eligible once the roster marked its route unverified. The regression recognizes a portable deposit without a local send record, parks a portable relay during an unverified route and an explicit account exclusion, then forwards it once when eligibility is restored. The ordinary parcel stays in the inbox. Eight FluxUI suites and the FluxLogistics wire suite passed on Lua 5.1 and 5.4. MailStorage SHA-256 EA60063BEF5560AE07B49E6AF751C2683FAC7CF7CCE2758D4790E4E89DD0DADC matches all five installs. External source checkpoint Flux-portable-recovery-scope-2026-12-12. Native cross-install recovery remains pending.
+
+## 12 December 2026 - Mail relay recipient scope
+
+The baseline admitted a previously visited relay with an explicitly unverified route. The regression covers automatic and explicit relay selection, ordinary send rejection, draft preservation, Self-Found, an explicit account exclusion and a prior login with missing provider ownership evidence. Seven suites passed on Lua 5.1 and 5.4. All five installs match MailStorage SHA-256 9E6C5EAA59DE1F3CB16125D6357BAFC60F2572F9AB0F2A17531BC67969E126D0, MailStorageRecipients SHA-256 3DBC4440249DF1EE85747E37BAD039143E61BC1C5A31A0AB0AD5D7DE019B70D6 and Contacts SHA-256 10AAB72B63760292DB67A0EA6B6C39FEC60455835AD70064EE20C586CBA3E1F6. External source checkpoint Flux-storage-recipient-scope-2026-12-12. Native client verification is pending.
+
+## 12 December 2026 - Mail Storage sidebar expiry
+
+The baseline kept expired Mail Storage parcels visible with auto-renew disabled. The fixture verifies two deadlines, one sidebar change event per deadline and no physical send or collection. The attachment UI fixture covers switching to Account Inventory when the availability event removes the last parcel. Six FluxUI suites and the FluxLogistics account request suite passed on Lua 5.1 and 5.4. MailStorage SHA-256 363D4BBDB2ADF7CB0C5DBDE76A6C41C8FF0529D79A17CDF5482673A6833E65CF matches all five installs. The external source checkpoint is Flux-storage-contents-expiry-2026-12-12. Native timing and rendering are pending.
+
+## 12 December 2026 - Account mail item expiry
+
+The baseline retained expired cached attachment observations in an open Account Inventory view. Fixtures verify the earliest attachment expiry, removal during an unrelated incremental refresh, one refresh across both views, and cancellation on closing the last view. The mail transit, attachment UI, inventory storage costs, Pending Gold ledger and storage category suites passed on Lua 5.1 and 5.4. AccountInventory SHA-256 38C84C6A947AA1004147FF22CAC559906660BE6B36504E98F33351B63E80EC90 and AccountInventoryUI SHA-256 024582CF1FBBB5BCA29197C25EBBCE6ECE820CB11E11E1C9963AEE03D9981979 match across the five installs. The external checkpoint is Flux-account-mail-item-expiry-2026-12-12. Native expiration timing is pending.
+
+## 12 December 2026 - Large batch bag markers
+
+A 300-stack desktop bag sweep with one additional unqueued position read 3,925 parcel lists on the baseline and 25 with the index. Confirming the first parcel cleared only its markers. Subsequent marker reads did not walk parcel lists. The fixture also verifies a changed live stack loses its marker and re-review indexes replacement positions. Transfer preview, quick attach, attachment UI, account mail transit and self-relay postage passed on Lua 5.1 and 5.4. AccountTransfer matches SHA-256 819376180C86F2CEBD16019046143822D4878FFB532541CE98A1332D2189CE6F across all five installations. The checkpoint is Flux-large-batch-bag-marks-2026-12-12. The counts measure desktop traversal work. In-game frame time and visual verification remain pending.
+
+## 12 December 2026 - Overflow stack protection
+
+The baseline allowed a protected gear-set stack into manual overflow and marked it selected before final planning rejected it. The fixtures verify early rejection, cumulative reserve across direct selections, release when removing a stack, and the reserve reason for a rejected drag. Transfer preview, quick attach, attachment UI, account mail transit, self-relay postage and Stockpile bank restock passed on Lua 5.1 and 5.4. AccountTransfer SHA-256 294801686765C2D4C7C7EBB6691A4CB7E9042C2137114133CACDF86E6C75EC57 and AttachmentBrowser SHA-256 8E71DDAD42751D01F7399FD393E28FB433E493C50BF0EB464018F7B3FEA6C32B match across all five installs. The checkpoint is Flux-overflow-stack-protection-2026-12-12. Native bag and Baganator testing is pending.
+
+## 12 December 2026 - Bulk mail attachment fallback
+
+A rejected physical attachment stopped the baseline bulk gesture and dropped the rest of the eligible selection. The fixture verifies that a rejected stack still in the same carried slot can be queued, an in-flight stack is not duplicated, and no further physical attachment calls run during that gesture. Transfer preview, quick attach, attachment UI, account mail transit and self-relay postage passed on Lua 5.1 and 5.4. AccountTransfer matches SHA-256 93DF461ABCF05F12E6BD636599D578A68B7E786D661520FA3846F33567AEE095 across all five installations. The checkpoint is Flux-bulk-attach-fallback-2026-12-12. Native bag and Baganator event timing remain pending.
+
+## 12 December 2026 - Open mail reader recovery
+
+The baseline left an open letter in native layout even after the client populated its attachment controls, because updates were gated on an already embedded reader. The modeled mailbox keeps the original letter and inbox selection open during fallback and restores the expanded reader on the next native update. Tests cover native mode restoration, the protected-reader fallback, and the original COD attachment control. Attachment UI, account mail transit, Open All, Mail Storage category filters and quick attach passed on Lua 5.1 and 5.4. AttachmentBrowser matches SHA-256 372AD30BE36D2BC39ABE2337488E0E1F8D570000340890600BE00B27EDACBFD9 across all five installs. The checkpoint is Flux-open-mail-reader-recovery-2026-12-12. In-game appearance, event timing and protected UI behavior are pending.
+
+## 12 December 2026 - Explicit character routing scope
+
+The baseline let FluxLogistics treat provider records from a different client, region or account as local and let the mailbox alt export replace recorded metadata with local defaults. The regressions verify that restricted records stay outside eligible ordinary inventory and crafting supply and that exported route evidence is preserved. Five FluxUI and four FluxLogistics fixtures passed on Lua 5.1 and 5.4. All five installed clients match the four changed modules. SHA-256 values are 6801217E505FA4BDF790D60CB9C828577B26D0545E7A777232D143C92183520A for AccountInventory, 960953518E13B65D610A48C514D8BDF3E86BD92C36E05D84ED9E8B5720CC4397 for Contacts, B012A8024C8E7292664F832BCBAD0F78B4CAA0A9015A34B4BE1E38FD59385BB2 for MailStorageRecipients and F6242785CDDC29B451D2A48D7C92D2D7E6936D3E35E8607C403809B67643E7DD for NetworkInventory. The external checkpoint is Flux-explicit-routing-scope-2026-12-12. Native provider and routing verification remain pending.
+
+## 12 December 2026 - Native gold send capture
+
+The baseline left the sender's cached wallet at 30,000 copper when native Send cleared a 5,000-copper attachment before the hook. The fixture verifies the 24,970-copper balance with immediate or delayed wallet reporting, an unmatched subject, and exclusion of undelivered recipient copper. Pending Gold ledger, Gold Ledger, Baganator gold tooltip, attachment UI, account mail transit and self-relay postage passed on Lua 5.1 and 5.4. All five installed clients match PendingGold SHA-256 266D1B45DE83DB486169ED1A618953AD989081022F5EF3ABBB44A46287092225 and MailTransit SHA-256 20E0F30B595F5D1A3389C24640D89BD1719783303DB6A0565DEF9DAD0AF2A6D0. The external checkpoint is Flux-gold-send-preclick-2026-12-12. Native event timing remains pending.
+
+## 12 December 2026 - First native batch parcel
+
+The baseline dropped the first parcel's attachment, postage and gold figures when the native draft was already clear. The fixture verifies that matching pre-click facts populate the history after native confirmation, their reuse does not send extra gold, a mismatched subject does not contribute stale facts, and later parcels still progress. Transfer preview, account mail transit, transfer cost receipts, attachment UI, relay postage and quick attach passed on Lua 5.1 and 5.4. AccountTransfer matches SHA-256 63EB32C93A6632ED9D4E65FBF3E64502E9321F7FE4BEACC29437AF783B9B49A8 across all five installations. The checkpoint is Flux-first-parcel-preclick-2026-12-12. Native event order and first-parcel money verification are pending.
+
+## 12 December 2026 - Reviewed native send capture
+
+The baseline failed to advance a reviewed follow-up parcel when the native Send button cleared its attachments before the send hook. The fixture verifies confirmation and the original postage, quantity and stack count after draft clearing. A mismatched subject leaves the parcel unconfirmed. The transfer preview, account mail transit, transfer cost receipts, attachment UI, relay postage and quick attach suites passed on Lua 5.1 and 5.4. All five installed clients match the workspace. AccountTransfer SHA-256 8541818A2141FF2D95DCB7FAA948241ED86DE6276C36099B0C3218E4F91962B2 and MailTransit SHA-256 79698383A631701A5E5B590EF19B16BE7E41088169E95E9CC1163323E92CA911. The external checkpoint is Flux-reviewed-send-preclick-2026-12-12. Native event ordering and multi-parcel sending remain pending.
+
+## 12 December 2026 - Provider mail variant counts
+
+The baseline let a newly observed sibling variant cover an outgoing attachment of the same item ID. The fixture verifies that the forecast remains, exact arrivals cover only their quantity, reload keeps the variant baseline, linkless and prior saved observations retain aggregate fallback, and a complete native read rebases the exact pool before the envelope closes. Account mail transit, Pending Mail provider handoff, Account Inventory storage costs, Account Inventory attachment UI and self-relay postage passed on Lua 5.1 and 5.4. MailTransit matches SHA-256 ADEE23E21F24131F8053DC7E4B751A3121940A01403984CA7D1AB2E11823C9F8 across all five installations. The checkpoint is Flux-provider-mail-variants-2026-12-12. Managed storage overlap retains the existing shared item-ID pool. Native provider validation is pending.
+
+## 12 December 2026 - Tracked mail envelope variants
+
+The baseline replaced the tracked variant with a sibling variant from an envelope sharing its sender, subject and base item count. The fixture verifies that the forecast retains the sent identity, the sibling cannot qualify a manual pickup, and the expected variant does. Account mail transit, Pending Mail provider handoff, Account Inventory storage costs, Account Inventory attachment UI and self-relay postage passed on Lua 5.1 and 5.4. MailTransit matches SHA-256 5CD0A8EB630B146E80165099F87D9E3336F9D39899D568D3A408FDDEEB37A8C0 across all five installed clients. The external checkpoint is Flux-transit-envelope-variants-2026-12-12. Native testing is pending. Flat provider observations still use item-ID growth for provisional transfer deduplication.
+
+## 12 December 2026 - Storage attachment deduplication
+
+The baseline displayed a stored variant twice when a linkless provider row took its storage match before the linked row. The fixture covers exact variant priority, an unrelated inbox variant, a linkless quantity remainder and read-only input observations. Account mail transit, Pending Mail provider handoff, Account Inventory storage costs, Account Inventory attachment UI and self-relay postage passed on Lua 5.1 and 5.4. MailTransit matches SHA-256 0D4838F8BD59734E1D68C0DF0DF11573E75238CA5445DD7185C21967A77B0628 across Retail, Forever, Mists Classic, Anniversary and Era installations. The external checkpoint is Flux-storage-attachment-dedup-2026-12-12. Host process enumeration returned no WoW client window. Native verification is pending.
+
+## 12 December 2026 - Current desktop matrix
+
+FluxUI parsed 1,362 Lua files and passed 603 of 608 desktop scripts on Lua 5.4. The five failures match the earlier same-day baseline and are chat_startup.lua, minimap_flyout_visibility.lua, passive_raid_aura_snapshots.lua, raid_owned_settings.lua, and unit_aura_timer_policy.lua. FluxLogistics parsed 173 Lua files and passed 96 of 96 suites on Lua 5.1.
+
+Fresh Retail, Forever, Mists Classic, Anniversary and Era companion packages passed ZIP integrity, comparison of all 72 packaged runtime paths with the working source, and the simulated load of each target. Both installed add-on manifests resolved every declared path and advertised the expected interface in all five clients. Twelve checked FluxUI and five checked FluxLogistics mailbox, inventory, cost and stockpile modules matched the working source in each install. Native acceptance remains pending for interface appearance, secure interaction, mailbox operations, provider handoff and timing.
+
+Desktop evidence under the external temporary directory Flux-current-regression-2026-12-12-709c7f0765d7440b941da4c02a246488 includes FluxUI-tests.json, FluxLogistics-tests.json, packages.json and installed-manifests.json. Their SHA-256 values are DBE66107A0C582D901AB3EECA111AAA6D041E6BE04E9200DDE48A63CEE37C51A, BC3E9C8D58F52B570CC7B62AE118321985E770AE065DF52270265352A495D172, ED32B62558E1B9688074CCEBE054B4A74C6294600F4FE7CBD9037359413D7930, and 2EB87BB065BD53B8E380DC6A3C877B92D859FAD7B186FF55879A78C278515DD1.
+
+## 12 December 2026 - Manual cash pickup observation
+
+The baseline still showed 200 copper in ordinary mail after the wallet received 100 from one of two identical letters. The fixture verifies that observable inbox cash drops to 100, remains there through a repeated stale page, and retains the identical second letter when the inbox advances. Pending Gold ledger, Gold Ledger, Baganator gold tooltip, Account Inventory attachment UI and self-relay postage passed on Lua 5.1 and 5.4. Installed Forever PendingGold matches SHA-256 60679CBD496C6F6AEF9F73C02950896FFC7BCBB4EBADBEEBE70DBA141B645234. The external checkpoint is Flux-manual-cash-reference-2026-12-12. Native verification is pending.
+
+## 12 December 2026 - Staggered Mail renewal postage
+
+The baseline missed a 30-copper top-up after earlier renewal postage exhausted the sender's observed 360 copper. The fixture verifies the later return with immediate and delayed wallet reporting, exact funding, and gold-first collection. Self relay postage, Pending Gold restock, Pending Gold ledger, transfer cost receipts and Account Inventory storage costs passed on Lua 5.1 and 5.4. Installed Forever MailStorage matches SHA-256 60CF8644A5B1EDE984D90934BA1C57F8C1114DF5FA7151E9F8E97134D981B554. The external checkpoint is Flux-renewal-staggered-wallet-2026-12-12. Native verification is pending.
+
+## 12 December 2026 - Mixed mail item cost custody
+
+The baseline assigned a linked attachment's only cost lot to the item-ID-only attachment in the same parcel. The corrected fixture verifies both directions, partial pickup in the opposite order, matching preview totals, settlement with a previously saved proof and rejection of an altered proof. The cost receipts, transfer preview and Account Inventory storage and cost fixtures passed on Lua 5.1 and 5.4. The installed Forever AcquisitionCosts SHA-256 matches B3ECB51A710A299858A116DF679A31380C2110DB012DFB01AF59F230E47560D1. The external checkpoint is Flux-mail-exact-cost-lots-2026-12-12. Native verification is pending.
+
+## 12 December 2026 - Local stock request reminders
+
+The baseline missed a deadline for an own-bank request. The regression verifies a shared deadline after adding an alt request, ignores the superseded timer, hides expired Pending actions, preserves the saved request quantity and restores the reminder on a later addition. The account request and network follow-up suites passed on Lua 5.1 and 5.4. The installed Forever source matches NetworkFollowup SHA-256 E8A9940A0DB9636EA0AE7420505F1F49795F704BBD78EB62FCBB13008F7DECE0. The external checkpoint is Flux-request-reminder-local-2026-12-12. Native verification is pending.
+
+## 12 December 2026 - Account Inventory gold expiry
+
+The inventory fixture verifies one timer per open view, cancellation on close, unchanged deadlines on ordinary refreshes, and two gold-only expiry updates without rebuilding the inventory snapshot. The attachment UI, inventory storage costs, Pending Gold, Gold Ledger and Baganator gold tooltip suites passed on Lua 5.1 and 5.4. The installed Forever source matches AccountInventoryUI SHA-256 D122F197ADFC81C702169E9D48CEDB21DF92E23356D5364D03075967C2CB4515. The external checkpoint is Flux-inventory-gold-expiry-2026-12-12. Native verification is pending.
+
+## 12 December 2026 - Consecutive gold send debits
+
+Six fixtures passed on Lua 5.1 and 5.4. The captured PendingGold baseline showed 14,910 copper after two sends should have left 19,940 copper. The current fixture checks both visible and delayed first debits, a stale Syndicator wallet, the offline sender projection, and a subsequent debit that still needs to be projected. The recipient total stays at zero until mail is observed. Live Forever send timing remains pending.
+
+The Retail workspace and installed Forever PendingGold.lua matched byte for byte with SHA-256 `46B0E293E0329B7711B415BBFE99476595DB172C1686DD5318A001D122F7D64A`.
+
+## 12 December 2026 - Account wallet observation
+
+Six fixtures passed on Lua 5.1 and 5.4. The captured snapshot omitted the raw wallet timestamp and canonical gold identity. The captured UI reapplied a debit when a newer provider wallet matched the old cached amount. The current fixtures verify both inventory views use the fresh wallet and add only mailbox cash under its saved identity. The pending gold fixtures also cover manual collection and exclusion of unobserved transfers. Live Forever totals remain pending.
+
+The Retail workspace and installed Forever runtime files matched byte for byte. SHA-256 values were `BBC7485FDF1C8E762D73B1BF3BFAE904B48293AA4ED4F330963D046F15D3A8AA` for AccountInventory.lua and `819E85935E175F5DA230270E3D92700400FF92C92B3A8B288DB679BD65283A8A` for AccountInventoryUI.lua.
+
+## 12 December 2026 - Exact disenchant reserves
+
+Six fixtures across both addons passed on Lua 5.1 and 5.4. The captured Stockpile baseline permitted a disenchant when the combined item-ID count exceeded the reserve and the exact count was unknown. The current Stockpile test covers unknown quantity, a matching variant at and above reserve, and an eligible sibling. The FluxUI overlay fixture verifies that a changed live link reaches the check at hardware click time. The owner action uses the live link and preserves gear-set and craft protections. Live Forever actions remain pending.
+
+The Retail workspace and installed Forever runtime files matched byte for byte. FluxLogistics Stockpile.lua SHA-256 was `7E11735972A51C64F4EEF46C20EFBD107A5249610C1BD58C3F6C8B1A4D50F539`.
+
+## 12 December 2026 - Qualified Stockpile market quotes
+
+Three FluxLogistics fixtures passed on Lua 5.1 and 5.4. The captured Stockpile baseline used an unqualified variant price to establish a discount. The current fixture checks the qualified provider request and rejects an unknown variant, a sibling link, a mismatched item ID, an invalid quote, and an unknown quote age. Qualified evidence still allows the reviewed listing below the effective cap. Live Forever market and checkout behavior remain pending.
+
+The Retail workspace and installed Forever FluxLogistics Stockpile.lua matched byte for byte with SHA-256 `1064C29BEFE3D3005D6A9827D434EE3BEFB1490845E0237FACED40C5E2D460E3`.
+
+## 12 December 2026 - Stockpile category form
+
+Three FluxLogistics fixtures passed on Lua 5.1 and 5.4. The captured Stockpile baseline left the new item target empty. The current UI fixture checks a category target with an explicit item cap, clearing and resaving the buyer and storage route, and clearing stale form values when dropping an unrelated item. Live Forever form interaction remains pending.
+
+The Retail workspace and installed Forever FluxLogistics Stockpile.lua matched byte for byte with SHA-256 `5F1E0136CFAB309B04273C301BDDE7CC4222A844194C14EBB280660B97670C6F`.
+
+## 12 December 2026 - Inventory and mail regression run
+
+Lua 5.4 syntax parsing passed for all 1,362 FluxUI Lua files. The 608 scripts under tests produced 603 passes and five failures after compatibility reruns. The earlier goal regression report already listed all five failing tests. They are chat_startup.lua, minimap_flyout_visibility.lua, passive_raid_aura_snapshots.lua, raid_owned_settings.lua, and unit_aura_timer_policy.lua. The formerly failing flux_mail_open_all.lua passed in this run.
+
+FluxLogistics passed its source syntax checks, 96 desktop suites on Lua 5.1, and simulated package loads for Retail, Forever, Mists Classic, Anniversary, and Era. Each ZIP passed integrity checks and included the matching working sources for NetworkUI.lua and Stockpile.lua. These results cover desktop fixtures and temporary test packages. Native mailbox layout, protected actions, provider handoff, and in-game transfer timing remain pending.
+
+The external FluxUI results file is `Flux-regression-inventory-mail-2026-12-12/fluxui-lua54-tests.json` under the temporary directory with SHA-256 `06a3b2d4add17926e3683a23835ebaf39b28502ae9d87cd4ea88121c2c2f4003`.
+
+## 12 December 2026 - Stockpile mailbox holds
+
+Four fixtures across both addons passed on Lua 5.1 and 5.4. The captured Stockpile baseline counted held storage stock toward the target when configured to exclude holds. The current fixture applies the guaranteed storage hold, applies an ordinary mail and storage hold together when incoming stock counts, and keeps carried availability separate. Live Forever Stockpile display remains pending.
+
+The Retail workspace and installed Forever FluxLogistics Stockpile.lua matched byte for byte with SHA-256 `654FFD494DF3BDC9E75236D89262489F6F97762679124D8009D101430B0FB77B`.
+
+## 12 December 2026 - Shared bag and bank reserve bounds
+
+Five fixtures passed on Lua 5.1 and 5.4. The captured AccountInventory baseline omitted the guaranteed part of a shared reservation from a filtered location. The current fixture verifies seven visible bag units, four visible bank units, eight direct bag holds and five shared holds. The guaranteed reserved counts in the separate views are six in bags and three in bank, reflecting what can fit outside each selection. Missing bank hold evidence restores the conservative bag bound. Live Forever inventory display remains pending.
+
+The Retail workspace and installed Forever AccountInventory.lua matched byte for byte with SHA-256 `1E7A7119E7776BB2D4CC3A740609D226A920E48B1EB1EC6597B8987F57B2681B`.
+
+## 12 December 2026 - Mail Storage reservation pool
+
+Five fixtures passed on Lua 5.1 and 5.4. The captured AccountInventory baseline omitted storage units from the mailbox hold calculation. The current fixture checks guaranteed and possible reservations for storage and ordinary mail separately and verifies the reserved search on storage rows. It retains the coverage for plain queries that bypass the reservation reader. Live Forever inventory display remains pending.
+
+The Retail workspace and installed Forever AccountInventory.lua matched byte for byte with SHA-256 `2EF76B87146E4FCA2308693C22D2DE5B252BAABBCFA24C5E376DCCF0171EAAD1`.
+
+## 12 December 2026 - Mixed character request tiles
+
+Four FluxLogistics fixtures passed on Lua 5.1 and 5.4. The captured NetworkUI rejected a request when a bound stack represented a mixed tile. The current fixture uses the same character's eligible Mail Storage copy, reads the same request badge when an equipped copy represents the tile, and preserves the explicit filter and owner restrictions. Live Forever clicks remain pending.
+
+The Retail workspace and installed Forever FluxLogistics NetworkUI.lua matched byte for byte with SHA-256 `DCAD0716052265E9C05F795199A13B7B8ADF96EC534BFBA020348F395A3F1FAE`.
+
+## 12 December 2026 - Reduce requests on transit tiles
+
+Four FluxLogistics fixtures passed on Lua 5.1 and 5.4. The captured NetworkUI baseline failed to reduce a pooled request from a transit-only tile in the all-items view. The current fixture covers reductions by one or ten in the all-items, transit and incoming views. The order fixture exercises a reduction when some quantities are already sent. Native Forever clicks remain pending.
+
+The Retail workspace and installed Forever FluxLogistics NetworkUI.lua matched byte for byte with SHA-256 `D67D88B0BBC7CB94AD7CC14CA60135D69CE27A7A2038468925958EC393623E39`.
+
+## 12 December 2026 - Binding provider handoff
+
+The Syndicator handoff fixture passed 332 checks on each of Lua 5.1 and 5.4. The captured baseline failed ten cases over five simulated client configurations. The current fixture preserves observed true and false binding flags, clears stale flags on newer same-link observations, and retains offline account-bound evidence through a round trip. Account Inventory filtering, embedded UI, exchange scope and mail transit fixtures also passed on both versions. Live provider switching and display remain pending.
+
+The Retail workspace and installed Forever Sync.lua matched byte for byte with SHA-256 `9B656FD2E2AAD22705AFAC87CE9B58907B1FEEF2F69CD3EC77BEF764A2358AF2`.
+
+## 12 December 2026 - Storage history acquisition cost
+
+Five fixtures passed on Lua 5.1 and 5.4. The captured baseline omitted storage basis in outgoing history. The current integration fixture settles one known stack and one stack with unknown cost. It verifies one recorded unit and 67 copper in both send callback orders and after recipient-only confirmation. The existing renewal and partial collection tests still pass. Live Forever history display remains pending.
+
+The Retail workspace and installed Forever runtime files matched byte for byte. SHA-256 values were `16BBA798B6C4150AFE445D4E948BB612C16D5DDD4B796E4870A523FD7D34E20E` for AccountTransfer.lua and `AACBCEC69B713FA0869C672FBD5575641FB5E38BB08CBFDC1B2B0823479DB0CA` for MailStorage.lua.
+
+## 12 December 2026 - Storage receipt reference
+
+Five fixtures passed on Lua 5.1 and 5.4. The captured baseline lost the submitted Mail Storage reference on reload and produced an observed history row with no reference. The current service fixture replays both orders of recipient evidence and sender recovery. Each produces one observed history entry and leaves confirmed sender history empty. The inbox fixture rejects duplicate parcels, changed attachments and incomplete inbox observations before recording the referenced delivery. Native Forever delivery and history remain pending.
+
+The Retail workspace and installed Forever runtime files matched byte for byte. SHA-256 values were `D2E2F156CCA01ECF9E3596D370293F5BD4545FF543365D3EAC179F1526838F5F` for AccountTransfer.lua and `54DF1CADD3726D6793A5523ABA1F82C824A7B11A3A962C0DF896968CF5AE4C34` for MailStorage.lua.
+
+## 12 December 2026 - Review after mailbox reopen
+
+Five fixtures passed on Lua 5.1 and 5.4. The captured baseline kept a submitted parcel waiting after close and reopen. The current fixture verifies that Pending offers review on reopen, a running native command blocks acceptance, and a late acknowledgement settles normally before acceptance. Explicit acceptance leaves unverified history and performs no send. Live Forever acknowledgement timing remains pending.
+
+The Retail workspace and installed Forever runtime files matched byte for byte. SHA-256 values were `88567EEB0750E59021ADB86FE5D66179BCFD6662AB9B2B967D530488DEB3F030` for AccountTransfer.lua, `878BBB5421DF91CC4E212821EAEB3833B925900124D2EB69A878EA6B7FD32C75` for AttachmentBrowser.lua, and `86CAB16A89EA3D34E1AEB580ECF61332C951F6A8A2FC1A17B08AD5C087714FA0` for AccountInventoryUI.lua.
+
+## 12 December 2026 - Restore parcel review
+
+Five fixtures passed on Lua 5.1 and 5.4. The captured baseline lost the blocked reason on reload. The current fixture preserves the reason, rejects a higher reserve after reload, accepts the original positive reserve, and checks the conservative fallback for old staged records. It also restores a pre-staging issue and verifies Pending and explicit re-review. The test reloads the addon module against an existing batch table. Live Forever reload and mailbox behavior remain pending.
+
+The Retail workspace and installed Forever AccountTransfer.lua matched byte for byte with SHA-256 `42616EFEBD1EB46F2E842E92DC00DC5F4195C3BBB9DF0A07244C60E2942769A7`.
+
+## 12 December 2026 - Recover from Native Mail
+
+Five fixtures passed on Lua 5.1 and 5.4. The captured baseline failed to open Transfers from Native Mail. The current fixture queues a native tab change immediately before the action, verifies that Transfers remains visible after the deferred update, and checks the saved preference on the next mailbox visit. It also checks that the gesture alone leaves review pending. Live Forever interaction remains pending.
+
+The Retail workspace and installed Forever files matched byte for byte. SHA-256 values were `8EBD898DCB7786A1070AFBB44D6CF9DA470C15796CC00502D9092A021C96636C` for AttachmentBrowser.lua and `0199F073F9EA13E4626948B9A2894EAE3667D917F11024B11E737C767E4532C8` for AccountInventoryUI.lua.
+
+## 12 December 2026 - Pending parcel review
+
+Five fixtures passed on Lua 5.1 and 5.4. The captured baseline published an ordinary parcel row for a blocked batch and routed account review to the ordinary inventory preview. The current fixtures verify guidance away from the mailbox, embedded Transfers routing at the mailbox, explicit review without sending, and restoration of the ordinary Pending row after re-review. Native Forever Pending and Transfers interaction remain pending.
+
+The Retail workspace and installed Forever files matched byte for byte. SHA-256 values were `23E85A6AE2A4CA06434199BA1D3336F8E5651B0C6AA8DAFB546B3106BF28BD7C` for StoragePending.lua, `0272FEB1AF0375DFE42DCBE9F548443A99E1D5470BDEE64B5C131221FFDC3E9E` for AttachmentBrowser.lua, and `2D8637DDCF311F4C39AE78F40A02B02189D42A63A62B2BF71E261C30A529593A` for AccountInventoryUI.lua.
+
+## 12 December 2026 - Review before staging
+
+Five Account Transfer, Mail Storage and mailbox UI fixtures passed on Lua 5.1 and 5.4. The captured service baseline did not offer recovery for a moved stack before staging. The current fixture moves the stack, changes its route, and verifies that the replacement preserves quantity while leaving the draft empty. The fixture also preserves ordinary preparation after a temporary mailbox restriction. Native Forever re-review and staging remain pending.
+
+The external checkpoint is Flux-prestage-parcel-review-2026-12-12. The current sources match the Forever installed files.
+
+| File | SHA-256 |
+| --- | --- |
+| Mail/AccountTransfer.lua | 34D87E1C767129077E790D90CB0FD2146F22387EC64FF2662A800DCC02C11E7B |
+| Mail/AttachmentBrowser.lua | 6D73661DF4C1CDE67B76EE0FD608045256C35CF79406B2EA1CDA7D838469784F |
+
+## 12 December 2026 - Review remaining parcels
+
+Five Account Transfer, Mail Storage and mailbox UI fixtures passed on Lua 5.1 and 5.4. The captured Transfers baseline did not offer the new recovery action. The service fixture retains one confirmed parcel, rejects a shortage of one exact variant, and rebuilds the unsent parcels after the requested quantities return to different bag slots. The native draft remains empty after the review. Native Forever re-review, staging and rendering remain pending.
+
+The external checkpoint is Flux-review-remaining-parcels-2026-12-12. The current sources match the Forever installed files.
+
+| File | SHA-256 |
+| --- | --- |
+| Mail/AccountTransfer.lua | 24835C47CD0559D9D1F07D8B668D16AFED21F402B81744D33257E39A54BB952B |
+| Mail/AttachmentBrowser.lua | 7478F5E4966F335BA7C479A3D2F41B6977DF4FBC2FFAB5C957C5622EF4C11964 |
+
+## 12 December 2026 - Staged parcel recovery
+
+Five Account Transfer, Mail Storage and mailbox UI fixtures passed on Lua 5.1 and 5.4. The captured Transfers baseline did not surface the reserve issue. The current fixture verifies issue text, retained retry controls, cancellation advice, and release of an attachment-free draft while its recipient remains filled in. Native Forever error presentation and cancellation remain pending.
+
+The external checkpoint is Flux-staged-parcel-recovery-2026-12-12. The current sources match the Forever installed files.
+
+| File | SHA-256 |
+| --- | --- |
+| Mail/AccountTransfer.lua | BFBA999341C406276E709707AF4E37BCF6FA6C5C0BAFFC7B8B1D989A74702898 |
+| Mail/AttachmentBrowser.lua | 2E59A528E61991C8FB70F0A473B1D63C0B26F6003F49E0912E5109F267894606 |
+
+## 12 December 2026 - Reviewed parcel dispatch
+
+Five focused FluxUI mail and inventory suites passed on Lua 5.1 and 5.4. The captured baselines dispatched after the reserve increased and clicked Send after a deferred review became invalid. The candidate kept the draft and plan available, rechecked the automatic destination, and still dispatched when the reviewed conditions held. The native Send button remains available for manual mail. Live Forever dispatch and timing remain pending.
+
+The external checkpoint is Flux-reviewed-dispatch-2026-12-12. The current sources match the Forever installed files.
+
+| File | SHA-256 |
+| --- | --- |
+| Mail/AccountTransfer.lua | DAE8683E8B92A8AB94635D01F8083274F68AB43C58314CAD5B20F5DBC69F79CD |
+| Mail/MailStorage.lua | E4F3283C53840B606014870B9D711EFF2D937D968719A533FA1298D6EAA8A8D7 |
+
+## 12 December 2026 - Exact transfer reserve
+
+Five focused Account Transfer, restock, and Stockpile suites passed on Lua 5.1 and 5.4. The captured transfer baseline included excess stacks because it applied an item-ID allowance. The candidate tests cover sibling variants, ambiguous links, a missing carried count, and a reserve that changes between review and staging. All 96 FluxLogistics desktop suites and five simulated client package loads passed. Native Forever mail staging and source timing remain pending.
+
+The external checkpoint is Flux-exact-transfer-reserve-2026-12-12. The current sources match the Forever installed files.
+
+| File | SHA-256 |
+| --- | --- |
+| Mail/AccountTransfer.lua | DAC587F9334427BABD7A91BDA51F08C88E13E7D2E145A2B1342B68E5709F3A89 |
+| Inventory/Restock/Core/FluxRestockPolicy.lua | AE74C5D5FE935251DE38AC0E42ACAB37E2C0F0705FAFC40B094E0D47616AC5C0 |
+| FluxLogistics/FluxCraft/Logistics.lua | 1F13D90CA070F59BAF391F9CF4CBB7F3A42F81BFF9F4D377CFE1459BF1A80D3E |
+| FluxLogistics/FluxCraft/Stockpile.lua | 53AD949867C358EDB678372DA6172C7C7B7581DE202BE6A4BC5F7D28A5AAD080 |
+
+## 12 December 2026 - Stockpile routing identity
+
+The Stockpile routing bridge, Account Inventory, and transfer preview fixtures passed on Lua 5.1 and 5.4. The captured bridge baseline returned a policy for unresolved and sibling variant rows. The current bridge qualifies the same normalized identity that the purchasing code uses. The fixture verifies the configured route, the numeric fallback for a base policy, and a disabled policy. All 96 FluxLogistics desktop suites and five simulated client package loads passed. Native route selection and mail staging remain pending.
+
+The external checkpoint is Flux-stockpile-route-identity-2026-12-12. The current sources match the Forever installed files.
+
+| File | SHA-256 |
+| --- | --- |
+| FluxLogistics/FluxCraft/Stockpile.lua | D5D1AEF56EA86DBD92EB61E7FBF8C55B3B1AEF8C04427BBE852E64FF384DB8F9 |
+| FluxLogistics/FluxCraft/NetworkUI.lua | 57F9E2437C564FC92A5500FD0C1EF0CC7F0F44FF33067DD2CCC2C2E28FB3AA5C |
+
+## 12 December 2026 - Exact pickup receipt
+
+Five FluxUI mail suites and the FluxLogistics craft acquisition suite passed on Lua 5.1 and 5.4. The captured mailbox baseline advanced after a slot disappeared and an unrelated bag count increased. The current fixture waits for the matching variant and leaves the next receipt outstanding when its evidence times out. All 96 FluxLogistics desktop suites and five simulated client package loads passed. Live Forever inventory publication, throughput and native timing remain pending.
+
+The external checkpoint is Flux-exact-pickup-receipt-2026-12-12. The current sources match the Forever installed files.
+
+| File | SHA-256 |
+| --- | --- |
+| Mail/Select.lua | 2FD8BB6B5682B1B000242A22E8FEC086083AC13EE803E21D8CCA5A6E24D1B237 |
+| Mail/Restock.lua | C05771B532E7ADFD17BED7846EDAB92E4DAB2509085B7CE63F2F6A6B7F378612 |
+| FluxLogistics/FluxCraft/Logistics.lua | 69003C8CAD24AD17ABB0B524F9FE855E1B569B0C5B912167315C024E4571843B |
+
+## 12 December 2026 - Exact auction mail pickup
+
+The craft acquisition and mailbox planning fixture passed on Lua 5.1 and 5.4. The captured baseline tried to select a different or unreadable variant for an exact receipt. The repaired planner selected two partial matching stacks, rejected an oversized stack, and rechecked the live identity and remaining allowance at dispatch. All 96 FluxLogistics desktop suites and five simulated client package loads passed. Native checkout, pickup timing and mixed inbox pacing remain pending.
+
+The external checkpoint is Flux-exact-auction-pickup-2026-12-12. Its original Logistics.lua SHA-256 is A6EBDA25EA02BE7809828D49B2653B97F25D63B29555144A7B9B2CF864C376DC. The current source and the installed Forever file both hash to 8157C42A0E122B0CAAD0444B09546A7033860F2411D3F0CD45C39A66027D5399.
+
+## 12 December 2026 - Exact auction inbox evidence
+
+The Shopping List fixture passed on Lua 5.1 and 5.4. The captured baseline failed because ID-only mail reduced an exact unbought listing. The built-in inbox fixture passed 56 checks on Lua 5.1. The extended inbox fixture passed 97 checks on Lua 5.4, including the installed Forever Syndicator MailCache source. That standalone Syndicator source replay hits a temporary inbox count exception on Lua 5.1 in both the checkpoint and candidate. All 96 FluxLogistics desktop suites and five simulated client package loads passed. The FluxUI mail publication, auction incoming and account mail transit suites also passed on Lua 5.4. Native arrival timing and checkout remain pending.
+
+The external checkpoint is Flux-exact-auction-inbox-2026-12-12. The current sources match the Forever installed files.
+
+| File | SHA-256 |
+| --- | --- |
+| Inventory/Index.lua | 7C8137B4AB21916E11A9317C5DDB79D5304C2E2E158AF342D5C059273071B8B5 |
+| Inventory/Builtin/Mail.lua | DC770B4FCF4656B0329B988F3A1EF70B91403EDC28B48DBFC4D194E779A0D02A |
+| FluxLogistics/FluxCraft/Logistics.lua | A6EBDA25EA02BE7809828D49B2653B97F25D63B29555144A7B9B2CF864C376DC |
+
+## 12 December 2026 - Exact auction collection
+
+The Shopping List fixture passed on Lua 5.1 and 5.4. The retained baseline failed before completing the exact purchase because it claimed previously carried stock. The repaired checkout captures exact bag evidence and the receipt settles only verified gains of that variant. The test exercises a different variant, unavailable evidence, partial pickup and an unchanged event. All 96 FluxLogistics desktop suites and five simulated client package loads passed. Native purchase, pickup and timing remain pending.
+
+The external checkpoint is Flux-exact-auction-collection-2026-12-12. Its original Logistics.lua SHA-256 is 1038DE4985FD9D481E3A1F11066FE75BBC7252D958E2E6501ACC18ADBD3F4830. The current source and the installed Forever file both hash to 33F73EACF2335267A3C2278F15AEEF84E458053F5D975E8FE646B2411231ED24.
+
+## 12 December 2026 - Auction inbox variant evidence
+
+Five focused suites passed under Lua 5.1 and 5.4. The captured inbox baseline failed four variant checks. The current fixture distinguishes the purchased and observed links, ignores a link with the wrong item ID, and retains the watch through reload. The scan budget fixture observed 128 link reads and peaked at 48 native reads per frame. Native link latency and live Forever checkout remain pending.
+
+The external checkpoint is Flux-auction-inbox-variant-2026-12-12. Its original Mail.lua SHA-256 is 38F0A896C86DE5353FAF8730781DC7E4E557C701F8572927E1B030B7D32307D1. The current source and the installed Forever file both hash to 8C42965D74EE38FFB20A20E7CA03EBBB81BE7D564299B619CED8D3483574AEC6.
+
+## 12 December 2026 - Stockpile variant evidence
+
+The Stockpile regression passed on Lua 5.1 and 5.4. The captured baseline failed the regression for variant-qualified totals. Fixtures cover exact matches across bags, Mail Storage and transit, uncertain records, exclusion of auctions and refusal of a checkout listing with the wrong variant. All 96 FluxLogistics desktop suites and five simulated client package loads passed. Native checkout and panel rendering remain pending.
+
+The external checkpoint is Flux-stockpile-variant-2026-12-12. Its original Stockpile.lua SHA-256 is 930CE57D88EDF9E86BE53FC083BDDB7B0A6274DEBA7E81CC95D1F86BB480039F. The current source and the installed Forever file both hash to 85EDCEB6DF05ECF34914514BF750065D7103C2C2616A9BD9137BB03C65612B40.
+
+## 12 December 2026 - Stockpile reservations
+
+The focused Stockpile and FluxUI inventory suites passed on Lua 5.1 and 5.4. The captured Stockpile baseline failed the reservation regression. The fixture checks that a confirmed hold increases replacement demand, a possible hold reduces reported availability, and the policy can still count reserved stock toward its target. The 96-suite FluxLogistics desktop run passed, along with simulated package loads for Retail, Forever, Classic, Anniversary and Era. Native checkout and live inventory timing remain unverified.
+
+The external checkpoint is Flux-stockpile-reservations-2026-12-12. Its original Stockpile.lua SHA-256 is BC46BDE94A4B0C1BE0664E17E4632249DC5F761F7251A4FCE1887757E19945AE. The current source and the Forever installed file both hash to 930CE57D88EDF9E86BE53FC083BDDB7B0A6274DEBA7E81CC95D1F86BB480039F.
+
+The earlier full FluxUI desktop run parsed 1,361 files with zero syntax failures. It reported 626 passing suites and 12 failures, including the 11 already present in the 11 December baseline and Open All during fixture refinement. The final Open All fixture passed its separate 44-check rerun under both Lua versions.
+
+## 12 December 2026 - Unreadable mail actions
+
+Six focused suites passed under Lua 5.1 and 5.4. The captured Open All baseline failed on the masked count, and the captured Select baseline failed when it attempted to print the masked subject. The repaired worker waits on unreadable header, attachment and count data, then resumes the last two attachments without issuing another command while evidence is missing. The existing restock suite also passed its identical-inbox compaction fixtures. Native secret values and live Forever timing remain unverified.
+
+The external checkpoint is Flux-unreadable-mail-actions-2026-12-12. The installed Forever sources matched the following SHA-256 values.
+
+| File | SHA-256 |
+| --- | --- |
+| Mail/Select.lua | 3152E6F651CB466DA1DE7BD4AC966282F5E3ED6BB67A4FE34DADE445DF7E0822 |
+| Mail/OpenAll.lua | F3B1D50E5F1BB51A45B7CED0A88B92AD821E2D63B76B32D12761EF2AC776F7B1 |
+
+## 11 December 2026 - Native self-relay pickup cost
+
+Six focused suites passed under Lua 5.1 and 5.4. The simulated relay repacks two original parcels containing matching items into one return. Native pickup restores the first original cost of 23 copper and managed pickup restores the second cost of 59 copper. The relay alt’s separate 900-copper lot is preserved. History shows one verified receipt for each pickup. Native Forever timing and unobserved pickups remain open.
+
+The external checkpoint is Flux-native-self-relay-pickup-2026-12-11. The installed Forever sources matched the following SHA-256 values.
+
+| File | SHA-256 |
+| --- | --- |
+| Mail/AccountTransferReceipts.lua | BB05ADD8948E300C3A149FC12D677845AE034A04780D7EC13987EE265E26C084 |
+| Mail/MailStorage.lua | C36EB5199BEC3820718C880E8C89C377F13CECCD21E7B73DFDC2E049992888B8 |
+
+## 11 December 2026 - Native storage pickup cost
+
+Six focused suites passed under Lua 5.1 and 5.4. The native-shaped fixture takes one stack through Mail Storage and its renewed sibling through the native attachment action, preserving the original 40 copper with one receipt per pickup. A second fixture covers partial native bulk pickup, delayed bags, duplicate events and two envelopes with the same cost reference. Evidence requires that the client exposes the original attachment before the pickup changes it. Native timing, unobserved manual picks and manual pickup of repacked self-relay returns remain open.
+
+The external checkpoint is Flux-native-storage-pickup-cost-2026-12-11. The installed Forever sources matched the following SHA-256 values.
+
+| File | SHA-256 |
+| --- | --- |
+| Mail/AccountTransferReceipts.lua | 1063C1570DCD3FC0A865EEC9BC07EA69A0191D5911C6CC41DB7629562946DCDD |
+| Mail/MailStorage.lua | 76CE9E903415BA37259123BAE1DA3842D7F190BF6A41A9F5D3604BC8D34D0855 |
+
+## 11 December 2026 - Storage deposit cost custody
+
+Six focused suites passed under Lua 5.1 and 5.4. The native-shaped replay moves a confirmed 40-copper deposit into transit, credits 20 copper on the first managed pickup, and carries the other 20 through renewal and pickup. Later replacement stock stays with the sender. The fixture also recovers a missing send event from the exact recipient envelope and rejects a partial envelope after a manual pickup. Unacknowledged renewals of that partial envelope leave the sender’s costs alone. Native Forever verification, direct manual pickup outside the managed flow, and legacy parcels without qualified evidence remain open.
+
+The external checkpoint is Flux-storage-deposit-cost-custody-2026-12-11. The installed Forever sources matched the following SHA-256 values.
+
+| File | SHA-256 |
+| --- | --- |
+| Mail/MailStorage.lua | F3EC724EF3E3049EDC8D5D9E5B6C9DE450CEBE905E6CE5CAD62BEFD7BED9DD18 |
+| Mail/AccountTransfer.lua | 9A8C4B8EF05EEEC8CB67CEB5E557154E3D734863BA0B675FF12AEDEFE8A24CA5 |
+| Inventory/AcquisitionCosts.lua | 6623B277F6E1A2491FD6A40AD453581D071081FCFCBAC9ED0214921431086028 |
+
+## 11 December 2026 - Ordinary transfer cost recovery
+
+Five focused suites passed under Lua 5.1 and 5.4. The lost acknowledgement replay places 30 of 41 copper in transit, credits the recipient on verified pickup, and retains the remaining 11 copper on the sender. A second parcel is skipped first and reserves its 11 copper when the recipient later sees the exact envelope. A replayed observation adds no duplicate cost, and the ledger rejects recovery from a different active recipient. Native Forever verification remains pending.
+
+The external checkpoint is Flux-ordinary-transfer-cost-recovery-2026-12-11. The installed Forever sources matched the following SHA-256 values.
+
+| File | SHA-256 |
+| --- | --- |
+| Mail/AccountTransfer.lua | 1849988A8578B2099215F6FFEF83A423BB3778342EDD775A585EC750D3DDA401 |
+| Inventory/AcquisitionCosts.lua | 245FD15190EC734E148A34D531A64BCAAFFCD667DE6CECAE3EB0B46D969ECC7F |
+
+## 11 December 2026 - Self-relay cost after lost acknowledgement
+
+Four focused suites passed under Lua 5.1 and 5.4. The simulated first relay arrived without a send event. The relay alt’s inbox proof reserved 40 of the original 81 copper, the relay alt’s own 900-copper lot remained intact, and verified return pickup restored 81 copper after switching characters again. A separate fixture changed the original FIFO lot after submission and confirmed the recovery rejected it. Earlier parcels without recorded proof and changed or overlapping source lots can still have uncertain attribution. Native Forever verification remains pending.
+
+The external checkpoint is Flux-self-relay-lost-ack-cost-2026-12-11. The installed Forever sources matched the following SHA-256 values.
+
+| File | SHA-256 |
+| --- | --- |
+| Mail/MailStorage.lua | B65ADBEDF2D4B47D3CC1AF9AED6BA35B2927958BF53F9FA21FAB9CE831FC9C63 |
+| Inventory/AcquisitionCosts.lua | B77338A6EA13934E112AAE6D7894D7D234A4E84166518C9F3748495A9F4A4C1F |
+
+## 11 December 2026 - Storage batch delivery evidence
+
+Four focused suites passed under Lua 5.1 and 5.4. The Mail Storage fixture covers a persisted batch deposit without a sender acknowledgement, and rejects duplicate envelopes, a changed attachment and a partial inbox. The exact recipient envelope appears once in History, stays in the inbox and leaves the confirmed send count untouched. A normally acknowledged deposit keeps one record. The evidence applies to batch deposits with a recorded attachment list. Self-relay recovery and deposits without this evidence remain open. Native verification is pending.
+
+The external checkpoint is Flux-storage-batch-delivery-2026-12-11. The installed Forever sources matched the following SHA-256 values.
+
+| File | SHA-256 |
+| --- | --- |
+| Mail/AccountTransfer.lua | 7977D79FAA813C2193E61A586F719CD3A75C186A389C46E798AFCA7458C993C7 |
+| Mail/MailStorage.lua | 30CB52C2C281720D21BA38F2574A5FCAA59DC30CEEAFB45027D1C7950FD40814 |
+| Mail/AttachmentBrowser.lua | 642432F851AD22BBBFCFF2D678D0CBE8EA435B823E645051D123DEC01F7F8C59 |
+
+## 11 December 2026 - Unverified recipient delivery evidence
+
+Four focused suites passed under Lua 5.1 and 5.4. The native-shaped fixture exercises the shared inbox scanner and matches the intact ordinary parcel before and after manual recovery. It rejects a partial inbox, duplicate reference, wrong owner, sender, variant, quantity and COD. Recording proof leaves the ledger revision intact, and the observer detaches when its final candidate is verified. Mail Storage subjects and older records lacking recipient identity or stack evidence remain out of this observation path. Native delivery timing and the visual review remain pending.
+
+The external checkpoint is Flux-recipient-delivery-evidence-2026-12-11. The installed Forever sources matched the following SHA-256 values.
+
+| File | SHA-256 |
+| --- | --- |
+| Mail/AccountTransfer.lua | 1CCE2CDFAE12EA9EF02EEC050DAA8B35BA1D27B04D87B4506762820269488DF2 |
+| Mail/AccountTransferReceipts.lua | BEB5B07F28C4EE764922FCC6DAE61A0FBC7853A2A3E15C045A900E9F3D20E5D9 |
+| Mail/AttachmentBrowser.lua | C21986D08614901F0D9A9E75CE62530B96994DA523A37B5721C0F766956687A3 |
+
+## 11 December 2026 - Unverified transfer recovery
+
+Four focused suites passed under Lua 5.1 and 5.4. The sender fixture reloads with an attempted second parcel, rejects a spurious acknowledgement, refuses to skip against an occupied draft or a stale review, then resumes the third parcel manually after another reload. Pending and the mailbox modal expose the review action. The History fixture shows the unverified record separately. Recovery does not determine delivery or post a cost receipt. Native mailbox recovery remains pending.
+
+The external checkpoint is Flux-unverified-transfer-recovery-2026-12-11. The installed Forever sources matched the following SHA-256 values.
+
+| File | SHA-256 |
+| --- | --- |
+| Mail/AccountTransfer.lua | ED3DE987F480B6CC115E6477AB251FB08C52E5627F94ACA6A531E1516DF8606F |
+| Mail/AttachmentBrowser.lua | 39CCA7400CFD7E9EE6EFCA0E06AC4EA83F7B40AF8E7D2BD17CD374BE57D48A7C |
+| Mail/StoragePending.lua | 84B3D6BEB83713A9FBD8014C69257E9F33DF8DBBAF07F287CA1D04DE40BCAE70 |
+| Inventory/AccountInventoryUI.lua | 0D9E8868C3D39DF84A55F326CD77E9CF6052879A6799DD98F4D883698346F779 |
+
+## 11 December 2026 - Live transfer reserves
+
+Five focused suites passed under Lua 5.1 and 5.4. The transfer fixture refuses a later parcel when live protection changed after approval. The policy fixture covers stale preview counts, cumulative protected stacks, a fresh read for the next parcel, and unreliable inventory. The craft and junk fixture covers five desktop profiles. Native mailbox timing remains pending.
+
+The external checkpoint is Flux-live-transfer-reserves-2026-12-11. The installed Forever sources matched the following SHA-256 values.
+
+| File | SHA-256 |
+| --- | --- |
+| Mail/AccountTransfer.lua | 3A74390473EF99374A446502F7580AD60382F61A7BEAC3D568055A31CD039E72 |
+| Inventory/Restock/Core/FluxRestockPolicy.lua | DDCBC7E38744F48100E7032C78FF2F0D89C089E971FA7D6A143F3A8DBA99935E |
+
+## 11 December 2026 - Transfer collection capacity
+
+Five focused suites passed on Lua 5.1 and 5.4. They cover separate recipients, subsequent parcels, observed zero and unknown capacity, a full primary destination using a qualified fallback, and both UI review surfaces. The estimate assumes one free slot per attachment when no stacks can merge. It is advisory, with capacity and compatibility checked by the existing pickup path. Native visual and client verification remain pending.
+
+The external checkpoint is Flux-transfer-batch-capacity-2026-12-11. The installed Forever sources matched the following SHA-256 values.
+
+| File | SHA-256 |
+| --- | --- |
+| Mail/AccountTransfer.lua | 31929B5A559F8DB75FFF9DD4525A66AA879F51B6B0AB61CC42BA6B27A49BE84D |
+| Mail/AttachmentBrowser.lua | 6124301A9C81F62A859541F400BC33D25F040BB9813E0DBC110BCF48F02817F8 |
+| Inventory/AccountInventoryUI.lua | DBC8A250FB3AC8143BF294D4193EAB723C5BC2D6034DE08718225120EAAD97A0 |
+
+## 11 December 2026 - Transfer preview FIFO cost
+
+The four-parcel test checks 405 copper across eight priced units out of ten requested. It splits a lot across parcel boundaries, retains unknown and zero-cost quantities separately, and uses the eligible ordinary alias after the exact lots. Each quote agrees with the confirmed debit for its parcel. The read-only estimate preserves the sender’s balance until confirmation. Four focused suites passed under both Lua 5.1 and 5.4. Native Forever verification remains pending.
+
+The external source checkpoint is Flux-transfer-fifo-preview-2026-12-11. The installed Forever sources matched the following SHA-256 values.
+
+| File | SHA-256 |
+| --- | --- |
+| Inventory/AcquisitionCosts.lua | 8A42D8FBA2845BB1B2FC14E7E4FF6A59EFF8C061A9E5EA7FFC61FC6B03E7F223 |
+| Mail/AccountTransfer.lua | 7A281E8089CF2DC7E16B6E1C5F5196C240961FDA4DECD9C3A7BDF99A645A1440 |
+
+## 11 December 2026 - Offline gear-set observations
+
+Focused suites passed on Lua 5.1 and 5.4. Native-provider and Syndicator fixtures verify slot and link matching, owner and provider isolation, a changed item variant and bank timestamp, closed-bank retention, set signature invalidation, and cleanup when protection is disabled. Respec, inventory and transfer fixtures passed, along with 96 FluxLogistics desktop suites and five simulated client package loads. Offline observations are informational. Providers can lack a per-instance identifier. Live client and visual verification remain pending.
+
+The external source checkpoint is Flux-offline-gear-protection-2026-12-11. The installed Forever sources matched the following SHA-256 values.
+
+| File | SHA-256 |
+| --- | --- |
+| Inventory/AccountInventory.lua | 8618CA6A20B85B2566A3F82EF648E7EC52E0A63FE56F9DBC63E04DE5762B2BC7 |
+| Inventory/AccountInventoryUI.lua | C4B85728542910A2B1FABC1D3037C8612ED7FB646B6A789C0EAB13A19517EE6A |
+| Respec/FluxRespec_GearSetIndex.lua | A0F8D0C13AE2C1BE303AB5AA46A339DC297B729C537D4A63C3D0707811AC1B9A |
+| Respec/FluxRespec_GearSetLock.lua | 874D43344A4B15F436E7164E5982751555DF1C91FEBE1E211ACE441CA81DD020 |
+
+## 11 December 2026 - Self-relay cost custody
+
+A native-shaped fixture sends 24 stacks in two parcels, repacks them by item, renews one return envelope and reloads after the first pickup. Confirmed costs are restored to the original character with exact integer rounding, while the relay alt's 900 copper of matching stock remains available. A failed send and an older portable parcel without a local cost manifest leave the existing lots intact. Focused Lua 5.1 and 5.4 suites, all 96 companion desktop suites, and five simulated client package loads passed. Native Forever send and pickup timing, pickups through other addons, and escrow recovery without a matching return manifest remain open.
+
+Forever installed sources match SHA-256 values below. The dated external source checkpoint is Flux-self-relay-cost-custody-2026-12-11.
+
+- MailStorage 4F266A248EF22E0F1FB4F6170B2AFDE1A753E51FD5BC657A4ACAF63E67DD3636
+- AcquisitionCosts EABD93C25916F5C7E585ACB4A44B98F8957C64724F05D6872B2461895FE1C900
+
+## 11 December 2026 - Managed storage pickup cost
+
+The managed withdrawal fixture collects five items across exact and ordinary cost lots worth 16 copper. It leaves four copper with the sender. A delayed bag update holds the receipt until the items are observed, and a stale or repeated request cannot dispatch again. The tracked-mail fixture rejects an incompatible item variant, and the companion fixture delegates one native pickup. The focused suites passed on Lua 5.1 and 5.4. All 96 FluxLogistics desktop suites and five simulated client package loads passed. Native Forever pickup timing and end-to-end relay cost custody remain open.
+
+Forever installed sources match SHA-256 values below. The dated external source checkpoint is Flux-mail-storage-qualified-cost-2026-12-11.
+
+- MailStorage 940537A5524BE05CC8444F734233191375BFA316847AF8DE0BCB99038B8BBEA5
+- AcquisitionCosts 877C483343F88371DFD453B7AEF589C00ED01950C54A868F8DDACEB2353A9D0F
+- NetworkFollowup 4938851DFADA546CB590B6A52BFBF633FFDE8ABEF40A930433B966E2728376D4
+
+## 11 December 2026 - Stock request reminder
+
+The order and Pending fixtures verify a shared 30-second reminder, the harmless old timer, a reminder restart when increasing an existing request, and retained item quantities after expiry. The UI fixture also preserves the pooled request badge on an in-transit-only row. Four focused fixtures passed on Lua 5.1 and 5.4. All 96 FluxLogistics desktop suites and five simulated client package loads passed. Native Forever Pending and inventory verification is pending.
+
+Forever installed sources match SHA-256 values below. The dated external source checkpoint is Flux-stock-handoff-timer-2026-12-11.
+
+- NetworkOrders FE7EC950350A12DE7F83BEEEE2CCB9BAD00C0986A5C6B22405EBA29EAE006EC9
+- NetworkFollowup C63980C35D709BCDEA808103AEBB99251DF437E1710A2879921876E8BD3C18D8
+- NetworkUI D3537C8D1BD428D4A647CFA65B8D1092F9BD81C93552B65C98F5BC99C8B764BE
+
+## 11 December 2026 - Account gold excludes transit
+
+The paired gold fixtures verify immediate sender debit, omission of undelivered gold and auction forecasts, addition after observing the inbox, and collection without a duplicate credit. They cover native and Syndicator observations, the selected balance and both Account Inventory views, the status-bar and Baganator tooltips, and ledger summary and sorted rows. Seven focused fixtures passed on Lua 5.1 and 5.4. The full FluxUI run parsed all 1,361 Lua files and passed 627 scripts. The 11 failing script paths match the provider-transition baseline. Native Forever send and collection verification is pending.
+
+Forever installed sources match SHA-256 values below. The dated external source checkpoint is Flux-gold-excludes-transit-2026-12-11.
+
+- AccountInventoryUI 8FE6485F1115363D9BE3453DDA8E6B8F721A80B3BECDFEE14F6AD2BDD26EACFE
+- Ledger 3CBE9B33DDA7686608AA1C33CE8FC129D3664E1AA9FE7AE66D18D0CED8082573
+- PendingGold E2ADB8248C6A5BA0A4B3BE4CA87B8A65DF0517A87DCE0C3F123AF8E7C52DB966
+- FluxGoldLedger 8B38858B83234E7CD7CBE28591B3F34F97A30D9E114B374CAF88D4231DFE42C3
+
+## 11 December 2026 - Mail Storage renewal postage
+
+Desktop fixtures returned two envelopes with 13 stacks, charged 390 copper for renewal and funded the 370-copper shortfall from the storage alt. They verified gold-first collection, a wrong sender, a mailbox reopened during delivery, a manual return with sufficient postage, and retries when the funder lacks cash. Focused mail and gold tests passed on Lua 5.1 and 5.4. All 96 FluxLogistics desktop suites and five simulated client package loads passed. Native Forever renewal acceptance is pending.
+
+Forever installed files match SHA-256 `FC0706C0B1CF8D59F5980F25810A46D4F5D5DEC21AA32090A54762CBBBC4127B` for MailStorage, `99255D6408739B637BE79F6A1FF08AEBC5D02C3B172B70238D3A33B0F4D17F28` for StorageLocale and `70084C9D7B0444258CB262CCEB74B3290817E750E60211F54CD72D0B3710AA72` for PendingGold. The dated external source checkpoint is `Flux-renewal-postage-2026-12-11`.
+
+## 11 December 2026 - Stockpile purchase budgets
+
+The exact-listing fixture replays a 21-copper purchase under a 30-copper limit and confirms that nine copper remains before and after the receipt. The Stockpile fixture checks partial confirmations, preservation of a submitted purchase when cancelling, release after a failed or cancelled remainder, and the difference between session spend and remaining stock value. Both focused fixtures passed on Lua 5.1 and 5.4. All 96 FluxLogistics desktop suites and all five simulated client package loads passed. Native purchase and mailbox receipt verification is pending.
+
+The installed Forever sources match SHA-256 BC46BDE94A4B0C1BE0664E17E4632249DC5F761F7251A4FCE1887757E19945AE for Stockpile and 1038DE4985FD9D481E3A1F11066FE75BBC7252D958E2E6501ACC18ADBD3F4830 for Logistics. The dated external source checkpoint is Flux-stockpile-budgets-2026-12-11.
+
+## 11 December 2026 - Stockpile counts Mail Storage
+
+The Stockpile fixture meets a target of 1,000 with 50 in bags, 940 in Mail Storage and 10 incoming. It rejects a purchase at the target, preserves stored coverage with incoming stock excluded, and checks that collecting the parcel moves the stored quantity into bags without changing target coverage. The Account Inventory fixture verifies the Stockpile filter and item details. Focused suites passed on Lua 5.1 and 5.4. Native Stockpile and mailbox verification is pending.
+
+Forever installed sources match SHA-256 `A1BCDB23EA91539D43BFE429256A8861212D1868A57733DCE44CE9BAA18B1AFF` for AccountInventory and `950B70E6942E3CC25B8BC7836FA1D2214C543474F7D7CC69A757DC88CA2386CA` for Stockpile. The external source baseline is in `Flux-stockpile-mail-storage-2026-12-11`.
+
+## 11 December 2026 - Shift-click stock request limit
+
+The shared inventory bridge fixture starts with a request for five out of ten Mail Storage items. The positive bulk click reserves the remaining five for both pooled and single-character requests. It also checks repeat clicks at the cap, signed removal, and the unchanged exact quantity validation. The order and UI fixtures passed on Lua 5.1 and 5.4. Native click verification is pending.
+
+The installed Forever sources match SHA-256 `80AB1EC6E110DA8432C31C0AEAD025566F5E6BA075F781310AD7E6EEE9E58B50` for NetworkOrders and `DA3F496C9EB5BD2449FA243A5BE09AA36C11B8F306D50F51906F9C4EA76B90A3` for NetworkUI. The external source baseline is in `Flux-stock-request-max-2026-12-11`.
+
+## 11 December 2026 - Account Inventory excludes auction listings
+
+Five focused desktop suites passed on Lua 5.1 and 5.4. The built-in and Syndicator fixtures exclude auction-only items in aggregate and physical views. They preserve 13 carried potions and qualified purchased mail, and reset the retired source selection while retaining saved sorting. The incremental refresh discards a cached listing row. Native viewing after reload is pending.
+
+The installed Forever source matches AccountInventory SHA-256 `2FAFD92497F0417A5F75FE7F042D44EFFE89DBD2ADAAE92F84051C6D6E01572C` and AccountInventoryUI SHA-256 `3BEF8861D9532098C5F41F8365D864DF52FF9AD7A8046B4235E107F3BDBAB295`. The external source baseline is in `Flux-account-inventory-auction-listings-2026-12-11`.
+
+## 11 December 2026 - Large mailbox stock requests
+
+The companion fixture replays a 190-potion direct mailbox request across 38 stacks. The sender stages 60, 60, 60 and 10 using one verified envelope at a time, and the next wave remains reserved while earlier parcels await collection. The follow-up fixture verifies immediate staging at a full envelope and an earlier smaller envelope when free bag slots reach zero. The lookup prefers already indexed Mail Storage attachments and uses the ordinary inbox path when necessary. All 96 companion desktop suites, five simulated client package loads and five ZIP integrity checks passed. Native elapsed time and confirmation of this test in Forever are pending. The existing journal contains two separate five-potion drafts marked unresolved without a send acknowledgement.
+
+The installed Forever sources match SHA-256 `C81DEE44DFB282B009C08421FA684E6537D723616CF181FFDD24AF008E7B7DC1` for NetworkOrders and `BBB7322EB49742FC3058D8C79590883DDA7C31F4B872DAB0EC240413806E70FD` for NetworkFollowup. The external `Flux-large-mail-stock-waves-2026-12-11` checkpoint retains the baseline.
+
+## 11 December 2026 - Stale outgoing item mail
+
+The read-only Forever replay found three confirmed ordinary sends of 60 Free Action Potions to Mario Super. The last verified Syndicator inbox had no potions 143–145 seconds after the sends. The baseline account view counted 366. The candidate counts the 173 at auction plus the 13 in bags, for 186. The same fixtures cover the built-in provider, an empty observation within the grace period, an unverified replacement, and an inbox that still contains the item. The 79-check provider harness passed against the installed Syndicator MailCache on Lua 5.1 and 5.4. The real order fixture reserves exactly one of 193 stored potions through an inventory click and releases it through the opposite click. Native verification is pending.
+
+Forever installed sources match SHA-256 `AB52A87CE453906743D33A0DA2C57E69450BD60DAE571753848ED6A7C39DC137` for AccountInventory, `8DB7EE95E4DA60DC323CCAB76C0E4BC3CBB0870E88947F2B2DA405A6815498E2` for MailTransit and `EE364E0007EFA6519B447D89EB16E1A355DA004E6B80A6C7DBC39DDAF202DBED` for the Syndicator adapter. Before this follow-up, the broad FluxUI runner compiled 1,361 Lua files and passed 627 scripts. The 11 failures match the earlier provider-transition report. The later source changes passed their focused fixtures.
+
+## 11 December 2026 - Inventory cooldowns and stock requests
+
+The shared inventory fixture changes sorting so that the same craft moves to a different pooled button. The companion bridge fixture paints the real cooldown overlay, clears it on a reused tile, and verifies signed storage requests and request counts for account and character scope, including a known storage-only character. The order and follow-up fixtures cover reservations and pending mailbox actions. All 96 FluxLogistics desktop suites and five simulated client package loads passed. Live clicks and cooldown rendering are pending.
+
+Forever installed companion sources match SHA-256 `8CABEAD05AD65B5B582586165A06ECFEE39FBD68E0B1697F81DF0CDC0BC46A43` for NetworkUI and `6A11FA0BF952C4BBC7AB846A68298BBF2066E392D90D9ED47F58438705026778` for NetworkInventory. External source baselines are in `Flux-inventory-requests-cooldowns-2026-12-11`.
+
+## 11 December 2026 - Mail Storage stock count
+
+Read-only replay of the Forever account backup recorded at 21:27 on 11 December. Bank Flux’s four observed storage parcels contained 60, 60, 58 and 15 Free Action Potions. The baseline grid snapshot reported 386 with Syndicator and 268 with the built-in cache. Both candidate paths report 193. The regression also checks ordinary and classified auction attachments, keeps provider rows intact, and rejects an isolated shifted-expiry match. Eight focused suites passed with Lua 5.1 and 5.4. New built-in inbox observations use the same server clock as Mail Storage. The 39-check mailbox fixture verified the timestamp with a 14-second difference between the local and server clocks. The visible in-game grid after reload is pending.
+
+At this checkpoint, the installed Forever sources matched SHA-256 `9552781FBF7585D13EF7CFCF3BC2B4BFCD05072381A5FE9B5B50372D6748A5E4` for AccountInventory and `ABC1DACF80AA73F700CB98D74FD494DEEFA439EB9FA51C8467325731E7D9E1F4` for MailTransit and `38F0A896C86DE5353FAF8730781DC7E4E557C701F8572927E1B030B7D32307D1` for built-in Mail. Baseline sources and the replay harness are under the external `Flux-potion-inventory-count-2026-12-11` checkpoint.
+
+## 11 December 2026 - Acquisition history compaction
+
+The Lua 5.1 benchmark ran 12,000 receipts with changing timestamps and then 12,000 receipts with one timestamp. The baseline performed 2,000 sorts in each case. The candidate performed eight and one respectively. The steady run retained 9,944 completed rows. The burst retained all 12,000 until the next eligible timestamp. The regression checks replay rejection, active lot copper, a pending mail transfer and consecutive bursts after advancing the clock. Three matched 10,064-receipt desktop repeats reduced 64 sorts to one. Process time was 1.401–1.604 seconds before and 0.096–0.104 after for the steady arrivals, and 2.463–2.625 before and 0.121–0.130 after for the burst. Native frame time is pending.
+
+The installed Forever AcquisitionCosts source matches SHA-256 `980C0B784816F3C1892537FA0A167AB928DB2CF52C72584076542A4BDF0F83D9`. The external `Flux-ledger-retention-2026-12-11` checkpoint contains the baseline source and benchmark harness.
+
+## 11 December 2026 - Craft bag space after profession change
+
+A read-only Forever SavedVariables check found a stopped Blackmouth Oil step in a 200 Free Action Potion order. The carried inventory showed one new oil, two Oily Blackmouth consumed and one Empty Vial consumed. The desktop regression replays those deltas, rejects a missing debit or output and a provider mismatch, and credits exactly one execution. It also checks that the next 14 oil crafts free three slots and that ordinary mail and linked storage can use the space while keeping the configured reserve. All 96 FluxLogistics desktop suites and five simulated client package loads passed on Lua 5.1. The queue, execution, craft bag planner and network follow-up suites also passed on Lua 5.4. Native continuation and pickup are pending.
+
+Forever installed sources match Queue SHA-256 `559034D9D909CCEBD381E0D1A4F7E0D33802F2F26BCF2664AD3C50BFB7B8408B`, Logistics `343021AB17D62FE2692326FD70EC2723600F74013369D2988C0477DA3489DA38` and NetworkFollowup `9716599FD723B1809B2849EAF140F6272E4153867030F71F9354755365A869C8`. Source baselines are in the external `Flux-craft-space-closed-receipt-2026-12-11` checkpoint.
+
+## 11 December 2026 - Shared mail pickup cadence
+
+Five FluxUI regression suites passed on Lua 5.1 and 5.4. The restock cadence fixture passed 943 checks across 20 profiles. Companion fixtures verify the shared pause and coalesced wake for tracked mail, immediate wake after a verified storage pickup, and relay progress on the next simulated frame at zero or at the 0.75-second configured interval. All 96 FluxLogistics desktop suites and the five simulated package loads passed. Native throughput is pending.
+
+The installed Forever sources match workspace SHA-256 `A28CA4C5EA2D139299D23622BF405B4D0C57CDD3685A21FB149FF87EB758D9F0` for Select, `A4768A35AB6362831D9053899864F904657B16310BEF8F30D9F74C33CEA6443B` for MailStorage, `1CB56B487AFD0A7834A3515E7CF6EC543014AE84A88F54890E6A24D011E1C95C` for FluxSalvage_Logistics and `965B1EF46B786442D04B8AFE8839D89AEA771EB5100921EA9B35974967741F11` for NetworkFollowup. Both verified history bundles, baseline sources and fresh packages are identified by the external `Flux-mail-pickup-cadence-2026-12-11` checkpoint and the existing 11 December mail history checkpoint.
+
+## 11 December 2026 - Account Inventory view preferences
+
+Four suites passed on Lua 5.1 and 5.4. The UI fixture reopens the mailbox and checks its sort, physical-stack mode, soulbound choice, selected character, source and search. Saved preferences are independent between views and survive an inventory provider change. An unavailable Crafts source falls back during display and keeps its saved selection. Native SavedVariables reload and visual checks are pending.
+
+The installed Forever sources match workspace SHA-256 `898148D76823577FBF7214D93DF0226E1C510FBF9E8EBD2FED9AFC73B20F81AF` for AccountInventory and `CC5F167E8B2E2EA353F55F574FF47F74A839EEA07B2555D012784A6A943766E6` for AccountInventoryUI. The baseline is in the external `Flux-inventory-view-preferences-2026-12-11` checkpoint.
+
+## 11 December 2026 - Account Inventory stock request controls
+
+Both shared views pass the stock click and standard tooltip fixtures on Lua 5.1 and 5.4. The companion tests cover decrementing pooled and direct requests, clamping an editable request to zero and preserving issued deliveries. Live verification is pending.
+
+The Forever sources match workspace SHA-256 `F4F79472E1A70C089A5F21951B5957CA63004BEBFE3722B10ED8393B32507FD0` for AccountInventoryUI, `AE7D5A8EA33DE9BCE036A55A031F32B879AC2959D51C6B474096E353E0BBAE9F` for NetworkUI and `E48E4FB35C1775F1C893CC624EB626AE1343F33E04411227768292F4DD71C024` for NetworkOrders. The external source checkpoint is `Flux-stock-request-clicks-2026-12-11`.
+
+## 11 December 2026 - Manual mail and stock reconciliation
+
+A read-only Forever SavedVariables check found a confirmed 5-gold projection with no observed inbox envelope about 14 minutes after sending. It was still eligible for the generic hour-long delivery grace. Forever now allows 90 seconds before a complete recipient inbox supersedes an unmatched projection. A partial inbox preserves it. A confirmed transfer still awaiting arrival is labeled In transit. Empty and items-only snapshots clear cached inbox gold. A forecast auction payout remains separate when absent from a complete inbox.
+
+Nine FluxUI regression suites passed on Lua 5.1 and 5.4, including 245 pending-gold checks. Fixtures cover manual clicks, Open All, a native post-hook that sees the new wallet and shifted inbox, identical gold mails, mailbox close, reload, failed mail, and partial inbox item collection with both inventory providers. FluxLogistics passed all 96 desktop suites on Lua 5.1 and simulated load and ZIP integrity checks for Retail, Forever, Mists, Anniversary and Era. The five installed FluxUI manifests each resolve 584 direct files. The changed FluxUI sources match the five installed copies. The companion adapter and logistics sources match the Forever installation. Live mailbox and crafting verification are pending.
+
+The installed FluxUI pending-gold hash is `61230279F33D2A594C943C08D8B5A37C1B9104A25C43579325C63F9368FBF4E3`. The item-transit hash is `5B6F793F3DBEC130BAEE38488DC7A22797D62034D68429ED704B27F3A103A275`. Companion inventory and routing source hashes are `AD2E3805C2AEDCF8B2BC9DE6AE61B5B26826655D56D0BCF8AF8A5EE741063452` and `5455E675F5E49328640D30B7BDE92FF9DA808DE49041A785EE44FDB74B59203E`. Baselines and packages are under the external `Flux-manual-gold-collection-2026-12-11` checkpoint. Both history bundles match the existing main heads. The installed Syndicator MailCache reference hash is `CED812943C2198E2835574F43ED0497F44043EC40741C6BBD75B15434D4C0316`.
+
+## 11 December 2026 - Account Inventory mail item tiles
+
+The shared UI and mail transit fixtures pass on Lua 5.1 and 5.4. Mixed mail and storage stock retains its quantity, and normal and in-transit mail retain their tooltip counts. The installed Forever view matches workspace SHA-256 `F41D31748B5630AD31BCFB5888BE489146E0E2A74FDDE7356D6A6C7F3B9DBEC0`. The external source checkpoint is `Flux-inventory-mail-badges-2026-12-11`. Live visual validation is pending.
+
+## 11 December 2026 - Ammo stock and item aggregation
+
+Five suites passed on Lua 5.1 and 5.4. Fixtures verify that 1,600 bag arrows and 398 bank arrows total 1,998 while the selected ammo slot references the same 1,600 arrows. They cover both providers, ranged weapons, ambiguous variants, and the native tooltip path for linkless tiles. The installed Forever sources match the workspace. Native tooltip registration and visual checks are pending.
+
+The installed `Inventory/Summaries.lua` hash is `5C77186B1478D7B3F92DF99FCE4BC7E82819E0E779C0615310DDC2266E89E5A0`. The Syndicator summary source used for compatibility is `4DB2B0428345789192B047FD1F0229F59382F871E21C58126A29A76591200545`. Baseline runtime sources are in the external `Flux-ammo-account-count-2026-12-11` checkpoint. External FluxUI main history at `7a7a8d5737b3426de59940073b5bc83f1f479c90` and Forever SavedVariables were verified before editing.
+
+## 11 December 2026 - Shared mail item slot art
+
+Three suites passed on Lua 5.1 and 5.4. The UI fixtures verify the shared outline texture and highlight and cover saved and resolved item quality in Mail Storage. The installed Forever sources match the workspace. The shared ItemWindow hash is `A4981B2F59A9861017D9B6882208650B93EC95971F337A2FB777FC888B42D47D`. The baseline is in the external `Flux-shared-item-art-2026-12-11` checkpoint. Live visual and mouseover verification are pending.
+
+
+## 11 December 2026 - Mail Storage tooltip
+
+The shared Account Inventory UI fixture passed on Lua 5.1 and 5.4 for mixed and storage-only items. The installed Forever source matches `1E0E7B5ECF1FD6438220F96A6DFBBAF57D1980DE4BEA3475BF3E61595974CDD8`. The baseline is in the external `Flux-mail-item-tooltip-2026-12-11` checkpoint. Live hover verification is pending.
+
+
+## 11 December 2026 - Confirmed item mail in Account Inventory
+
+Nine regression suites passed on Lua 5.1 and 5.4. Cases cover native draft clearing, send failure, normal mail, relay return, repeated sends, partially visible inboxes, pickup, reload, provider handoff, alternate-provider observation, source filters and the absence of a Stored badge. The installed Forever sources and TOC matched the workspace. Older mail without a recorded send can appear once observed in the recipient's inbox. Native appearance and live mail delivery remain pending.
+
+Installed `Inventory/MailTransit.lua` has hash `F817CD25E0FC2083380F0444B7633CDE0E529DD2E0EDF56C3D724F561EB0B763`. Installed `Inventory/AccountInventoryUI.lua` has hash `0B08ED5CDD7CD1745E9335C4EC99763E4476E037B03BF1D42FB546D908494082`. Baseline runtime sources are in the external `Flux-item-mail-inventory-2026-12-11` checkpoint. External FluxUI main history at `7a7a8d5737b3426de59940073b5bc83f1f479c90` and the presence of Forever SavedVariables were verified before editing.
+
+
+## 11 December 2026 - Account gold mail reconciliation
+
+Eight regression suites passed on Lua 5.1 and 5.4. Cases cover stale sender wallets, two sends before the wallet event, an already-visible native debit, an offline sender, a newer provider observation, recipient pickup before the success event, a failed send, simultaneous Account Inventory panels and Syndicator-backed Baganator account totals. Live mail and wallet timing in Forever remain pending.
+
+Installed Forever `Inventory/PendingGold.lua` matches `F213CBB337546EC7D82E3EFD8B06DB32F30C486138FD7D85CE8A5CB987EF4018`. The baseline and fixtures are in the external `Flux-gold-conservation-2026-12-11` checkpoint. External FluxUI main history at `7a7a8d5737b3426de59940073b5bc83f1f479c90` and the presence of Forever SavedVariables for both addons were verified before editing.
+
+Syndicator 295 retains ownership of its native wallet and item caches. A direct change to the installed Syndicator source was rejected by automatic approval review under that addon's repository instructions. The installed Syndicator file retains its original hash. The validated reconciliation runs in FluxUI and its provider-backed display integrations.
+
+
+## 11 December 2026 - Self-relay postage funding
+
+Seven suites passed on Lua 5.1 and 5.4. The mailbox fixture covers 1, 3, 12 and 13 stacks, an already funded relay, a sender shortfall with an intact draft, a stale cached alt wallet, a spoofed postage subject from another sender, a send confirmation after closing, and gold collected before item attachments. Live delivery and native controls remain pending. The automatic estimate uses the existing 30-copper-per-attachment contract and checks it against the native postage read.
+
+The installed Forever `Mail/MailStorage.lua` matches `5DE6A006FECEE7D921516A4ED4FD8690EC3381E0BF5404175E0958602C29B913`. The external source checkpoint is `Flux-relay-postage-2026-12-11`, with history verified at `7a7a8d5737b3426de59940073b5bc83f1f479c90`. [MailFrame reference](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua)
+
+
+## 11 December 2026 - Baganator inventory footer
+
+The Account Inventory fixture passed on Lua 5.1 and 5.4. With the Baganator header API temporarily absent, FluxUI adds no Account Inventory footer. When the API appears, the existing All Characters header opens the shared viewer. The Mail shortcut is covered separately. Live footer appearance remains pending.
+
+Installed Forever `Inventory/AccountInventoryUI.lua` matches `D9A09ACEAA3974C4150D7DED682A3826C5800D5C25CC73C490F76A7343E31EF8`. The external source checkpoint is `Flux-baganator-footer-2026-12-11`.
+
+
+## 11 December 2026 - Concurrent Account Inventory views
+
+Four suites passed on both Lua 5.1 and 5.4. The UI fixture opens both views in either order, compares searches and scroll position across an inventory refresh, closes each independently, and checks that one view's item request clears the other view's badge without reopening it. One snapshot read serves both views in the coalesced event case. No new controls or input bindings were added. Native appearance, mouse navigation and gamepad hardware checks remain pending.
+
+Installed Forever `Inventory/AccountInventoryUI.lua` matches `2EAE285E10D667D726445DAC7FFC314A520C2DDDE6AC0792F530287BEB35EEC5`. The baseline and fixture are in the external `Flux-concurrent-inventory-2026-12-11` checkpoint. External FluxUI main history at `7a7a8d5737b3426de59940073b5bc83f1f479c90` and the presence of Forever SavedVariables were verified before editing.
+
+
+## 11 December 2026 - Shared bag bank and mail inventory
+
+Ten regression suites passed on Lua 5.1 and 5.4. Coverage includes native and Baganator shortcuts, a cached alt's mail and bank, the Baganator Mail fallback without FluxLogistics, the shared crafting query, direct stock request and follow-up actions, and confirmed order-linked receipt history. The tests for the retired windows were replaced by launcher routing coverage. The legacy fixture and companion source copies are in the external `Flux-unified-native-baganator-buttons-2026-12-11` checkpoint. The order History sources are in `Flux-logistics-order-history-2026-12-11`.
+
+Baganator 872 reference files were the installed `ItemViewCommon/Buttons.lua` and `ItemViewCommon/BackpackView.lua`. Retail and Forever source hashes matched. Key installed hashes follow.
+
+- `AccountInventoryUI.lua` A8D633A33A3BBBB8DFB28534BE595F28827DBA0EDCE8834144A5D05D96BCD6EA
+- `NetworkUI.lua` 08C610D2D4B8970E2AE74F4F4043A863748B1F1350175A7E952A1882A1C24A3B
+- `NetworkBaganator.lua` DEB42F552DF1783E5A14A4C5C6FF70D8ED13F094BA8ACCEBCCDCB348CEE9F0D8
+- `NetworkOrders.lua` F7EE4C821EF769F1C520A2F7DD52547B33FB81A8022F6532CDA973A1DBC145B6
+
+Live character selection, header layout, secure behavior and mailbox History appearance are pending.
+
+
+## 11 December 2026 - Per-character soulbound inventory filter
+
+Three suites passed on Lua 5.1 and 5.4. The Account Inventory fixture verifies actual soulbound tiles, inheritance and independent settings, a character-specific hide when the account-wide option is on, and the same preference in standalone and mailbox inventory. Live menu and SavedVariables reload checks remain pending.
+
+Installed Forever `Inventory/AccountInventoryUI.lua` matches `4771B5B8A841121B2A146134633A9F2B63575A6A1F7A1AFC5D0D1F7399640A85`. The baseline and fixture are in the external `Flux-character-soulbound-2026-12-11` checkpoint. The verified external FluxUI main history is `7a7a8d5737b3426de59940073b5bc83f1f479c90`.
+
+## 11 December 2026 - Character bank in Account Inventory
+
+Five fixtures passed on Lua 5.1 and 5.4. Coverage includes native and Baganator bank launchers, the selected Baganator character, explicit alt routing through FluxLogistics, exact character resolution, free-slot display including zero, and actual soulbound tiles plus their separate current-bank toggle. Live click and bank capacity comparison remain pending.
+
+Installed Forever `_FluxUI/Inventory/AccountInventoryUI.lua` matches `1886A0A1BC8603B699389CA195F1547F7A898F67EBEE7F198A0749FC4BF1DFA3`. Installed Forever `FluxLogistics/FluxCraft/NetworkUI.lua` matches `45DBBBED09853FB5142DBF8AD9DB48A42BD51328C611BB4F9CE1E9A619A220C2`. The baseline and fixtures are in the external `Flux-character-bank-button-2026-12-11` checkpoint. The verified external FluxUI main history is `7a7a8d5737b3426de59940073b5bc83f1f479c90`.
+
+## 11 December 2026 - Native bag Account Inventory button
+
+Four fixtures passed on Lua 5.1 and 5.4. Coverage includes opening the shared all-character inventory from the existing group icon, hiding the duplicate bag button, dismissing the legacy window after a successful open, retaining the native fallback and Baganator behavior, and keeping the mailbox and bank launchers available. Live icon and placement checks remain pending.
+
+Installed Forever `_FluxUI/Inventory/AccountInventoryUI.lua` matches `E7FC6FA347C2E9AA826C5A2802B7C091E5B5688027BE630418AAEBE4B75DC924`. Installed Forever `FluxLogistics/FluxCraft/NetworkUI.lua` matches `F74A76FDFBD37765F418787B36D5E2E8A9C11814D207D4C7D1F4165A2527B848`. The companion baseline and regression fixture are in the external `Flux-all-characters-launcher-2026-12-11` checkpoint. The verified external FluxUI main history is `7a7a8d5737b3426de59940073b5bc83f1f479c90`.
+
+## 11 December 2026 - Open All final multi-attachment mail
+
+Five suites passed on Lua 5.1 and 5.4. The scheduling fixture recorded 4,740 checks across 40 modeled client, provider and timer profiles. The saved baseline reproduced the slot-versus-header stall and the missing stack merge. The candidate kept the native command gate, rejected a blank cache as progress and finished after the final slot emptied even with a retained header. The installed Postal v4.3.4 Open All module was inspected for its attachment confirmation loop and carried-stack capacity check. Live multi-attachment collection and bag merge behavior are pending.
+
+Installed Forever `Mail/Select.lua` matches SHA-256 `93FCFA4D67FCBB86F60AC03DBCEF2EC2C773C8ED7B0C7EF8569A8B29EC11327F`. The baseline and revised fixture's original are in the external `Flux-open-all-final-envelope-2026-12-11` checkpoint. The verified external main history is `7a7a8d5737b3426de59940073b5bc83f1f479c90`.
+
+## 11 December 2026 - Account Inventory window dragging
+
+Three fixtures passed on Lua 5.1 and 5.4. Coverage includes the title region above the inventory body, separation from Assignments, position saving on release, and close during drag. The native bag and Baganator launchers share the same window. In-game pointer and placement checks remain pending.
+
+Installed Forever `Inventory/AccountInventoryUI.lua` matches SHA-256 `6AE8D9A0551F608B5A27000B562D5C21E1E458229F5981B0390A13AF839675D7`. The baseline and fixture are in the external `Flux-account-inventory-drag-2026-12-11` checkpoint. The verified external main history is `7a7a8d5737b3426de59940073b5bc83f1f479c90`.
+
+## 11 December 2026 - Stockpile policy links in mail History
+
+Five focused suites passed on Lua 5.1 and 5.4. Coverage includes an exact-variant stockpile route, a category fallback without policy attribution, confirmed-only send history, known acquisition cost moved into transit, receipt metadata across reload and partial pickup, plus disabled links when the optional policy is missing. Native policy opening and the end-to-end live stockpile transfer are pending.
+
+Installed Forever source SHA-256 values
+
+- `Mail/AttachmentBrowser.lua` `E7B88D93DD2720A4412F844ECF45349C8C3C94A26FEFB845287AECB09A8298A3`
+- `Mail/AccountTransfer.lua` `AD60167FBDEEC4F64C66C0FB445640EF3DDF09A33B08C57A462A39FDDAD2914F`
+- `Inventory/AccountInventory.lua` `12DEC486D6B6AA5DA93200438D011DE28AF7D5153AD245A56226A8E9F9DF7414`
+- `Inventory/AcquisitionCosts.lua` `AFF5AD2CA69EBA1F6693ADAFEF70DF40D712CF232E08D30A95A26A75BB179AAF`
+
+Baseline sources and the changed fixtures are in the external `Flux-history-stockpile-links-2026-12-11` checkpoint. The verified external main history is `7a7a8d5737b3426de59940073b5bc83f1f479c90`.
+
+## 11 December 2026 - Mail and transfer History filters
+
+Four focused suites passed on Lua 5.1 and 5.4. The History fixture covers participant and item names in the same search, exact item identities, ISO dates, status and delivery filters, the 7-day and 30-day ranges, an empty result, partial batch matches and restoring the original batch view. The existing receipt and native-command fixtures also passed. Native filter input and placement remain pending.
+
+Installed Forever `Mail/AttachmentBrowser.lua` matches SHA-256 `58673512DBFB55A1B1A98DDAD2010B6913704EC8A93BACFCA221100C6844E507`. The baseline and fixture are in the external `Flux-mail-history-filters-2026-12-11` checkpoint. The verified external main history is `7a7a8d5737b3426de59940073b5bc83f1f479c90`.
+
+## 11 December 2026 - Open mail attachment refresh
+
+The updated fixture reproduces the stale slot failure against the baseline. Four suites passed on Lua 5.1 and 5.4 with the fix, using an environment-loading shim on Lua 5.1 where required by the fixtures. The tests cover a collected slot left in the native button list, a genuine uncached item, a click before refresh, sparse native slot IDs, remaining attachment clicks and the empty tray after the final item is collected. Native interaction is pending. Forever builds its button list using `HasInboxItem` and uses a question mark for present items missing metadata. [Forever MailFrame source](https://raw.githubusercontent.com/Gethe/wow-ui-source/forever/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua)
+
+The installed Forever `Mail/AttachmentBrowser.lua` matches SHA-256 `675F7EEAEA7DD7426FF6E96DCD5D7511E366BE31BC855AA0C61FED04969F674D`. The baseline and fixture are in the external `Flux-reader-empty-attachments-2026-12-11` checkpoint. The verified external main history is `7a7a8d5737b3426de59940073b5bc83f1f479c90`.
+
+## 11 December 2026 - Compact Mail Storage pane
+
+Six regression suites passed on Lua 5.1 and 5.4. The restock fixture used a Lua 5.1 compatibility shim for the fixture's environment argument. The checks cover native item hyperlink dispatch and appended storage details, the six-by-eight viewport at 260 by 370, absence of the item and parcel total, tab removal after the final stored parcel and continued access to Transfers through Inventory. Live tooltip rendering and placement remain pending.
+
+Installed Forever source SHA-256 values
+
+- `Mail/MailStorageUI.lua` `1A70B6D5507007215C669F8FD578EBFF1D5B93649270C9737C1FFD6297648247`
+- `Mail/AttachmentBrowser.lua` `AF99263113815069667670248C3322387E9CE06CC1D2D41C0C4A5DF853F7F821`
+- `Mail/StorageLocale.lua` `694225650C09F4ADF29681AD1DCF02B053BCBF3F30C758AB302332B036288954`
+- `Inventory/AccountInventoryUI.lua` `2D39CD99220B624679A495C97551D0F408C2CA53243A0250224EEC3E47B32D90`
+
+Baseline sources and fixtures are in the external `Flux-mail-storage-pane-2026-12-11` checkpoint. The verified external main history is `7a7a8d5737b3426de59940073b5bc83f1f479c90`.
+
+## 11 December 2026 - Shared bag and bank Account Inventory
+
+Four focused fixtures passed on Lua 5.1 and 5.4. The viewer fixture covers native combined bags and the separate backpack, native bank, Baganator backpack registration with either inventory provider, early and late Baganator bank frames, skin delegation, viewport growth, paging, and the compact mailbox view. The installed Baganator 872 region API accepts backpack registrations. Bank integration instead uses its skin frame listing and listener. Clients and addon versions without the relevant hooks use the available native launchers or /fluxinventory. Live positioning, skin appearance, combat behavior and gamepad checks remain pending.
+
+The Forever mirror matches `Inventory/AccountInventoryUI.lua` at SHA-256 `4BFD36F83DD9C451BACA322DF6304EA33E99A5B3BFBF901178FBD2480B09B562`. The baseline and regression fixture are in the external `Flux-universal-account-inventory-2026-12-11` checkpoint. The verified external main history is `7a7a8d5737b3426de59940073b5bc83f1f479c90`.
+
+## 11 December 2026 - Mailbox inventory controls
+
+Four focused fixtures passed on Lua 5.1 and 5.4. The geometry fixture covers the responsive scope menus, the search and named Options anchors, the six-by-eight item grid at 260 by 370, selection and reset, assignment return, item requests, and shared standalone and Baganator entry points. The two changed runtime files match the installed Forever mirror. Native pixel fit, focus and gamepad validation remain pending.
+
+Source SHA-256 values
+
+- `Inventory/AccountInventoryUI.lua` `0A41C74BC54BBCB0151F4D32A769B5BFC18C3B3B5F8F185666E2ACCD305CFD08`
+- `Mail/AttachmentBrowser.lua` `B5E51E6D24E240FF8ECAC759189E30E86E123B9D006ED1B66809F370BABC9C35`
+
+Baseline sources and the layout fixture are in the external `Flux-mail-inventory-controls-2026-12-11` checkpoint. The verified external main history is `7a7a8d5737b3426de59940073b5bc83f1f479c90`.
+
+## 11 December 2026 - Self-mail relay priority
+
+Five focused fixtures passed on Lua 5.1 and 5.4. The two updated mail runtime files match the installed Forever mirror. The tests cover the eight assignment ranks, multiple assignments, an ineligible higher-priority alt, the mailbox-visit fallback, a login without a mailbox visit, and actual relay forwarding through the mock mailbox. Live Forever and other client checks remain pending.
+
+Source SHA-256 values
+
+- `Mail/MailStorageRelayChoice.lua` `09E4ADC7C76B493EE1CFA73299469E9A1C745E74FB255837AD515EF35C741905`
+- `Mail/MailStorage.lua` `2A81C3A8541D612400BF36D9A0B25DDD77033B55E955750500749899F2F370B3`
+
+The baseline files and companion regression fixtures are in the external `Flux-self-relay-priority-2026-12-11` checkpoint. The verified external main history is `7a7a8d5737b3426de59940073b5bc83f1f479c90`.
+
+## 11 December 2026 - Automatic training gold and mail submission
+
+Eight focused fixtures passed on Lua 5.1 and 5.4. The six changed runtime and load files match the installed Forever sources. Fixtures cover the modern and legacy trainer layouts, paid profession steps, known and unavailable lessons, overlapping quotes, reserve and expiration, forecast gold, automatic submission of an existing draft, a delayed native Send button and a mailbox without an inbox update. Live native sends, confirmation, trainer purchases and hardware interaction remain pending. The Forever trainer separates learnability from wallet affordability, and the native Send button supplies its own gold transfer confirmation handling. [Forever trainer source](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_TrainerUI/Mainline/Blizzard_TrainerUI.lua) [Forever MailFrame source](https://raw.githubusercontent.com/Gethe/wow-ui-source/forever/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua)
+
+Source SHA-256 values
+
+- `Inventory/AccountInventory.lua` `A72F693162EA61C71DAC46FEF5116A99E34C839BB7DCA665C34ADC860104E6BA`
+- `Inventory/TrainerGold.lua` `D7AD6126D1AEA5178626531BBA0F438A4F75EA69C10BEFDDFF0BA15C062CF507`
+- `Mail/MailStorage.lua` `7E74B09A6D90EEAAE26415EED4B7E09749AEA8995D8670DC34C0687FB487B5A1`
+- `Mail/StoragePending.lua` `A6F73C48956C012865F6B08F029BB8B42054313267F0ADBCD546D345A4C5FAAA`
+- `AddonOptions/FluxOptionsVendor.lua` `1E4AD01FCCCE6F1C6F4A305F76EFC193DA79B0C94D0F65DF02A6EF66E61EFBEB`
+- `_FluxUI.toc` `6328E21B301C64EA382050548FE6DA155F5247ACE610D471A7EAAC065D36E9D4`
+
+## 11 December 2026 - Confirmed gold in transit
+
+Seven relevant fixtures passed on Lua 5.1 and 5.4. Six runtime files match the installed Forever sources. The fixtures cover native acknowledgement dispatch, gold projection with native inventory and Syndicator, recipient scope, pending inbox cash, duplicate acknowledgements, multiple matching envelopes, partial inboxes, and collection. Live sends, actual server acknowledgements and wallet updates remain pending. [Native send event contract](https://warcraft.wiki.gg/wiki/API_SendMail) [Forever mailbox source](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua)
+
+Source SHA-256 values
+
+- `Inventory/PendingGold.lua` `3630B2899479E6C09C92E8A9DD9DD8C1B95935CA11384667D9417FF097131CB6`
+- `Inventory/AccountInventory.lua` `0972AD5A1D3421C2542F9E1322B2864F479E8BA5348C2EA2C5240FC518AA51E8`
+- `Inventory/AccountInventoryUI.lua` `4DB459A5061ED01C34F125AAA356FB6C4C949707D901FFBDA2CD8639AB677F70`
+- `Inventory/Ledger.lua` `CA6AEFB00583F8A1D8B4037FF5782DA57E971FA7A6F658D2BDB72D35F265E7CB`
+- `StatusBars/FluxGoldLedger.lua` `CC90B96F13CBF7F547B196C6FA07582C78AEB31FF199809E0D3A86F9FE6DBC6F`
+- `Mail/Contacts.lua` `308F287AED9503EA5BB37B07FFDA136D81E4B875CD38A569DBA03CDD0C469FBC`
+
+## 11 December 2026 - Client-aware account inventory and gold
+
+Eight FluxUI and four FluxLogistics fixtures passed on Lua 5.1 and 5.4. The integration fixture runs both addons and checks Forever ruleset and faction, all three Classic families, Retail connected and account-bound-only routes, Self-Found, both inventory providers, cache invalidation when the scope changes, and the scoped account-gold total. The changed runtime files match the installed Forever sources. No live mail, UI or cross-client gameplay verification was performed.
+
+Referenced [Gethe client branches](https://github.com/Gethe/wow-ui-source/branches), [Forever MailFrame](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua), [Retail MailFrame](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua) and [Blizzard's Self-Found mail restriction](https://worldofwarcraft.blizzard.com/en-us/news/24056987). Native UI source establishes API and UI behavior. The user-specified scope and the fixtures establish the addon policy.
+
+Source SHA-256 values
+
+- `Inventory/AccountInventory.lua` `3307BADC305F36745A28EEAB338E294D71A01873634D7A4094234E3F3007A20B`
+- `Inventory/AccountInventoryUI.lua` `5598772BC2C635CF6E965B29E645FD83737506EB4A5C59044F99042A0D1FB1BA`
+- `Inventory/Ledger.lua` `5696E88670E00463BD00081E9502C84E61A06A4F6D20BF3FD5BD3EA19F9EF2C7`
+- `Inventory/Store.lua` `FF28CBF7B27B545C9BCDC219EE24F256809A222414943C4F61F8650DBC48A340`
+- `Mail/Contacts.lua` `10FDF0AA2060CC0AF30967CCB2B379F7D091A451F061C3061E4EDD4EA549C486`
+- `Mail/MailStorage.lua` `096F84C0790B4C54DF0C4DA3103107A2B9304B842B5471541A4381099F0FA2EB`
+- `Mail/MailStorageRecipients.lua` `AB57D4845BBB1B457BE44D439A8D47B00DA373DEC6C3A1444B39904D605E1FFC`
+- `Mail/MailStorageUI.lua` `1DDFDAC68EFB52AC95205D296EA27BE74D16B9F0CCB803489E44623C3AF9C477`
+- `AddonOptions/FluxOptionsVendor.lua` `209E1283F63DF7655EC023E403BEDD360BCC9B2C42C9689106152175719DC7AB`
+- `StatusBars/FluxGoldLedger.lua` `33BBEC3A459B50F227C846E776A9D453AF4C7DEA8E1E4C5830629AFA8A63A771`
+- `../FluxLogistics/FluxCraft/NetworkInventory.lua` `ACE0BB729C5AA4FD8B8DCC0A88741DF8B533C5CDB0336C518CA2074FB2CC50D6`
+- `../FluxLogistics/FluxCraft/Network.lua` `3C517EE1259DECD8D6EDB1EF9AFA32BF9D97C8B33FC41297373F295553AACD19`
+
+## 11 December 2026 - Pending gold and temporary limits
+
+Six focused fixtures passed on Lua 5.1 and 5.4 with four runtime files matching the installed Forever sources. They cover automatic submission, banker targeting, wallet reserves, duplicate holds, Pending collection and manual preparation, and the temporary cap expiring. Native send, collection, layout and controller checks remain pending. The Retail MailFrame reference was inspected for native tab and composer behavior. [Blizzard MailFrame source](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua)
+
+Source SHA-256 values
+
+- `Inventory/AccountInventory.lua` `3E184606011E0F7F5773CF41CC38429E19562943D5EAE2EF0F47C27A115FAE15`
+- `Mail/MailStorage.lua` `FA2804F884D1EE252ED1F919F3715EBC982835D05B7DC4D0D5699CA6DF488A9C`
+- `Mail/StoragePending.lua` `7A01C44C401DD763BA3B4A42A96D18CD7AF4D02433154C6AEA16872750CCA889`
+- `AddonOptions/FluxOptionsVendor.lua` `4B2645D3583BB2D730AF779DD465CD945C9BED519C24AD66927102AB76841DB3`
+
+## 11 December 2026 - Attach matching mail stacks
+
+Five focused fixtures passed on Lua 5.1 and 5.4 with matching Forever installed sources. QuickAttach captured the shortcut before a full draft, used the current Baganator location and released the click guard when the modifiers were released. The staging fixture verified 11 new native stacks and five queued alongside an existing native stack. It also checked the reserve, lower attachment limit and duplicate suppression. The category attachment regression passed on Lua 5.4 and on Lua 5.1 with a temporary compatibility loader for its environment argument. The reagent attachment fixture passed on both runtimes. Native pointer, delivery and client protection behavior remain pending.
+
+Source SHA-256 values
+
+- `Mail/QuickAttach.lua` `C22D5E6A6152C408427B8D49E3D3BAF41F58DBDA1D84274986A95E9A030A9C00`
+- `Mail/AccountTransfer.lua` `54F3611AFAC73E6FA729ECF00E558DCFC92B87D50B8FD2F628779E774F247BE9`
+- `Mail/AttachmentBrowser.lua` `F851F82B6469761CFE8CF45CC08596A664D75BABEFA82A482644CFCE0F30A942`
+
+## 11 December 2026 - Inventory spacing and coin balances
+
+Five focused fixtures passed on Lua 5.1 and 5.4. The six changed runtime files match the installed Forever sources. The fixtures cover wallet totals and coin thresholds, six-by-eight tile geometry at 260 by 370, search placement, recipient heading placement, craft adjustments with and without Baganator, and the standalone assignment editor. The changed controls use the existing native templates and Back action. Live rendering, gamepad hardware and UI-scale checks remain pending.
+
+Source SHA-256 values
+
+- `Inventory/AccountInventoryUI.lua` `B5729A34D2FA273FEBBA555AEDCE711CCED4FE51F6B1446455EFEE5F98ED0BB5`
+- `Inventory/ItemWindow.lua` `E71639DAE7687D34B2754F12081A6769AF2E572690FEE1E9113A2D6FFCFA4C64`
+- `Inventory/Builtin/FluxClassicCombinedBag.lua` `DB57C92CFFB73FBA5894E4047E3814DD87071F30E6810919D4067FC9984AEDC0`
+- `Mail/AttachmentBrowser.lua` `248B4C9E5FF14C97AA0104B8D6F77B026B6F4961A5667B646A4FD1F71C40B897`
+- `Mail/MailStorageUI.lua` `6617955ADCE432B07FAB339E02D4000342C53F35985CFE6326E37881CB1B6F1C`
+- `Mail/StorageLocale.lua` `C19C8FB10E402FEE394AA472355A18FEB0E7E9BE33FEDAC86967C457A269F0BC`
+
+## 11 December 2026 - Storage transfer review and routing
+
+The account inventory, attachment UI, transfer preview and transfer cost receipt fixtures passed on Lua 5.1 and 5.4 with matching Forever installed sources. They cover category fallback when the preferred stockpile is ineligible, an occupied draft, a custom staged postage quote, and the parcel confirmation's item list. A client window and actual delivery were outside this fixture run.
+
+Installed source SHA-256 values
+
+- `Inventory/AccountInventory.lua` `6B6FA1EF9E4F56CF919BC2804DC064CDC766CD5B20DACB9797BD71DDB4BD1DC8`
+- `Inventory/AccountInventoryUI.lua` `63CE686C0A146C2E1D57D9DCE8873311EBB4FFB4678AA62093D30607A2D963A5`
+- `Mail/AccountTransfer.lua` `8D32616600937723459A3E775A8E8CFD84E3106D13CB3A550C88AA290B99ED01`
+
+## 11 December 2026 - Inventory craft queues and gold
+
+The Account Inventory fixture passes on Lua 5.1 and Lua 5.4 with both bag providers. It checks the craft click actions, queue changes reported from outside the viewer, a 48-tile layout, account gold, and selected wallet gold. The companion bridge and order fixtures verify the one-unit changes on eligible orders, stale-quantity rejection and removal at zero. Jobs with active operations or planned dependencies remain subject to the crafting and order owners' controls. In-game placement and queue actions remain pending.
+
+| Installed source | SHA-256 |
+| --- | --- |
+| FluxUI Inventory/AccountInventoryUI.lua | 05C7D7F20C577544C1AB9F47DD184DDD38E442640FBFE60D814D50A6EC179760 |
+| FluxLogistics FluxCraft/NetworkUI.lua | F75034531E7F793CA05D165A5F50A43C00BF1E10EECFB760334FD36646671CFA |
+| FluxLogistics FluxCraft/NetworkOrders.lua | 7D790E62B71F0E9F2F16BF86DB651BD6531F649B0A937D61F8EA0687E0BA9AB7 |
+
+## 11 December 2026 - Gold restock and contextual postage
+
+Four installed-source FluxUI fixtures passed on Lua 5.1 and Lua 5.4. The options navigation fixture passed 8,068 checks under Lua 5.4. The additional postage fixture exercised overflow, partial top-up, postage and reserve checks, stale quotes, failure, confirmed dispatch and duplicate prevention on both runtimes. The companion recipe fixture checks the one-hour formatting boundary. The five examined client contracts are from desktop models. Native send, wallet observation, UI placement and cooldown transitions remain pending.
+
+| Installed source | SHA-256 |
+| --- | --- |
+| FluxUI Inventory/AccountInventory.lua | 9161CD98EB0ECF9E03A0E6045181255DD9F119FC38B70F535DCC77A660B70886 |
+| FluxUI Mail/MailStorage.lua | 93B4D7637B9CB708199DD032D841E66455A4E3E2FAA9578CF9C5C91806CB5699 |
+| FluxUI Mail/MailStorageUI.lua | CFD88097933DF954CC99B9C64D20DDD21582DCCF45A3FBB1103980B952076C04 |
+| FluxUI Mail/StorageLocale.lua | 8E6919DDD296309ED2B9810043DB66FB705041FE6B9CD0EA994FF396E30CFB79 |
+| FluxUI Mail/Contacts.lua | 46BC77B520A10F67A3711A3CA5C1B16543D7872AD3D26B052F1A5E1347D29FC1 |
+| FluxUI AddonOptions/FluxOptionsVendor.lua | 35B4DFC7042738B38CA69ED75EBA1F7BBB18689E1CB0821F54FD8C48ADDB577C |
+| FluxUI AddonOptions/FluxOptionsCatalog.lua | B0F9F25C44AB9342239C436A49ACD455718F3682B31D5046A57ECCCF95B95549 |
+| FluxLogistics FluxCraft/NetworkCooldownView.lua | E7D0C331E45619069C2645A736B8A8752A9C295E2A54896470EF3517524FB401 |
+| FluxLogistics FluxCraft/Locale.lua | 4D7E84B85D48585E007D01A8D97B5188E6CDB508F5F31E0C475A14539AA5ECF9 |
+| FluxLogistics FluxCraft/ClassicRecipeDetails.lua | 08A7051EF26AD317E758FF9731BBFD91F049418CBFE3AC5D00CD0B1DD1569A60 |
+| FluxLogistics FluxCraft/UI.lua | F1C260C8B103272A9BFA7A47257A6AEA01D6A4D3C9E1583AE893FB2D3F7CD539 |
+
+## 11 December 2026 - Mailbox craft cooldowns
+
+Three installed Forever desktop fixtures passed on Lua 5.1 and Lua 5.4. The Account Inventory UI fixture checks recipe cooldown routing and tooltip dispatch with native bags and Baganator. A companion bridge check exercised the production renderer using a known craft, observed a countdown tick and verified clearing the swipe after tile reuse. Both installed sources matched across Retail and Forever. In-game placement and cooldown observations remain pending.
+
+| Installed source | SHA-256 |
+| --- | --- |
+| FluxUI Inventory/AccountInventoryUI.lua | 09042B0CC1938603B875B9465D57FAD5283FBC161DE3DF6C8E71BF6BD642782E |
+| FluxLogistics FluxCraft/NetworkUI.lua | B6511F0673A1BCB554AA813D3DC88D38C7F714702E8ACA55DC55933DDD608240 |
+
+## 11 December 2026 - Recipient balances and postage funding
+
+Four installed-source FluxUI fixtures passed on Lua 5.1 and Lua 5.4. The FluxLogistics desktop runner passed all 96 suites. A separate Forever fixture verified prepared material batch counts and excluded ordinary, sent and cross-scope work. The native-draft model rejected a stale recipient, insufficient money including postage, occupied drafts and virtual attachments. It verified that staging fills the native money control without sending. The live client test remains pending. [Pinned Forever MailFrame source](https://raw.githubusercontent.com/Gethe/wow-ui-source/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua)
+
+| Installed source | SHA-256 |
+| --- | --- |
+| FluxUI Mail/MailStorage.lua | FACDF1279D744E72E18D4C22386E12E7FF1A414FCF6BFA5C6A1B2664851FA68B |
+| FluxUI Mail/MailStorageUI.lua | 7FB85FC49CB17B2737CDBA6909F959D97358CE2004A454E68390C4B8C4DA4259 |
+| FluxUI Mail/StorageLocale.lua | 528DA59145AED0193CD1E7208286DAAFC86842AAC0C3CF4B190C91FF578615D2 |
+| FluxLogistics FluxCraft/NetworkFollowup.lua | 41AE2FE69492569FBE550BB6D10BF8CB8B0425716B705DD71270EB5C3E14DA30 |
+| FluxLogistics FluxCraft/NetworkUI.lua | E6E8AF1DF5816B9F6E0CD1313D54F75327332A765C55C527D81136F6A0E9559E |
+
+## 11 December 2026 - Interrupted inbox review
+
+Mail Select passed 56 checks and Open All passed 42 checks on both Lua 5.1 and Lua 5.4 from the installed Forever sources. The mailbox UI and account transfer receipt fixtures also passed on both versions. The tests verify a matching envelope at a new inbox index, incomplete observations, identical envelopes, a changed live slot, the prompt and compatibility with earlier journals. The comparison does not settle a receipt or submit a command. Native inbox transitions and visuals remain pending.
+
+| Installed source | SHA-256 |
+| --- | --- |
+| FluxUI Mail/Select.lua | A6398E811034FEC96118296AD690D065101DD120F07E9B0013F0ED290E2C04A1 |
+| FluxUI Mail/AttachmentBrowser.lua | 2F49303AE7F61DBBB6ADC45161FE0D2B29F86D78A395A8C38AA68A42410CDBD7 |
+
+## 11 December 2026 - Mailbox inventory grid and badges
+
+Three focused fixtures passed on Lua 5.1 and Lua 5.4 using installed Forever files. They cover header and footer anchors, search position, gold badge style, the craft label and background, preserved request actions, and omission of combined totals in the mailbox. The comparison used the installed FluxLogistics Account stock grid. These are desktop checks. Live appearance and hit regions remain pending.
+
+| Installed source | SHA-256 |
+| --- | --- |
+| FluxUI Mail/AttachmentBrowser.lua | ABF060480DC9AF952D091ED8958668FED8611908DB0A9C3CF29E4B53A74B0AB6 |
+| FluxUI Inventory/AccountInventoryUI.lua | BFE9C57844B556409A39A9110CEBDB1FC63A86C0753C564B35B12DC002DBA35C |
+
+## 11 December 2026 - Recipient skill row and delivery buttons
+
+Three focused fixtures passed on Lua 5.1 and Lua 5.4 against the installed Forever sources. They check the native delivery buttons, centered heading, all five skill badge positions, compact card height, badge tooltip text and mode switching. Live appearance and tooltips remain pending. [Forever First Aid icon](https://zephras.com/forever/enUS/spell/3273/)
+
+| Installed source | SHA-256 |
+| --- | --- |
+| FluxUI Mail/MailStorageUI.lua | 7EEA21797950BFD9ED46AFAE4624304689CB774B8A8171E3CB12E50D822063C6 |
+| FluxUI Inventory/AccountInventoryUI.lua | B20DE117D2E5170BC8FA1D0EE8DD752041CDC1FBCE6A594123D3BFE9E408A01C |
+
+## 11 December 2026 - Crafts in mailbox inventory
+
+Three focused fixtures passed on Lua 5.1 and Lua 5.4. The installed-source UI fixture models native bags and Baganator with Syndicator. It checks stock and craft tiles together, searching a known output with no stock, recipe activation, the Show crafting toggle and opening inventory without FluxLogistics. Retail and Forever shared the same SHA-256 for Inventory/AccountInventoryUI.lua, 0310D57BAF0F239C3D9F02676B68799CB25E07EA33AF20D94393FFDC1DF41FDF. In-game placement and recipe activation remain pending.
+
+## 11 December 2026 - Mailbox primary profession icons
+
+Three focused desktop fixtures passed against the installed Forever source on Lua 5.1 and Lua 5.4. The profession fixture passed 684 checks over 20 simulated profiles on each runtime, using a fixture compatibility wrapper for Lua 5.1. The checks cover saved icons on other characters, older name-only entries, secondary skill exclusion, hover labels and search. Older records with unrecognized names and no known skill line use a generic icon until observed on that character. In-game placement and saved-variable persistence remain pending. [GetProfessionInfo](https://warcraft.wiki.gg/wiki/API%3AGetProfessionInfo)
+
+| Installed source | SHA-256 |
+| --- | --- |
+| FluxUI Mail/MailStorageUI.lua | 3FF5770A140236485058944AEE1FE01A302A8E00B1DADA2B369D94958BD0F623 |
+| FluxUI Inventory/AccountInventory.lua | 3D215A72E7C41499F6BFC2E99F80568DE3CE333DE256EC889EE8A73BF49F2095 |
+| FluxUI Inventory/Professions.lua | 9802EAEAC95591CCFF20130AD6054ACB7681B3401F3388C5C030B745441F05AA |
+
+## 11 December 2026 - Account Inventory request counts
+
+Three installed Forever desktop fixtures passed each on Lua 5.1 and 5.4. The UI fixture checks shared gold counts, count refresh from outside the viewer, clearing in the embedded view, the larger icon size and opening a craft. The companion passed all 96 desktop suites. Two additional scoped checks exercised pooled and location-specific order counts and clicks. All three sources matched in the Retail and Forever installs and passed the WoW upvalue check. Live appearance and input remain pending.
+
+| Installed source | SHA-256 |
+| --- | --- |
+| FluxUI Inventory/AccountInventoryUI.lua | 27DFBF21189C1288ED2C9511AED4D7411AC572B382BA6635ACBE21950A285640 |
+| FluxLogistics FluxCraft/NetworkUI.lua | 68C3563A4B237DFC66C84C0DEE9678CD0D05ADF4E50D5983C1DEBA94673F2271 |
+| FluxLogistics FluxCraft/NetworkOrders.lua | 7A933CAE7D1ABF0441215021C1B2B76712C63FD2BF572920BA0A5810F87ED78C |
+
+## 11 December 2026 - Readable mail header and inventory actions
+
+The fixture verifies expanded and restored native header anchors, compact recipient cards, scrolling, stock click dispatch and the crafting source. Seven focused fixtures passed on Lua 5.1 and Lua 5.4 using installed Forever files. The five changed runtime files matched across Retail and Forever and passed the WoW upvalue check. All 96 FluxLogistics desktop suites and five packaged client load checks passed. In-game placement, input and rendering remain pending. [Pinned Forever MailFrame XML](https://raw.githubusercontent.com/Gethe/wow-ui-source/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_MailFrame/MailFrame.xml)
+
+| Installed source | SHA-256 |
+| --- | --- |
+| FluxUI Mail/AttachmentBrowser.lua | EFCD960BFA7D9282621DB850EDF376D6C4F3FB66051471B41A2653A24BD6414A |
+| FluxUI Mail/MailStorageUI.lua | A4898F1D43657D2D41CDD9BDF503D0E24F4FCE2760D485DA30F85911341720D4 |
+| FluxUI Inventory/AccountInventory.lua | 661F0631A9CE9E37DF3DC1FBD6E4C90FDD8997BFC0059CB06B6DA848478EE9D3 |
+| FluxUI Inventory/AccountInventoryUI.lua | EFF550CE9F010C7B27164A05213FA357DDE2739FC8BA3E24F0B6FF8B692D2496 |
+| FluxLogistics FluxCraft/NetworkUI.lua | 1E6D50CB8459504AEE1E5AFFBD8CB4DD689D6365C1DD2C10BB976CF69C773330 |
+
+
+## 11 December 2026 - Recipient cards and pinned self relay
+
+Send Mail cards fill the sidebar and repack when its height changes. The pinned character has class color, level, observed primary professions and role badges. Right-click opens assignments. Left-click uses the existing General banker relay ranking. Hover previews the alt without creating a send. A 13-stack fixture verifies that the overflow parcel uses the same recipient and sends as a relay. Primary professions use the two primary slots and older native observations with known base skill IDs. Levels observed at login or level-up are kept independently of the inventory provider. Unobserved alt data remains unknown. The Stockpile page can show assigned categories and change their destination order. Auction buyer and Auction seller are independent settings. Six installed-source suites passed on Lua 5.1 and 5.4. The Lua 5.4 profession suite passed 664 checks across 20 simulated profiles. Live appearance, reload and delivery remain pending. [Primary profession slots](https://warcraft.wiki.gg/wiki/API%3AGetProfessions)
+
+## 11 December 2026 - Fitted Open Mail pane
+
+The right pane uses its own heading, attachment grid and action row. The original letter and invoice renderer keeps its native content width and is scaled inside a clipped viewport above the grid. The native attachment, money, letter, reply, delete and return actions retain Blizzard's dispatch. The fixture checks the viewport width, unchanged invoice content width, custom quantity and COD display, stale attachment rejection, and restoring an open message to Native Mail. Five suites passed on Lua 5.1 and 5.4 using installed Forever sources. Lua compilation and upvalue checks passed. The native reader remains the fallback for protected frames, unavailable attachment metadata on older clients and gamepad mode. Visual, checkout and controller checks remain pending. [Pinned Forever MailFrame XML](https://raw.githubusercontent.com/Gethe/wow-ui-source/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_MailFrame/MailFrame.xml)
+
+## 11 December 2026 - Opened mail in the expanded Inbox
+
+Manual opening and the integrated attachment browser route both show the existing Blizzard reader in the right pane while the Inbox stays expanded. The reader keeps its native body, item slots and money, COD, reply and close handling. The fixture checks fitting, keeping the envelope open during a mode switch, restoring the reader's parent, scale and anchors, navigation back to Inventory and the fallback if the reader is protected. Five suites passed on Lua 5.1 and 5.4 using installed Forever sources. Lua compilation and upvalue checks passed. Native visuals, item collection, COD confirmation and controller focus remain pending. [Pinned Forever mail behavior](https://raw.githubusercontent.com/Gethe/wow-ui-source/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua)
+
+## 11 December 2026 - Account Inventory item details action
+
+Both Account Inventory presentations use the same tile menu. The explicit Item details action displays observed quantity, reservation ranges, owner and location, last observation, expiry, protection, qualified Stockpile policy, market estimate and historical cost coverage where present. The fixture checks the standard hyperlink hover and opens details for an item with ranged reserves, protection and a genuine zero-copper basis. Four focused suites passed on Lua 5.1 and 5.4 against the installed Forever sources. Lua compilation and upvalue checks passed. Direct FluxUI TOC checks resolved all 582 file entries on installation copies for Retail, Forever, Mists, Anniversary and Era. In-game placement and input remain pending.
+
+## 11 December 2026 - Native Mail geometry restoration
+
+The baseline fixture left the mailbox expanded when its measured size or reserved panel width differed from the value originally applied. The candidate restores the captured size, panel width, child anchors and stationery dimensions. Blizzard recalculates attachment positions from the restored Send Mail width after the layout change. The fixture verifies repeated switches, both native tabs, returning from an open envelope, tab selection after returning from Native Mail, and footer label padding. Five regression suites passed on Lua 5.1 and 5.4 against the matching Forever installation. Lua 5.1 compilation and upvalue checks passed. In-game visuals and controller checks remain pending. [Pinned Forever MailFrame source](https://raw.githubusercontent.com/Gethe/wow-ui-source/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua)
+
+## 11 December 2026 - Role cards and General banker relays
+
+Mailbox role cards reuse native checkboxes and show role-specific icons, highlight borders and tooltip descriptions. The UI fixture verifies role tooltips, dismissal and editing. The full storage fixture drives the native relay entry point and verifies a banker with partial room wins over an alt already at a mailbox. It covers GUID matching, qualified-name fallback, full bags, incompatible mail routes and a Gold banker with no General banker role. The baseline chose the parked alt. Four candidate suites passed on Lua 5.1 and 5.4 using installed Forever files. Visual, controller and live delivery checks remain pending.
+
+## 11 December 2026 - Pinned My assignments cell
+
+Send Mail uses a shared row style for My assignments and recipients. My assignments is the first cell under search and remains visible while filtering or scrolling the alt list. The delivery choices and search share the row edges. The UI fixture also confirms the current character editor opens and the relay action stays in the compose header. Four regression suites passed on both Lua versions against the verified Forever install. In-game appearance and controller focus remain pending.
+
+## 11 December 2026 - Forever relay pickup recovery
+
+The saved relay showed an emptied envelope awaiting confirmation. The crafted wand's observed bag link carried a crafter GUID that its inbox link omitted. The Forever transfer matcher now ignores that field and the mailbox checks carried items on open when the saved receipt already records an empty envelope.
+
+The baseline fixture stalled with a saved two-item relay. The candidate continued on mailbox open with no inbox event, sent the two items once, cleared Pending and sent nothing on the next reopen. The service suite and four neighboring regression suites passed on Lua 5.1 and 5.4 with installed Forever sources. Runtime source hashes matched between Retail and Forever and the Lua upvalue check passed. The live delivery remains pending. [Item hyperlink fields](https://warcraft.wiki.gg/wiki/ItemLink)
+
+## 11 December 2026 - Account Inventory item tooltips
+
+The shared Account Inventory item tiles use the standard hyperlink tooltip or the item name for an unlinked record. The hover handler no longer computes or renders account quantities, reserves, locations, costs or stockpile details. The account inventory UI, data and Mail Storage category fixtures passed on Lua 5.1 and 5.4 using installed Forever sources. Retail and Forever Account Inventory UI source hashes matched. Visual verification is pending.
+
+## 11 December 2026 - Direct character assignment editor
+
+The mailbox fixture opens the current character's role checkboxes, sets Disenchanter, searches the roster, edits group and routing priority, and changes item-type destinations with direct primary, fallback and remove buttons. The inventory fixture verifies Disenchanter survives a provider change. Native Forever layout and controller focus remain pending.
+
+## 11 December 2026 - Compact searchable recipient rows
+
+The UI fixture covers a recipient update without the search field, the upper-right anchors of **Myself via an alt** and **My assignments**, the saved delivery selector, and 23-unit single-line recipient cells. It verifies ruleset suffix removal, role badge tooltips, right-click assignments, search, scroll restoration and exclusion of characters unavailable in both delivery modes. Native Forever spacing, appearance and controller input remain pending. [Blizzard UI templates](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml)
+
+## 11 December 2026 - Recipient preferences and current character assignments
+
+The mailbox fixtures verify Normal Mail as the default, the Mail Storage preference in the existing mail profile, the selected mode reaching delivery, role icons and tooltip labels, and the dedicated **My assignments** command. The assignments fixture verifies the current character's crafting role, group and routing priority can be edited independently of alts. Nine installed-source suites passed on Lua 5.1 and 5.4. Native footer spacing, icon appearance and mouse/controller interactions remain pending.
+
+## 11 December 2026 - Persistent Alt List and temporary draft queue
+
+The mailbox fixture verifies the **Alt List** footer button, the inline list remaining visible after an alt click, and tab suspension. The native send service fixture covers immediate validation, delayed readiness, an edited recipient and cancellation of a delayed submit. Bag fixtures verify that queued stacks and locked bag stacks matching native attachments are gray in both native bags and Baganator. The sender fixture verifies that pending draft queues do not enter SavedVariables, closing clears unsent stacks, and a submitted parcel can still enter History after closing. The installed Forever sources passed desktop checks on Lua 5.1 and 5.4. Native input, display and send timing remain pending. [Pinned Forever Send Mail validation](https://raw.githubusercontent.com/Gethe/wow-ui-source/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua)
+
+## 11 December 2026 - Direct alt sending from a virtual queue
+
+The sender fixture selects 80 carried stacks with an empty native draft, sends the first Mail Storage parcel on the alt click, and confirms seven parcels under one batch with distinct references. It verifies a rejected route and a first-slot failure retain the selection, and a partial draft cannot be sent through either storage action. The fixture also exercises immediate Normal Mail and suspension before an in-flight confirmation. The UI fixture verifies synchronous suspension on native Send Mail hide and suspension on sidebar tab changes. Nine installed-source suites passed on Lua 5.1 and 5.4. Native large-batch delivery and client interaction remain pending.
+
+## 11 December 2026 - Mailbox character assignments
+
+The mailbox fixture opens Assignments from Mail Storage and from an alt identity, changes banker and gold banker roles, assigns primary and fallback stockpile destinations, adds a type rule, and removes only the selected destination. A recipient without a matching account record does not inherit someone else's selection. The fixture verifies the Account Inventory heading and automatic fallback when the current character has no Mail Storage. The Send Mail fixture covers the always-visible recipient list, fixed relay action, role labels and right-click assignments on an unavailable recipient. Nine installed-source suites passed on Lua 5.1 and 5.4. Native Forever appearance, input and controller checks remain pending.
+
+## 11 December 2026 - Mail Storage batch recovery
+
+The sender fixture reloads a paused Mail Storage batch, stages the next parcel, refuses a changed recipient and sends the qualified draft once through the storage owner. The UI fixture verifies the **Prepare parcel** and **Send storage parcel** actions. The Mail Storage service fixture associates an actual pending deposit with its sender batch and parcel position, rejects conflicting associations, and checks that the durable parcel still carries the association. Wire, envelope and migration bridge fixtures passed. Nine installed-source suites passed on Lua 5.1 and 5.4. The service fixture also passed on both versions, using the Lua 5.1 `unpack` alias in the Lua 5.4 harness. Native Forever send and reopen remain pending.
+
+## 11 December 2026 - Full carried-stack queue and fixed mailbox size
+
+The Forever fixtures queue 300 distinct live stacks through bag clicks and Inventory selection, then pack all 300 into 25 twelve-slot parcels. Native send confirmation, rejection and reload continue through the existing sender journal. The MailFrame fixture holds both tabs at 630 × 512 layout units, restores the native size, and verifies the divider. Alt List opens and closes within Send Mail. The first mailbox Inventory visit selects All characters and All inventory even when the standalone viewer has saved filters. Nine fixtures passed against the installed Forever source on Lua 5.1 and 5.4. In-game placement, very large live sends and other-client acceptance remain pending.
+
+## 11 December 2026 - Compact mailbox and incoming receipts
+
+The Forever fixture covers the narrower 630-unit mailbox, page-specific heights of 478 for Inbox and 512 for Send, centered native compose fields, native slot stability, a compact grid for 28 attachments and scrolling a 38-stack plan. Native Mail restores the stock anchors. The 28-stack draft shows 840 copper in its header. The Send sidebar displays the relay button and an inline recipient list. Transfers opens from Mail Storage and retains batch recovery. The Open All regression models the final envelope with space available, a temporary metadata gap and a late inbox change without another event. Each slot is submitted once. The incoming receipt fixture covers partial collection, duplicate rejection, return and known cost basis after reload. Nine fixtures passed against installed Forever sources on Lua 5.1 and 5.4. Native visual and controller acceptance for this revision and verification on the other clients remain pending. [Pinned Forever MailFrame XML](https://raw.githubusercontent.com/Gethe/wow-ui-source/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_MailFrame/MailFrame.xml)
+
+## 11 December 2026 - Grouped transfer history
+
+The mailbox fixture verifies collapsed batches, expansion into chronological parcels, inspection of the original sender and exact item variant, restoration of the expanded list, and scrolling to older records. Eight fixtures passed against the installed Forever mail files on both Lua versions. Lua 5.1 compilation checked 119 prototypes with no upvalue failures. The installed AttachmentBrowser SHA-256 is `5aa99206ffdeb1c814e85fb353a751251aa717e59949cb118af5fe9249ceffb3`. Native appearance and controller interaction remain pending.
+
+## 11 December 2026 - Confirmed native parcel history
+
+The sender fixture reproduces the missing first native parcel on the previous build. The current build records it on send confirmation and numbers follow-up parcels under the same batch. The fixture checks the captured native postage and attachment quantities after the draft clears, and checks that rejected and duplicate results add no history. The UI fixture also verifies old rows and new rows with postage. Eight installed-source fixtures passed on both Lua versions. Live postage debits and native history presentation still need verification. [Forever send confirmation](https://raw.githubusercontent.com/Gethe/wow-ui-source/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_APIDocumentationGenerated/MailInfoDocumentation.lua)
+
+The installed SHA-256 values are `ba09bc4555b3916177a109d63b08596ef8d5269905494ae17c0ac2b9e0958a76` for AccountTransfer and `c3970b191c5aeb8f002cec023a23640473824ecff49a1a7ecfb8bd0e2d635203` for AttachmentBrowser.
+
+## 11 December 2026 - Queued send readiness after confirmation
+
+The sender fixture reproduces the previous stop when a follow-up stack is still locked. The updated sender waits for the exact stack to unlock and for the native send controls to become ready. Mailbox close suspends continuation even if the player immediately reopens it. The fixture verifies ordinary and storage-alt continuation and retains a failed or suspended parcel for review. Eight fixtures passed against the installed Forever mail files on Lua 5.1 and 5.4. Live client timing and postage settlement remain pending. [Forever send confirmation and draft reset](https://raw.githubusercontent.com/Gethe/wow-ui-source/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua)
+
+The installed SHA-256 values are `892f2a3736f4c0570243f0a61db166f95eb142f7421868df69ab3d1e1a52af17` for AccountTransfer and `ef36910f8336056664f38ede014aa98483a9a1b2b3f6ca9405870cc5d1f23776` for Contacts.
+
+## 11 December 2026 - Native header for queued postage
+
+The user’s Forever screenshot confirms 28 visible queued and native stacks. The updated fixture shows three parcels and 840 copper in Blizzard’s postage header while the native quote remains 360 copper for the first parcel. It also checks native restoration when leaving Send Mail, the embedded page anchors, matching grayed stacks across two bag views and cleanup on close. Seven fixtures passed against installed Forever mail files on both Lua versions. Lua 5.1 compilation checked 178 prototypes across the three changed files. Live appearance, all bag frames and subsequent postage remain pending. [Forever Send Mail update](https://raw.githubusercontent.com/Gethe/wow-ui-source/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua)
+
+The installed SHA-256 values are `1aa6f94519c1da335c121b22fd525f5cfefdd68067b96c8e73677e3cbabcbe13` for QuickAttach, `f4962ea20102d61e0e385eaa68296858787665349f0ca86263b9464859cc1151` for AttachmentBrowser and `274737286741c0d5dc217211921fa6142e5beb8e5ed42059927482222bfd142e` for AccountTransfer.
+
+## 11 December 2026 - Carried bag lookup for overflow
+
+The latest Forever screenshot showed Flux Mail rejecting the carried slot after the click had reached the queue. The earlier implementation called the carried-bag enumeration on `Flux.Container`, which provides item reads and has no carried-bag enumeration. The mail paths now use `Flux.Inventory.Containers` for carried-bag checks and `Flux.Container` for physical item data. This also repairs drag overflow, carried-stack selection and partial-stack capacity in receiving.
+
+The regression models the separate services and reproduces the slot 13 rejection with the archived AccountTransfer. Eight fixtures passed on both Lua versions against the current Forever mail and account-inventory sources. They cover slot 13, continued clicks through slot 24, exact queue marking and removal, packing, and partial-stack collection. The final installed hashes are recorded in `installed-slot-lookup.json` in the external checkpoint. Live slot 13 and follow-up postage remain pending.
+
+## 11 December 2026 - Captured overflow handoff
+
+The user reported that the native warning stopped and the captured right-click produced no queued stack. The guard now handles the right-button release directly and forwards its carried slot to the queue. If the stack cannot be queued, an in-game message names the rejection. The sender resolves the current scoped character directly, including when the inventory provider has yet to publish its character list. Six focused installed-source fixtures passed on both Lua versions, including direct release routing, a visible slot 13, rejection reporting and provider readiness.
+
+The installed SHA-256 values are `48d9dbfdea8cc1d7f2e64baf8e1def1bd864c3955ffba320084c456dec976032` for QuickAttach, `f27aef91de8949a6689f0e20b27a7264bf77217b7e89738b24d1822c631967fc` for AttachmentBrowser, `7dcbbd6c4d168ce00043e395d3f69bec8b56a8bfc8e14cd87496a4011f708372` for AccountTransfer and `3bddcbd8460c15f512b08547302790020bbc9b29219e49b57d45031e598c734c` for AccountInventory. The earlier hashes identify earlier tested revisions. The updated handoff still needs live verification.
+
+## 11 December 2026 - Bind bag clicks before the first overflow
+
+The reported Forever session showed Blizzard’s 12-attachment warning while the expanded strip and its trailing drop slot were visible. The pinned container template dispatches its click through the native item-button mixin. Flux now binds eligible visible native and Baganator item buttons when the draft fills, watches Blizzard’s pooled button initialization and restores the original handlers on mailbox close. It uses the native bag-slot link lookup when the item record lacks its link. [Forever container template](https://raw.githubusercontent.com/Gethe/wow-ui-source/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.xml)
+
+The first-right-click fixture fails against the archived QuickAttach and passes on the installed candidate. It covers both bag implementations without a preceding hover, a recycled Baganator script and a newly initialized Blizzard item button. The final candidate also keeps a right-click guard above the hovered bag button when that button accepts a script wrapper. The guard follows the existing gear-set input behavior with mouse motion propagation, blocked right-click propagation and left-click passthrough. The UI fixture covers category batch selection, metadata and rule changes, COD exclusion and additional sender slots. Five installed-source fixtures and seven working-tree fixtures passed on Lua 5.1 and 5.4. The installed SHA-256 values are `adc01a225b23a2ec18e52305925d05ad2c3841271c0ba056d64bdcb7d40071b1` for QuickAttach, `3300715d17a2300155d39feb1cd096c2b0d5947a178ae6d8fae40db69d139f17` for AttachmentBrowser and `940cf6b6bacd2bf85c44db08f397b38a0e5051d15cb6dc4aa19c983c5fae05f9` for AccountTransfer. Live input, scroll fit, controller use and follow-up postage remain pending.
+
+## 11 December 2026 - Drop target for mail overflow
+
+The Postage release describes a trailing empty slot in the native attachment grid. ForeverForge documents a separate queue and one explicit click for each filled mail. PostaForever documents splitting rule-selected stacks into multiple mails. These public descriptions establish their intended workflows. [Postage](https://www.curseforge.com/wow/addons/postage) [ForeverForge Mass Mail & Trade](https://www.curseforge.com/wow/addons/foreverforge-mass-mail-trade) [PostaForever](https://www.curseforge.com/wow/addons/postaforever)
+
+The installed Forever TradeSkillMaster v4.15.12 uses the native attachment limit. Its sender fills a parcel, waits for a mail result and on success waits for a bag update before advancing item sends. The read-only reference was `LibTSMService/Source/Mail/Internal/Send.lua`, SHA-256 `476fde9639ef602b24a44657bc2681b2d9e8806fd35d1de206ff66d7eb210a52`.
+
+The FluxUI drop slot uses the cursor's carried bag location and checks that the same link and quantity returned to that slot before adding it through the existing sender queue. The desktop test adds stack 13 by drag and stacks 14–24 by right-click, rejects a changed quantity, and checks that the compact strip still scrolls. Three fixtures passed against the installed Forever source and seven passed in the workspace on Lua 5.1 and 5.4. The installed `AttachmentBrowser.lua` SHA-256 is `6bbb934bdbc0f1bf4dd34b79c9e481767c04608cc1d6eed2fc281b5855608d78`. Live cursor source, lock timing, controller interaction and subsequent postage remain pending. [Forever cursor API](https://raw.githubusercontent.com/Gethe/wow-ui-source/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_APIDocumentationGenerated/CursorDocumentation.lua)
+
+## 11 December 2026 - Interrupted attachment collection
+
+The collection fixture covers the saved record before a take, a message disappearing without confirmation, an unrelated item receipt, the matching receipt, closing the mailbox, worker reload, character isolation and explicit acknowledgement. The UI fixture verifies the saved sender, amount and progress in the review dialog. Both fixtures and native Open All passed against installed Forever source on Lua 5.1 and 5.4. Seven mail fixtures passed in the working source on both runtimes. Forever exposes a nullable item ID on `MAIL_SUCCESS`; Flux also checks the observed inbox change. [Forever MailInfo events](https://raw.githubusercontent.com/Gethe/wow-ui-source/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_APIDocumentationGenerated/MailInfoDocumentation.lua)
+
+The installed `Select.lua` SHA-256 is `e43c6cb151eca2d1590825dce66a28f53a6438c77bc22f6f3e53cd2cf74d8dd7`. The installed `AttachmentBrowser.lua` SHA-256 is `aa5773feb4e8e9a5f989b456d685472d52c5119767c4d1aaab5b037de0287606`. Live confirmation timing and reload from a client SavedVariables file remain pending. A hard exit before WoW writes SavedVariables can lose the latest in-memory record.
+
+## 11 December 2026 - Baganator full-draft click
+
+The reported Forever session showed Blizzard’s 12-attachment warning after repeated Baganator right-clicks. The installed Baganator uses plain `bagID` and `slotIndex` fields in its live buttons. Flux now reads that location and arms the right-click target under the bag button when the native draft fills. The target stays armed when it becomes the mouse click focus. Left-clicks still pass through. [Forever container button source](https://raw.githubusercontent.com/Gethe/wow-ui-source/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua)
+
+The expanded-mail regression fails against the archived QuickAttach and passes with 12 native slots and 12 overflow stacks entered through the modeled Baganator click target. Seven focused fixtures passed against the installed Forever mail files on Lua 5.1 and 5.4. The installed QuickAttach SHA-256 is `87f052045b7517a9160880e206a1ea68fdde1dae61496f73061e3514ceeff96e`. Live click routing, warning absence and actual follow-up sends remain pending.
+
+## 11 December 2026 - Selected attachment collection
+
+Three receiving and inbox fixtures passed against the installed Forever sources on Lua 5.1 and 5.4. They cover exact subsets, gold, stale observations, COD and Mail Storage exclusion, capacity in existing stacks and pausing. The right-hand Attachments view shares the existing mailbox and selection worker. Native collection and visual checks remain pending.
+
+| Installed file | SHA-256 |
+| --- | --- |
+| Inbox.lua | `2e9fcaf7265008820177587632adda2089365f72c83ebb9c6e9572ab72bd714e` |
+| Select.lua | `89d64a9a1d0dc63b42d5a7136d7983c3ea7d5d404f4d1f666643c874a82c9969` |
+| AttachmentBrowser.lua | `c1efb7bbe693bc516acee6a1f7d12999b44692f79efb93b071fd61508bf4709d` |
+
+## 11 December 2026 - Native mail with Flux tools on the right
+
+Verified the installed Forever hashes against the working files. AccountTransfer.lua is `cfee3cd289c22c1a24faad470a9c593019af96df424110467ec8d1b1fd5f14ae`, AttachmentBrowser.lua is `efe0816fce44473cd19ed5eed438b62ec45d332ea7a89499ddc1e3b49628d461`, QuickAttach.lua is `5ce54e1ddbb1d00730a7642a9d43aa895500f1eff7a5024163e43cd4940143b8`, and AccountInventoryUI.lua is `1f7f0bac24626ff2e256cdb2803d8cfa2046a6211b12c52880cc37ead3364f67`.
+
+Eight focused scripts passed on Lua 5.1 and 5.4. Five also passed with installed sources. They cover native tabs and the Inbox subframe, the confined scrolling viewport, bag handler delegation and restoration, and a 360-copper live quote projecting 390 for 13 stacks and 720 for 24. A differing client quote suppresses the estimate. Live visuals, Baganator clicks and postage on an actual follow-up mail remain pending. [Blizzard MailFrame code](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua)
+
+## 11 December 2026 - Queued Send Mail controls
+
+The Forever file hashes are `9d306f522f1a0719bbe716bb8441af13d652a01a77d7a9658d5383995389c7aa` for AccountTransfer.lua, `a27c103835a735dc64b305c231ddd85f1fac0f63ded7b332afd8e34f697849c4` for AttachmentBrowser.lua, `b071feef0f67e985701e228faa9201b837815eb637e5b85f2d01aca851030e22` for QuickAttach.lua, and `7758ebbcbb1adcbe0e3ab35ab20c5ab6a845bb343704e37610bcd4dd060391bf` for MailStorageUI.lua.
+
+Eight focused scripts passed on Lua 5.1 and 5.4. Five of them also ran against the installed source. Coverage includes click interception with left-button passthrough, exact bag marking, native slot promotion, queued stack removal, ordinary and storage-alt continuation after confirmation, and stopping on rejection. No in-game items were sent during verification. The live click path, tooltip behavior and native follow-up sends remain pending. [Blizzard send controls](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua)
+
+## 11 December 2026 - Unified Send Mail attachment strip
+
+The final Forever checks identify AttachmentBrowser.lua as `3e17a47de2f5656e4c3db17c311cc91dc5c3a5059ac996e4512713abff732987`, AccountTransfer.lua as `bcae02406df40432e45e376ff56cd2a77ce3933815a1bdad201cdbddcdbe3773` and QuickAttach.lua as `73d75f8556a383354bd2f051149719c3af8cccec895de5c0f874792e84fcdac1`. The client XML defines the clickable native slots and their slot art. [Forever MailFrame XML](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_MailFrame/MailFrame.xml)
+
+Desktop fixtures on Lua 5.1 and 5.4 model 12 native and 12 virtual attachments in a single strip, scrolling through later parcels, native click delegation, both overflow callback paths, and mode restoration. The user's preceding screenshots establish the old overflow failure. Post-change live click dispatch, alignment and the native full-draft error remain unverified.
+
+## 11 December 2026 - Compact MailFrame and outgoing overflow
+
+Verified the Forever-installed file hashes against the workspace. The final hashes are `e1f6baad963be6ae98a2c8f401a5e2c75482980343f4246eb6d1cc540cca4dd8` for AttachmentBrowser.lua, `d25f1f7fea659a369145ae8cddfc0886066e44f1a7b0a9fe72cee1f5d790799d` for AccountTransfer.lua, and `a1d0ba07c04fe168c483b1abb754addbec047936674d9400ff6ff401e0311e28` for QuickAttach.lua. AccountInventoryUI.lua is `d7b5fb83a765dab1af725bb9704baa8dc0c0fc7f1bf7e1850c3fe0c7977eb03e` and MailStorageTransfer.lua is `b63fe6c36d915c9c4595e1f7f8fa390212b15494331dc5f67861a3bdeefb93c9`.
+
+Eight focused scripts passed on Lua 5.1 and 5.4. Five of them also ran against the installed mailbox and inventory sources. The fixtures cover native tab restoration, the embedded Inventory page, selected-envelope details with COD guarded, the full draft handing off slot 13, locked and duplicate stacks, scrolling the combined parcel preview, and exact packing and receipt progression for 13 through 200 stacks. The pinned source routes the native bag right-click through the hooked function, and installed Baganator 872 inherits the container button template. In-game dispatch, visual placement and the native full-draft error message remain to be checked. [Forever container button source](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua)
+
+## 11 December 2026 - One expanded Blizzard MailFrame
+
+Forever’s installed `Mail/AttachmentBrowser.lua` SHA-256 is `6e465c75afb433810f610b12a14c8a69502ad6cbc2cf9f897a2c7d68316caf19`. Installed `Mail/MailStorageUI.lua` SHA-256 is `984b0c401c4aa9da74572a31f2a24c010cce845832ead7de436a1380e546bed3`. Reviewed the companion’s Forever `attachNativeCraftingPage`, `syncNativeCraftingPage` and `attachResize` implementation, and the pinned MailFrame XML anchors showing both native subframes fill the mailbox. The expansion captures and restores Send Mail anchors around the MailFrame resize. [Forever MailFrame XML](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_MailFrame/MailFrame.xml)
+
+The installed-source browser, Mail Storage, parcel progression and cost receipt fixtures passed on Lua 5.1 and 5.4. They cover one MailFrame with no second window template, native geometry and opacity restoration, hosted Mail Storage controls with FluxLogistics absent, live updates on other pages, offline remembered storage, and Send recipient and deposit control ownership. Seven focused scripts passed on each Lua runtime. Live bag input, native rendering, low-resolution layout, other clients and controller behavior remain pending.
+
+## 11 December 2026 - Blizzard mailbox expansion
+
+Forever’s installed `Mail/AttachmentBrowser.lua` SHA-256 is `861933e558d66549d1100845d67db010de89a19479a8df44ab7b3ff62114f587`. The isolated baseline SHA-256 is `958434e7d4c143d17b9de29e3ebb7ebb04cb2d9715c85ee697bfd4a0efd3abe2`. The client’s pinned MailFrame uses the native Inbox and Send Mail subframes and sets the send context when the tab changes. The installed Baganator 872 observes that same context. The Flux pane keeps the native Send Mail owner and its attachment widgets in place. [Forever MailFrame source](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua)
+
+The installed-source browser, parcel progression and cost receipt fixtures passed on Lua 5.1 and 5.4. The browser fixture checks docking, width reservation and restoration, native and Flux tab synchronization, draft retention and slot-count refresh. The mock models an attachment by changing a native slot, and live bag input, layout and controller focus still await in-game verification.
+
+## 11 December 2026 - Flux Mail replacement and return control
+
+The Forever installation matches `Mail/AttachmentBrowser.lua` SHA-256 `958434e7d4c143d17b9de29e3ebb7ebb04cb2d9715c85ee697bfd4a0efd3abe2` and `Mail/AccountTransfer.lua` SHA-256 `df361fb25f46e6877723b132456879e661fd5baaf60f9b7d12ab43521a36cab6`. The return-control baseline was `acbcf68050613cf9b68f1beebd264808d3a96684f7d6403cd866a4826e635991`.
+
+The installed-source browser, parcel progression and cost receipt fixtures passed on Lua 5.1 and 5.4. The browser fixture checks the return button placement, native draft focus, an open envelope, persisted native preference and slash recovery with the mailbox closed. Native visibility, focus and mouse dispatch await validation after reload. [Forever MailFrame source](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua)
+
+## 11 December 2026 - Embedded Flux Inbox
+
+The screenshot reported an unchanged native inbox with the former Mail Attachments launcher. The verified Forever copy now installs the Flux page inside InboxFrame and defaults to envelope rows with sender and subject text. The installed-file fixtures passed on Lua 5.1 and 5.4. They cover default presentation, view controls, a persisted native fallback, return from a native envelope, and stale attachment validation. The installed AttachmentBrowser.lua SHA-256 is `1ccd2f0273c1875d3588d2da3b2323a4a52228dcda41ee2725be361e1b824b56`. Visual placement and controller focus remain pending after the game reloads the file. [Forever MailFrame XML](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_MailFrame/MailFrame.xml)
+
+## 11 December 2026 - Shared inbox and grouped attachments
+
+The inbox, Mail Storage, pending parcel, cost receipt, Open All and selected mail fixtures passed on Lua 5.1 and 5.4. The browser fixture checks a 60-message scan, a yield budget of 24 direct native reads, coalesced updates, snapshot reuse between views, protected storage exclusion, sparse attachment slots, partial inbox visibility, exact-variant grouping, and stale COD and attachment validation. The separate Lua 5.4 native provider fixture passed 8,223 checks.
+
+Separate desktop replays also covered the legacy OpenMail_Update path and restricted-value rejection in the snapshot and action verification on both Lua versions.
+
+The reviewed FrameXML uses the native envelope controls for opening, collecting and COD. The shared reader uses the header and attachment calls from the existing browser. Retail, Forever and Era source reads succeeded. The two pinned Mists and Anniversary mail source paths were unavailable in this check. Native click dispatch, layout, controller focus and client performance remain pending. [Retail MailFrame](https://github.com/Gethe/wow-ui-source/blob/ab5cb850a3f65e742959e379c4689353a2f4549f/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua) · [Forever MailFrame](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_MailFrame/MailFrame.lua) · [Era MailFrame](https://github.com/Gethe/wow-ui-source/blob/4192ac60067fc55566182291bc67c85dd9b6794d/Interface/AddOns/Blizzard_UIPanels_Game/Classic/MailFrame.lua)
+
+The candidate source hashes are `8ac4cb38635ab384b9b0b465e014bec1793744f1a0d9be9edffb3679b7126aab` for Inbox.lua and `a99a2803dfd54266f4107b12bcc67be6d2c4df4d191de9ca5bd3a827339e9354` for AttachmentBrowser.lua. Raw workload samples are in `inbox-observation-performance.json` in the shared inbox checkpoint.
+
+The full suite for the shared observer and pre-embedding layout parsed 1,353 Lua files and passed 621 scripts. The same 11 failures were present in the preceding report. The later embedded layout was verified with the installed-file mailbox fixtures.
+
+## 11 December 2026 - Persistent outgoing parcel plans
+
+The FluxUI parcel, cost receipt, account inventory, attachment browser, Mail Storage category, and recipient fixtures passed on Lua 5.1 and 5.4. The reload fixture restores the second parcel after the first is confirmed, blocks another character from accessing the draft, and retains an unconfirmed send without allowing a retry. The planner fixture covers 1, 12, 13, 24, 25, 100, and 200 stacks on a 12-slot mock and 13 stacks on a one-slot mock. Native reload, send confirmation and the expanded mailbox shell remain pending.
+
+## 11 December 2026 - Stockpile destination search
+
+Account Inventory service, UI, transfer, and Mail Storage category fixtures passed on Lua 5.1 and 5.4. They cover preferred or overflow search by known character name, dynamic policy changes on the existing snapshot, one policy probe per identity in a search, variant-aware routing and legacy bridge compatibility. The tooltip renders both saved destinations. Native search and live destination changes remain pending. Candidate source hashes are `486c61567163aa092e0f219816af0337238bfd4ad5634c28e7269ee6d5d04755` for AccountInventory.lua and `79e1e502134a37f06a0962303b0348e99a514066345638e59d2439df755926fb` for AccountInventoryUI.lua.
+
+## 11 December 2026 - Account Stock launcher
+
+The companion UI, Baganator and Account Stock request fixtures passed on Lua 5.1 and 5.4. The Account Stock launcher passed a live item search to the FluxUI owner in each desktop window mode and retained the source window on a refusal. The compatibility check covers a missing owner. Candidate source hashes are `096c7f93465cd6237adcd5d71f8c7171532b81afeafaff4b10fb2a0723c01cb0` for NetworkUI.lua and `64f082a82cc732c1ae97278acd6ed100799f9f3921e1b156f1ff673eb3df9783` for Locale.lua. Native layout and click dispatch remain pending.
+
+All 96 companion desktop suites and five simulated client package loads passed. Both updated runtime files matched byte for byte in all five ZIPs.
+
+## 11 December 2026 - Multi-stack requests from Mail Storage
+
+The Forever account saves recorded a request for 71 Draught of Water Walking items, one sent 20-item envelope, and 51 items remaining in the sender's bags. The backup had 20, 20, 20 and 11 in the original stored parcel. A read-only replay of those records against the installed baseline reproduced the missing sender order. The installed candidate preserved the first envelope, recovered the exact 51 once, and prepared attachments of 20, 20 and 11 in memory. The regression rejects the original source and covers a fresh 71-item draft, a legacy partial shipment, and an ordinary bags request.
+
+The verified Forever file is `a5b1b0195cda8a8001750e8644a620d3bede00aee2734213756eeee58d65e43f`. The Retail working NetworkOrders.lua is `fc92294b6f528699a774ac95cc7647adf46fa962ab2037e77c0b0f59e4cb583f`. FluxLogistics passed 96 Lua 5.1 suites and five simulated client package loads. Targeted mail and order fixtures passed on Lua 5.1 and 5.4.
+
+The actual Forever saves later recorded the original 20 collected, one matched envelope containing 20, 20 and 11, and all three receipt records complete. The last on-disk write at 10:28:37 UTC records 71 received and no matching attachment left in the recipient's Syndicator inbox. That verifies native recovery, delivery and receipt for the reported order. Fresh requests and other-client mail behavior remain pending.
+
+## 11 December 2026 - Account Inventory gear-set protection
+
+The Account Inventory and transfer fixtures passed on both Lua versions. They exercise protected copies in current bags, equipped slots and open banks; mismatching live links, stale allocations, closed storage and offline copies; and the refreshed protection search. The related Junk, Respec and Stockpile fixtures passed on Lua 5.4. Candidate source hashes are `7df2e517595be17d0314ab4266c5ce034b04889cece2080712a14290061157c9` for AccountInventory.lua, `a636ac00489a54a5649a56050f6142cb9b947c91c85aa27026fe08f90ed229e3` for AccountInventoryUI.lua, and `892cd73f03bda0633e34ba50bf820556ff6a6718c3f61c5e5e11ff621ce22a9e` for FluxRespec_GearSetLock.lua. Native tooltip, storage visibility and focus remain pending.
+
+The full FluxUI run parsed all 1,352 Lua files and passed 621 scripts. The same 11 failures were present in the preceding run. The report hashes match the final Lua sources and fixtures.
+
+## 11 December 2026 - Account Inventory stock details
+
+The Account Inventory service and eager-menu UI fixtures passed on Lua 5.1 and 5.4. They cover separate variants of the same item, combined bags-and-bank holds, unknown mail supply, current order changes, protection text, Stockpile quantity and earliest expiry. Companion UI and order fixtures cover the active queue and a separate accepted stock order, unknown and foreign characters, an empty new save and an incompatible order schema. Native checks need open inventory observations, an active hold, a mail attachment with known expiry, and both inventory providers. Native rendering, input, and persistence remain pending.
+
+The Retail working trees contain the candidate. Source SHA-256 values are `ef9b43a8c3680d43d510d50de62182d2b3f81de83de779d1884ff166ee8c7389` for AccountInventory.lua, `8ec03cdcb8ad48f81e066b9df70cb79e83b213de57ca13611c2fabf9b30b38b4` for AccountInventoryUI.lua, `2038bb4e93abfc70ae02862860447cbc0aeb9af0405d5f7753a36a667770827e` for NetworkOrders.lua, and `47ecc66e02a7861c9fd5251d71f26f7a68d75f06b046498af87471f3233129ce` for NetworkUI.lua.
+
+FluxLogistics passed 96 desktop suites on Lua 5.1 and five simulated client package loads. Both runtime files matched byte for byte in all five ZIPs.
+
+FluxUI parsed 1,352 Lua files with zero syntax failures. It passed 621 scripts, and the 11 failing names matched the preceding run. The report hashes match the final Lua sources and fixtures. All 581 direct manifest entries resolved.
+
+An independent allocation check enumerated 61,600 bags-and-bank cases on each Lua runtime. Displayed upper bounds matched all feasible direct and shared hold allocations. Lower bounds stayed conservative for partial selections and matched the exact value when the view selected both complete observed pools.
+
+## 11 December 2026 - Syndicator handover comparison snapshot
+
+The Syndicator handover fixture passed 317 checks and the account gold fixture passed 100 checks on both Lua 5.1 and 5.4. They cover separate saved roots, reloading standalone twice, an older remote balance, a valid local zero, independent external edits, and a shared in-memory root. In game, select native inventory, reload, observe a confirmed stock or gold change, re-enable Syndicator and reload again. Check both an uncontested zero balance and an independently fresher external observation. Native reload and SavedVariables acceptance remain pending.
+
+FluxUI parsed 1,352 Lua files and passed 621 scripts. The two provider handover failures cleared and the other 11 failing names matched the prior run. The report hashes match the final Lua sources, and the handover and gold fixtures passed from all five installed directories on Lua 5.1.
+
+## 11 December 2026 - Account Inventory soulbound filter
+
+Select Account Inventory and open Roles / Provider to find Show soulbound items. Check an unbound bind-on-equip copy against a bound copy with the same link. Equip or use a previously unbound item and check the filter after returning it to the bag. Repeat with an account-bound item, a Warbound-until-equipped copy, an equipped item, and an observed alt. Check both providers, layout modes, and preference persistence after reload. Native acceptance remains pending.
+
+The desktop checks cover a binding-only native slot transition with an unchanged item ID and quantity, bind-on-use and bind-on-equip filtering, mixed identical links, account-bound items, equipped fallback, older unknown flags, and the saved toggle across reopening. Pinned Retail ab5cb850a3f65e742959e379c4689353a2f4549f, Forever d9c22e32cb240afb82bb2ecefbb78ef935333f59, and Classic b440d809126599ab29ce7a85cb4be18266d48883 sources declare C_Item.IsBound and ItemBind. Installed Forever Syndicator 295 records isBound in its bag and equipment caches.
+
+FluxUI parsed 1,352 Lua files and passed 619 scripts, with the same 13 failing names as the prior run. The two observed binding values also survived a direct desktop handover to Syndicator and back. The later menu-startup repair passed focused checks on Lua 5.1 and 5.4.
+
+The reported Blizzard_Menu stack showed all three menu callbacks running synchronously during SetupMenu before the first snapshot. The final fixture simulates eager menu generation and generation after the viewer releases its snapshot. The repaired behavior still needs native confirmation. On 11 December the four older installations matched the pre-fix source. The repaired UI and binding sources were installed in Forever, Mists, Era, and Anniversary after byte-verified backups, and Retail already matched. The eager first-open fixture passed from all five installed directories on Lua 5.1 and 5.4. The running game can pick up the installed files on reload.
+
+## 11 December 2026 - Stale character removal
+
+With the built-in provider selected, review a stale alt without active dependencies in Account Inventory. Open Roles / Provider and choose Delete cached character. Cancel once, then reopen and confirm. Verify the removal from Account Inventory and cached item totals. Confirm acquisition history and completed Logistics orders remain available. Change the selected character observation or open an assignment, transfer, parcel, or order before confirming and check the removal is refused. Repeat after reloading and with the delegated provider and controller input. A later login can create a fresh observation. Native deletion and provider handoff remain pending.
+
+The installed Forever Syndicator 295 API/Main.lua implements DeleteCharacter with a live-character guard, inventory summary cleanup, and a CharacterDeleted callback. FluxUI fixture cases cover a provider without that API, a callback failure after the provider removed the record, a stale review, active dependencies, and preservation of historical costs. Companion fixtures cover both open-order participants, unrelated scopes, settled cancellation, and a storage parcel sent before the recipient opens mail.
+
+FluxLogistics passed 96 desktop suites and five simulated package loads. Both changed companion sources matched the working files in every package. The Forever 1.60.1.71346 window was verified on the host. Its installed Mail Storage source differed from the final working copy during the check.
+
+## 11 December 2026 - Account Inventory character details
+
+Select a character in Account Inventory and open Roles / Provider, then Character details. Compare the active character and an observed alt. Include a bank that has never been observed, zero free slots, an unverified manual character, a hidden character, and the same character name on a different realm or ruleset. Confirm the observed professions and known rank range after a normal character switch, with FluxLogistics enabled and disabled. Repeat with controller focus. Native dialog layout and SavedVariables behavior remain pending.
+
+The desktop coverage verifies the dialog fields, native and companion profession deduplication, separate character scope, stale interfaces, observed rank, and unknown capacity. The pinned Retail ab5cb850a3f65e742959e379c4689353a2f4549f and Forever d9c22e32cb240afb82bb2ecefbb78ef935333f59 UnitDocumentation.lua sources declare UnitLevel with a numeric result. Where that callable or a readable result is unavailable, the detail view uses an observed provider level if present.
+
+FluxUI parsed 1,352 Lua files and passed 619 scripts, with the same 13 failing names as the prior run. The report hashes match the final Lua sources, and the final character detail fixtures passed on Lua 5.1 and 5.4. FluxLogistics passed 96 desktop suites and five simulated package loads. Both changed companion sources matched the working files in every package.
+
+## 11 December 2026 - Legacy auction sale cost review
+
+The ledger and Account Inventory fixtures passed on Lua 5.1 and 5.4. They cover same-name variants, later acquisitions and transfers, partial cost coverage, a changed owner or ledger revision, a closed invoice, explicit confirmation, separate proceeds, and a duplicate invoice review with a shifted arrival estimate. The existing FluxLogistics invoice fixture rejects future invoices, missing quantities, inconsistent attached money, stale selection, and indistinguishable letters.
+
+FluxUI parsed 1,352 Lua files and passed 619 scripts, with the same 13 failing names as the prior run. The report hashes match the final Lua sources. FluxLogistics passed 96 desktop suites and five simulated package loads. The optional invoice bridge matched the working source in every package.
+
+In game on a legacy auction client, open a final seller invoice before collecting its payment. Open /fluxinventory and choose Roles / Provider, Attribute open auction sale, and the sold identity. Review the invoice quantity, payout, and tracked quantity before accepting. Verify original expenditure and the remaining lot cost. Reopen or reload and check the same invoice cannot debit another variant. Confirm that closing or changing the invoice before acceptance prevents a debit. Repeat with controller focus and two same-name variants. Item names and exact links must resolve before they can appear in the review. Native invoice delivery and UI acceptance remain pending.
+
+## 11 December 2026 - Account-wide profession storage rules
+
+The companion fixture verifies that an alternate character's learned recipe adds its output, shared reagent, and alternate input to the category index. It checks stale interfaces, mismatched recipe owners, retired recipes, unobserved buckets, duplicate aliases, catalog replacement, and the local crafting snapshot. The companion catalog and FluxUI Account Inventory and Mail Storage fixtures passed on Lua 5.1 and 5.4.
+
+FluxLogistics passed 96 desktop suites and five simulated package loads. Catalog.lua matched working source bytes in every package.
+
+In game, observe a recipe on a crafter, switch to another character on the same client interface, and find its reagent by profession in Account Inventory. Set a banker destination from that profession and confirm the transfer preview and Mail Storage filter use it. Repeat with a shared reagent and a higher-priority explicit item override. Confirm the alternate character's recipe remains unavailable for current-character crafting. Native saved-catalog reload and controller navigation remain pending.
+
+## 11 December 2026 - Bag overlay disenchant costs
+
+The pinned Retail ab5cb850a3f65e742959e379c4689353a2f4549f, Forever d9c22e32cb240afb82bb2ecefbb78ef935333f59, and Classic b440d809126599ab29ce7a85cb4be18266d48883 UnitDocumentation.lua sources declare UNIT_SPELLCAST_SENT synchronous with unit, target, cast GUID, and spell ID. SUCCEEDED and the failure events lead with unit, cast GUID, and spell ID. The corresponding ContainerDocumentation.lua sources declare BAG_UPDATE_DELAYED. Registration and dispatch within the real secure click still require in-game verification.
+
+The overlay and live ledger fixture passed on Lua 5.1 and 5.4. It verifies a delayed exact one-unit debit, rounding, independent variants, duplicate receipt rejection, an interrupted cast, a mismatched cast, an ambiguous count change, an item moved to another slot, character changes, and receipt expiry. The actual click timing is mocked.
+
+FluxUI parsed 1,352 Lua files and passed 619 scripts. The same 13 scripts failed as in the previous run. The report hashes match the final Lua sources. The companion craft output, salvage receipt, and auction sale fixtures also passed on Lua 5.1.
+
+In game, assign known cost to two exact copies of an eligible item and use the modifier overlay to disenchant one. Check the remaining cost, expenditure, and item count. Repeat with FluxLogistics loaded and its professions window open to check for duplicate debits. Repeat with a canceled cast, a Stockpile-protected item, a moved item, and a different variant. Test Retail's CraftSalvage and the Forever and Classic secure spell routes. If the client reports the cast outside the overlay click or masks the exact item, treat the attribution as uncertain.
+
+## 11 December 2026 - Mail Storage category filter
+
+In Mail Storage, open the storage-character selector and choose Item category. Choose a known category and search for an item on a live or previously observed owner. Repeat in Items, Parcels, and Expiring. Switch owners, try Uncategorized, and clear the selection with All item categories. Verify that pending receipt notices retain priority, remembered owners still prompt a character switch, and an item arriving from the native item cache updates the visible results. Repeat with controller focus. Native acceptance remains pending.
+
+The panel, Account Inventory, attachment, and transfer fixtures passed on Lua 5.1 and 5.4. The panel test exercises live and remembered owners, shared rule changes, item metadata, and cached category matches while switching the category or search. The existing GET_ITEM_INFO_RECEIVED event has item ID and success fields in the pinned Retail ab5cb850a3f65e742959e379c4689353a2f4549f, Forever d9c22e32cb240afb82bb2ecefbb78ef935333f59, and Classic b440d809126599ab29ce7a85cb4be18266d48883 sources.
+
+FluxUI parsed 1,352 Lua files and passed 619 scripts. The same 13 scripts failed as in the previous run. The report hashes match the final Lua sources. FluxLogistics passed 96 suites and five simulated package loads. Each archive contains 71 byte-matched source files and its generated target metadata.
+
+## 11 December 2026 - Profession and reagent storage rules
+
+FluxUI can match native reagent and trade-good subtypes and the professions associated with observed recipe inputs and outputs. A shared item can match more than one profession. Includes, exclusions, routing and Stockpile category selection use the same category matcher.
+
+The pinned Retail ab5cb850a3f65e742959e379c4689353a2f4549f, Forever d9c22e32cb240afb82bb2ecefbb78ef935333f59 and Classic b440d809126599ab29ce7a85cb4be18266d48883 sources declare C_Item.GetItemInfo with class, subclass and crafting-reagent returns. Desktop checks use those fields and the observed catalog fixtures. Case coverage includes an alternate reagent, a shared Alchemy and Tailoring input, an excluded profession, a stale observation, standalone type rules, and a refresh that reclassifies shared bank rows. Live routing and controller interaction remain pending.
+
+FluxUI parsed 1,351 Lua files and passed 618 scripts, with the same 13 failing test names as the prior baseline. The final focused Account Inventory cases passed on Lua 5.1 and 5.4. FluxLogistics passed 96 suites and five simulated package loads. Both packaged sources matched the working files in all five archives.
+
+## 11 December 2026 - Accepted bank offer protection
+
+Exact Logistics bank offers use the available personal-bank quantity above the Stockpile reserve. Logistics checks ordinary restocking and crafting permissions separately when planning and dispatching. Multiple accepted orders share the same supply limit.
+
+Desktop checks cover the reserve, personal-bank scope, competing fixed and crafting requests, direct restock rerouting, changed permission before dispatch, and retention of an attempted command's receipt journal. In game, accept a bank-backed restock and a grouped crafting and supply withdrawal. Change Stockpile settings before the first move and confirm eligible rows and pending actions. Repeat after one confirmed stack and confirm that the reserve and prior receipt still reconcile. After any command attempt, the existing receipt recovery owns the pending remainder. The no-command cleanup applies only to a refusal before the first attempt. Native bank confirmation and latency remain pending.
+
+FluxUI parsed 1,351 Lua files and passed 618 scripts, with the same 13 failing test names as the prior baseline. FluxLogistics passed 96 suites and five simulated package loads. Both changed companion runtime files matched the working source in each archive.
+
+## 11 December 2026 - Stockpile bank restock limits
+
+The ordinary bank restock owner now honors Allow restocking and the minimum reserve. Tier selection skips protected items and can choose another eligible item when the preset has no fixed reference. Protected moves check the live bank at dispatch and wait for confirmation before spending more stock.
+
+Desktop checks cover linked craft quantity, earlier commitments, partial bank stacks, indivisible charged stacks, lower eligible tiers, stale plans, timed-out commands, and unchanged unmanaged bursts. For live validation, run ordinary Bank Restock with an eligible stack above the reserve, then check the remaining floor. Disable Allow restocking and repeat through the ordinary, tier, and linked auction follow-up entry points. Verify that only the independently planned crafting quantity can be used, while the minimum reserve remains. Test both personal and accessible account bank containers.
+
+FluxUI parsed 1,351 Lua files and passed 618 scripts, with the same 13 failing test names as the prior baseline. The final focused tests also passed directly. FluxLogistics passed 96 tests and five simulated client package loads. Both changed companion runtime files in each archive matched the current working source.
+
+## 11 December 2026 - Stockpile disenchant protection
+
+Stockpile protects enabled items from addon-assisted disenchanting by default. Allow disenchanting permits a single unit above the carried minimum reserve. FluxUI shows the reason on a blocked hover and checks again when the overlay is clicked.
+
+Desktop checks cover the Retail, Forever, and Classic progression overlay, including a change between hover and click. The secure action owner fixture blocks denied and locked items before journaling the click. The junk classifier and Baganator fixtures preserve a saved junk mark while protection toggles. Native controller activation, event timing, protected input and merchant sales remain pending.
+
+Use disposable disenchantable equipment for the confirmed cast. With two carried copies and reserve one, verify the default tooltip and no secure cast. Enable Allow disenchanting and confirm one cast from two copies. Hover and click the remaining copy to verify the reserve reason. Repeat with a gear-set item and with an accepted crafting reservation. For the vendor check, use a test item with an existing saved junk mark, toggle its selling permission with reserve zero, and verify that the mark reappears after protection is released. Repeat with a positive reserve and check that the item remains outside automatic selling. Exercise the existing controller entry to Policy options where available.
+
+FluxUI parsed 1,350 Lua files and passed 617 scripts with the same 13 failing test names as the prior baseline. FluxLogistics passed 96 suites and all five simulated package loads. Both packaged Stockpile runtime files matched the tested sources in every archive.
+
+
+## 11 December 2026 - Confirmed personal salvage costs
+
+A matched native single-cast result and freshly published carried counts can debit the selected exact input once. Changed sources, stale counts and non-carried targets leave the ledger unchanged. Native timing and bag-overlay disenchant remain pending.
+
+The desktop fixture covers partial and full carried-stack consumption, replay, an inconsistent count, a provider change, stale bag generation and a non-carried target. In FrameXML the selected schematic's quantityMax supplies the salvage input quantity. [Retail schematic form](https://github.com/Gethe/wow-ui-source/blob/ab5cb850a3f65e742959e379c4689353a2f4549f/Interface/AddOns/Blizzard_ProfessionsTemplates/Blizzard_ProfessionsRecipeSchematicForm.lua#L1010-L1017) · [Forever schematic form](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_ProfessionsTemplates/Blizzard_ProfessionsRecipeSchematicForm.lua#L1022-L1029)
+
+
+## 11 December 2026 - Confirmed crafted costs and auction sales
+
+- The paired craft fixture recorded three of four planned reagents after one native return. Two crafted units inherited 17 copper. A mismatched carried snapshot produced a quantity with unknown cost and left the reagent lots available for reconciliation. The fixed-input Classic replay attributed the remaining 12 copper to the next two units.
+- The auction fixture accepted a confirmed owned sold row with a matching exact link and quantity. It rejected an active row and a sold row with missing identity. A duplicate refresh did not move the same cost again. The ledger fixture retained the original acquisition history when debiting a sold craft item.
+- A desktop batch used one carried cost snapshot at preparation and one at final settlement. Intermediate results reused the ordinary progress path. The new receipt and inventory fixtures passed on Lua 5.1 and Lua 5.4. FluxUI parsed 1,350 files, passed 617 scripts, and had the same 13 failing test names as the prior checkpoint. The companion passed 96 suites and five simulated client package loads. Native Retail and Forever resource returns, Classic fixed-input output, mixed variants, older interrupted attempts and actual auction confirmations remain pending.
+
+## 11 December 2026 - Manual acquisition costs
+
+- Desktop fixtures entered zero copper for part of an existing unpriced lot, priced its remainder and newly declared stock, corrected a recorded amount, and rejected stale carried quantities or replayed entries. Alias lookup kept a separate variant's cost distinct. An ordinary mail parcel held and returned both qualified cost records. Active transfers saved with the original single-source format still reconciled.
+- The paired Lua 5.1 and Lua 5.4 Flowcraft replay valued 8 ordinary items at 27 copper across two item-link aliases and kept the accepted plan amounts. Stockpile's replacement fixture rejected an insufficient live book.
+- FluxUI parsed 1,350 Lua files and passed 617 tests. The same 13 test names failed at the earlier checkpoint. The final focused ledger, mail, and UI tests passed on Lua 5.1 and Lua 5.4. The companion passed 95 desktop suites and five simulated client package loads.
+- Native checks remain pending for the context menu, number prompts, controller focus, Stockpile layout, and replacement quote display on the installed client families.
+
+## 11 December 2026 - Cost basis through ordinary storage mail
+
+- The account receipt fixture recorded a five-unit shipment at 17 copper. The first three units received 10 copper and the remaining two received 7 copper. Pending-action data exposed the outstanding route and cleared it after settlement. Separate variant cost remained on its original identity, including a verified return.
+- Desktop receipt gates rejected an unrelated sender, COD, a changed variant, unconfirmed removal, missing carried quantity, failed receipt, and duplicate event. The existing selected-mail worker waited for the tracked cost receipt before taking the next attachment. Focused fixtures passed on Lua 5.1 and Lua 5.4.
+- FluxUI parsed 1,350 Lua files and passed 617 scripts. The same 13 test names failed at the earlier checkpoint. The companion passed 95 desktop suites and five simulated client package loads.
+- Native checks remain pending for subject retention, asynchronous native click observation, selective and bulk collection, post-send pickup, and native returns across client families.
+
+## 11 December 2026 - Successive storage parcels
+
+- The desktop transfer fixture staged two user-approved parcels through the existing attachment helper, including one split. A wrong recipient, changed quantity, unrelated success, and failed send each held the plan at its current parcel. A matching send acknowledgement advanced it. The pending-action row updated beside an existing relay and disappeared after the last parcel.
+- A desktop Account Inventory fixture selected carried stacks from two separate search results and passed them to one transfer preview. Clearing the selection removed its status count.
+- The contacts fixture verified that the SendMail hook passes the recipient to the plan observer and that an item-specific MAIL_FAILED event leaves send confirmation alone. The transfer and contacts fixtures passed on Lua 5.1 and Lua 5.4.
+- The Lua 5.4 full desktop run parsed 1,348 files without syntax errors. It recorded 616 passing tests and the same 13 failing test names as the prior checkpoint.
+- Native checks remain pending for send and acknowledgement timing, cancelling and restaging a draft, two destinations, and ordinary mail cost attribution.
+
+## 11 December 2026 - Exact Stockpile checkout and stack splitting
+
+- Desktop Stockpile and Shopping fixtures covered an approved five-unit listing at 21 copper, seller and total changes, decline when bag capacity dropped, and the Auction House closing before a scan reply. All 95 companion suites and five simulated client package loads passed.
+- The desktop transfer fixture covered a three-unit stack plus one split unit, reserve checks, stale slot and recipient, already occupied drafts, and an attachment that settles later. It also checked the cost basis rounding remainder.
+- Desktop category tests verify copied settings, positive crafting reagent metadata, name exclusions and priority through the existing options menu. Verify the dropdown and prompts on a native client.
+- Native checks remain pending for an approved modern listing, a legacy whole listing, delivery receipts, a split through Send Mail, and controller focus in the quantity dialog. [Implementation report](ACCOUNT_STORAGE.md)
+
+## 11 December 2026 - Account inventory, Mail Storage and Stockpile
+
+Source and desktop checks used the installed Retail working trees for both
+addons. Source eligibility retains the existing pinned Retail, Forever,
+Mists, Anniversary and Era adapters. The companion package load fixture also
+checks the prior historical Wrath targets in its development manifest.
+
+- **Account Inventory**. Exercise the native provider, late Syndicator readiness, and Baganator with and without Syndicator. Compare saved item variants, equipped items, offline bank counts, the Retail Warband row and the Forever bank topology. Verify search, resizing, tooltip links, mouse and keyboard interaction.
+- **Mail Storage**. Load a copied legacy save with a pending relay and a returned parcel. Verify the migration marker, saved dimensions, parcel IDs and attachment state after logout and after removing FluxLogistics. In a separate mailbox visit verify ordinary Open All, money and COD envelopes, then try changing the inbox before selecting a shown attachment.
+- **Stockpile and Flowcraft**. Approve an observed Dreamfoil commodity purchase with a target of 1,000 and a 1g 50s hard cap. Review the partial-depth case, current spend, mailbox reconciliation, the selected banker and the native draft. Verify that a tracked receipt preserves attributed cost, a canceled craft consumes no lot, and a confirmed craft changes the appropriate remaining quantity. Review both providers and the existing purchase budget before and after each Flowcraft cost display change.
+
+No new game-client interaction, copied player-save import, native taint run,
+visual parity capture or native frame-time measurement was performed for this
+change. [Implementation report](ACCOUNT_STORAGE.md)
 
 ## 7 December 2026 - Forever action bar cooldown and protected calls
 
@@ -1733,6 +4000,29 @@ and combat verification are pending.
 [Source and replay evidence](validation/forever-sao-freeze-target-2026-11-22.json).
 
 ## Forever SpellActivationOverlay proc buttons
+
+### 11 December 2026 - Forever SAO secure proc animation
+
+The first script-free build produced the live 19:16:26 `GetForbiddenObjectTable`
+failure while Blizzard added an aura slot. The updated build passes the
+restricted target adoption regression and the prior build fails it. The seven
+focused suites now pass 504 checks on each Lua runtime. Both runtimes also pass
+the 45-check aura suite against the updated installed file. A fresh native reload
+and combat proc check on the direct-target build are pending.
+
+Verified the installed executable as Forever 1.60.1.71346 and the SAO TOC as
+3.1.5 with interface 16001. The client log reproduced the template warnings
+before the patch. The focused desktop test reproduces the two rejected script
+registrations with the prior FluxUI source. Seven suites pass 503 checks each
+on Lua 5.1.5 and 5.4.6, covering aura gain and clearing, target swaps, stack
+gates, paging, badges and Extra Buttons. The 44-check aura suite also passed
+on both Lua versions against the verified installed file.
+
+The Forever game window was identified on the Windows host. Native checks
+remain pending for a fresh reload, combat proc appearance and clearing, and
+the warning log. No game input or profiling was used. The generic static
+validator completed with unrelated media path and TGA errors.
+[Implementation and source evidence](FOREVER_SAO_GLOW.md#11-december-2026-secure-proc-animation)
 
 Reload Forever with SpellActivationOverlay 3.0.0 enabled. Put Ice Lance on
 a normal Flux bar, an Extra Button and a reverse badge. Gain Fingers of

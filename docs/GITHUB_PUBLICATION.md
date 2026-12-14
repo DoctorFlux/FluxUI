@@ -1,5 +1,20 @@
 # GitHub publication - 29 October 2026
 
+## 14 December 2026 - Retail working snapshot
+
+The current checkout supplies 127 updated and new FluxUI files for GitHub main,
+including account inventory, Stockpile, mail storage, acquisition-cost tracking,
+tests, client evidence and the packaging script. The parent is
+`7a7a8d5737b3426de59940073b5bc83f1f479c90`. The installed `.git` pointer
+resolves to `F:/WoW-Addon-Git/_FluxUI.git`.
+
+The external `FluxUI-publication-2026-12-14-imj2vp2f` checkpoint holds the
+changed source, verified Git history bundle and original index. The source
+archive SHA-256 is `cf8326e3d594277a2243fc09d701e8395fdc09f94e2eaa998eb870da508ff802`.
+Two non-empty Retail settings files were observed on disk. Private settings,
+loose planning notes and generated `luac.out` stay local. The existing client
+ledger records the scope of native verification.
+
 ## 11 December 2026 - Retail working snapshot
 
 The current Retail checkout supplies 33 updated Lua files for GitHub main,

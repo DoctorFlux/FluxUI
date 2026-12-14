@@ -9,6 +9,8 @@ local waiting = false
 local MAIL_DEBOUNCE = 0.2
 local mailPending, mailFirst, mailDue
 local inboxScan, inboxObservation, observedMail, physicalMail
+local observedMailSize, appendedMail = 0, {}
+local mailAppendDB, mailAppendOwner
 local pendingInboxScans = 0
 local firstWorldObserved, inboxBeforeBind, watchingInboxHistory
 local auctionsPending = false
@@ -384,7 +386,9 @@ function Adapter.RebuildEquip()
 			if slot and id then
 				local n = tonumber(rec.itemCount or rec.count) or 1
 				snap.bySlot[slot] = { itemID = id, count = n, link = rec.itemLink or rec.link }
-				counts[id] = (counts[id] or 0) + n
+				if slot ~= (_G.INVSLOT_AMMO or 0) then
+					counts[id] = (counts[id] or 0) + n
+				end
 			end
 		end
 	end
@@ -527,7 +531,12 @@ function Adapter.RebuildCurrencies()
 	local counts = {}
 	local money = 0
 	if char then
-		money = tonumber(char.money) or 0
+		local cached = char.money
+		if not (issecretvalue and issecretvalue(cached)) then
+			local pending = Inv.PendingGold
+			if pending and pending.NoteProviderWallet then pending.NoteProviderWallet(cached) end
+			money = tonumber(cached) or 0
+		end
 		if type(char.currencies) == "table" then
 			for id, n in pairs(char.currencies) do
 				id = tonumber(id)
@@ -677,6 +686,87 @@ local function MailCountsChanged(before, after)
 	return false
 end
 
+local function ResumeMailAppends(character, name)
+	local store, account = Inv.Store, Flux.AccountInventory
+	mailAppendDB = store and store.GetSyncDB and store.GetSyncDB()
+	mailAppendOwner = name and account and account.GetObservedCharacterID
+		and account.GetObservedCharacterID(name, character and character.details)
+	local owners = mailAppendDB and mailAppendDB.syndicatorMailAppends
+	if type(owners) ~= "table" or not mailAppendOwner then return end
+	local saved = owners[mailAppendOwner]
+	local retained = {}
+	if type(saved) == "table" and saved.size == observedMailSize and type(saved.rows) == "table" then
+		local now = GetServerTime and GetServerTime() or time()
+		for _, evidence in ipairs(saved.rows) do
+			local row = type(evidence) == "table" and IsMailboxCount(evidence.index)
+				and observedMail and observedMail[evidence.index]
+			if type(row) == "table" and IsMailboxCount(row.itemID) and IsMailboxCount(row.itemCount)
+				and IsMailboxCount(row.expirationTime) and row.expirationTime > now
+				and not (issecretvalue and issecretvalue(row.itemLink)) and row.itemLink == evidence.link
+				and row.itemID == evidence.itemID and row.itemCount == evidence.quantity
+				and row.expirationTime == evidence.expires then
+				appendedMail[#appendedMail + 1] = {index = evidence.index, row = row}
+				retained[#retained + 1] = evidence
+			end
+		end
+	end
+	owners[mailAppendOwner] = #retained > 0 and {size = observedMailSize, rows = retained} or nil
+end
+
+local function RememberMailAppends(size, first, at)
+	if not mailAppendOwner or not mailAppendDB then return end
+	local owners = mailAppendDB.syndicatorMailAppends
+	if type(owners) ~= "table" then owners = nil end
+	local saved = owners and owners[mailAppendOwner]
+	for index = first, #appendedMail do
+		local entry = appendedMail[index]
+		local row = entry.row
+		local link, expires = row.itemLink, row.expirationTime
+		if IsMailboxCount(expires) and expires > at and not (issecretvalue and issecretvalue(link))
+			and (link == nil or type(link) == "string") then
+			if not saved then
+				saved = {rows = {}}
+				owners = owners or {}
+				mailAppendDB.syndicatorMailAppends = owners
+				owners[mailAppendOwner] = saved
+			end
+			saved.rows[#saved.rows + 1] = {index = entry.index, itemID = row.itemID,
+				quantity = row.itemCount, link = link, expires = expires}
+		end
+	end
+	if saved then saved.size = size end
+end
+
+-- A current-character cache append is incoming stock. It does not certify
+-- that the rest of the cache matches the live inbox.
+function Adapter.ReadMailWithAppends(primary, base, baseAt)
+	if primary ~= observedMail or #appendedMail == 0 then return base end
+	local merged, last
+	for _, entry in ipairs(appendedMail) do
+		local sameNativeSnapshot = base == entry.nativeMail and baseAt and baseAt <= entry.at
+			and #base == entry.nativeSize
+		if primary[entry.index] == entry.row and (primary == base or sameNativeSnapshot) then
+			if not merged then
+				merged, last = {}, 0
+				for key, row in pairs(base) do
+					merged[key] = row
+					if type(key) == "number" and key > last then last = key end
+				end
+			end
+			local copy = {}
+			for key, value in pairs(entry.row) do copy[key] = value end
+			copy.providerPending = true
+			if primary == base then
+				merged[entry.index] = copy
+			else
+				last = last + 1
+				merged[last] = copy
+			end
+		end
+	end
+	return merged or base
+end
+
 function Adapter.GetObservedMailCount(itemID, cached)
 	if Inv.source ~= "syndicator" then return end
 	local char, name = CurrentCharacter()
@@ -731,6 +821,8 @@ local function ObserveSyndicatorInbox(fromReady)
 				-- number of rows so skipped item slots cannot look like an empty inbox.
 				local ok, expected = pcall(CountInboxAttachments, scan.messages)
 				observation.complete = ok and expected == scan.published
+				local transit = Inv.MailTransit
+				if observation.complete and transit then transit.NoteSyndicatorInbox(observation.character) end
 			end
 			inboxObservation = observation
 			QueueMail()
@@ -811,8 +903,11 @@ local function Bind(fromReady)
 	end
 	local snap = Inv.snapshots.mail
 	if snap then snap.observedSource = nil end
-	local char = CurrentCharacter()
+	local char, name = CurrentCharacter()
 	observedMail, physicalMail = char and char.mail, nil
+	observedMailSize = type(observedMail) == "table" and #observedMail or 0
+	appendedMail = {}
+	ResumeMailAppends(char, name)
 	Adapter.RebuildAll()
 	-- Optional hook errors must not interrupt the provider's inventory binding.
 	pcall(ObserveSyndicatorInbox, fromReady)
@@ -879,12 +974,18 @@ local function Bind(fromReady)
 	end
 	cb:RegisterCallback("MailCacheUpdate", function(_, character)
 		local current, name = CurrentCharacter()
-		if character and name and character ~= name then return end
+		if character and name and character ~= name then
+			local transit = Inv.MailTransit
+			if transit and transit.HasPendingCharacter(character) then Inv.Notify({mail = true, tier = "light"}) end
+			return
+		end
 		local inboxMail = current and current.mail
 		local publishPhysicalWithSnapshot
 		-- The provider finishes an inbox scan by replacing its mail table.
 		-- Auction receipts append to that table and cannot establish coverage.
 		if character and character == name and type(inboxMail) == "table" and inboxMail ~= observedMail then
+			local transit = Inv.MailTransit
+			if transit and transit.InvalidateSyndicatorInbox then transit.InvalidateSyndicatorInbox(name) end
 			local scan = inboxScan and inboxScan.character == name and inboxScan
 			-- Apply opaque replacements to the older backlog first. A scan
 			-- that started with a backlog cannot qualify either publication.
@@ -910,7 +1011,29 @@ local function Bind(fromReady)
 				end
 			end
 		end
-		observedMail = inboxMail
+		local mailSize = type(inboxMail) == "table" and #inboxMail or 0
+		if inboxMail ~= observedMail or mailSize < observedMailSize then
+			appendedMail = {}
+			local owners = mailAppendDB and mailAppendDB.syndicatorMailAppends
+			if type(owners) == "table" and mailAppendOwner then owners[mailAppendOwner] = nil end
+		elseif character and character == name and mailSize > observedMailSize then
+			local at = GetServerTime and GetServerTime() or time()
+			local store = Inv.Store
+			local db = store and store.GetSyncDB and store.GetSyncDB()
+			local native = db and db.Characters and db.Characters[name]
+			local nativeMail = native and native.mailInboxObserved and type(native.mail) == "table" and native.mail or nil
+			local first = #appendedMail + 1
+			for index = observedMailSize + 1, mailSize do
+				local row = inboxMail[index]
+				if type(row) == "table" and IsMailboxCount(row.itemID) and row.itemID > 0
+					and IsMailboxCount(row.itemCount) and row.itemCount > 0 then
+					appendedMail[#appendedMail + 1] = {index = index, row = row, at = at,
+						nativeMail = nativeMail, nativeSize = nativeMail and #nativeMail}
+				end
+			end
+			RememberMailAppends(mailSize, first, at)
+		end
+		observedMail, observedMailSize = inboxMail, mailSize
 		if Inv.NotifyBagStorm then
 			Inv.NotifyBagStorm()
 		end

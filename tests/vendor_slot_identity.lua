@@ -84,7 +84,7 @@ local function boot(modern, links, size, tier, opts)
     env.GetMerchantItemLink = function(slot)
         h.linkReads = h.linkReads + 1
         local item = h.shop[slot]
-        return item and ("item:" .. item.id)
+        return item and (item.link or "item:" .. item.id)
     end
     if not links then
         env.GetMerchantItemID = function(slot)
@@ -136,7 +136,7 @@ local function boot(modern, links, size, tier, opts)
         h.calls[#h.calls + 1] = { slot = slot, qty = qty, id = item and item.id }
         if not item then h.missing = h.missing + 1; return end
         if opts.rejectFirstPurchase and #h.calls == 1 then h.rejected = h.rejected + 1; return end
-        local cost = item.price * qty / (item.pack or 1)
+        local cost = (item.serverPrice or item.price) * qty / (item.pack or 1)
         local tokenCost = opts.alt and (2 * qty / item.pack) or 0
         if (item.stock and item.stock >= 0 and qty > item.stock)
             or cost > h.money or tokenCost > h.tokens then
@@ -180,7 +180,9 @@ local function boot(modern, links, size, tier, opts)
         end
         error("timer queue did not settle")
     end
-    assert(loadfile(source, "t", env))("_FluxUI", {})
+    local vendorChunk = assert(loadfile(source, "t", env))
+    if setfenv then setfenv(vendorChunk, env) end
+    vendorChunk("_FluxUI", {})
     h.fv, h.env = env.FluxVendorAuto, env
     local addCopper = h.fv.AddBatchCopper
     h.fv.AddBatchCopper = function(copper) h.accounted = h.accounted + copper; addCopper(copper) end
@@ -203,6 +205,21 @@ if not batchingOnly and not receiptOnly then
 for _, modern in ipairs({ false, true }) do
     for _, links in ipairs({ false, true }) do
         local label = (modern and "modern" or "legacy") .. (links and "_link" or "_id")
+        if links then
+            local h = boot(modern, links, 1, nil, {maxStack = 4, pack = 3, price = 12})
+            h.env.UnitGUID = function(unit) if unit == "npc" then return "fixture-merchant" end end
+            h.env.Flux = {RestockPolicy = {Text = {changed = "changed"}}}
+            local offer = h.fv.GetLogisticsOffer(100001)
+            check(offer and offer.maxPurchaseUnits == 4 and offer.bundleSize == 3,
+                label .. " live quote includes the native purchase limit")
+            if offer then
+                local ok, _, issued = h.fv.BuyForLogistics(offer, 9, function(live, units, copper)
+                    return live.itemLink == "item:100001" and units == offer.maxPurchaseUnits and copper == 16
+                end)
+                check(ok and issued == 4 and #h.calls == 1 and h.calls[1].qty == 4,
+                    label .. " one native purchase uses the advertised limit")
+            end
+        end
         for _, rebuilt in ipairs({ false, true }) do
             for _, tier in ipairs({ false, true }) do
                 local name = label .. (rebuilt and "_rebuilt" or "_debounced") .. (tier and "_tier" or "_manual")
@@ -483,6 +500,130 @@ if not stockOnly and not identityOnly and not batchingOnly then
     end
 end
 if not stockOnly and not identityOnly and not batchingOnly and not receiptOnly then
+    -- Real acquisition ledger and vendor runner, with the merchant and native
+    -- carried-variant reader modeled independently of the button command.
+    local variant = "item:100001:0:1"
+    local function attachLedger(h)
+        local env, db = h.env, {}
+        local flux = {Client = {branch = "live"}, Inventory = {Store = {GetSyncDB = function() return db end}},
+            RestockPolicy = {IsPlannerRegistered = function() return false end, Text = {changed = "changed"}}}
+        env.Flux = flux
+        env.GetCurrentRegion = function() return 1 end
+        h.merchantGUID = "Creature-1-1"
+        env.UnitGUID = function(unit) return unit == "player" and "Player-1-00000001" or h.merchantGUID end
+        env.GetServerTime = function() return 1760000000 + math.floor(h.now) end
+        local chunk = assert(loadfile("Inventory/AcquisitionCosts.lua", "t", env))
+        if setfenv then setfenv(chunk, env) end
+        chunk("_FluxUI", {Flux = flux})
+        h.shop[1].link = variant
+        h.baselineReads, h.receiptReads = 0, 0
+        local function count(itemID, identity)
+            local all = h.bags[itemID] or 0
+            return all, identity == variant and all - (h.siblingCount or 0) or 0
+        end
+        flux.Disenchant = {
+            GetMaterialReceiptCounts = function(...)
+                h.baselineReads = h.baselineReads + 1
+                return count(...)
+            end,
+            GetMaterialBatchReceiptCounts = function(claims)
+                h.receiptReads = h.receiptReads + 1
+                local result = {}
+                for _, claim in ipairs(claims) do
+                    local all, exact = count(claim.itemID, claim.variant)
+                    result[claim.itemID] = {all = all, variants = {[claim.variant] = exact}}
+                end
+                return result
+            end,
+        }
+        return function()
+            return flux.AcquisitionCosts.GetSummary(variant, flux.AcquisitionCosts.GetCurrentOwner())
+                or {known = 0, unknown = 0, expenditure = 0}
+        end
+    end
+
+    for _, modern in ipairs({true, false}) do
+        local h = boot(modern, true, 1, nil, {price = 7, target = 4, maxStack = 2, delayedReceipt = true})
+        local summary = attachLedger(h)
+        h:event("BAG_UPDATE_DELAYED")
+        check(h.baselineReads == 0 and h.receiptReads == 0, "idle merchant does not scan for acquisition evidence")
+        h.fv.DoRestockManual()
+        check(#h.calls == 2 and h.baselineReads == 1 and summary().known == 0,
+            "same-variant buyer captures one baseline and records nothing at command time")
+        h:receivePurchases(2); h:event("BAG_UPDATE_DELAYED")
+        check(summary().known == 0, "partial bags do not confirm a larger vendor receipt")
+        h:receivePurchases(); h:event("BAG_UPDATE_DELAYED"); h:event("BAG_UPDATE_DELAYED")
+        local row = summary()
+        check(row.known == 4 and row.unknown == 0 and row.expenditure == 28 and h.receiptReads == 2,
+            "confirmed vendor bundles retain exact quantity and gold cost without replay")
+
+        h = boot(modern, true, 1, nil, {price = 5, delayedReceipt = true})
+        summary = attachLedger(h)
+        h.fv.DoRestockManual()
+        h.siblingCount, h.bags[100001] = 1, 1
+        h:event("BAG_UPDATE_DELAYED")
+        h:receivePurchases(); h:event("BAG_UPDATE_DELAYED")
+        check(summary().known == 0 and summary().unknown == 0, "a same-ID sibling cannot confirm an exact quote")
+
+        h = boot(modern, true, 1, nil, {price = 0})
+        summary = attachLedger(h)
+        h.fv.DoRestockManual(); h:event("BAG_UPDATE_DELAYED")
+        check(summary().known == 1 and summary().expenditure == 0, "a native free item records known zero")
+
+        h = boot(modern, true, 1, nil, {price = 0, alt = "currency", tokens = 2})
+        summary = attachLedger(h)
+        h.fv.DoRestockManual(); h:event("BAG_UPDATE_DELAYED")
+        check(summary().known == 0 and summary().unknown == 1, "an alternate currency is separate from known zero")
+
+        h = boot(modern, true, 1, nil, {price = 5})
+        summary = attachLedger(h)
+        h.shop[1].price, h.shop[1].serverPrice = nil, 5
+        h.fv.DoRestockManual(); h:event("BAG_UPDATE_DELAYED")
+        check(summary().known == 0 and summary().unknown == 1, "an unreadable live price remains unknown")
+
+        h = boot(modern, true, 1, nil, {price = 7, pack = 3, maxStack = 3})
+        summary = attachLedger(h)
+        h.fv.DoRestockManual(); h:event("BAG_UPDATE_DELAYED")
+        check(summary().known == 0 and summary().unknown == 1, "no fractional copper charge is inferred")
+
+        h = boot(modern, true, 1, nil, {price = 5, delayedReceipt = true})
+        summary = attachLedger(h)
+        h.fv.DoRestockManual()
+        h:advance(5); h:receivePurchases(); h:event("BAG_UPDATE_DELAYED")
+        check(summary().known == 0 and summary().unknown == 0, "an expired command cannot claim a later receipt")
+
+        h = boot(modern, true, 1, nil, {price = 5, delayedReceipt = true, rejectFirstPurchase = true})
+        summary = attachLedger(h)
+        h.env.ERR_INV_FULL = "Inventory is full"
+        h.fv.DoRestockManual(); h:event("UI_ERROR_MESSAGE", 0, h.env.ERR_INV_FULL)
+        h.bags[100001] = 1
+        h:event("BAG_UPDATE_DELAYED")
+        check(summary().known == 0 and summary().unknown == 0, "a denied buy cannot claim a later bag gain")
+
+        h = boot(modern, true, 1, nil, {price = 5, delayedReceipt = true})
+        summary = attachLedger(h)
+        h.fv.DoRestockManual(); h:receivePurchases()
+        h.merchantGUID = "Creature-1-2"
+        h:event("BAG_UPDATE_DELAYED")
+        check(summary().known == 0 and summary().unknown == 0, "a merchant change invalidates pending evidence")
+
+        h = boot(modern, true, 1, nil, {price = 5})
+        summary = attachLedger(h)
+        h.fv.DoRestockManual()
+        h.merchant, h.merchantGUID = false, nil
+        h:event("MERCHANT_CLOSED")
+        check(summary().known == 1 and summary().expenditure == 5,
+            "merchant close can settle a receipt already present in native bags")
+
+        h = boot(modern, true, 1, nil, {price = 5})
+        summary = attachLedger(h)
+        check(h.fv.BuyForLogistics(h.fv.GetLogisticsOffer(100001), 1, function() return true end),
+            "companion buy still issues through the shared merchant provider")
+        h:event("BAG_UPDATE_DELAYED")
+        check(h.baselineReads == 0 and h.receiptReads == 0 and summary().known == 0,
+            "companion buy owns its acquisition receipt")
+    end
+
     for _, modern in ipairs({true, false}) do
         local auction = { IsAuctionCheaperForVendor = function(offer, need)
             check(need == 3 and offer.bundleSize == 1 and offer.unit == "item",

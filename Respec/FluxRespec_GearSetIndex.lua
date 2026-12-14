@@ -17,6 +17,7 @@ local allocatedInvSlots = {}
 local allocationByEntry = {}
 local allocationsBagGen = nil
 local allocationsBankOpen = false
+local observationKey
 
 local function SlotMax()
     local equip = R.Equipment
@@ -73,6 +74,7 @@ local function ScanEquipmentSnapshot(equipment, sourceKind, sourceName)
 end
 
 function GearSetIndex.Rebuild()
+    observationKey = nil
     wipe(entries)
     wipe(byItemID)
     wipe(nameByKey)
@@ -138,6 +140,24 @@ end
 
 function GearSetIndex.WantIdentityKey(want)
     return NormalizeWantIdentityKey(want)
+end
+
+function GearSetIndex.GetObservationKey()
+    if observationKey == nil then
+        local keys, seen = {}, {}
+        for _, entry in ipairs(entries) do
+            local identity = GearSetIndex.WantIdentityKey(entry.want)
+            if identity then
+                local key = entry.invSlotID .. ":" .. identity
+                if not seen[key] then
+                    keys[#keys + 1], seen[key] = key, true
+                end
+            end
+        end
+        table.sort(keys)
+        observationKey = table.concat(keys, "\n")
+    end
+    return observationKey
 end
 
 function GearSetIndex.RequiredCopiesForWant(want)

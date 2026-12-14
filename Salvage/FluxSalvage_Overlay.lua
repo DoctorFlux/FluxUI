@@ -333,6 +333,24 @@ function S.ConfigureDisenchantAction(button, bag, slot)
     return true
 end
 
+local disenchantProtectionText = {
+    craft_material = "Reserved for a craft.",
+    stockpile = "Stockpile policy protects this item from disenchanting.",
+    stockpile_reserve = "Disenchanting would use the Stockpile minimum reserve.",
+    missing_item = "The bag item could not be verified.",
+}
+
+local function DisenchantProtection(itemID, bag, slot)
+    local flux = _G.Flux
+    local policy = flux and flux.RestockPolicy
+    if policy and policy.GetDisenchantProtection then
+        if not itemID then return disenchantProtectionText.missing_item end
+        local container = flux.Container
+        local link = container and container.GetItemLink and container.GetItemLink(bag, slot)
+        return disenchantProtectionText[policy.GetDisenchantProtection(itemID, link)]
+    end
+end
+
 local function TooltipHelp(msg, color)
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine(msg, color and color:GetRGB())
@@ -576,16 +594,31 @@ Overlay:HookScript("PreClick", function(self, button, down)
     end
     local bagID = self:GetAttribute("target-bag")
     local slotID = self:GetAttribute("target-slot")
-    if not bagID or not slotID or (not S.IsBagSlotProtected(bagID, slotID)
-        and not (S.IsDisenchantReserved and S.IsDisenchantReserved(bagID, slotID))) then
+    if not bagID or not slotID then return end
+    local protected = S.IsBagSlotProtected(bagID, slotID)
+        or (S.IsDisenchantReserved and S.IsDisenchantReserved(bagID, slotID))
+    local protection = not protected and DisenchantProtection(S.GetContainerItemID(bagID, slotID), bagID, slotID)
+    if not protected and not protection then
+        local disenchant = _G.Flux and _G.Flux.Disenchant
+        if disenchant and disenchant.BeginOverlayDisenchantCost and button == "LeftButton" and self:GetAttribute("type1")
+            and not (SpellIsTargeting and SpellIsTargeting()) and not (CursorHasItem and CursorHasItem()) then
+            disenchant.BeginOverlayDisenchantCost(bagID, slotID)
+        end
         return
     end
     ClearOverlayAction()
-    local lock = _G.FluxRespec and _G.FluxRespec.GearSetLock
-    if lock and lock.NotifyBlocked then
-        lock.NotifyBlocked()
+    if protection and UIErrorsFrame and UIErrorsFrame.AddMessage then
+        UIErrorsFrame:AddMessage(protection, 1, 0.32, 0.32)
+    elseif protected then
+        local lock = _G.FluxRespec and _G.FluxRespec.GearSetLock
+        if lock and lock.NotifyBlocked then lock.NotifyBlocked() end
     end
     self:Hide()
+end)
+
+Overlay:HookScript("PostClick", function()
+    local disenchant = _G.Flux and _G.Flux.Disenchant
+    if disenchant and disenchant.EndOverlayDisenchantClick then disenchant.EndOverlayDisenchantClick() end
 end)
 
 local Glow, Animation, OverlayFill
@@ -791,8 +824,13 @@ function S.HandleTooltip(tooltip, item, bagID, slotID, owner)
             if S.NonDisenchantable(itemID) or (C_Item.IsCosmeticItem and C_Item.IsCosmeticItem(itemID)) then
                 return
             end
-            if bagID and slotID and S.IsBagSlotProtected(bagID, slotID) then
-                return
+            if bagID and slotID then
+                if S.IsBagSlotProtected(bagID, slotID) then return end
+                local protection = DisenchantProtection(itemID, bagID, slotID)
+                if protection then
+                    if tooltip.AddLine then tooltip:AddLine(protection, 1, 0.7, 0.3) end
+                    return
+                end
             end
         end
 

@@ -226,6 +226,20 @@ local function CanLayout(frame)
 	return true
 end
 
+-- A temporary presentation change can use the native panel manager without
+-- feeding its own scale and anchor writes back through our saved layout hooks.
+function WindowMover.ApplyTransientLayout(frame, update)
+	if not CanLayout(frame) then return false end
+	local name = frame:GetName()
+	if not name then return false end
+	local previous = applying[name]
+	applying[name] = true
+	local ok, message = pcall(update)
+	applying[name] = previous
+	if not ok then error(message, 0) end
+	return true
+end
+
 local function ClampPoint(frame, x, y)
 	local sw = PlainNumber(GetScreenWidth and GetScreenWidth())
 	local sh = PlainNumber(GetScreenHeight and GetScreenHeight())
